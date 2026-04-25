@@ -1,8 +1,18 @@
 import bpy
 from pipeline import handlers
 from pipeline.operators import PipelineModalOperator
+from pipeline.modeling_operators import (
+    ApplyBooleansOperator,
+    GreebifyOperator,
+    SmartUnwrapOperator,
+)
 
-_classes = (PipelineModalOperator,)
+_classes = (
+    PipelineModalOperator,
+    ApplyBooleansOperator,
+    GreebifyOperator,
+    SmartUnwrapOperator,
+)
 
 
 def register():
