@@ -40,12 +40,18 @@
 - Preserve the contrast between tired office life and high-speed digital conflict.
 
 
-## Corporate Enforcers: Anti-Steve And Machine Threats
+## Threat Actors: Human And Machine Threats
 
 ### Faction Function
-This folder covers the corporation's robotic enforcement design language, led by Anti-Steve. These units should feel impersonal, premium, and terrifyingly optimized.
+This folder covers the full threat side of DEVSECOPS: external human attackers, careless internal actors, bureaucratic enforcers, and corporate machines. The visual goal is not monster design. It is believable pressure expressed through people, policy, and technology.
 
-### Anti-Steve Core Design
+### Human Threat Design Rules
+- Human threat actors must read as recognizably professional, not cartoonishly evil.
+- Their clothing should fit the corporate world: tailored, expensive, polished, or institutionally bland depending on role.
+- The threat should come from confidence, access, negligence, or authority.
+- Human threat actors should contrast the crew by feeling more composed, more insulated, and less visibly exhausted.
+
+### Corporate Enforcer Core Design
 - Sleek humanoid form.
 - Factory-new finish.
 - Surface treatment should feel seamless, polished, and difficult to emotionally read.
@@ -66,15 +72,19 @@ This folder covers the corporation's robotic enforcement design language, led by
 - Aggressive red or magenta light accents.
 
 ### Threat Direction
+- Human threats should feel credible inside a real office ecosystem.
 - Corporate machines should read as engineered obedience.
-- Avoid visible improvisation, wear, or warmth.
-- All forms should contrast directly with Steve's homemade construction.
+- Avoid visible improvisation, wear, or warmth in the machine designs.
+- All machine forms should contrast directly with Steve's homemade construction.
 
 ### Deliverables Focus
-- Emotion map can translate into six threat states rather than six human emotions.
-- Action loop should prioritize precise attack posture and controlled aggression.
+- Create a human-villain lineup covering Shadow Syndicate, Senior Architect, and Auditor types.
+- Emotion maps for humans should emphasize confidence, pressure, calculation, and controlled hostility.
+- Machine emotion maps can translate into six threat states rather than six human emotions.
+- Action loops should prioritize surveillance, command, restraint, and controlled aggression.
 
 ### Sheet Priorities
-- Provide a pristine hero turnaround for Anti-Steve.
+- Provide a pristine hero turnaround for the Corporate Enforcer.
 - Include visor brightness notes for passive, alert, and attack states.
 - Show one lineup frame comparing Steve's homemade silhouette against the enforcer silhouette.
+- Add one human-threat sheet showing recruiter-polish, executive-negligence, and auditor-authority variants.

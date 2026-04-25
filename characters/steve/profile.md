@@ -43,7 +43,7 @@ Steve is the crew mascot with genuine emotional presence. He is friendly, eager,
 
 ### Character Dynamic
 - Reflects the crew's warmth back at them.
-- Makes Anti-Steve and the corporate machines feel colder by contrast.
+- Makes the Corporate Enforcer and the wider threat ecosystem feel colder by contrast.
 - Functions as both comic charm and emotional stakes.
 
 ### Performance Cues For Artists
