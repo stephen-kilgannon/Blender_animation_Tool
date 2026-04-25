@@ -6,11 +6,14 @@ def smart_unwrap_selected(objects):
     count = 0
     for obj in objects:
         bpy.context.view_layer.objects.active = obj
+        bpy.ops.object.select_all(action="DESELECT")
         obj.select_set(True)
         bpy.ops.object.editmode_toggle()
-        bpy.ops.mesh.select_all(action="SELECT")
-        bpy.ops.uv.smart_project()
-        bpy.ops.object.editmode_toggle()
+        try:
+            bpy.ops.mesh.select_all(action="SELECT")
+            bpy.ops.uv.smart_project()
+        finally:
+            bpy.ops.object.editmode_toggle()
         count += 1
     return count
 
@@ -29,20 +32,29 @@ def estimate_texel_density(uv_area_fraction, world_surface_area, texture_size=10
 
 
 def _uv_coverage(obj):
-    """Fraction [0.0–1.0] of UV space used by obj's active UV map."""
+    """Fraction [0.0–1.0] of UV space used by obj's active UV map, computed via polygon areas."""
     uv_layer = obj.data.uv_layers.active
     if uv_layer is None:
         return 0.0
-    loops = list(uv_layer.data)
-    if not loops:
-        return 0.0
-    total = sum(abs(loop.uv[0]) * abs(loop.uv[1]) for loop in loops)
-    return min(total / len(loops), 1.0)
+    uv_data = uv_layer.data
+    total_area = 0.0
+    for poly in obj.data.polygons:
+        uvs = [uv_data[li].uv for li in poly.loop_indices]
+        n = len(uvs)
+        area = 0.0
+        for i in range(n):
+            u0, v0 = uvs[i]
+            u1, v1 = uvs[(i + 1) % n]
+            area += u0 * v1 - u1 * v0
+        total_area += abs(area) * 0.5
+    return min(total_area, 1.0)
 
 
 def _world_area(obj):
-    """Total polygon surface area of obj in scene units."""
-    return sum(p.area for p in obj.data.polygons)
+    """Total polygon surface area of obj in world space (accounts for applied scale)."""
+    scale = obj.matrix_world.to_scale()
+    scale_factor = (abs(scale[0]) * abs(scale[1]) + abs(scale[1]) * abs(scale[2]) + abs(scale[0]) * abs(scale[2])) / 3.0
+    return sum(p.area * scale_factor for p in obj.data.polygons)
 
 
 def find_overdense_objects(objects, texture_size=1024, max_density=10.0):

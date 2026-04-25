@@ -23,11 +23,12 @@ def test_smart_unwrap_selected_returns_count_of_processed_objects():
 
 def test_smart_unwrap_selected_calls_smart_project_for_each_object():
     from pipeline.uv_tools import smart_unwrap_selected
+    import sys
     bpy = sys.modules["bpy"]
-    bpy.ops.uv.smart_project.reset_mock()
-    obj = MagicMock()
-    smart_unwrap_selected([obj])
-    bpy.ops.uv.smart_project.assert_called()
+    with patch.object(bpy.ops.uv, "smart_project") as mock_sp:
+        obj = MagicMock()
+        smart_unwrap_selected([obj])
+    mock_sp.assert_called_once()
 
 
 def test_find_overdense_returns_only_objects_above_threshold():
