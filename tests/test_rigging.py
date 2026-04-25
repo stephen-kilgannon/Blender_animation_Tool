@@ -68,3 +68,24 @@ def test_set_bone_rotation_limits_applies_all_keys():
     assert bone.use_ik_limit_x is True
     assert abs(bone.ik_min_x - math.radians(-45.0)) < 1e-6
     assert abs(bone.ik_max_x - math.radians(45.0)) < 1e-6
+
+
+def test_build_bone_chain_raises_if_parent_not_yet_created():
+    from pipeline.rigging import build_bone_chain
+    import pytest
+    arm = MagicMock()
+    specs = [
+        # child listed before parent — must raise
+        {"name": "child", "parent": "root", "head": (0.0, 0.0, 1.0), "tail": (0.0, 0.0, 2.0)},
+        {"name": "root", "parent": None, "head": (0.0, 0.0, 0.0), "tail": (0.0, 0.0, 1.0)},
+    ]
+    with pytest.raises(ValueError, match="root"):
+        build_bone_chain(arm, specs)
+
+
+def test_set_bone_rotation_limits_raises_on_invalid_key():
+    from pipeline.rigging import set_bone_rotation_limits
+    import pytest
+    arm = MagicMock()
+    with pytest.raises(ValueError, match="ik_min_X"):
+        set_bone_rotation_limits(arm, "upper_arm", {"ik_min_X": 0.0})  # wrong case
