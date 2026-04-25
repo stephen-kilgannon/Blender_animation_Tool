@@ -8,7 +8,7 @@ def insert_keyframes_safe(obj, data_path, frames, interpolation="LINEAR"):
     Evaluates constraints and drivers on each frame — safe but slow for large datasets.
     frames: list of frame numbers (int). The object's current property value at each
     frame is recorded; set the object's values before calling if needed.
-    Returns count of keyframes inserted.
+    Returns count of frames processed.
     """
     count = 0
     for frame in frames:
@@ -23,7 +23,7 @@ def insert_keyframes_bulk(obj, data_path, keyframes, interpolation="LINEAR"):
     """
     Insert keyframes directly into F-Curve arrays. Fast for large datasets.
 
-    IMPORTANT: fcurve.update() is called automatically to invalidate the render cache.
+    NOTE: This function calls fcurve.update() before returning — Blender's renderer outputs static geometry if the cache is not invalidated.
     Skipping fcurve.update() causes the renderer to output static geometry despite
     the presence of keyframe data in the F-Curve arrays.
 
