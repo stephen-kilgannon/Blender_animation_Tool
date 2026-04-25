@@ -11,6 +11,11 @@ from pipeline.rigging_operators import (
     AddIKConstraintOperator,
     AddDriverOperator,
 )
+from pipeline.animation_operators import (
+    InsertKeyframesOperator,
+    BuildCameraRigOperator,
+    DollyZoomOperator,
+)
 
 _classes = (
     PipelineModalOperator,
@@ -20,6 +25,9 @@ _classes = (
     BuildBoneChainOperator,
     AddIKConstraintOperator,
     AddDriverOperator,
+    InsertKeyframesOperator,
+    BuildCameraRigOperator,
+    DollyZoomOperator,
 )
 
 
