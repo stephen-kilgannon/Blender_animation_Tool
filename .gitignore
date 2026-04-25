@@ -4,3 +4,9 @@ __pycache__/
 .pytest_cache/
 *.blend1
 *.blend2
+dist/
+build/
+*.egg-info/
+*.pyo
+.DS_Store
+Thumbs.db
