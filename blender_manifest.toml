@@ -1,0 +1,10 @@
+schema_version = "1.0.0"
+id = "scifi_pipeline"
+version = "0.1.0"
+name = "Sci-Fi Pipeline Toolkit"
+tagline = "Production automation tools for sci-fi animation"
+maintainer = "Studio Pipeline <pipeline@studio.com>"
+type = "add-on"
+blender_version_min = "5.0.0"
+license = ["SPDX:GPL-2.0-or-later"]
+category = "Pipeline"
