@@ -45,6 +45,8 @@ def test_smart_unwrap_operator_has_correct_bl_idname():
 def test_smart_unwrap_operator_execute_returns_finished():
     from pipeline.modeling_operators import SmartUnwrapOperator
     op = SmartUnwrapOperator()
+    op.texture_size = 1024
+    op.max_density = 10.0
     context = MagicMock()
     context.selected_objects = []
 

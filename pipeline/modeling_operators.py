@@ -28,14 +28,6 @@ class GreebifyOperator(bpy.types.Operator):
     max_scale: bpy.props.FloatProperty(name="Max Scale", default=1.2, min=0.01)
     rot_clamp_deg: bpy.props.FloatProperty(name="Rotation Clamp (deg)", default=30.0)
 
-    def __init__(self):
-        if not hasattr(self, "min_scale") or not isinstance(self.min_scale, float):
-            self.min_scale = 0.8
-        if not hasattr(self, "max_scale") or not isinstance(self.max_scale, float):
-            self.max_scale = 1.2
-        if not hasattr(self, "rot_clamp_deg") or not isinstance(self.rot_clamp_deg, float):
-            self.rot_clamp_deg = 30.0
-
     def execute(self, context):
         target = context.active_object
         if target is None or target.type != "MESH":
@@ -57,12 +49,6 @@ class SmartUnwrapOperator(bpy.types.Operator):
 
     texture_size: bpy.props.IntProperty(name="Texture Size", default=1024, min=64)
     max_density: bpy.props.FloatProperty(name="Max Texel Density", default=10.0, min=0.1)
-
-    def __init__(self):
-        if not hasattr(self, "texture_size") or not isinstance(self.texture_size, int):
-            self.texture_size = 1024
-        if not hasattr(self, "max_density") or not isinstance(self.max_density, float):
-            self.max_density = 10.0
 
     def execute(self, context):
         mesh_objects = [o for o in context.selected_objects if o.type == "MESH"]
