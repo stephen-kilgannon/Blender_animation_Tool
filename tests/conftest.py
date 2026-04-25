@@ -15,6 +15,9 @@ class _MockOperator:
     bl_label = ""
     bl_options: set = set()
 
+    def report(self, level, message):
+        pass
+
 bpy_mock.types.Operator = _MockOperator
 
 # bpy.app.handlers.persistent must be a pass-through decorator, not a MagicMock,
