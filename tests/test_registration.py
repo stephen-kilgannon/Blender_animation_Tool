@@ -1,16 +1,10 @@
 import sys
 import pathlib
 import importlib.util
-from unittest.mock import MagicMock
 
 
 def _load_addon():
-    """Load __init__.py with bpy mocked so it runs outside Blender."""
-    sys.modules["bpy"] = MagicMock()
-    sys.modules["bpy.props"] = MagicMock()
-    sys.modules["bpy.types"] = MagicMock()
-    sys.modules["bpy.utils"] = MagicMock()
-
+    """Load __init__.py via importlib. Relies on conftest.py for bpy mock."""
     init_path = pathlib.Path(__file__).parent.parent / "__init__.py"
     spec = importlib.util.spec_from_file_location("scifi_pipeline_init", init_path)
     module = importlib.util.module_from_spec(spec)
