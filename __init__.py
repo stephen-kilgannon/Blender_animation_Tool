@@ -6,12 +6,20 @@ from pipeline.modeling_operators import (
     GreebifyOperator,
     SmartUnwrapOperator,
 )
+from pipeline.rigging_operators import (
+    BuildBoneChainOperator,
+    AddIKConstraintOperator,
+    AddDriverOperator,
+)
 
 _classes = (
     PipelineModalOperator,
     ApplyBooleansOperator,
     GreebifyOperator,
     SmartUnwrapOperator,
+    BuildBoneChainOperator,
+    AddIKConstraintOperator,
+    AddDriverOperator,
 )
 
 
