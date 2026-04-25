@@ -4,6 +4,7 @@ Run from project root with:
     "C:/Program Files/Blender Foundation/Blender 5.0/blender.exe" \
         --background --python tests/blender_smoke_test.py
 """
+import importlib
 import sys
 import bpy
 
@@ -23,7 +24,6 @@ def main():
     scifi_pipeline = None
     for mod_name in ("bl_ext.user_default.scifi_pipeline", "scifi_pipeline"):
         try:
-            import importlib
             scifi_pipeline = importlib.import_module(mod_name)
             print("[SMOKE] PASS: scifi_pipeline is importable")
             break
