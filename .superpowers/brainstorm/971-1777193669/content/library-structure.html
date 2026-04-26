@@ -1,0 +1,54 @@
+<h2>Asset Library Structure</h2>
+<p class="subtitle">How should the shared library files be organized? This affects how characters and scenes link back to it.</p>
+
+<div class="options">
+  <div class="option" data-choice="monolithic" onclick="toggleSelect(this)">
+    <div class="letter">A</div>
+    <div class="content">
+      <h3>Single Library File</h3>
+      <p><code>library/devsecops_library.blend</code></p>
+      <p>One file holds all shared materials, rig templates, VFX node groups, and palette swatches. Characters and scenes link directly into it. Simple, everything in one place.</p>
+      <div style="margin-top:0.75rem; display:flex; gap:2rem; font-size:0.82rem;">
+        <div>
+          <div style="color:#4caf50; margin-bottom:0.25rem;">✓ Simple to manage</div>
+          <div style="color:#4caf50;">✓ One place to update a material</div>
+        </div>
+        <div>
+          <div style="color:#f44336; margin-bottom:0.25rem;">✗ File grows large over time</div>
+          <div style="color:#f44336;">✗ Harder to work in parallel</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="option" data-choice="split" onclick="toggleSelect(this)">
+    <div class="letter">B</div>
+    <div class="content">
+      <h3>Split Library Files <span style="font-size:0.75rem;color:#00ffff;margin-left:0.5rem;">RECOMMENDED</span></h3>
+      <p>
+        <code>library/materials.blend</code> — crew/corp/world palette + PBR shaders<br/>
+        <code>library/rig_templates.blend</code> — base human rig, bot rig, walk/run/action NLA tracks<br/>
+        <code>library/vfx.blend</code> — cyan data-steam, red laser-grid, magenta alarm node groups<br/>
+        <code>library/props.blend</code> — coffee machine, server rack, tablet, tools
+      </p>
+      <div style="margin-top:0.75rem; display:flex; gap:2rem; font-size:0.82rem;">
+        <div>
+          <div style="color:#4caf50; margin-bottom:0.25rem;">✓ Each file stays focused</div>
+          <div style="color:#4caf50;">✓ Update materials without touching rigs</div>
+        </div>
+        <div>
+          <div style="color:#f44336; margin-bottom:0.25rem;">✗ More files to track</div>
+          <div style="color:#f44336;">✗ Links need managing</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div style="margin-top:1.5rem; padding:1rem; background:rgba(255,255,255,0.03); border-radius:8px; border:1px solid rgba(255,255,255,0.08);">
+  <div style="font-size:0.7rem;text-transform:uppercase;letter-spacing:0.1em;color:#888;margin-bottom:0.5rem;">How linking works either way</div>
+  <div style="font-size:0.83rem;color:#bbb;line-height:1.7;">
+    Each character file (<code>sasha.blend</code>, <code>steve.blend</code>, etc.) links materials and rig templates from the library.<br/>
+    Scene files link the character files. Change a material once in the library → all characters and scenes update automatically.
+  </div>
+</div>

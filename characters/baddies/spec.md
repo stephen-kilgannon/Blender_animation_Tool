@@ -88,3 +88,6 @@ This folder covers the full threat side of DEVSECOPS: external human attackers, 
 - Include visor brightness notes for passive, alert, and attack states.
 - Show one lineup frame comparing Steve's homemade silhouette against the enforcer silhouette.
 - Add one human-threat sheet showing recruiter-polish, executive-negligence, and auditor-authority variants.
+
+## Model Mock Up
+![Baddie Mock Up](f912a64a-86ed-4a6b-ad4d-393758f9efaa.jpeg)

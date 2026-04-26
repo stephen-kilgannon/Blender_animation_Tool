@@ -19,6 +19,10 @@
 ### Core Identity
 Steve is the crew mascot with genuine emotional presence. He is friendly, eager, and just unstable enough to feel alive instead of polished.
 
+He is a sentient Libre-Bot: former corporate hardware that glitched into personhood and was adopted and heavily modified by Neil.
+
+Steve functions as comic relief, mobile server, and Swiss Army support unit for the whole team.
+
 ### Temperament
 - Cheerful.
 - Earnest.
@@ -50,3 +54,6 @@ Steve is the crew mascot with genuine emotional presence. He is friendly, eager,
 - Personality should come from icon timing, screen changes, and body wobble.
 - Keep his movement eager and slightly unstable rather than smooth.
 - Silence or a blank screen should feel unusually sad because he is normally expressive.
+- Antenna twitches should track mood shifts in real time.
+- His helpful behavior should feel proactive and slightly overenthusiastic, as if he is always trying to be useful.
+- When overwhelmed, screen-state changes and power-core behavior should carry the emotional beat before movement does.

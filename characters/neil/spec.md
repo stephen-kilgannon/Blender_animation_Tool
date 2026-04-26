@@ -43,37 +43,69 @@
 ## Neil: The Support
 
 ### Character Function
-Neil is the anxious utility player and comic relief. He should feel helpful, overextended, and physically reactive.
+Neil is the support and infrastructure specialist. He should feel helpful, overextended, and physically reactive while keeping the physical network alive under constant pressure.
 
 ### Anatomy And Silhouette
 - Lanky build.
-- Nervous posture.
+- Thin, slightly pipe-cleaner proportions.
+- Nervous posture with knees often locked.
 - Thick-rimmed glasses as a major facial shape.
-- Tool-pack should add off-balance mass to the silhouette.
+- Backpack-heavy silhouette should pull him into a slight forward lean.
+- Overall read: overburdened tech carrying too much gear and responsibility.
+
+### Hair And Facial Language
+- Short, nondescript brown hair with slight stress-sweat texture in high-pressure scenes.
+- Thick rectangular black-rimmed glasses.
+- Use strong glasses reflections during complex network-explainer beats.
+- Keep large, expressive eyes with rapid darting focus.
+- Default facial read should feel like customer-service anxiety moments before a crash.
 
 ### Wardrobe
-- Tan or olive technician jumpsuit.
-- Heavy grey tool-pack.
+- Full-body tan/khaki technician jumpsuit (#BDB76B).
+- Jumpsuit should include excessive utility pockets (tools, zip-ties, consumables).
+- Massive, overstuffed grey tactical backpack.
+- Add peeking wire colors from bag zippers (red, blue, yellow).
+- Include a slightly frayed corporate ID lanyard.
 
 ### Key Accessories
-- Handheld scanner.
-- Cable-Cutter multi-tool.
+- Neon-orange fiber-optic spool carried over the shoulder like a bandolier.
+- Yellow handheld multimeter with dual probes.
+- Cable-cutter multi-tool.
+- "Snagger" telescopic pole for overhead cable retrieval.
+
+### Infrastructure VFX Language
+- Avoid high-end holographic UI.
+- Primary diagnostic read should be a small, flickering green monochrome handheld display with legacy-device character.
 
 ### Performance Notes
 - He is the comic relief.
 - Animation should be snappy and exaggerated.
 - Surprise beats should pop hard, including jumps, recoils, and fumbles.
+- Scramble run should be frantic and high-kneed, with near-trip energy.
+- Add an untangle loop where he fights stuck cables in place.
+- Panic pose should read hands-on-head, elbows out, staring at a smoking rack event.
 
 ### Color And Material Notes
 - Stay adjacent to crew tones while making him more utilitarian and less heroic.
 - Use practical fabric wear, reinforced seams, and a slightly over-packed silhouette.
-- Scanner readouts should use cyan crew-tech language.
+- Diagnostic readouts should skew flickering green rather than clean cyan holographics.
 
 ### Deliverables Focus
 - Emotion map should push stressed and defeated expressions clearly.
-- Action loop should involve scanning, fumbling tools, or reacting to danger.
+- Action loop should involve scanning, fumbling tools, untangling cables, and reacting to danger.
+- Add one infrastructure-hero frame where his gear load and urgency both read clearly.
 
 ### Sheet Priorities
 - Make the glasses, jumpsuit, and tool-pack readable as separate shape beats.
 - Include scanner and cable-cutter callouts with hand-usage notes.
 - Show one startled pose with exaggerated line of action.
+- Add callouts for fiber spool carry method, multimeter handling, and snagger extension length.
+
+### Technical Specs For Animation
+- Add a toggleable stress-sweat layer with 2 to 3 facial sweat drops.
+- Backpack should have delayed bounce/jiggle physics to emphasize carried mass.
+- Loose cables hanging from the bag should run a simple secondary swing animation while moving.
+
+
+### Neil Mock Up
+![Neil Mock Up](98d6de67-ac76-4e2a-8983-97de858ddd02.jpeg)

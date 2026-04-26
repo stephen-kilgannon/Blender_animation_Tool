@@ -1,60 +1,54 @@
-# DEVSECOPS Character Profile
+# 📑 MASTER SPEC: THE THREAT ACTORS (BADDIES)
 
-## Name
-- Primary Machine Name: Corporate Enforcer
-- Human Threat Actor Groups: Shadow Syndicate, Corporate Devs, Audit And Compliance
-- Group Name: Threat Actors
+## 1. Visual Hierarchy: The "Cold" vs. The "Warm"
+To prevent character overlap, follow these strict color and material rules:
+* **The Crew (Sasha/Trevor):** Use **Warm/Navy** palettes, soft fabrics (cotton, leather), and **Cyan** light. They look "lived-in."
+* **The Baddies (Threat Actors):** Use **Cold/Magenta** palettes, synthetic/reflective materials (silk, carbon fiber, polished chrome), and **Red** light. They look "manufactured."
 
-## Profile Intent
-- Use this document to define personality, behavior, group role, and dramatic function.
-- Keep the voice grounded in workplace satire, pressure, and high-risk technical conflict.
-- Make sure the personality profile supports the visual and animation spec.
+---
 
-## Acting Use For Artists
-- Use this profile to guide neutral pose, idle behavior, facial tension, and interaction timing.
-- Favor specific physical tells over generic emotion labels.
-- Keep personality visible in posture, eye line, rhythm, and prop handling.
+## 2. Human Antagonist Factions
 
+### **A. The Shadow Syndicate (The External Threat)**
+* **Archetype:** The Professional Predator.
+* **Visuals:** High-fashion "Tech-Wear." Slim-fit black suits with subtle magenta pinstripes or glowing lapels.
+* **Interaction:** They lean into personal space. They are confident and move with a fluid, "predatory grace."
+* **Equipment:** Sleek "Black-Hole" tablets that absorb light instead of projecting it.
 
-## Threat Actors: Behavior Profile
+### **B. Audit & Compliance (The Internal Friction)**
+* **Archetype:** The Bureaucratic Wall.
+* **Visuals:** Monochromatic grey suits. They look identical and "unremarkable."
+* **Interaction:** They never look you in the eye; they look at your ID badge or a clipboard. Their posture is rigid and "suffocatingly still."
+* **Equipment:** The "Compliance Shield"—a holographic document they project to physically block a hero's path.
 
-### Core Identity
-The threat actors are not one thing. They are a pressure system made up of human antagonists, hostile incentives, and machine enforcement. Some are polished and persuasive, some are careless and destructive, and some are literal corporate weaponry.
+---
 
-### Behavioral Read
-- Predatory.
-- Controlled.
-- Opportunistic.
-- Relentless once they have leverage.
+## 3. Machine Antagonists (The Enforcers)
 
-### Functional Strengths
-- Human threat actors can manipulate trust, process, and urgency.
-- Machine threat actors can apply force, surveillance, and repetition.
-- Corporate threats become stronger when people and systems reinforce each other.
-- Threat increases through coordination rather than theatricality.
+### **The Corporate Enforcer (The "Anti-Steve")**
+* **Visuals:** A sleek, humanoid chassis with zero exposed wires. 
+* **The Face:** Unlike Steve’s CRT head, the Enforcer has a **blank, matte-black visor** with a single, horizontal red scanning line.
+* **Movement:** 100% mechanical efficiency. No "wobble," no "breathing," no "fidgeting." It moves on two legs with a rhythmic, heavy stomp.
+* **Communication:** It doesn't use emoticons. It projects a **Red "Access Denied"** symbol on the floor.
 
-### Dramatic Weaknesses
-- Human threat actors are arrogant, careless, or compromised by incentives.
-- Machine threat actors are rigid and predictable once understood.
-- Bureaucratic threats are powerful, but they depend on procedure and delay.
+### **The Cryptolocker (The Heavy)**
+* **Visuals:** A massive, four-legged tank-bot that looks like a safe on legs.
+* **Behavior:** It physically latches onto server racks. Once it attaches, it generates a **Magenta Encryption Cage** that the crew cannot pass.
 
-### Story Function
-- Represent the real pressure surrounding infrastructure: greed, negligence, speed, policy, and force.
-- Make the crew's messy humanity feel valuable and necessary.
-- Turn ordinary office spaces into active threat zones.
+---
 
-### Human And Machine Mix
-- The Shadow Syndicate should feel intentional, polished, and predatory.
-- Corporate Devs should feel smart, careless, and insulated from consequences.
-- Audit And Compliance should feel calm, procedural, and suffocating.
-- Corporate Enforcers should feel sterile, exact, and physically intimidating.
+## 4. Performance Cues (For the Artist)
 
-### Steve Contrast
-- Where Steve feels handmade and sincere, the Corporate Enforcer feels manufactured and empty.
-- Where Steve communicates emotionally, the Corporate Enforcer communicates only authority and threat.
+| Character             | Pose              | Movement        | Visual Tell                    |
+| :-------------------- | :---------------- | :-------------- | :----------------------------- |
+| **Sasha (Hero)**      | Command Stance    | Purposeful      | Adjusted cufflink (Stress)     |
+| **Syndicate (Baddy)** | Casual Lean       | Stalking/Smooth | Smirking while looking at data |
+| **Steve (Hero)**      | Wobbly/Expressive | Glitchy/Bouncy  | Changing emoticons             |
+| **Enforcer (Baddy)**  | Statue-still      | Hydraulic/Rigid | Red scanning visor pulse       |
 
-### Performance Cues For Artists
-- Human threat actors should perform confidence, composure, and believable professionalism.
-- Machine threat actors should feel mechanically patient rather than still.
-- Group blocking should show hierarchy: humans direct, machines enforce, drones multiply pressure.
-- Threat poses should stay clean and deliberate rather than snarling or chaotic.
+---
+
+## 5. The Environment "Flip"
+* **Neutral State:** Beige, boring, fluorescent office.
+* **Threat Active:** The office lights "flicker" and settle into a **Magenta "Alarm Mode."** Computer screens shift from blue dashboards to red scrolling "Warning" logs. The background music shifts from office hum to aggressive industrial synth.
+

@@ -1,0 +1,80 @@
+<h2>Asset Library Automation — 3 Approaches</h2>
+<p class="subtitle">How should the Python pipeline generate and wire up new character assets?</p>
+
+<div class="options">
+
+  <div class="option" data-choice="template" onclick="toggleSelect(this)">
+    <div class="letter">A</div>
+    <div class="content">
+      <h3>Template-Based Generation <span style="font-size:0.75rem;color:#00ffff;margin-left:0.5rem;">RECOMMENDED</span></h3>
+      <p>Two master <code>.blend</code> templates — <strong>humanoid_template.blend</strong> and <strong>bot_template.blend</strong> — live in the library. A Python operator takes a character name + archetype, duplicates the template, applies the correct palette from the library, renames bones and objects, and registers the result in Kitsu. Each character file is self-contained but linked back to the shared library for materials and VFX.</p>
+      <div style="margin-top:0.75rem;font-size:0.83rem;color:#aaa;">
+        <div style="display:flex;gap:1rem;">
+          <div>
+            <div style="color:#4caf50;margin-bottom:0.2rem;">✓ Fast per-character setup (one operator call)</div>
+            <div style="color:#4caf50;margin-bottom:0.2rem;">✓ Templates can be refined once, used forever</div>
+            <div style="color:#4caf50;">✓ Works with our existing pipeline operators</div>
+          </div>
+          <div>
+            <div style="color:#f44336;margin-bottom:0.2rem;">✗ Template must be solid before characters start</div>
+            <div style="color:#f44336;">✗ Changes to template don't auto-propagate to generated files</div>
+          </div>
+        </div>
+      </div>
+      <div style="margin-top:0.75rem;font-size:0.8rem;color:#888;font-style:italic;">
+        Flow: operator call → duplicate template → apply palette → rename → register Kitsu → done
+      </div>
+    </div>
+  </div>
+
+  <div class="option" data-choice="components" onclick="toggleSelect(this)">
+    <div class="letter">B</div>
+    <div class="content">
+      <h3>Component Assembly</h3>
+      <p>The library holds modular body components (torso, limbs, head variants, wheel base for Steve). Python operators assemble selected components into a character file, attach the correct rig module, wire materials. More flexible — swap a head type or body build per character.</p>
+      <div style="margin-top:0.75rem;font-size:0.83rem;color:#aaa;">
+        <div style="display:flex;gap:1rem;">
+          <div>
+            <div style="color:#4caf50;margin-bottom:0.2rem;">✓ Can mix and match body types</div>
+            <div style="color:#4caf50;">✓ Reuse components across crew and baddies</div>
+          </div>
+          <div>
+            <div style="color:#f44336;margin-bottom:0.2rem;">✗ More library content to build upfront</div>
+            <div style="color:#f44336;">✗ Assembly logic is more complex to code</div>
+          </div>
+        </div>
+      </div>
+      <div style="margin-top:0.75rem;font-size:0.8rem;color:#888;font-style:italic;">
+        Flow: select components → assemble → attach rig module → wire materials → register Kitsu
+      </div>
+    </div>
+  </div>
+
+  <div class="option" data-choice="specdriven" onclick="toggleSelect(this)">
+    <div class="letter">C</div>
+    <div class="content">
+      <h3>Spec-Driven Generation</h3>
+      <p>Each character has a JSON/Python data spec (body proportions, hex palette values, accessory list, rig constraints). A Python generator reads the spec and produces the full character file procedurally — mesh, rig, materials, emotion shape keys. The most consistent and version-controllable approach.</p>
+      <div style="margin-top:0.75rem;font-size:0.83rem;color:#aaa;">
+        <div style="display:flex;gap:1rem;">
+          <div>
+            <div style="color:#4caf50;margin-bottom:0.2rem;">✓ Fully reproducible from spec files</div>
+            <div style="color:#4caf50;">✓ Change a spec → regenerate any character</div>
+          </div>
+          <div>
+            <div style="color:#f44336;margin-bottom:0.2rem;">✗ Procedural mesh gen is the hardest path</div>
+            <div style="color:#f44336;">✗ Most build time before first character is visible</div>
+          </div>
+        </div>
+      </div>
+      <div style="margin-top:0.75rem;font-size:0.8rem;color:#888;font-style:italic;">
+        Flow: edit JSON spec → run generator → full character file produced automatically
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<div style="margin-top:1.5rem;padding:1rem;background:rgba(0,255,255,0.04);border:1px solid rgba(0,255,255,0.15);border-radius:8px;font-size:0.83rem;color:#aaa;line-height:1.7;">
+  <strong style="color:#00ffff;">My recommendation: A</strong> — Templates give you the fastest path to a working character pipeline. The two archetypes (humanoid + bot) already cover all 9 characters in the show. We can add component flexibility later once the foundation is solid.
+</div>

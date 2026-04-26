@@ -43,38 +43,68 @@
 ## Lynx: The Rebel
 
 ### Character Function
-Lynx is the stealth and intrusion specialist. She should read as compact, dangerous, and visually protected by shadow.
+Lynx is the rebel hacker and developer. She should read as the codebase bridge between business strategy and field operations: compact, dangerous, and visually protected by shadow.
 
 ### Anatomy And Silhouette
-- Small frame.
-- Agile body language.
-- Form often obscured by oversized clothing.
+- Small, slight build with deceptively fragile proportions.
+- Huddled-pivot posture: shoulders hunched, chin tucked, center of gravity kept low.
+- Form often obscured by oversized clothing and hood mass.
 - Silhouette should be triangular or compressed, with the hood dominating the read.
+- Movement should feel skitter-fast and cover-to-cover, like traversing a logic gate.
+
+### Hair And Facial Language
+- Messy punk-inspired undercut with longer top layer falling over one side of the face.
+- Add one vivid dyed streak (electric blue preferred) as a controlled rebel accent.
+- Eyes should read sharp and intense with heavy dark circles from extended coding marathons.
+- Keep a default guarded scowl that softens only during active code interaction.
 
 ### Wardrobe
 - Black oversized tech-hoodie.
-- Dark skinny jeans.
-- Red high-top sneakers.
+- Hoodie should be heavyweight zip-up construction.
+- Add custom Faraday pockets indicated by subtle metallic stitching.
+- Black or dark-grey skinny jeans with reinforced knees.
+- Worn red high-top canvas sneakers (#D32F2F).
 
 ### Key Accessory
-- Blue-tinted Neural-Link gloves.
-- Gloves should spark when hacking.
+- Wrist-mounted Sleeve-Interface deck that projects a semi-transparent blue keyboard onto her forearm.
+- Fingerless Neural-Link haptic gloves with glowing fiber-optic tips (#00FFFF).
+- Gloves should spark subtly during high-intensity hacking states.
+
+### Hacking VFX Language
+- Replace classic terminal framing with a 3D Data-Sphere she manipulates manually.
+- Visualize hack steps as floating code-block clusters she pulls apart and reassembles.
+- Effects should read as precise, layered, and complex rather than noisy.
 
 ### Performance Notes
 - Hood is rarely down.
 - Use hood shadow to frame and intensify glowing eyes during high-intensity scenes.
-- Motion should feel quiet, sudden, and low to the ground.
+- Ghost walk should be silent and heel-to-toe.
+- On stopping, she should snap quickly into a low crouch.
+- Hacking animation should use weaving hand motion as if braiding holographic logic.
+- Signature disconnect pose: cross-legged on the floor, hood up, surrounded by 3 to 4 floating blue holo windows.
 
 ### Color And Material Notes
 - Base costume should stay dark and absorb light.
 - Let the red shoes and blue glove effects puncture the silhouette.
 - Use cyan hacking VFX rather than corporate red.
+- Keep digital effects as the brightest and most complex light source around her.
 
 ### Deliverables Focus
 - Emotion map should rely heavily on eye expression and hood framing.
-- Action loop should emphasize hacking pose, glove sparks, and controlled aggression.
+- Action loop should emphasize weaving-hand hacking, glove sparks, and controlled aggression.
+- Add a dedicated disconnect-pose composition pass for promo and storyboarding.
 
 ### Sheet Priorities
 - Keep the hood-up silhouette dominant in all key views.
 - Add a glow callout for eyes and gloves during active hacking states.
 - Show how the red sneakers punctuate the otherwise dark body mass.
+- Include a sleeve-interface projection callout with forearm keyboard readability notes.
+
+### Technical Specs For Animation
+- Cloak ability should apply an approximately 40% transparency dither layer to the sprite.
+- Hood should be animated on a separate physics layer with slight billow during runs and drops.
+- During deep-hack states, irises should pulse with a faint cyan glow.
+
+
+### Lynx Mock Up
+![Lynx Mock Up](5f314092-754b-49b4-b85f-0137914842f1.jpeg)

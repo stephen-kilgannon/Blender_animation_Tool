@@ -1,0 +1,66 @@
+<h2>DevSecOps Show — Asset Pipeline Scope</h2>
+<p class="subtitle">This is too large for one plan. Here are the four natural sub-projects in build order. Which do we tackle first?</p>
+
+<div style="margin-bottom: 2rem;">
+  <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1rem;">
+    <div style="background: rgba(0,255,255,0.05); border: 1px solid rgba(0,255,255,0.2); border-radius: 8px; padding: 1rem;">
+      <div style="font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.1em; color: #00ffff; margin-bottom: 0.5rem;">FOUNDATION</div>
+      <div style="font-size: 0.85rem; color: #ccc; line-height: 1.6;">
+        <strong style="color: #fff;">Shared Asset Library</strong><br/>
+        Shared materials (crew cyan / corp grey / world beige), base body meshes, modular rig templates, VFX node groups, palette swatches.<br/>
+        <em style="color: #888; font-size: 0.8rem;">Everything else pulls from here.</em>
+      </div>
+    </div>
+    <div style="background: rgba(0,255,255,0.05); border: 1px solid rgba(0,255,255,0.2); border-radius: 8px; padding: 1rem;">
+      <div style="font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.1em; color: #00ffff; margin-bottom: 0.5rem;">PHASE 2</div>
+      <div style="font-size: 0.85rem; color: #ccc; line-height: 1.6;">
+        <strong style="color: #fff;">Crew Characters</strong><br/>
+        Sasha, Trevor, Neil, Lynx + Steve (bot).<br/>
+        Full rig, turnaround views, emotion maps (6 states), walk/run/action loops.<br/>
+        <em style="color: #888; font-size: 0.8rem;">Depends on: Asset Library.</em>
+      </div>
+    </div>
+    <div style="background: rgba(255,0,128,0.05); border: 1px solid rgba(255,0,128,0.2); border-radius: 8px; padding: 1rem;">
+      <div style="font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.1em; color: #ff0080; margin-bottom: 0.5rem;">PHASE 3</div>
+      <div style="font-size: 0.85rem; color: #ccc; line-height: 1.6;">
+        <strong style="color: #fff;">Baddies</strong><br/>
+        Corporate Enforcer, Cryptolocker, Shadow Syndicate (human), Audit & Compliance (human).<br/>
+        <em style="color: #888; font-size: 0.8rem;">Depends on: Asset Library.</em>
+      </div>
+    </div>
+    <div style="background: rgba(255,165,0,0.05); border: 1px solid rgba(255,165,0,0.2); border-radius: 8px; padding: 1rem;">
+      <div style="font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.1em; color: orange; margin-bottom: 0.5rem;">PHASE 4</div>
+      <div style="font-size: 0.85rem; color: #ccc; line-height: 1.6;">
+        <strong style="color: #fff;">Environments & Scene Assembly</strong><br/>
+        3 battlefields (Brutalist Office, Legacy Maze, Command Center) + props, drone extras, Kitsu shot builder integration.<br/>
+        <em style="color: #888; font-size: 0.8rem;">Depends on: Crew + Baddies.</em>
+      </div>
+    </div>
+  </div>
+</div>
+
+<p class="subtitle" style="margin-bottom: 1rem;">Which sub-project should we spec and plan first?</p>
+
+<div class="options">
+  <div class="option" data-choice="foundation" onclick="toggleSelect(this)">
+    <div class="letter">A</div>
+    <div class="content">
+      <h3>Shared Asset Library first</h3>
+      <p>Build the foundation — materials, rig templates, VFX groups — so all characters pull from one source of truth. Best if you want no rework later.</p>
+    </div>
+  </div>
+  <div class="option" data-choice="crew" onclick="toggleSelect(this)">
+    <div class="letter">B</div>
+    <div class="content">
+      <h3>Crew Characters first</h3>
+      <p>Build Sasha, Trevor, Neil, Lynx + Steve in parallel with the library. Faster to something screenable, but may need material retrofitting.</p>
+    </div>
+  </div>
+  <div class="option" data-choice="all" onclick="toggleSelect(this)">
+    <div class="letter">C</div>
+    <div class="content">
+      <h3>Plan all phases together</h3>
+      <p>Write one big plan covering all four phases end-to-end. Comprehensive but slower to get to implementation.</p>
+    </div>
+  </div>
+</div>

@@ -43,39 +43,60 @@
 ## Sasha: The Lead
 
 ### Character Function
-Sasha is the crew anchor and visual pace-setter. She should read as competent, sleep-deprived, and always moving faster than the room around her.
+Sasha is the crew anchor, business lead, and security architect. She should read as competent, sleep-deprived, and operationally in command of both threats and priorities.
 
 ### Anatomy And Silhouette
 - Tall, athletic build.
+- 5.5 heads tall for a slightly more adult, executive presence.
 - Sharp facial structure.
-- Upright posture with a forward-driving lean.
+- Upright posture with a forward-driving lean when in motion.
+- "Anchor" stance for idle and leadership moments: feet shoulder-width apart, weight evenly distributed.
 - Silhouette should feel clean, efficient, and slightly severe.
 
+### Hair And Facial Language
+- Hair should read as a symmetrical "Power Bob" that signals control and order.
+- Keep high cheekbones and a neutral, unshakeable expression.
+- She should read as someone who can handle boardroom politics and incident response in the same hour.
+
 ### Wardrobe
-- Dark navy tailored blazer.
-- Light blue shirt.
-- Tactical slacks.
-- Materials should feel practical rather than luxurious.
+- High-end, tailored midnight-charcoal power suit.
+- Professional sky-blue undershirt.
+- Tactical-professional layering that suggests hidden utility under formal structure.
+- Suit fabric should imply a subtle tech-weave, as if fire-resistant or data-shielded.
+
+### Lead Detail
+- Add a small glowing cyan DevSecOps lapel pin as her only jewelry and authority marker.
 
 ### Key Accessory
-- Transparent Glass-Pad tablet.
-- Device glow should be cyan and readable through the transparent form.
+- Executive Deck tablet: thin, bezel-less, and holographic-forward.
+- Device glow should be high-contrast cyan and readable through transparent projection layers.
 
 ### Performance Notes
 - She should always look over-caffeinated.
 - Add subtle under-eye bags.
-- Walk cycle should be fast and purposeful.
-- Gestures should be clipped and efficient.
+- Command walk should be steady, rhythmic, and purposeful.
+- She should not run unless the moment reads as a Tier-1 emergency.
+- Gestures should be clipped, efficient, and directive.
+- Idle interaction should often show her checking a business-health dashboard.
+- Lead pose should show one hand on hip, tablet held at a 45-degree angle, with an "I can fix this" read.
 
 ### Color And Material Notes
-- Stay inside the crew palette with saturated blues and cyan tech accents.
-- Keep textures grounded: cloth, matte utility finishes, light wear.
+- Primary suit tone: Midnight Charcoal (#2C2C2C).
+- Undershirt accent: Professional Sky Blue (#A2CFFE).
+- UI and VFX accent: High-Contrast Cyan (#00FFFF).
+- Keep textures grounded with cloth structure, matte utility finishes, and light wear.
 
 ### Deliverables Focus
 - Make stress and focus read clearly in the emotion map.
-- Action loop should emphasize speed, command, and device interaction.
+- Action loop should emphasize command, escalation control, and decisive device interaction.
+- UI callouts should prioritize Gantt timelines, security heat maps, and risk-assessment graphs over raw terminal screens.
 
 ### Sheet Priorities
 - Push a clean blazer silhouette in front and three-quarter views.
-- Show the Glass-Pad in a dedicated prop callout with transparent material notes.
+- Show the Executive Deck in a dedicated prop callout with transparent material notes.
 - Include a stress-face pass that keeps her attractive but visibly sleep-deprived.
+- Include the lead pose as a dedicated keyframe reference for animation and promotional art.
+
+### Model Mock Up
+
+![Sasha Mock Up](95b38790-6ba9-48b5-bb34-e2ad91b8fc2a.jpeg)

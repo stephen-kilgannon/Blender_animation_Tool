@@ -17,7 +17,9 @@
 ## Neil: Personality Profile
 
 ### Core Identity
-Neil is the anxious support specialist who keeps showing up anyway. He is nervous, sincere, and more useful than he gives himself credit for.
+Neil is the anxious support and infrastructure specialist who keeps showing up anyway. He is nervous, sincere, and more useful than he gives himself credit for.
+
+He is the crew's Cable King: the one who keeps the physical network alive while everyone else focuses on policy, code, or emergency hardware intervention.
 
 ### Temperament
 - Earnest.
@@ -50,3 +52,6 @@ Neil is the anxious support specialist who keeps showing up anyway. He is nervou
 - Neutral pose should contain visible tension in shoulders, elbows, or hands.
 - Surprise reactions should snap fast and overshoot slightly.
 - His tools should feel like emotional support objects as much as practical gear.
+- Base stance should read as a backpack lean with slight forward compensation from carried weight.
+- Eye line should scan rapidly across threats, ports, and status lights before settling.
+- Movement should mix stiffness and urgency, as if he is always one alert away from sprinting.

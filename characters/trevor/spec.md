@@ -43,39 +43,61 @@
 ## Trevor: The Field Tech
 
 ### Character Function
-Trevor is the crew's improvised systems operator. He should feel capable, distracted, and always half a beat away from a workaround.
+Trevor is the crew's operations and field specialist. He should feel capable, distracted, and always half a beat away from a workaround while keeping hardware breathing under impossible conditions.
 
 ### Anatomy And Silhouette
-- Average height.
-- Slight slouch.
-- Relaxed, asymmetrical stance.
-- Silhouette should feel casual and a little unkempt.
+- Solid, athletic build with slightly broader proportions than the rest of the crew.
+- Functional strength read: he should look like he hauls racks, tools, and busted hardware for a living.
+- Ready-slouch posture: rarely fully upright, usually leaned over equipment or half-crouched.
+- Visual weight should sit in upper body mass and heavy utility pockets/tool-belt volume.
+- Silhouette should feel low-center, practical, and built for dirty work.
+
+### Hair And Facial Language
+- Dark brown, messy, deployment-fatigued hair with a spiky, unkempt shape.
+- Heavy stubble (five-o'clock shadow) and a crooked, confident smirk.
+- Eyes should often read squinted from fatigue and concentration.
+- Include a small flip-down diagnostic lens (tech monocle) attached near one ear for close inspection beats.
 
 ### Wardrobe
 - Distressed black leather jacket.
-- White tee.
-- Blue jeans.
-- Heavy work boots.
+- Jacket should show scuffs and visible patch-repair zones, including silver duct-tape fixes.
+- White or grey tee with subtle grease wear.
+- Rugged dark-blue denim or heavy-duty cargo pants with worn knees from server-floor kneeling.
+- Heavy steel-toed industrial work boots (base color #4B3621).
 
 ### Key Accessory
-- Bulky laptop covered in stickers.
-- Stickers should suggest patchwork hacker culture, repair history, and personal improvisation.
+- Ruggedized laptop: thick body, rubberized corners, and hard-use wear.
+- Stickers should suggest patchwork ops culture and repair history (for example: "Uptime is King", "Don't Touch My Cables").
+
+### Ops Rig
+- Tactical tool-belt carrying analog tools: heavy-duty screwdriver, wire crimper, and a signature multi-tool.
+- Gear placement should look practiced, fast-access, and repeatedly used.
 
 ### Performance Notes
 - He is the Human Glitch.
-- Idle animation should involve checking his phone or leaning against a wall.
-- Movement should feel loose until a problem appears, then sharpen quickly.
+- Grunt walk should be heavy-footed and purposeful, like he is carrying weight even when empty-handed.
+- Idle animation should favor repair readiness over passive waiting: crouched checks, cable tracing, and quick hardware inspection.
+- Action animation should be physical and high-energy: slapping keys, yanking cables, reseating modules, and bracing panels.
+- Signature ops pose: squatting at a server rack, laptop balanced on one knee, flashlight in mouth, wires and tools active in frame.
 
 ### Color And Material Notes
 - Use crew blues as the base language.
 - Introduce worn leather, faded denim, and scuffed boot textures.
-- Cyan screen glow can contrast with the darker clothing mass.
+- Terminal language should use messy high-contrast green text (#39FF14) with warning pings and unstable readouts.
+- Keep cyan crew-tech accents secondary to Trevor's rough analog field read.
 
 ### Deliverables Focus
 - Build a strong slouch-neutral pose for the emotion map.
-- Action loop should sell improvised field repair or rapid typing.
+- Action loop should sell improvised emergency repair and forceful hardware interaction.
+- Include UI callouts that prioritize terminal noise, alerts, and ops diagnostics over clean executive dashboards.
 
 ### Sheet Priorities
 - Preserve the jacket shape as the main silhouette read.
 - Call out sticker placement language on the laptop so it feels collected rather than random.
-- Include a leaning idle pose and a phone-checking idle pose.
+- Include a leaning idle pose and a crouched rack-maintenance pose.
+- Include a dedicated ops-rig callout (belt tools + diagnostic lens + rugged laptop condition notes).
+
+
+## Model Mock Up
+
+![Trevor Mock Up](b67793a0-f453-46d5-a5f6-a2d67f512d71.jpeg)

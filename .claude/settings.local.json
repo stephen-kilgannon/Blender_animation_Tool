@@ -1,0 +1,18 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(git add *)",
+      "Bash(git commit *)",
+      "Bash(.venv/Scripts/pytest.exe tests/test_manifest.py -v)",
+      "Bash(.venv/Scripts/pytest.exe *)",
+      "Bash(python3)",
+      "Bash(tee pytest_output.txt)",
+      "Bash(python *)",
+      "Bash(./.venv/Scripts/pytest.exe *)",
+      "Bash(grep *)",
+      "Bash(.venv/Scripts/pytest tests/test_character_registry.py -v)",
+      "Bash(.venv/Scripts/pytest tests/ -v)",
+      "Bash(pytest *)"
+    ]
+  }
+}

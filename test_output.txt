@@ -1,0 +1,41 @@
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.0.3, pluggy-1.6.0 -- C:\Users\Stephen\Documents\DevSecOps_2\.venv\Scripts\python.exe
+cachedir: .pytest_cache
+rootdir: C:\Users\Stephen\Documents\DevSecOps_2
+configfile: pytest.ini
+collecting ... collected 32 items
+
+tests/test_context_utils.py::test_get_active_object_returns_context_value PASSED [  3%]
+tests/test_context_utils.py::test_get_active_object_returns_none_when_not_set PASSED [  6%]
+tests/test_context_utils.py::test_iter_objects_yields_scene_objects PASSED [  9%]
+tests/test_context_utils.py::test_iter_objects_accepts_explicit_scene PASSED [ 12%]
+tests/test_context_utils.py::test_iter_materials_yields_data_materials PASSED [ 15%]
+tests/test_context_utils.py::test_get_scene_returns_context_scene PASSED [ 18%]
+tests/test_depsgraph.py::test_get_evaluated_object_calls_evaluated_get_with_depsgraph PASSED [ 21%]
+tests/test_depsgraph.py::test_get_evaluated_object_fetches_depsgraph_from_context_when_none PASSED [ 25%]
+tests/test_depsgraph.py::test_with_evaluated_mesh_returns_callback_result PASSED [ 28%]
+tests/test_depsgraph.py::test_with_evaluated_mesh_calls_to_mesh_clear_on_success PASSED [ 31%]
+tests/test_depsgraph.py::test_with_evaluated_mesh_calls_to_mesh_clear_on_exception PASSED [ 34%]
+tests/test_handlers.py::test_register_adds_handlers_to_lists PASSED      [ 37%]
+tests/test_handlers.py::test_register_is_idempotent PASSED               [ 40%]
+tests/test_handlers.py::test_unregister_removes_handlers PASSED          [ 43%]
+tests/test_handlers.py::test_unregister_safe_when_not_registered PASSED  [ 46%]
+tests/test_handlers.py::test_handler_functions_are_callable PASSED       [ 50%]
+tests/test_manifest.py::test_manifest_file_exists PASSED                 [ 53%]
+tests/test_manifest.py::test_required_fields_present PASSED              [ 56%]
+tests/test_manifest.py::test_type_is_addon PASSED                        [ 59%]
+tests/test_manifest.py::test_id_is_valid_python_identifier PASSED        [ 62%]
+tests/test_manifest.py::test_blender_version_min_is_semver PASSED        [ 65%]
+tests/test_manifest.py::test_license_is_list PASSED                      [ 68%]
+tests/test_operators.py::test_operator_has_non_empty_bl_idname PASSED    [ 71%]
+tests/test_operators.py::test_operator_has_non_empty_bl_label PASSED     [ 75%]
+tests/test_operators.py::test_operator_has_bl_options_set PASSED         [ 78%]
+tests/test_operators.py::test_invoke_registers_modal_handler_and_returns_running_modal PASSED [ 81%]
+tests/test_operators.py::test_modal_returns_pass_through_for_non_escape_event PASSED [ 84%]
+tests/test_operators.py::test_modal_returns_cancelled_on_escape PASSED   [ 87%]
+tests/test_registration.py::test_register_is_callable PASSED             [ 90%]
+tests/test_registration.py::test_unregister_is_callable PASSED           [ 93%]
+tests/test_registration.py::test_register_does_not_raise PASSED          [ 96%]
+tests/test_registration.py::test_unregister_does_not_raise PASSED        [100%]
+
+============================= 32 passed in 0.15s ==============================

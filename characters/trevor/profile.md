@@ -17,7 +17,9 @@
 ## Trevor: Personality Profile
 
 ### Core Identity
-Trevor is the field improviser. He looks casual, but his brain is always halfway through a workaround nobody else has spotted yet.
+Trevor is the operations and field specialist. He looks casual, but his brain is always halfway through a workaround nobody else has spotted yet.
+
+He is the engine-room counterpart to Sasha's boardroom control: the one who crawls through vents, patches hardware under pressure, and keeps failing infrastructure alive.
 
 ### Temperament
 - Dry.
@@ -47,6 +49,8 @@ Trevor is the field improviser. He looks casual, but his brain is always halfway
 - Often helps Neil calm down by making the situation feel survivable.
 
 ### Performance Cues For Artists
-- Default stance should put more weight into one hip or shoulder.
+- Default stance should read as a ready slouch, with weight shifted and posture prepared for physical intervention.
 - Expressions should pivot easily between amused and highly technical focus.
 - Props should look handled constantly, not presented cleanly.
+- Hand behavior should feel physical and practical: gripping, bracing, tightening, and yanking rather than polished UI gestures.
+- Idle behavior should suggest constant field triage: checking ports, scanning diagnostics, and mentally mapping repairs.

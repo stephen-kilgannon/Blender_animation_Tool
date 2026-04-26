@@ -17,7 +17,7 @@
 ## Sasha: Personality Profile
 
 ### Core Identity
-Sasha is the mission driver. She is brilliant, overcommitted, and running on equal parts discipline and caffeine.
+Sasha is the mission driver and business-facing lead. She is brilliant, overcommitted, and running on equal parts discipline and caffeine.
 
 ### Temperament
 - Intense.
@@ -47,6 +47,10 @@ Sasha is the mission driver. She is brilliant, overcommitted, and running on equ
 - Brings structure to Lynx and reassurance to Neil, even when she does not intend to.
 
 ### Performance Cues For Artists
+- Default stance should read as "the anchor": feet shoulder-width apart, weight balanced, stable under pressure.
 - Default pose should lead with the chest and head, as if she is already moving to the next problem.
 - Eyes should look tired but locked in.
-- Hand posing should feel efficient, clipped, and directional.
+- Hand posing should feel efficient, clipped, and directional; she does not point, she directs.
+- Lead pose should place one hand on the hip and the other holding her tablet at a 45-degree angle.
+- Walk rhythm should be steady and commanding; she only breaks into a run during Tier-1 emergencies.
+- Interaction beats should show quick checks of business health, risk, and security status on her tablet.

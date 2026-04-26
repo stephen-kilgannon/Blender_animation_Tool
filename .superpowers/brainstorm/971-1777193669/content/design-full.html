@@ -1,0 +1,114 @@
+<h2>Design Section 2 — Library Contents + New Operators</h2>
+<p class="subtitle">What goes in the library file and what Python operators we're building. Confirm this is the right scope.</p>
+
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:1.5rem;margin-bottom:1.5rem;">
+
+  <!-- Library Contents -->
+  <div>
+    <div style="font-size:0.7rem;text-transform:uppercase;letter-spacing:0.1em;color:#00ffff;margin-bottom:0.75rem;">devsecops_library.blend — Contents</div>
+    <div style="font-size:0.82rem;line-height:1.8;background:rgba(0,0,0,0.3);padding:1rem;border-radius:8px;border:1px solid rgba(0,255,255,0.15);">
+
+      <div style="margin-bottom:0.75rem;">
+        <div style="color:#fff;font-weight:bold;font-size:0.8rem;">Materials (3 factions)</div>
+        <div style="color:#aaa;font-size:0.78rem;">
+          crew_base · crew_cyan_glow · crew_worn_fabric<br/>
+          corp_chrome · corp_grey_matte · corp_red_glow<br/>
+          world_beige · world_carpet · world_fluorescent
+        </div>
+      </div>
+
+      <div style="margin-bottom:0.75rem;">
+        <div style="color:#fff;font-weight:bold;font-size:0.8rem;">VFX Node Groups</div>
+        <div style="color:#aaa;font-size:0.78rem;">
+          data_steam_blue · laser_grid_red<br/>
+          magenta_alarm · cyan_scanline<br/>
+          server_spark · encryption_cage
+        </div>
+      </div>
+
+      <div style="margin-bottom:0.75rem;">
+        <div style="color:#fff;font-weight:bold;font-size:0.8rem;">Palette Swatches (for operator)</div>
+        <div style="color:#aaa;font-size:0.78rem;">
+          crew_cyan #00FFFF · corp_grey #2C2C2C<br/>
+          sky_blue #A2CFFE · magenta #FF0080<br/>
+          world_beige #F5F0E8 · terminal_green #00FF41
+        </div>
+      </div>
+
+      <div>
+        <div style="color:#fff;font-weight:bold;font-size:0.8rem;">Shared Actions (NLA tracks)</div>
+        <div style="color:#aaa;font-size:0.78rem;">
+          humanoid_walk_12f · humanoid_run_12f · humanoid_action_12f<br/>
+          bot_roll_12f · bot_run_12f · bot_action_12f
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- New Pipeline Operators -->
+  <div>
+    <div style="font-size:0.7rem;text-transform:uppercase;letter-spacing:0.1em;color:#ffaa00;margin-bottom:0.75rem;">New Pipeline Operators</div>
+    <div style="font-size:0.82rem;line-height:1.8;background:rgba(0,0,0,0.3);padding:1rem;border-radius:8px;border:1px solid rgba(255,170,0,0.2);">
+
+      <div style="margin-bottom:0.75rem;">
+        <div style="color:#ffcc66;font-family:monospace;font-size:0.78rem;">pipeline.create_character</div>
+        <div style="color:#aaa;font-size:0.78rem;">Reads registry → duplicates correct template → applies faction palette → renames objects → marks asset → registers in Kitsu</div>
+      </div>
+
+      <div style="margin-bottom:0.75rem;">
+        <div style="color:#ffcc66;font-family:monospace;font-size:0.78rem;">pipeline.apply_faction_palette</div>
+        <div style="color:#aaa;font-size:0.78rem;">Swaps all materials on selected objects to the correct faction palette from the library. Run after mesh changes.</div>
+      </div>
+
+      <div style="margin-bottom:0.75rem;">
+        <div style="color:#ffcc66;font-family:monospace;font-size:0.78rem;">pipeline.build_emotion_map</div>
+        <div style="color:#aaa;font-size:0.78rem;">Sets up 6 shape key targets (Neutral, Angry, Stressed, Happy, Focused, Defeated) + a render camera array for the emotion map sheet.</div>
+      </div>
+
+      <div style="margin-bottom:0.75rem;">
+        <div style="color:#ffcc66;font-family:monospace;font-size:0.78rem;">pipeline.setup_sprite_cameras</div>
+        <div style="color:#aaa;font-size:0.78rem;">Creates front/side/3-quarter turnaround cameras + 12-frame sprite sheet render output config.</div>
+      </div>
+
+      <div>
+        <div style="color:#ffcc66;font-family:monospace;font-size:0.78rem;">pipeline.link_library_vfx</div>
+        <div style="color:#aaa;font-size:0.78rem;">Links the correct VFX node group from the library into the current file's compositor based on faction (blue crew / red corp).</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Templates -->
+<div style="margin-bottom:1.5rem;">
+  <div style="font-size:0.7rem;text-transform:uppercase;letter-spacing:0.1em;color:#888;margin-bottom:0.75rem;">Two Template Files</div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;font-size:0.82rem;">
+    <div style="background:rgba(0,0,0,0.3);padding:0.75rem;border-radius:8px;border:1px solid rgba(255,255,255,0.08);">
+      <div style="color:#fff;font-weight:bold;margin-bottom:0.25rem;">humanoid_template.blend</div>
+      <div style="color:#aaa;font-size:0.78rem;line-height:1.7;">
+        Generic humanoid mesh (neutral topology)<br/>
+        Full FK/IK rig — spine, limbs, head, fingers<br/>
+        6 emotion shape key slots (empty — artist fills)<br/>
+        walk / run / action NLA tracks linked from library<br/>
+        Prop attachment bones: right hand, left hand, back<br/>
+        Sprite render cameras pre-positioned
+      </div>
+    </div>
+    <div style="background:rgba(0,0,0,0.3);padding:0.75rem;border-radius:8px;border:1px solid rgba(255,255,255,0.08);">
+      <div style="color:#fff;font-weight:bold;margin-bottom:0.25rem;">bot_template.blend</div>
+      <div style="color:#aaa;font-size:0.78rem;line-height:1.7;">
+        Modular chassis mesh (torso + limb sockets)<br/>
+        Gyroscopic wheel base with wobble driver<br/>
+        CRT head with screen expression layer (separate object)<br/>
+        Antenna bones with flex constraint<br/>
+        roll / run / action NLA tracks linked from library<br/>
+        Projector bone + USB tail bone pre-rigged
+      </div>
+    </div>
+  </div>
+</div>
+
+<div style="padding:1rem;background:rgba(255,170,0,0.05);border:1px solid rgba(255,170,0,0.2);border-radius:8px;font-size:0.83rem;color:#aaa;line-height:1.7;">
+  <strong style="color:#ffaa00;">Scope summary:</strong> 1 library file · 2 template files · 9 character files · 3 scene files · 1 registry JSON · 2 new pipeline modules (character_library.py + character_operators.py) · 5 new operators added to the existing extension.
+</div>
+
+<p style="margin-top:1.5rem;color:#ccc;">Does this full scope look right before I write the spec doc?</p>

@@ -1,0 +1,89 @@
+<h2>Design Section 1 — File Architecture</h2>
+<p class="subtitle">How the library, templates, characters, and scenes are organized on disk. Does this look right?</p>
+
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:1.5rem;margin-bottom:1.5rem;">
+
+  <!-- Left: folder tree -->
+  <div>
+    <div style="font-size:0.7rem;text-transform:uppercase;letter-spacing:0.1em;color:#888;margin-bottom:0.75rem;">Folder Structure</div>
+    <div style="font-family:monospace;font-size:0.8rem;line-height:2;background:rgba(0,0,0,0.3);padding:1rem;border-radius:8px;border:1px solid rgba(255,255,255,0.08);">
+      <div style="color:#00ffff;">library/</div>
+      <div style="padding-left:1.2rem;color:#fff;">devsecops_library.blend</div>
+      <div style="padding-left:1.2rem;color:#888;font-size:0.75rem;">  ↳ materials, VFX node groups, palette</div>
+      <div style="padding-left:1.2rem;color:#fff;">humanoid_template.blend</div>
+      <div style="padding-left:1.2rem;color:#888;font-size:0.75rem;">  ↳ human rig + walk/run/action NLA</div>
+      <div style="padding-left:1.2rem;color:#fff;">bot_template.blend</div>
+      <div style="padding-left:1.2rem;color:#888;font-size:0.75rem;">  ↳ wheel base + screen layer + antenna rig</div>
+      <br/>
+      <div style="color:#00ffff;">characters/</div>
+      <div style="padding-left:1.2rem;color:#aaa;">sasha/ trevor/ neil/ lynx/</div>
+      <div style="padding-left:1.2rem;color:#aaa;">steve/ enforcer/ cryptolocker/</div>
+      <div style="padding-left:1.2rem;color:#aaa;">syndicate/ auditor/</div>
+      <div style="padding-left:1.2rem;color:#888;font-size:0.75rem;">  ↳ each: {name}.blend (links library)</div>
+      <br/>
+      <div style="color:#00ffff;">scenes/</div>
+      <div style="padding-left:1.2rem;color:#aaa;">brutalist_office/ legacy_maze/ command_center/</div>
+      <div style="padding-left:1.2rem;color:#888;font-size:0.75rem;">  ↳ links character files + library VFX</div>
+      <br/>
+      <div style="color:#00ffff;">pipeline/</div>
+      <div style="padding-left:1.2rem;color:#aaa;">character_library.py</div>
+      <div style="padding-left:1.2rem;color:#aaa;">character_operators.py</div>
+      <div style="padding-left:1.2rem;color:#888;font-size:0.75rem;">  ↳ new modules added to existing extension</div>
+    </div>
+  </div>
+
+  <!-- Right: data flow -->
+  <div>
+    <div style="font-size:0.7rem;text-transform:uppercase;letter-spacing:0.1em;color:#888;margin-bottom:0.75rem;">Data Flow</div>
+    <div style="background:rgba(0,0,0,0.3);padding:1rem;border-radius:8px;border:1px solid rgba(255,255,255,0.08);font-size:0.83rem;line-height:1.8;">
+
+      <div style="display:flex;align-items:center;gap:0.5rem;margin-bottom:0.5rem;">
+        <div style="background:#00ffff22;border:1px solid #00ffff55;border-radius:4px;padding:0.2rem 0.5rem;color:#00ffff;font-size:0.78rem;">devsecops_library.blend</div>
+        <div style="color:#555;">provides</div>
+      </div>
+      <div style="padding-left:1rem;color:#aaa;margin-bottom:1rem;font-size:0.78rem;">
+        Materials · VFX node groups · palette swatches
+      </div>
+
+      <div style="display:flex;align-items:center;gap:0.5rem;margin-bottom:0.5rem;">
+        <div style="background:#ffffff11;border:1px solid #ffffff22;border-radius:4px;padding:0.2rem 0.5rem;color:#ccc;font-size:0.78rem;">humanoid_template.blend</div>
+        <div style="color:#555;">+</div>
+        <div style="background:#ffffff11;border:1px solid #ffffff22;border-radius:4px;padding:0.2rem 0.5rem;color:#ccc;font-size:0.78rem;">bot_template.blend</div>
+      </div>
+      <div style="padding-left:1rem;color:#aaa;margin-bottom:1rem;font-size:0.78rem;">
+        Link library materials · carry base rig + NLA tracks
+      </div>
+
+      <div style="text-align:center;color:#555;margin-bottom:0.5rem;">↓ <code style="font-size:0.75rem;">CreateCharacterOperator</code> duplicates template</div>
+
+      <div style="display:flex;gap:0.5rem;flex-wrap:wrap;margin-bottom:0.5rem;">
+        <div style="background:#00ffff11;border:1px solid #00ffff33;border-radius:4px;padding:0.2rem 0.5rem;color:#88ccff;font-size:0.75rem;">sasha.blend</div>
+        <div style="background:#00ffff11;border:1px solid #00ffff33;border-radius:4px;padding:0.2rem 0.5rem;color:#88ccff;font-size:0.75rem;">trevor.blend</div>
+        <div style="background:#00ffff11;border:1px solid #00ffff33;border-radius:4px;padding:0.2rem 0.5rem;color:#88ccff;font-size:0.75rem;">neil.blend</div>
+        <div style="background:#00ffff11;border:1px solid #00ffff33;border-radius:4px;padding:0.2rem 0.5rem;color:#88ccff;font-size:0.75rem;">lynx.blend</div>
+        <div style="background:#ffaa0011;border:1px solid #ffaa0033;border-radius:4px;padding:0.2rem 0.5rem;color:#ffcc88;font-size:0.75rem;">steve.blend</div>
+        <div style="background:#ff008033;border:1px solid #ff008055;border-radius:4px;padding:0.2rem 0.5rem;color:#ff88aa;font-size:0.75rem;">enforcer.blend</div>
+      </div>
+      <div style="padding-left:0;color:#aaa;margin-bottom:1rem;font-size:0.78rem;">
+        Each links back to library for materials + VFX
+      </div>
+
+      <div style="text-align:center;color:#555;margin-bottom:0.5rem;">↓ Scene files link character files</div>
+
+      <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
+        <div style="background:#ffffff08;border:1px solid #ffffff15;border-radius:4px;padding:0.2rem 0.5rem;color:#aaa;font-size:0.75rem;">brutalist_office.blend</div>
+        <div style="background:#ffffff08;border:1px solid #ffffff15;border-radius:4px;padding:0.2rem 0.5rem;color:#aaa;font-size:0.75rem;">legacy_maze.blend</div>
+        <div style="background:#ffffff08;border:1px solid #ffffff15;border-radius:4px;padding:0.2rem 0.5rem;color:#aaa;font-size:0.75rem;">command_center.blend</div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<div style="padding:1rem;background:rgba(0,255,255,0.04);border:1px solid rgba(0,255,255,0.15);border-radius:8px;font-size:0.83rem;color:#aaa;line-height:1.7;">
+  <strong style="color:#00ffff;">Archetype mapping:</strong>
+  Humanoid template → Sasha, Trevor, Neil, Lynx (crew) + Corporate Enforcer, Shadow Syndicate, Auditor (baddies, different palette).
+  Bot template → Steve (wheel base, CRT screen) + Cryptolocker (4-legged tank variant).
+</div>
+
+<p style="margin-top:1.5rem;color:#ccc;">Does this architecture look right? Any folders or files missing?</p>

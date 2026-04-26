@@ -1,0 +1,77 @@
+<h2>Design Section 1b — Encapsulation + Extensibility</h2>
+<p class="subtitle">Each layer owns its data. New characters, archetypes, and environments can be added without restructuring.</p>
+
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:1.5rem;margin-bottom:1.5rem;">
+
+  <!-- Left: ownership boundaries -->
+  <div>
+    <div style="font-size:0.7rem;text-transform:uppercase;letter-spacing:0.1em;color:#888;margin-bottom:0.75rem;">Ownership Boundaries</div>
+    <div style="font-size:0.83rem;line-height:1.8;background:rgba(0,0,0,0.3);padding:1rem;border-radius:8px;border:1px solid rgba(255,255,255,0.08);">
+
+      <div style="border-left:3px solid #00ffff;padding-left:0.75rem;margin-bottom:1rem;">
+        <div style="color:#00ffff;font-weight:bold;margin-bottom:0.25rem;">Library owns</div>
+        <div style="color:#aaa;font-size:0.8rem;">Shared materials · VFX node groups · palette definitions · rig template meshes · NLA action tracks</div>
+        <div style="color:#555;font-size:0.75rem;margin-top:0.25rem;">Never modified by character or scene files</div>
+      </div>
+
+      <div style="border-left:3px solid #88ccff;padding-left:0.75rem;margin-bottom:1rem;">
+        <div style="color:#88ccff;font-weight:bold;margin-bottom:0.25rem;">Character file owns</div>
+        <div style="color:#aaa;font-size:0.8rem;">Mesh geometry · shape keys (emotion states) · accessory objects · character-specific drivers · sprite render cameras</div>
+        <div style="color:#555;font-size:0.75rem;margin-top:0.25rem;">Links materials from library — never embeds copies</div>
+      </div>
+
+      <div style="border-left:3px solid #ffaa00;padding-left:0.75rem;">
+        <div style="color:#ffaa00;font-weight:bold;margin-bottom:0.25rem;">Scene file owns</div>
+        <div style="color:#aaa;font-size:0.8rem;">Layout · lighting · camera paths · environment geometry · shot collections (.anim / .fx / .lighting)</div>
+        <div style="color:#555;font-size:0.75rem;margin-top:0.25rem;">Links character files — never duplicates them</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Right: extensibility model -->
+  <div>
+    <div style="font-size:0.7rem;text-transform:uppercase;letter-spacing:0.1em;color:#888;margin-bottom:0.75rem;">How to Extend</div>
+    <div style="font-size:0.83rem;line-height:1.8;background:rgba(0,0,0,0.3);padding:1rem;border-radius:8px;border:1px solid rgba(255,255,255,0.08);">
+
+      <div style="margin-bottom:1rem;">
+        <div style="color:#fff;font-weight:bold;margin-bottom:0.25rem;">New character</div>
+        <div style="color:#aaa;font-size:0.8rem;">Add entry to <code>characters_registry.json</code> → run <code>CreateCharacterOperator</code> → file generated, library linked, Kitsu registered</div>
+      </div>
+
+      <div style="margin-bottom:1rem;">
+        <div style="color:#fff;font-weight:bold;margin-bottom:0.25rem;">New archetype</div>
+        <div style="color:#aaa;font-size:0.8rem;">Build a new <code>*_template.blend</code> in <code>library/</code> → add archetype key to registry schema → operator discovers it automatically</div>
+        <div style="color:#555;font-size:0.75rem;">Example: <em>vehicle_template.blend</em> for the Cryptolocker tank variant</div>
+      </div>
+
+      <div style="margin-bottom:1rem;">
+        <div style="color:#fff;font-weight:bold;margin-bottom:0.25rem;">New material / VFX</div>
+        <div style="color:#aaa;font-size:0.8rem;">Add node group to <code>devsecops_library.blend</code> → all linked files pick it up automatically on next open</div>
+      </div>
+
+      <div>
+        <div style="color:#fff;font-weight:bold;margin-bottom:0.25rem;">New environment</div>
+        <div style="color:#aaa;font-size:0.8rem;">Add folder to <code>scenes/</code> → run <code>BuildShotCollectionsOperator</code> (already built) → link characters as needed</div>
+      </div>
+
+    </div>
+  </div>
+
+</div>
+
+<!-- Registry schema -->
+<div style="margin-bottom:1.5rem;">
+  <div style="font-size:0.7rem;text-transform:uppercase;letter-spacing:0.1em;color:#888;margin-bottom:0.75rem;">Character Registry — <code>characters/characters_registry.json</code></div>
+  <div style="font-family:monospace;font-size:0.78rem;line-height:1.8;background:rgba(0,0,0,0.4);padding:1rem;border-radius:8px;border:1px solid rgba(255,255,255,0.08);color:#ccc;">
+    <span style="color:#888;">{</span><br/>
+    &nbsp;&nbsp;<span style="color:#00ffff;">"sasha"</span>: <span style="color:#888;">{</span> <span style="color:#aaa;">"archetype"</span>: <span style="color:#88cc88;">"humanoid"</span>, <span style="color:#aaa;">"faction"</span>: <span style="color:#88cc88;">"crew"</span>, <span style="color:#aaa;">"palette"</span>: <span style="color:#88cc88;">"crew_cyan"</span> <span style="color:#888;">}</span>,<br/>
+    &nbsp;&nbsp;<span style="color:#00ffff;">"trevor"</span>: <span style="color:#888;">{</span> <span style="color:#aaa;">"archetype"</span>: <span style="color:#88cc88;">"humanoid"</span>, <span style="color:#aaa;">"faction"</span>: <span style="color:#88cc88;">"crew"</span>, <span style="color:#aaa;">"palette"</span>: <span style="color:#88cc88;">"crew_cyan"</span> <span style="color:#888;">}</span>,<br/>
+    &nbsp;&nbsp;<span style="color:#ffaa44;">"steve"</span>: <span style="color:#888;">{</span> <span style="color:#aaa;">"archetype"</span>: <span style="color:#88cc88;">"bot"</span>, <span style="color:#aaa;">"faction"</span>: <span style="color:#88cc88;">"crew"</span>, <span style="color:#aaa;">"palette"</span>: <span style="color:#88cc88;">"crew_cyan"</span> <span style="color:#888;">}</span>,<br/>
+    &nbsp;&nbsp;<span style="color:#ff8899;">"enforcer"</span>: <span style="color:#888;">{</span> <span style="color:#aaa;">"archetype"</span>: <span style="color:#88cc88;">"humanoid"</span>, <span style="color:#aaa;">"faction"</span>: <span style="color:#88cc88;">"corp"</span>, <span style="color:#aaa;">"palette"</span>: <span style="color:#88cc88;">"corp_grey"</span> <span style="color:#888;">}</span>,<br/>
+    &nbsp;&nbsp;<span style="color:#888;">... 5 more entries ...</span><br/>
+    &nbsp;&nbsp;<span style="color:#888;font-style:italic;">// add new character here → operator picks it up</span><br/>
+    <span style="color:#888;">}</span>
+  </div>
+</div>
+
+<p style="color:#ccc;font-size:0.9rem;">The registry is the single source of truth for what characters exist, what archetype they use, and what palette they get. The Python operator reads it — so adding a new character is just adding a JSON entry. Does this encapsulation + extensibility model work for you?</p>

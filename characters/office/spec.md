@@ -77,3 +77,6 @@ The office is the visual joke and the dramatic prison. It should feel boring, ch
 - Include one wide key background for the default cubicle floor.
 - Break out coffee machine, server rack, and red-tape barriers as separate prop sheets.
 - Add a drone crowd sheet with palette-safe outfit variations.
+
+### Office Mock Up
+![Office Mock Up](b0df9fa8-e2a6-4521-a1a5-c096f1cb1752.jpeg)
