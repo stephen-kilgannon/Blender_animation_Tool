@@ -1,0 +1,120 @@
+from unittest.mock import MagicMock, patch
+
+
+# ── CreateCharacterOperator ───────────────────────────────────────────────────
+
+def test_create_character_operator_has_correct_bl_idname():
+    from pipeline.character_operators import CreateCharacterOperator
+    assert CreateCharacterOperator.bl_idname == "pipeline.create_character"
+
+
+def test_create_character_operator_cancels_if_no_character_name():
+    from pipeline.character_operators import CreateCharacterOperator
+    op = CreateCharacterOperator()
+    op.character_name = ""
+    op.registry_path = "characters/characters_registry.json"
+    op.library_dir = "library/"
+    context = MagicMock()
+    result = op.execute(context)
+    assert result == {"CANCELLED"}
+
+
+def test_create_character_operator_cancels_if_registry_file_not_found():
+    from pipeline.character_operators import CreateCharacterOperator
+    op = CreateCharacterOperator()
+    op.character_name = "sasha"
+    op.registry_path = "/nonexistent/registry.json"
+    op.library_dir = "library/"
+    context = MagicMock()
+    with patch("pipeline.character_operators.load_registry", side_effect=FileNotFoundError("not found")):
+        result = op.execute(context)
+    assert result == {"CANCELLED"}
+
+
+def test_create_character_operator_cancels_if_character_not_in_registry():
+    from pipeline.character_operators import CreateCharacterOperator
+    op = CreateCharacterOperator()
+    op.character_name = "ghost"
+    op.registry_path = "characters/characters_registry.json"
+    op.library_dir = "library/"
+    context = MagicMock()
+    with patch("pipeline.character_operators.load_registry", return_value={}):
+        with patch("pipeline.character_operators.get_character_config", side_effect=KeyError("ghost")):
+            result = op.execute(context)
+    assert result == {"CANCELLED"}
+
+
+def test_create_character_operator_returns_finished_on_success():
+    from pipeline.character_operators import CreateCharacterOperator
+    op = CreateCharacterOperator()
+    op.character_name = "sasha"
+    op.registry_path = "characters/characters_registry.json"
+    op.library_dir = "library/"
+    context = MagicMock()
+    config = {"archetype": "humanoid", "faction": "crew", "palette": "crew_cyan"}
+    with patch("pipeline.character_operators.load_registry", return_value={"sasha": config}):
+        with patch("pipeline.character_operators.get_character_config", return_value=config):
+            with patch("pipeline.character_operators.get_template_name", return_value="humanoid_template.blend"):
+                with patch("pipeline.character_operators.bpy") as mock_bpy:
+                    result = op.execute(context)
+    assert result == {"FINISHED"}
+
+
+def test_create_character_operator_calls_wm_link_with_correct_path():
+    from pipeline.character_operators import CreateCharacterOperator
+    op = CreateCharacterOperator()
+    op.character_name = "sasha"
+    op.registry_path = "characters/characters_registry.json"
+    op.library_dir = "library/"
+    context = MagicMock()
+    config = {"archetype": "humanoid", "faction": "crew", "palette": "crew_cyan"}
+    with patch("pipeline.character_operators.load_registry", return_value={"sasha": config}):
+        with patch("pipeline.character_operators.get_character_config", return_value=config):
+            with patch("pipeline.character_operators.get_template_name", return_value="humanoid_template.blend"):
+                with patch("pipeline.character_operators.bpy") as mock_bpy:
+                    op.execute(context)
+    mock_bpy.ops.wm.link.assert_called_once_with(
+        filepath="library/humanoid_template.blend",
+        directory="library/humanoid_template.blend/Collection/",
+        filename="sasha",
+    )
+
+
+# ── ApplyFactionPaletteOperator ───────────────────────────────────────────────
+
+def test_apply_faction_palette_operator_has_correct_bl_idname():
+    from pipeline.character_operators import ApplyFactionPaletteOperator
+    assert ApplyFactionPaletteOperator.bl_idname == "pipeline.apply_faction_palette"
+
+
+def test_apply_faction_palette_operator_cancels_if_no_selection():
+    from pipeline.character_operators import ApplyFactionPaletteOperator
+    op = ApplyFactionPaletteOperator()
+    op.palette_name = "crew_cyan"
+    context = MagicMock()
+    context.selected_objects = []
+    result = op.execute(context)
+    assert result == {"CANCELLED"}
+
+
+def test_apply_faction_palette_operator_cancels_if_unknown_palette():
+    from pipeline.character_operators import ApplyFactionPaletteOperator
+    op = ApplyFactionPaletteOperator()
+    op.palette_name = "neon_pink"
+    context = MagicMock()
+    context.selected_objects = [MagicMock()]
+    result = op.execute(context)
+    assert result == {"CANCELLED"}
+
+
+def test_apply_faction_palette_operator_returns_finished():
+    from pipeline.character_operators import ApplyFactionPaletteOperator
+    op = ApplyFactionPaletteOperator()
+    op.palette_name = "crew_cyan"
+    context = MagicMock()
+    mesh_obj = MagicMock()
+    mesh_obj.type = "MESH"
+    mesh_obj.material_slots = []
+    context.selected_objects = [mesh_obj]
+    result = op.execute(context)
+    assert result == {"FINISHED"}
