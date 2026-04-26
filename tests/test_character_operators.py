@@ -44,6 +44,21 @@ def test_create_character_operator_cancels_if_character_not_in_registry():
     assert result == {"CANCELLED"}
 
 
+def test_create_character_operator_cancels_if_unknown_archetype():
+    from pipeline.character_operators import CreateCharacterOperator
+    op = CreateCharacterOperator()
+    op.character_name = "sasha"
+    op.registry_path = "characters/characters_registry.json"
+    op.library_dir = "library/"
+    context = MagicMock()
+    config = {"archetype": "tank", "faction": "corp", "palette": "corp_grey"}
+    with patch("pipeline.character_operators.load_registry", return_value={"sasha": config}):
+        with patch("pipeline.character_operators.get_character_config", return_value=config):
+            with patch("pipeline.character_operators.get_template_name", side_effect=ValueError("Unknown archetype: 'tank'")):
+                result = op.execute(context)
+    assert result == {"CANCELLED"}
+
+
 def test_create_character_operator_returns_finished_on_success():
     from pipeline.character_operators import CreateCharacterOperator
     op = CreateCharacterOperator()

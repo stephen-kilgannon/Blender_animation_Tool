@@ -3,12 +3,7 @@ from pipeline.character_library import (
     load_registry,
     get_character_config,
     get_template_name,
-    get_palette_colors,
-    setup_emotion_shape_keys,
-    setup_sprite_cameras,
-    link_library_vfx,
     PALETTE_COLORS,
-    FACTION_VFX,
 )
 
 
@@ -30,10 +25,10 @@ class CreateCharacterOperator(bpy.types.Operator):
         try:
             registry = load_registry(self.registry_path)
             config = get_character_config(registry, self.character_name)
-        except (FileNotFoundError, KeyError) as exc:
+            template_name = get_template_name(config["archetype"])
+        except (FileNotFoundError, KeyError, ValueError) as exc:
             self.report({"ERROR"}, str(exc))
             return {"CANCELLED"}
-        template_name = get_template_name(config["archetype"])
         template_path = f"{self.library_dir}{template_name}"
         bpy.ops.wm.link(
             filepath=template_path,
