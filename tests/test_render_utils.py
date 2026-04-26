@@ -52,3 +52,4 @@ def test_build_render_command_returns_correct_arg_list():
     assert "1" in cmd
     assert "--frame-end" in cmd
     assert "50" in cmd
+    assert "--render-format" in cmd
