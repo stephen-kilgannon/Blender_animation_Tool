@@ -16,6 +16,11 @@ from pipeline.animation_operators import (
     BuildCameraRigOperator,
     DollyZoomOperator,
 )
+from pipeline.asset_operators import (
+    MarkAssetOperator,
+    ClearAssetOperator,
+)
+from pipeline.shot_operators import BuildShotCollectionsOperator
 
 _classes = (
     PipelineModalOperator,
@@ -28,6 +33,9 @@ _classes = (
     InsertKeyframesOperator,
     BuildCameraRigOperator,
     DollyZoomOperator,
+    MarkAssetOperator,
+    ClearAssetOperator,
+    BuildShotCollectionsOperator,
 )
 
 
