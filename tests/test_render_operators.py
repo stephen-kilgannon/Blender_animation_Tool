@@ -1,0 +1,38 @@
+from unittest.mock import MagicMock, patch
+
+
+def test_create_pbr_shader_operator_has_correct_bl_idname():
+    from pipeline.render_operators import CreatePBRShaderOperator
+    assert CreatePBRShaderOperator.bl_idname == "pipeline.create_pbr_shader"
+
+
+def test_create_pbr_shader_operator_cancels_if_no_active_object():
+    from pipeline.render_operators import CreatePBRShaderOperator
+    op = CreatePBRShaderOperator()
+    op.roughness_seed = 0
+    op.color_seed = 0
+    context = MagicMock()
+    context.active_object = None
+    result = op.execute(context)
+    assert result == {"CANCELLED"}
+
+
+def test_set_render_settings_operator_has_correct_bl_idname():
+    from pipeline.render_operators import SetRenderSettingsOperator
+    assert SetRenderSettingsOperator.bl_idname == "pipeline.set_render_settings"
+
+
+def test_set_render_settings_operator_execute_returns_finished():
+    from pipeline.render_operators import SetRenderSettingsOperator
+    op = SetRenderSettingsOperator()
+    op.engine = "CYCLES"
+    op.resolution_x = 1920
+    op.resolution_y = 1080
+    op.frame_start = 1
+    op.frame_end = 50
+    op.output_path = "//render/"
+    op.file_format = "PNG"
+    context = MagicMock()
+    with patch("pipeline.render_operators.set_render_settings"):
+        result = op.execute(context)
+    assert result == {"FINISHED"}
