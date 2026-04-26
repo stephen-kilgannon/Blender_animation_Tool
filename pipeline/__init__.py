@@ -20,6 +20,11 @@ from pipeline.asset_operators import (
     MarkAssetOperator,
     ClearAssetOperator,
 )
+from pipeline.shot_operators import BuildShotCollectionsOperator
+from pipeline.render_operators import (
+    CreatePBRShaderOperator,
+    SetRenderSettingsOperator,
+)
 
 _classes = (
     PipelineModalOperator,
@@ -34,6 +39,9 @@ _classes = (
     DollyZoomOperator,
     MarkAssetOperator,
     ClearAssetOperator,
+    BuildShotCollectionsOperator,
+    CreatePBRShaderOperator,
+    SetRenderSettingsOperator,
 )
 
 
