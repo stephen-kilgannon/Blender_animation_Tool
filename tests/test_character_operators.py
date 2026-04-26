@@ -133,3 +133,66 @@ def test_apply_faction_palette_operator_returns_finished():
     context.selected_objects = [mesh_obj]
     result = op.execute(context)
     assert result == {"FINISHED"}
+
+
+# ── BuildEmotionMapOperator ───────────────────────────────────────────────────
+
+def test_build_emotion_map_operator_has_correct_bl_idname():
+    from pipeline.character_operators import BuildEmotionMapOperator
+    assert BuildEmotionMapOperator.bl_idname == "pipeline.build_emotion_map"
+
+
+def test_build_emotion_map_operator_cancels_if_no_active_object():
+    from pipeline.character_operators import BuildEmotionMapOperator
+    op = BuildEmotionMapOperator()
+    context = MagicMock()
+    context.active_object = None
+    result = op.execute(context)
+    assert result == {"CANCELLED"}
+
+
+def test_build_emotion_map_operator_cancels_if_not_mesh():
+    from pipeline.character_operators import BuildEmotionMapOperator
+    op = BuildEmotionMapOperator()
+    context = MagicMock()
+    context.active_object.type = "ARMATURE"
+    result = op.execute(context)
+    assert result == {"CANCELLED"}
+
+
+def test_build_emotion_map_operator_calls_setup_emotion_shape_keys():
+    from pipeline.character_operators import BuildEmotionMapOperator
+    op = BuildEmotionMapOperator()
+    context = MagicMock()
+    context.active_object.type = "MESH"
+    with patch("pipeline.character_operators.setup_emotion_shape_keys", return_value=["Neutral", "Angry", "Stressed", "Happy", "Focused", "Defeated"]) as mock_setup:
+        result = op.execute(context)
+    assert result == {"FINISHED"}
+    mock_setup.assert_called_once_with(context.active_object)
+
+
+# ── SetupSpriteCamerasOperator ────────────────────────────────────────────────
+
+def test_setup_sprite_cameras_operator_has_correct_bl_idname():
+    from pipeline.character_operators import SetupSpriteCamerasOperator
+    assert SetupSpriteCamerasOperator.bl_idname == "pipeline.setup_sprite_cameras"
+
+
+def test_setup_sprite_cameras_operator_cancels_if_no_character_name():
+    from pipeline.character_operators import SetupSpriteCamerasOperator
+    op = SetupSpriteCamerasOperator()
+    op.character_name = ""
+    context = MagicMock()
+    result = op.execute(context)
+    assert result == {"CANCELLED"}
+
+
+def test_setup_sprite_cameras_operator_calls_setup_sprite_cameras():
+    from pipeline.character_operators import SetupSpriteCamerasOperator
+    op = SetupSpriteCamerasOperator()
+    op.character_name = "sasha"
+    context = MagicMock()
+    with patch("pipeline.character_operators.setup_sprite_cameras", return_value=["sasha_front_cam", "sasha_side_cam", "sasha_quarter_cam"]) as mock_setup:
+        result = op.execute(context)
+    assert result == {"FINISHED"}
+    mock_setup.assert_called_once_with(context.scene, "sasha")

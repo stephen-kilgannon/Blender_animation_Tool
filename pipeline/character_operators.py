@@ -3,6 +3,8 @@ from pipeline.character_library import (
     load_registry,
     get_character_config,
     get_template_name,
+    setup_emotion_shape_keys,
+    setup_sprite_cameras,
     PALETTE_COLORS,
 )
 
@@ -64,5 +66,41 @@ class ApplyFactionPaletteOperator(bpy.types.Operator):
                                 node.inputs["Base Color"].default_value = colors["primary"]
         self.report(
             {"INFO"}, f"Applied palette '{self.palette_name}' to {len(selected)} objects"
+        )
+        return {"FINISHED"}
+
+
+class BuildEmotionMapOperator(bpy.types.Operator):
+    bl_idname = "pipeline.build_emotion_map"
+    bl_label = "Build Emotion Map"
+    bl_options = {"REGISTER", "UNDO"}
+
+    def execute(self, context):
+        obj = context.active_object
+        if obj is None:
+            self.report({"ERROR"}, "No active object")
+            return {"CANCELLED"}
+        if obj.type != "MESH":
+            self.report({"ERROR"}, "Active object must be a mesh")
+            return {"CANCELLED"}
+        states = setup_emotion_shape_keys(obj)
+        self.report({"INFO"}, f"Created {len(states)} emotion shape keys: {', '.join(states)}")
+        return {"FINISHED"}
+
+
+class SetupSpriteCamerasOperator(bpy.types.Operator):
+    bl_idname = "pipeline.setup_sprite_cameras"
+    bl_label = "Setup Sprite Cameras"
+    bl_options = {"REGISTER", "UNDO"}
+
+    character_name: bpy.props.StringProperty(name="Character Name", default="character")
+
+    def execute(self, context):
+        if not self.character_name:
+            self.report({"ERROR"}, "Character name is required")
+            return {"CANCELLED"}
+        camera_names = setup_sprite_cameras(context.scene, self.character_name)
+        self.report(
+            {"INFO"}, f"Created {len(camera_names)} sprite cameras: {', '.join(camera_names)}"
         )
         return {"FINISHED"}
