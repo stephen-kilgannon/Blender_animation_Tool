@@ -72,6 +72,7 @@ def test_registry_entries_have_valid_schema():
         assert "archetype" in config, f"{name} missing archetype"
         assert "faction" in config, f"{name} missing faction"
         assert "palette" in config, f"{name} missing palette"
+        assert "colors" in config, f"{name} missing colors block"
         assert config["archetype"] in VALID_ARCHETYPES, f"{name} bad archetype: {config['archetype']}"
         assert config["faction"] in VALID_FACTIONS, f"{name} bad faction: {config['faction']}"
         assert config["palette"] in VALID_PALETTES, f"{name} bad palette: {config['palette']}"
@@ -93,6 +94,16 @@ def test_corp_characters_use_corp_faction():
     data = _load()
     for name in ["enforcer", "cryptolocker", "syndicate", "auditor"]:
         assert data[name]["faction"] == "corp"
+
+
+def test_colors_block_contains_spec_hex_values():
+    data = _load()
+    # Spot-check a sample of spec-documented hex values so drift is caught
+    assert data["sasha"]["colors"]["suit"] == "#2C2C2C"
+    assert data["neil"]["colors"]["jumpsuit"] == "#BDB76B"
+    assert data["lynx"]["colors"]["sneakers"] == "#D32F2F"
+    assert data["enforcer"]["colors"]["visor"] == "#FF0000"
+    assert data["cryptolocker"]["colors"]["cage"] == "#FF0080"
 ```
 
 - [ ] **Step 2: Run test to verify it fails**
@@ -105,21 +116,52 @@ Expected: `FAILED test_registry_file_exists` (file doesn't exist yet)
 
 - [ ] **Step 3: Create the registry JSON**
 
+Hex values are sourced directly from character spec sheets in `characters/*/spec.md` and `characters/baddies/profile.md`. Do not invent colors — copy from spec.
+
 ```json
 {
-  "sasha":        {"archetype": "humanoid", "faction": "crew", "palette": "crew_cyan"},
-  "trevor":       {"archetype": "humanoid", "faction": "crew", "palette": "crew_cyan"},
-  "neil":         {"archetype": "humanoid", "faction": "crew", "palette": "crew_cyan"},
-  "lynx":         {"archetype": "humanoid", "faction": "crew", "palette": "crew_cyan"},
-  "steve":        {"archetype": "bot",      "faction": "crew", "palette": "crew_cyan"},
-  "enforcer":     {"archetype": "humanoid", "faction": "corp", "palette": "corp_grey"},
-  "cryptolocker": {"archetype": "bot",      "faction": "corp", "palette": "corp_grey"},
-  "syndicate":    {"archetype": "humanoid", "faction": "corp", "palette": "corp_grey"},
-  "auditor":      {"archetype": "humanoid", "faction": "corp", "palette": "corp_grey"}
+  "sasha": {
+    "archetype": "humanoid", "faction": "crew", "palette": "crew_cyan",
+    "colors": {"suit": "#2C2C2C", "undershirt": "#A2CFFE", "glow": "#00FFFF"}
+  },
+  "trevor": {
+    "archetype": "humanoid", "faction": "crew", "palette": "crew_cyan",
+    "colors": {"jacket": "#1A1A1A", "terminal": "#39FF14", "boots": "#4B3621"}
+  },
+  "neil": {
+    "archetype": "humanoid", "faction": "crew", "palette": "crew_cyan",
+    "colors": {"jumpsuit": "#BDB76B", "diagnostic": "#00FF41"}
+  },
+  "lynx": {
+    "archetype": "humanoid", "faction": "crew", "palette": "crew_cyan",
+    "colors": {"hoodie": "#1A1A1A", "sneakers": "#D32F2F", "gloves": "#00FFFF"}
+  },
+  "steve": {
+    "archetype": "bot", "faction": "crew", "palette": "crew_cyan",
+    "colors": {"chassis": "#A0A0A0", "display": "#00FFFF"}
+  },
+  "enforcer": {
+    "archetype": "humanoid", "faction": "corp", "palette": "corp_grey",
+    "colors": {"chassis": "#1A1A1A", "visor": "#FF0000"}
+  },
+  "cryptolocker": {
+    "archetype": "bot", "faction": "corp", "palette": "corp_grey",
+    "colors": {"chassis": "#2C2C2C", "cage": "#FF0080"}
+  },
+  "syndicate": {
+    "archetype": "humanoid", "faction": "corp", "palette": "corp_grey",
+    "colors": {"suit": "#1A1A1A", "accent": "#FF0080"}
+  },
+  "auditor": {
+    "archetype": "humanoid", "faction": "corp", "palette": "corp_grey",
+    "colors": {"suit": "#6B6B6B"}
+  }
 }
 ```
 
 Save as `characters/characters_registry.json`.
+
+**Note on Cryptolocker:** archetype `"bot"` maps to `bot_template.blend` which has a gyroscopic wheel base. The spec (baddies/profile.md) describes a 4-legged tank — the artist must replace the wheel rig after template duplication. This is a known limitation; a `"tank"` archetype is deferred to a future plan.
 
 - [ ] **Step 4: Run tests to verify they pass**
 
@@ -225,11 +267,19 @@ def test_get_palette_colors_crew_cyan_has_primary():
     assert colors["primary"] == (0.0, 1.0, 1.0, 1.0)
 
 
-def test_get_palette_colors_crew_cyan_has_secondary_and_accent():
+def test_get_palette_colors_crew_cyan_secondary_is_navy():
+    # World.md crew palette: Cyan, Navy, Construction Orange — not sky blue
     from pipeline.character_library import get_palette_colors
     colors = get_palette_colors("crew_cyan")
     assert "secondary" in colors
+    assert colors["secondary"] == (0.0, 0.118, 0.376, 1.0)  # navy #003060
+
+
+def test_get_palette_colors_crew_cyan_accent_is_construction_orange():
+    from pipeline.character_library import get_palette_colors
+    colors = get_palette_colors("crew_cyan")
     assert "accent" in colors
+    assert colors["accent"] == (1.0, 0.420, 0.0, 1.0)
 
 
 def test_get_palette_colors_corp_grey_has_primary():
@@ -237,6 +287,22 @@ def test_get_palette_colors_corp_grey_has_primary():
     colors = get_palette_colors("corp_grey")
     assert "primary" in colors
     assert colors["primary"] == (0.173, 0.173, 0.173, 1.0)
+
+
+def test_get_palette_colors_corp_grey_secondary_is_crimson():
+    # baddies/profile.md + World.md: enforcer visor is red; corp palette = Magenta + Crimson
+    from pipeline.character_library import get_palette_colors
+    colors = get_palette_colors("corp_grey")
+    assert "secondary" in colors
+    assert colors["secondary"] == (0.863, 0.078, 0.235, 1.0)  # crimson #DC143C
+
+
+def test_get_palette_colors_corp_grey_accent_is_magenta():
+    # cryptolocker cage + syndicate accent = corp magenta
+    from pipeline.character_library import get_palette_colors
+    colors = get_palette_colors("corp_grey")
+    assert "accent" in colors
+    assert colors["accent"] == (1.0, 0.0, 0.502, 1.0)
 
 
 def test_get_palette_colors_raises_on_unknown_palette():
@@ -260,16 +326,19 @@ Expected: `ImportError` or `ModuleNotFoundError` — `pipeline.character_library
 import json
 import bpy
 
+# Sourced from World.md §5 and character spec sheets.
+# crew palette: Cyan + Navy + Construction Orange  (World.md)
+# corp palette: Magenta + Crimson + Terminal Green (World.md, baddies/profile.md)
 PALETTE_COLORS = {
     "crew_cyan": {
-        "primary":   (0.0,   1.0,   1.0,   1.0),
-        "secondary": (0.635, 0.812, 1.0,   1.0),
-        "accent":    (1.0,   0.420, 0.0,   1.0),
+        "primary":   (0.0,   1.0,   1.0,   1.0),  # crew cyan glow  #00FFFF
+        "secondary": (0.0,   0.118, 0.376, 1.0),  # crew navy       #003060
+        "accent":    (1.0,   0.420, 0.0,   1.0),  # construction orange #FF6B00
     },
     "corp_grey": {
-        "primary":   (0.173, 0.173, 0.173, 1.0),
-        "secondary": (0.541, 0.541, 0.541, 1.0),
-        "accent":    (1.0,   0.0,   0.502, 1.0),
+        "primary":   (0.173, 0.173, 0.173, 1.0),  # corp charcoal   #2C2C2C
+        "secondary": (0.863, 0.078, 0.235, 1.0),  # crimson red     #DC143C (enforcer visor)
+        "accent":    (1.0,   0.0,   0.502, 1.0),  # corp magenta    #FF0080 (cryptolocker cage)
     },
 }
 

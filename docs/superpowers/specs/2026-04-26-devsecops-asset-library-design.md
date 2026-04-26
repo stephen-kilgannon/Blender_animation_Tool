@@ -48,22 +48,52 @@ The registry JSON is the single source of truth. The Python operators read it �
 
 ```json
 {
-  "sasha":       {"archetype": "humanoid", "faction": "crew", "palette": "crew_cyan"},
-  "trevor":      {"archetype": "humanoid", "faction": "crew", "palette": "crew_cyan"},
-  "neil":        {"archetype": "humanoid", "faction": "crew", "palette": "crew_cyan"},
-  "lynx":        {"archetype": "humanoid", "faction": "crew", "palette": "crew_cyan"},
-  "steve":       {"archetype": "bot",      "faction": "crew", "palette": "crew_cyan"},
-  "enforcer":    {"archetype": "humanoid", "faction": "corp", "palette": "corp_grey"},
-  "cryptolocker":{"archetype": "bot",      "faction": "corp", "palette": "corp_grey"},
-  "syndicate":   {"archetype": "humanoid", "faction": "corp", "palette": "corp_grey"},
-  "auditor":     {"archetype": "humanoid", "faction": "corp", "palette": "corp_grey"}
+  "sasha": {
+    "archetype": "humanoid", "faction": "crew", "palette": "crew_cyan",
+    "colors": {"suit": "#2C2C2C", "undershirt": "#A2CFFE", "glow": "#00FFFF"}
+  },
+  "trevor": {
+    "archetype": "humanoid", "faction": "crew", "palette": "crew_cyan",
+    "colors": {"jacket": "#1A1A1A", "terminal": "#39FF14", "boots": "#4B3621"}
+  },
+  "neil": {
+    "archetype": "humanoid", "faction": "crew", "palette": "crew_cyan",
+    "colors": {"jumpsuit": "#BDB76B", "diagnostic": "#00FF41"}
+  },
+  "lynx": {
+    "archetype": "humanoid", "faction": "crew", "palette": "crew_cyan",
+    "colors": {"hoodie": "#1A1A1A", "sneakers": "#D32F2F", "gloves": "#00FFFF"}
+  },
+  "steve": {
+    "archetype": "bot", "faction": "crew", "palette": "crew_cyan",
+    "colors": {"chassis": "#A0A0A0", "display": "#00FFFF"}
+  },
+  "enforcer": {
+    "archetype": "humanoid", "faction": "corp", "palette": "corp_grey",
+    "colors": {"chassis": "#1A1A1A", "visor": "#FF0000"}
+  },
+  "cryptolocker": {
+    "archetype": "bot", "faction": "corp", "palette": "corp_grey",
+    "colors": {"chassis": "#2C2C2C", "cage": "#FF0080"}
+  },
+  "syndicate": {
+    "archetype": "humanoid", "faction": "corp", "palette": "corp_grey",
+    "colors": {"suit": "#1A1A1A", "accent": "#FF0080"}
+  },
+  "auditor": {
+    "archetype": "humanoid", "faction": "corp", "palette": "corp_grey",
+    "colors": {"suit": "#6B6B6B"}
+  }
 }
 ```
 
 **Schema rules:**
 - `archetype`: `"humanoid"` or `"bot"` — determines which template blend file is used
 - `faction`: `"crew"` or `"corp"` — determines VFX node group linked from library
-- `palette`: `"crew_cyan"` or `"corp_grey"` — determines material colors applied
+- `palette`: `"crew_cyan"` or `"corp_grey"` — determines faction-level material colors applied
+- `colors`: per-character hex values sourced directly from the character spec sheets — artist reference, not modified by operators
+
+**Note on Cryptolocker:** archetype `"bot"` maps to `bot_template.blend` (gyroscopic wheel base), but the spec describes a 4-legged tank. Artists must replace the wheel rig after template duplication. Future plans may add a `"tank"` archetype.
 
 To add a new character: add an entry here. No Python changes needed.
 
@@ -86,9 +116,20 @@ To add a new character: add an entry here. No Python changes needed.
 
 **Constants:**
 ```python
+# Sourced from World.md and character spec sheets.
+# crew palette: Cyan + Navy + Construction Orange  (World.md §5)
+# corp palette: Magenta + Crimson + Terminal Green (World.md §5, baddies/profile.md §1)
 PALETTE_COLORS = {
-    "crew_cyan": {"primary": (0.0, 1.0, 1.0, 1.0), "secondary": (0.635, 0.812, 1.0, 1.0), "accent": (1.0, 0.420, 0.0, 1.0)},
-    "corp_grey": {"primary": (0.173, 0.173, 0.173, 1.0), "secondary": (0.541, 0.541, 0.541, 1.0), "accent": (1.0, 0.0, 0.502, 1.0)},
+    "crew_cyan": {
+        "primary":   (0.0,   1.0,   1.0,   1.0),  # crew cyan glow  #00FFFF
+        "secondary": (0.0,   0.118, 0.376, 1.0),  # crew navy       #003060
+        "accent":    (1.0,   0.420, 0.0,   1.0),  # construction orange #FF6B00
+    },
+    "corp_grey": {
+        "primary":   (0.173, 0.173, 0.173, 1.0),  # corp charcoal   #2C2C2C
+        "secondary": (0.863, 0.078, 0.235, 1.0),  # crimson red     #DC143C (enforcer visor)
+        "accent":    (1.0,   0.0,   0.502, 1.0),  # corp magenta    #FF0080 (cryptolocker cage / syndicate)
+    },
 }
 
 FACTION_VFX = {"crew": "data_steam_blue", "corp": "laser_grid_red"}
