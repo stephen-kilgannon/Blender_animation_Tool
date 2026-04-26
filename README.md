@@ -34,10 +34,15 @@ The Gazu SDK (required for Kitsu integration) is bundled in the package — no s
 | `pipeline.build_shot_collections` | Shots | Create `.anim`, `.fx`, and `.lighting` collections in the current scene |
 | `pipeline.create_pbr_shader` | Shading | Generate a procedural PBR material and assign it to the active object |
 | `pipeline.set_render_settings` | Rendering | Configure engine, resolution, frame range, and output path on the current scene |
+| `pipeline.create_character` | Characters | Duplicate the correct rig template and link it from the shared library based on `characters_registry.json` |
+| `pipeline.apply_faction_palette` | Characters | Apply crew or corp faction palette colors to all selected mesh objects |
+| `pipeline.build_emotion_map` | Characters | Add the 6 standard emotion shape keys to the active mesh (Neutral, Angry, Stressed, Happy, Focused, Defeated) |
+| `pipeline.setup_sprite_cameras` | Characters | Create front, side, and quarter-turn turnaround cameras at 512 × 512 / 12-frame sprite sheet settings |
+| `pipeline.link_library_vfx` | Characters | Link the faction VFX node group from the shared library into the current file |
 
 ## Documentation
 
-- **[Artist Guide](docs/artist/README.md)** — Workflow-oriented operator reference for animators, modelers, and lighters
+- **[Artist Guide](docs/artist/README.md)** — Workflow-oriented operator reference for animators, modelers, lighters, and character artists
 - **[Developer Guide](docs/developer/README.md)** — Architecture, manifest schema, testing, and extension development reference
 
 ## Development

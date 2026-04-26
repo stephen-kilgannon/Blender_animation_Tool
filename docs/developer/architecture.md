@@ -5,6 +5,9 @@
 ```
 scifi_pipeline/
 ├── blender_manifest.toml     # Extension metadata, wheels, permissions
+├── characters/
+│   ├── characters_registry.json  # Single source of truth: 9 characters × archetype/faction/palette
+│   └── {name}/               # Per-character spec sheets and profiles
 ├── pipeline/
 │   ├── __init__.py           # Register/unregister all operator classes
 │   ├── context.py            # bpy.data / bpy.context helpers
@@ -29,7 +32,9 @@ scifi_pipeline/
 │   ├── shot_operators.py     # BuildShotCollectionsOperator
 │   ├── shading.py            # create_pbr_shader
 │   ├── render_utils.py       # set_render_settings, build_render_command
-│   └── render_operators.py   # CreatePBRShaderOperator, SetRenderSettingsOperator
+│   ├── render_operators.py   # CreatePBRShaderOperator, SetRenderSettingsOperator
+│   ├── character_library.py  # Registry I/O, palette constants, bpy scene helpers
+│   └── character_operators.py# 5 character pipeline operators
 └── tests/
     ├── conftest.py            # bpy + gazu mocks, autouse handler reset fixture
     └── test_*.py              # One test file per pipeline module
@@ -55,6 +60,8 @@ bpy (Blender API)
            └── shot_operators.py
       └── shading.py, render_utils.py
            └── render_operators.py
+      └── character_library.py  (→ characters_registry.json)
+           └── character_operators.py
 ```
 
 ## Registration Lifecycle
@@ -67,8 +74,8 @@ bpy (Blender API)
 _classes = (
     PipelineModalOperator,
     ApplyBooleansOperator,
-    # ... 14 concrete operators ...
-    SetRenderSettingsOperator,
+    # ... 19 concrete operators ...
+    LinkLibraryVFXOperator,
 )
 
 def register():
