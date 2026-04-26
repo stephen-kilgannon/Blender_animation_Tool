@@ -1,0 +1,45 @@
+# Sci-Fi Pipeline Toolkit
+
+A [Blender](https://www.blender.org/) 5.0 extension providing production automation tools for sci-fi animation pipelines. Covers the full production arc: hard-surface modeling, mechanical rigging, data-driven animation, asset management, Kitsu integration, shot assembly, procedural shading, and headless rendering.
+
+## Requirements
+
+- Blender 5.0 or later
+- Python 3.11 or later (bundled with Blender 5.0)
+
+## Installation
+
+1. Download the latest `.zip` release from the repository.
+2. In Blender: **Edit → Preferences → Extensions → Install from Disk…**
+3. Select the `.zip` file and click **Install Extension**.
+4. Enable **Sci-Fi Pipeline Toolkit** in the Extensions list.
+
+The Gazu SDK (required for Kitsu integration) is bundled in the package — no separate installation needed.
+
+## Feature Overview
+
+| Operator | Category | Purpose |
+|---|---|---|
+| `pipeline.apply_booleans` | Modeling | Apply all boolean modifiers on selected mesh objects |
+| `pipeline.greebify` | Modeling | Scatter greeble instances from a `GreebleDetails` collection onto the active mesh |
+| `pipeline.smart_unwrap` | Modeling | UV-unwrap selected meshes and warn on high texel density |
+| `pipeline.build_bone_chain` | Rigging | Build a 3-bone robot arm chain on the active armature |
+| `pipeline.add_ik_constraint` | Rigging | Add an IK constraint to a named bone targeting `IK_Target` |
+| `pipeline.add_driver` | Rigging | Link a property on the active object to a source object via an expression driver |
+| `pipeline.insert_keyframes` | Animation | Insert keyframes on the active object (safe or bulk mode) |
+| `pipeline.build_camera_rig` | Animation | Attach selected camera to a curve with Follow Path + Damped Track |
+| `pipeline.dolly_zoom` | Animation | Keyframe a dolly zoom effect on the active camera |
+| `pipeline.mark_asset` | Assets | Mark the active object as a Blender Asset with catalog/description/author |
+| `pipeline.clear_asset` | Assets | Remove asset status from the active object |
+| `pipeline.build_shot_collections` | Shots | Create `.anim`, `.fx`, and `.lighting` collections in the current scene |
+| `pipeline.create_pbr_shader` | Shading | Generate a procedural PBR material and assign it to the active object |
+| `pipeline.set_render_settings` | Rendering | Configure engine, resolution, frame range, and output path on the current scene |
+
+## Documentation
+
+- **[Artist Guide](docs/artist/README.md)** — Workflow-oriented operator reference for animators, modelers, and lighters
+- **[Developer Guide](docs/developer/README.md)** — Architecture, manifest schema, testing, and extension development reference
+
+## Development
+
+See [docs/developer/README.md](docs/developer/README.md) to get started.
