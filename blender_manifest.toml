@@ -8,3 +8,8 @@ type = "add-on"
 blender_version_min = "5.0.0"
 license = ["SPDX:GPL-2.0-or-later"]
 category = "Pipeline"
+wheels = ["wheels/gazu-0.8.25-py3-none-any.whl"]
+
+[permissions]
+network = "Communicate with Kitsu production server"
+files = "Read/write shot files and asset libraries"
