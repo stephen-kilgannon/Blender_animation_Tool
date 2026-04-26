@@ -122,7 +122,7 @@ To add a new character: add an entry here. No Python changes needed.
 PALETTE_COLORS = {
     "crew_cyan": {
         "primary":   (0.0,   1.0,   1.0,   1.0),  # crew cyan glow  #00FFFF
-        "secondary": (0.0,   0.118, 0.376, 1.0),  # crew navy       #003060
+        "secondary": (0.0,   0.188, 0.376, 1.0),  # crew navy       #003060
         "accent":    (1.0,   0.420, 0.0,   1.0),  # construction orange #FF6B00
     },
     "corp_grey": {

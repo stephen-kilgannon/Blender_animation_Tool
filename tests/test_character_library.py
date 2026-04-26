@@ -2,6 +2,7 @@ import json
 import os
 import tempfile
 from unittest.mock import MagicMock, patch
+import pytest
 
 
 # ── load_registry ─────────────────────────────────────────────────────────────
@@ -21,7 +22,6 @@ def test_load_registry_reads_json():
 
 def test_load_registry_raises_on_missing_file():
     from pipeline.character_library import load_registry
-    import pytest
     with pytest.raises(FileNotFoundError):
         load_registry("/nonexistent/path/registry.json")
 
@@ -40,7 +40,6 @@ def test_get_character_config_returns_correct_entry():
 
 def test_get_character_config_raises_on_unknown_name():
     from pipeline.character_library import get_character_config
-    import pytest
     with pytest.raises(KeyError, match="unknown_char"):
         get_character_config({}, "unknown_char")
 
@@ -59,7 +58,6 @@ def test_get_template_name_bot():
 
 def test_get_template_name_raises_on_unknown_archetype():
     from pipeline.character_library import get_template_name
-    import pytest
     with pytest.raises(ValueError, match="vehicle"):
         get_template_name("vehicle")
 
@@ -78,7 +76,7 @@ def test_get_palette_colors_crew_cyan_secondary_is_navy():
     from pipeline.character_library import get_palette_colors
     colors = get_palette_colors("crew_cyan")
     assert "secondary" in colors
-    assert colors["secondary"] == (0.0, 0.118, 0.376, 1.0)  # navy #003060
+    assert colors["secondary"] == (0.0, 0.188, 0.376, 1.0)  # navy #003060
 
 
 def test_get_palette_colors_crew_cyan_accent_is_construction_orange():
@@ -113,6 +111,5 @@ def test_get_palette_colors_corp_grey_accent_is_magenta():
 
 def test_get_palette_colors_raises_on_unknown_palette():
     from pipeline.character_library import get_palette_colors
-    import pytest
     with pytest.raises(KeyError, match="neon_pink"):
         get_palette_colors("neon_pink")

@@ -7,7 +7,7 @@ import bpy
 PALETTE_COLORS = {
     "crew_cyan": {
         "primary":   (0.0,   1.0,   1.0,   1.0),  # crew cyan glow  #00FFFF
-        "secondary": (0.0,   0.118, 0.376, 1.0),  # crew navy       #003060
+        "secondary": (0.0,   0.188, 0.376, 1.0),  # crew navy       #003060
         "accent":    (1.0,   0.420, 0.0,   1.0),  # construction orange #FF6B00
     },
     "corp_grey": {
@@ -79,6 +79,7 @@ def setup_sprite_cameras(scene, character_name):
 
 
 def link_library_vfx(scene, faction, library_path):
+    # scene reserved for future compositor node tree linking
     vfx_name = FACTION_VFX[faction]
     with bpy.data.libraries.load(library_path, link=True) as (data_from, data_to):
         if vfx_name in data_from.node_groups:

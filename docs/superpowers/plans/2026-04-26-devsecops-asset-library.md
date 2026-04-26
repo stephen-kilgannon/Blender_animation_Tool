@@ -272,7 +272,7 @@ def test_get_palette_colors_crew_cyan_secondary_is_navy():
     from pipeline.character_library import get_palette_colors
     colors = get_palette_colors("crew_cyan")
     assert "secondary" in colors
-    assert colors["secondary"] == (0.0, 0.118, 0.376, 1.0)  # navy #003060
+    assert colors["secondary"] == (0.0, 0.188, 0.376, 1.0)  # navy #003060
 
 
 def test_get_palette_colors_crew_cyan_accent_is_construction_orange():
@@ -332,7 +332,7 @@ import bpy
 PALETTE_COLORS = {
     "crew_cyan": {
         "primary":   (0.0,   1.0,   1.0,   1.0),  # crew cyan glow  #00FFFF
-        "secondary": (0.0,   0.118, 0.376, 1.0),  # crew navy       #003060
+        "secondary": (0.0,   0.188, 0.376, 1.0),  # crew navy       #003060
         "accent":    (1.0,   0.420, 0.0,   1.0),  # construction orange #FF6B00
     },
     "corp_grey": {
