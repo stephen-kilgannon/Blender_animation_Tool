@@ -25,6 +25,13 @@ from pipeline.render_operators import (
     CreatePBRShaderOperator,
     SetRenderSettingsOperator,
 )
+from pipeline.character_operators import (
+    CreateCharacterOperator,
+    ApplyFactionPaletteOperator,
+    BuildEmotionMapOperator,
+    SetupSpriteCamerasOperator,
+    LinkLibraryVFXOperator,
+)
 
 _classes = (
     PipelineModalOperator,
@@ -42,6 +49,11 @@ _classes = (
     BuildShotCollectionsOperator,
     CreatePBRShaderOperator,
     SetRenderSettingsOperator,
+    CreateCharacterOperator,
+    ApplyFactionPaletteOperator,
+    BuildEmotionMapOperator,
+    SetupSpriteCamerasOperator,
+    LinkLibraryVFXOperator,
 )
 
 
