@@ -1,0 +1,38 @@
+{
+  "sasha": {
+    "archetype": "humanoid", "faction": "crew", "palette": "crew_cyan",
+    "colors": {"suit": "#2C2C2C", "undershirt": "#A2CFFE", "glow": "#00FFFF"}
+  },
+  "trevor": {
+    "archetype": "humanoid", "faction": "crew", "palette": "crew_cyan",
+    "colors": {"jacket": "#1A1A1A", "terminal": "#39FF14", "boots": "#4B3621"}
+  },
+  "neil": {
+    "archetype": "humanoid", "faction": "crew", "palette": "crew_cyan",
+    "colors": {"jumpsuit": "#BDB76B", "diagnostic": "#00FF41"}
+  },
+  "lynx": {
+    "archetype": "humanoid", "faction": "crew", "palette": "crew_cyan",
+    "colors": {"hoodie": "#1A1A1A", "sneakers": "#D32F2F", "gloves": "#00FFFF"}
+  },
+  "steve": {
+    "archetype": "bot", "faction": "crew", "palette": "crew_cyan",
+    "colors": {"chassis": "#A0A0A0", "display": "#00FFFF"}
+  },
+  "enforcer": {
+    "archetype": "humanoid", "faction": "corp", "palette": "corp_grey",
+    "colors": {"chassis": "#1A1A1A", "visor": "#FF0000"}
+  },
+  "cryptolocker": {
+    "archetype": "bot", "faction": "corp", "palette": "corp_grey",
+    "colors": {"chassis": "#2C2C2C", "cage": "#FF0080"}
+  },
+  "syndicate": {
+    "archetype": "humanoid", "faction": "corp", "palette": "corp_grey",
+    "colors": {"suit": "#1A1A1A", "accent": "#FF0080"}
+  },
+  "auditor": {
+    "archetype": "humanoid", "faction": "corp", "palette": "corp_grey",
+    "colors": {"suit": "#6B6B6B"}
+  }
+}
