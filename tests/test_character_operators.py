@@ -196,3 +196,43 @@ def test_setup_sprite_cameras_operator_calls_setup_sprite_cameras():
         result = op.execute(context)
     assert result == {"FINISHED"}
     mock_setup.assert_called_once_with(context.scene, "sasha")
+
+
+# ── LinkLibraryVFXOperator ────────────────────────────────────────────────────
+
+def test_link_library_vfx_operator_has_correct_bl_idname():
+    from pipeline.character_operators import LinkLibraryVFXOperator
+    assert LinkLibraryVFXOperator.bl_idname == "pipeline.link_library_vfx"
+
+
+def test_link_library_vfx_operator_cancels_if_unknown_faction():
+    from pipeline.character_operators import LinkLibraryVFXOperator
+    op = LinkLibraryVFXOperator()
+    op.faction = "villain"
+    op.library_path = "library/devsecops_library.blend"
+    context = MagicMock()
+    result = op.execute(context)
+    assert result == {"CANCELLED"}
+
+
+def test_link_library_vfx_operator_calls_link_library_vfx():
+    from pipeline.character_operators import LinkLibraryVFXOperator
+    op = LinkLibraryVFXOperator()
+    op.faction = "crew"
+    op.library_path = "library/devsecops_library.blend"
+    context = MagicMock()
+    with patch("pipeline.character_operators.link_library_vfx", return_value="data_steam_blue") as mock_link:
+        result = op.execute(context)
+    assert result == {"FINISHED"}
+    mock_link.assert_called_once_with(context.scene, "crew", "library/devsecops_library.blend")
+
+
+def test_link_library_vfx_operator_returns_finished_for_corp():
+    from pipeline.character_operators import LinkLibraryVFXOperator
+    op = LinkLibraryVFXOperator()
+    op.faction = "corp"
+    op.library_path = "library/devsecops_library.blend"
+    context = MagicMock()
+    with patch("pipeline.character_operators.link_library_vfx", return_value="laser_grid_red"):
+        result = op.execute(context)
+    assert result == {"FINISHED"}
