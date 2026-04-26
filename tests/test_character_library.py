@@ -158,15 +158,19 @@ def test_setup_sprite_cameras_creates_three_cameras():
 
 
 def test_setup_sprite_cameras_returns_three_names():
-    from pipeline.character_library import setup_sprite_cameras
+    from pipeline.character_library import setup_sprite_cameras, SPRITE_ANGLES
     scene = MagicMock()
     with patch("pipeline.character_library.bpy") as mock_bpy:
         mock_bpy.data.cameras.new.return_value = MagicMock()
-        mock_cam_obj = MagicMock()
-        mock_cam_obj.name = "sasha_front_cam"
-        mock_bpy.data.objects.new.return_value = mock_cam_obj
+        mock_objs = []
+        for angle in SPRITE_ANGLES:
+            m = MagicMock()
+            m.name = f"sasha_{angle}_cam"
+            mock_objs.append(m)
+        mock_bpy.data.objects.new.side_effect = mock_objs
         result = setup_sprite_cameras(scene, "sasha")
-    assert len(result) == 3
+    expected = [f"sasha_{angle}_cam" for angle in SPRITE_ANGLES]
+    assert result == expected
 
 
 def test_setup_sprite_cameras_sets_resolution_and_frame_end():
@@ -190,8 +194,7 @@ def test_link_library_vfx_returns_correct_vfx_name_for_crew():
         data_from = MagicMock()
         data_from.node_groups = ["data_steam_blue"]
         data_to = MagicMock()
-        mock_bpy.data.libraries.load.return_value.__enter__ = MagicMock(return_value=(data_from, data_to))
-        mock_bpy.data.libraries.load.return_value.__exit__ = MagicMock(return_value=False)
+        mock_bpy.data.libraries.load.return_value.__enter__.return_value = (data_from, data_to)
         result = link_library_vfx(scene, "crew", "library/devsecops_library.blend")
     assert result == "data_steam_blue"
 
@@ -203,7 +206,19 @@ def test_link_library_vfx_returns_correct_vfx_name_for_corp():
         data_from = MagicMock()
         data_from.node_groups = ["laser_grid_red"]
         data_to = MagicMock()
-        mock_bpy.data.libraries.load.return_value.__enter__ = MagicMock(return_value=(data_from, data_to))
-        mock_bpy.data.libraries.load.return_value.__exit__ = MagicMock(return_value=False)
+        mock_bpy.data.libraries.load.return_value.__enter__.return_value = (data_from, data_to)
         result = link_library_vfx(scene, "corp", "library/devsecops_library.blend")
     assert result == "laser_grid_red"
+
+
+def test_link_library_vfx_skips_assignment_if_group_absent():
+    from pipeline.character_library import link_library_vfx
+    scene = MagicMock()
+    with patch("pipeline.character_library.bpy") as mock_bpy:
+        data_from = MagicMock()
+        data_from.node_groups = []
+        data_to = MagicMock()
+        mock_bpy.data.libraries.load.return_value.__enter__.return_value = (data_from, data_to)
+        result = link_library_vfx(scene, "crew", "library/devsecops_library.blend")
+    assert result == "data_steam_blue"
+    assert "node_groups" not in data_to.__dict__
