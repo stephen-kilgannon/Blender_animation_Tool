@@ -29,7 +29,7 @@ def build_render_command(blender_exe, blend_file, frame_start, frame_end, output
         "--background",
         blend_file,
         "--render-output", output_path,
-        "--render-format", "PNG",
+        "--render-format", "PNG",  # format fixed to PNG; caller uses set_render_settings for EXR
         "--frame-start", str(frame_start),
         "--frame-end", str(frame_end),
         "--render-anim",

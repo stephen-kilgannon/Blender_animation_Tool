@@ -8,12 +8,18 @@ def test_set_render_settings_sets_engine():
     assert scene.render.engine == "CYCLES"
 
 
-def test_set_render_settings_sets_resolution_and_frame_range():
+def test_set_render_settings_sets_resolution():
     from pipeline.render_utils import set_render_settings
     scene = MagicMock()
     set_render_settings(scene, "CYCLES", 1920, 1080, 1, 50, "/output/")
     assert scene.render.resolution_x == 1920
     assert scene.render.resolution_y == 1080
+
+
+def test_set_render_settings_sets_frame_range():
+    from pipeline.render_utils import set_render_settings
+    scene = MagicMock()
+    set_render_settings(scene, "CYCLES", 1920, 1080, 1, 50, "/output/")
     assert scene.frame_start == 1
     assert scene.frame_end == 50
 
@@ -49,7 +55,8 @@ def test_build_render_command_returns_correct_arg_list():
     assert "/output/frame_" in cmd
     assert "--render-anim" in cmd
     assert "--frame-start" in cmd
-    assert "1" in cmd
-    assert "--frame-end" in cmd
-    assert "50" in cmd
-    assert "--render-format" in cmd
+    assert cmd[cmd.index("--frame-start") + 1] == "1"
+    assert cmd[cmd.index("--frame-end") + 1] == "50"
+    assert cmd[cmd.index("--render-output") + 1] == "/output/frame_"
+    assert cmd[cmd.index("--render-format") + 1] == "PNG"
+    assert len(cmd) == 12
