@@ -22,6 +22,7 @@ One test file per `pipeline/` module:
 ```
 tests/
 ├── conftest.py                     # bpy + gazu mocks, autouse fixtures
+├── blender_smoke_test.py           # in-Blender smoke test (requires Blender runtime)
 ├── test_manifest.py                # blender_manifest.toml schema validation
 ├── test_registration.py            # register/unregister lifecycle
 ├── test_context_utils.py           # pipeline/context.py

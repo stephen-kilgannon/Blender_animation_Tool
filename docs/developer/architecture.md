@@ -67,7 +67,7 @@ bpy (Blender API)
 _classes = (
     PipelineModalOperator,
     ApplyBooleansOperator,
-    # ... all 14 operators ...
+    # ... 14 concrete operators ...
     SetRenderSettingsOperator,
 )
 
