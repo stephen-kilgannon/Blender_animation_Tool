@@ -2,9 +2,9 @@ import json
 import os
 
 
-REGISTRY_PATH = os.path.join(
+REGISTRY_PATH = os.path.abspath(os.path.join(
     os.path.dirname(__file__), "..", "characters", "characters_registry.json"
-)
+))
 
 EXPECTED_CHARACTERS = [
     "sasha", "trevor", "neil", "lynx", "steve",
