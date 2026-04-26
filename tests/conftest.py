@@ -36,6 +36,9 @@ sys.modules["bpy.utils"] = bpy_mock.utils
 sys.modules["bpy.app"] = bpy_mock.app
 sys.modules["bpy.app.handlers"] = bpy_mock.app.handlers
 
+gazu_mock = MagicMock()
+sys.modules["gazu"] = gazu_mock
+
 
 @pytest.fixture(autouse=True)
 def _reset_handler_lists():
