@@ -13,8 +13,7 @@ def make_gp_material(
     name: str,
     fill_color=None,
     stroke_color=(0.0, 0.0, 0.0, 1.0),
-    line_width: int = 25,
-) -> bpy.types.Material:
+) -> object:
     mat = bpy.data.materials.new(name=name)
     bpy.data.materials.create_gpencil_data(mat)
     gp = mat.grease_pencil
@@ -35,6 +34,7 @@ def add_rect_stroke(frame, x0: float, y0: float, x1: float, y1: float,
     stroke.line_width = line_width
     stroke.use_cyclic = True
     stroke.points.add(count=4)
+    # GP 2D canvas is on the XZ plane; world-Y carries the z depth offset
     coords = [(x0, z, y0), (x1, z, y0), (x1, z, y1), (x0, z, y1)]
     for i, co in enumerate(coords):
         stroke.points[i].co = co

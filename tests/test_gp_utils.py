@@ -51,6 +51,8 @@ def test_make_gp_material_creates_material_with_fill():
         assert mock_mat.grease_pencil.show_fill is True
         assert mock_mat.grease_pencil.fill_color == (0.17, 0.17, 0.17, 1.0)
         assert result == mock_mat
+        assert mock_mat.grease_pencil.show_stroke is True
+        assert mock_mat.grease_pencil.color == (0.0, 0.0, 0.0, 1.0)
 
 
 def test_make_gp_material_no_fill_disables_fill():
