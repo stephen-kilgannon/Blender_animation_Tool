@@ -1,5 +1,4 @@
 import bpy
-from pipeline.gp_utils import add_polyline_stroke
 
 EMOTION_FRAME_MAP = {
     "Neutral":  1,
