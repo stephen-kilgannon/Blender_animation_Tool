@@ -1,4 +1,6 @@
 import os
+import sys
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import numpy as np
 from PIL import Image
 from sklearn.cluster import KMeans
@@ -74,8 +76,8 @@ def validate_character(name: str, colors: dict, renders_dir: str,
 def run_validation(registry_path: str, renders_dir: str,
                    output_dir: str, threshold: float = 10.0) -> None:
     import json
-    from pipeline.character_library import load_registry
-    registry = load_registry(registry_path)
+    with open(registry_path) as f:
+        registry = json.load(f)
     os.makedirs(output_dir, exist_ok=True)
     summary = {}
 

@@ -1,6 +1,7 @@
 import os
 import shutil
 import sys
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import bpy
 from pipeline.gp_utils import hex_to_rgba
 from pipeline.stroke_variants import (

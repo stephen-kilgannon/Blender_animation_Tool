@@ -71,13 +71,14 @@ def test_make_gp_material_no_fill_disables_fill():
 def test_add_rect_stroke_creates_4_cyclic_points():
     mock_frame = MagicMock()
     mock_stroke = MagicMock()
-    mock_frame.strokes.new.return_value = mock_stroke
+    mock_frame.drawing.strokes.__getitem__ = MagicMock(return_value=mock_stroke)
 
     with patch("pipeline.gp_utils.bpy"):
         from pipeline.gp_utils import add_rect_stroke
         add_rect_stroke(mock_frame, x0=-0.5, y0=-1.0, x1=0.5, y1=0.0, mat_idx=0, line_width=25)
 
-    mock_stroke.points.add.assert_called_once_with(count=4)
-    assert mock_stroke.use_cyclic is True
-    assert mock_stroke.line_width == 25
+    mock_frame.drawing.add_strokes.assert_called_once_with([4])
+    assert mock_stroke.cyclic is True
     assert mock_stroke.material_index == 0
+    # 4 points should have position and radius set
+    assert mock_stroke.points[0].radius == pytest.approx(0.025)

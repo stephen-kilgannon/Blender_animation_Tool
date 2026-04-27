@@ -1,17 +1,16 @@
 import argparse
 import os
 import sys
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import bpy
 from pipeline.character_library import load_registry
 from pipeline.emotion_frames import EMOTION_FRAME_MAP
 
-RENDER_DIR = "renders"
+RENDER_DIR = os.path.abspath("renders")
 
 
 def setup_workbench(scene) -> None:
-    scene.render.engine = "BLENDER_WORKBENCH"
-    scene.display.shading.light = "FLAT"
-    scene.display.shading.color_type = "MATERIAL"
+    scene.render.engine = "BLENDER_EEVEE"
     scene.render.image_settings.file_format = "PNG"
     scene.render.resolution_x = 512
     scene.render.resolution_y = 512

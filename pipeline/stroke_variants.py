@@ -40,11 +40,11 @@ def apply_scale_to_gp_object(gp_obj, target_head_count: float) -> None:
     bounds = compute_head_bounds(body_top=5.0, head_height=1.0)
     for layer in gp_data.layers:
         for frame in layer.frames:
-            for stroke in frame.strokes:
-                pts = [(p.co[0], p.co[1], p.co[2]) for p in stroke.points]
+            for stroke in frame.drawing.strokes:
+                pts = [(p.position[0], p.position[1], p.position[2]) for p in stroke.points]
                 scaled = scale_stroke_points_to_head_count(pts, bounds, target_head_count)
                 for i, co in enumerate(scaled):
-                    stroke.points[i].co = co
+                    stroke.points[i].position = co
 
 
 def apply_build_variant_to_gp_object(gp_obj, build: str) -> None:
@@ -53,12 +53,18 @@ def apply_build_variant_to_gp_object(gp_obj, build: str) -> None:
     gp_data = gp_obj.data
     for layer in gp_data.layers:
         for frame in layer.frames:
-            for stroke in frame.strokes:
+            for stroke in frame.drawing.strokes:
                 for pt in stroke.points:
-                    x, y, z = pt.co
+                    x, y, z = pt.position[0], pt.position[1], pt.position[2]
                     # Torso zone matches template proportions (Z 1.5–3.3)
                     if 1.5 <= z <= 3.3:
-                        pt.co = (x * scale, y, z)
+                        pt.position = (x * scale, y, z)
+
+
+def _get_armature(gp_obj):
+    # GP object is parented to its armature by the template generator
+    p = gp_obj.parent
+    return p if (p and p.type == "ARMATURE") else None
 
 
 def attach_hair(scene, gp_obj, hair_style: str, hair_library_path: str) -> None:
@@ -72,9 +78,13 @@ def attach_hair(scene, gp_obj, hair_style: str, hair_library_path: str) -> None:
     hair_name = f"hair.{hair_style}"
     if hair_name in bpy.data.objects:
         hair_obj = bpy.data.objects[hair_name]
-        hair_obj.parent = gp_obj
-        hair_obj.parent_type = "BONE"
-        hair_obj.parent_bone = "head"
+        arm_obj = _get_armature(gp_obj)
+        if arm_obj:
+            hair_obj.parent = arm_obj
+            hair_obj.parent_type = "BONE"
+            hair_obj.parent_bone = "head"
+        else:
+            hair_obj.parent = gp_obj
 
 
 def attach_accessory(scene, gp_obj, acc_id: str, props_library_path: str) -> None:
@@ -88,6 +98,10 @@ def attach_accessory(scene, gp_obj, acc_id: str, props_library_path: str) -> Non
     prop_name = f"prop.{acc_id}"
     if prop_name in bpy.data.objects:
         prop_obj = bpy.data.objects[prop_name]
-        prop_obj.parent = gp_obj
-        prop_obj.parent_type = "BONE"
-        prop_obj.parent_bone = bone_name
+        arm_obj = _get_armature(gp_obj)
+        if arm_obj:
+            prop_obj.parent = arm_obj
+            prop_obj.parent_type = "BONE"
+            prop_obj.parent_bone = bone_name
+        else:
+            prop_obj.parent = gp_obj

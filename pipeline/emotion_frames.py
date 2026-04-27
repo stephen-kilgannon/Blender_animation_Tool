@@ -48,13 +48,15 @@ def get_emotion_offsets(emotion: str) -> list:
 
 def write_emotion_frames(gp_obj, head_top: float = 5.0, head_height: float = 1.0) -> None:
     gp_data = gp_obj.data
-    face_layer = next((l for l in gp_data.layers if l.info == "face"), None)
+    face_layer = next((l for l in gp_data.layers if l.name == "face"), None)
     if face_layer is None:
         return
 
     neutral_frame = next((f for f in face_layer.frames if f.frame_number == 1), None)
     if neutral_frame is None:
         return
+
+    neutral_strokes = list(neutral_frame.drawing.strokes)
 
     for emotion, frame_num in EMOTION_FRAME_MAP.items():
         if emotion == "Neutral":
@@ -64,15 +66,16 @@ def write_emotion_frames(gp_obj, head_top: float = 5.0, head_height: float = 1.0
         if existing is None:
             existing = face_layer.frames.new(frame_number=frame_num)
 
-        for src_stroke in neutral_frame.strokes:
-            dst_stroke = existing.strokes.new()
+        for src_stroke in neutral_strokes:
+            n = len(src_stroke.points)
+            existing.drawing.add_strokes([n])
+            dst_stroke = existing.drawing.strokes[-1]
             dst_stroke.material_index = src_stroke.material_index
-            dst_stroke.line_width = src_stroke.line_width
-            dst_stroke.use_cyclic = src_stroke.use_cyclic
-            dst_stroke.points.add(count=len(src_stroke.points))
+            dst_stroke.cyclic = src_stroke.cyclic
             for i, src_pt in enumerate(src_stroke.points):
-                x, y, z = src_pt.co
+                x, y, z = src_pt.position[0], src_pt.position[1], src_pt.position[2]
                 for offset in offsets:
                     x += offset["dx"]
                     z += offset["dz"]
-                dst_stroke.points[i].co = (x, y, z)
+                dst_stroke.points[i].position = (x, y, z)
+                dst_stroke.points[i].radius = src_pt.radius

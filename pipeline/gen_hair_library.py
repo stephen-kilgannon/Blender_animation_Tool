@@ -1,4 +1,6 @@
+import os
 import sys
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import bpy
 from pipeline.gp_utils import (
     make_gp_material, add_rect_stroke, add_polyline_stroke,

@@ -27,8 +27,8 @@ STEPS = [
      [BLENDER, "--background", "--python", "pipeline/render_batch.py",
       "--", "--all"]),
     ("Validate colors",
-     [sys.executable, "pipeline/validate_colors.py",
-      "characters/characters_registry.json", "renders", "validation"]),
+     [BLENDER, "--background", "--python", "pipeline/validate_blend_colors.py",
+      "--", "characters/characters_registry.json", "characters", "validation_blend"]),
 ]
 
 
