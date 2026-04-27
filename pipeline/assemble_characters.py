@@ -1,0 +1,131 @@
+import os
+import shutil
+import sys
+import bpy
+from pipeline.gp_utils import hex_to_rgba
+from pipeline.stroke_variants import (
+    apply_scale_to_gp_object,
+    apply_build_variant_to_gp_object,
+    attach_hair,
+    attach_accessory,
+)
+from pipeline.emotion_frames import write_emotion_frames
+from pipeline.character_library import load_registry
+
+HUMANOID_SLOT_MAP = {
+    "suit":       "GP.Suit",
+    "jacket":     "GP.Suit",
+    "jumpsuit":   "GP.Suit",
+    "hoodie":     "GP.Suit",
+    "chassis":    "GP.Suit",
+    "undershirt": "GP.Skin",
+    "glow":       "GP.Glow",
+    "display":    "GP.Glow",
+    "accent":     "GP.Accent",
+    "visor":      "GP.Accent",
+    "cage":       "GP.Accent",
+    "terminal":   "GP.Glow",
+    "diagnostic": "GP.Glow",
+    "sneakers":   "GP.Accent",
+    "gloves":     "GP.Accent",
+    "boots":      "GP.Suit",
+}
+
+TEMPLATE_MAP = {
+    "humanoid": "humanoid_template.blend",
+    "bot":      "bot_template.blend",
+}
+
+
+def get_template_path(archetype: str, library_dir: str) -> str:
+    if archetype not in TEMPLATE_MAP:
+        raise ValueError(f"Unknown archetype: {archetype!r}. Valid: {list(TEMPLATE_MAP)}")
+    return f"{library_dir}/{TEMPLATE_MAP[archetype]}"
+
+
+def get_output_path(name: str, base_dir: str) -> str:
+    return f"{base_dir}/{name}/{name}.blend"
+
+
+def apply_color_overrides(gp_data, colors: dict, slot_map: dict) -> None:
+    for color_key, hex_val in colors.items():
+        mat_name = slot_map.get(color_key)
+        if mat_name is None:
+            continue
+        rgba = hex_to_rgba(hex_val)
+        for mat in gp_data.materials:
+            if mat and mat.name == mat_name:
+                mat.grease_pencil.fill_color = rgba
+                break
+
+
+def assemble_character(name: str, cfg: dict, library_dir: str, output_dir: str) -> None:
+    archetype = cfg["archetype"]
+    gen = cfg.get("gen", {})
+    template_path = get_template_path(archetype, library_dir)
+    output_path = get_output_path(name, output_dir)
+
+    os.makedirs(os.path.dirname(output_path), exist_ok=True)
+    shutil.copy(template_path, output_path)
+    bpy.ops.wm.open_mainfile(filepath=output_path)
+
+    collection_name = "HUM_Template" if archetype == "humanoid" else "BOT_Template"
+    bpy.ops.wm.append(
+        filepath=template_path + f"/Collection/{collection_name}",
+        directory=template_path + "/Collection/",
+        filename=collection_name,
+    )
+
+    gp_name = "HUM.GP" if archetype == "humanoid" else "BOT.GP"
+    gp_obj = bpy.data.objects.get(gp_name)
+
+    if gp_obj and archetype == "humanoid":
+        head_count = gen.get("head_count", 5.0)
+        build = gen.get("build", "lean")
+        hair_style = gen.get("hair", "none")
+        accessories = gen.get("accessories", [])
+        hair_lib = os.path.join(library_dir, "hair_library.blend")
+        props_lib = os.path.join(library_dir, "props_library.blend")
+
+        apply_scale_to_gp_object(gp_obj, head_count)
+        apply_build_variant_to_gp_object(gp_obj, build)
+        attach_hair(bpy.context.scene, gp_obj, hair_style, hair_lib)
+        for acc_id in accessories:
+            attach_accessory(bpy.context.scene, gp_obj, acc_id, props_lib)
+        write_emotion_frames(gp_obj)
+        apply_color_overrides(gp_obj.data, cfg.get("colors", {}), HUMANOID_SLOT_MAP)
+
+    scene = bpy.context.scene
+    scene.render.resolution_x = 512
+    scene.render.resolution_y = 512
+    scene.frame_end = 12
+    _add_sprite_cameras(scene, name)
+
+    bpy.ops.wm.save_as_mainfile(filepath=output_path)
+    print(f"[assemble] {name} → {output_path}")
+
+
+def _add_sprite_cameras(scene, char_name: str) -> None:
+    angles = {
+        "front":   (1.5708, 0.0, 0.0),
+        "side":    (1.5708, 0.0, 1.5708),
+        "quarter": (1.5708, 0.0, 0.7854),
+    }
+    for angle_name, rot in angles.items():
+        bpy.ops.object.camera_add(rotation=rot, location=(0, -5, 2.5))
+        cam = bpy.context.active_object
+        cam.name = f"{char_name}_{angle_name}_cam"
+
+
+def main(registry_path: str, library_dir: str, output_dir: str) -> None:
+    registry = load_registry(registry_path)
+    for name, cfg in registry.items():
+        assemble_character(name, cfg, library_dir, output_dir)
+
+
+if __name__ == "__main__":
+    args = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
+    reg = args[0] if len(args) > 0 else "characters/characters_registry.json"
+    lib = args[1] if len(args) > 1 else "library"
+    out = args[2] if len(args) > 2 else "characters"
+    main(reg, lib, out)
