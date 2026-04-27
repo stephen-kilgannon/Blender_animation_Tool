@@ -80,5 +80,5 @@ Third-party dependencies are bundled as `.whl` files in `wheels/` and declared i
 ## Phase Status
 
 - **Phase 1** ✅ — Python operators + registry (complete, all tests passing)
-- **Phase 2** 🚧 — Procedural Grease Pencil character generation (in progress)
+- **Phase 2** ✅ — Procedural Grease Pencil character generation (complete, 295 tests passing)
 - **Phase 3** ⏳ — Scene files, animation loops, Kitsu integration (not started)
