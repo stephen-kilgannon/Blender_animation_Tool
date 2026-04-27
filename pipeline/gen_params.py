@@ -28,7 +28,7 @@ _BOT_WHEEL_OFFSETS = {
 def get_build_params(build: str) -> dict:
     if build not in _BUILD_PARAMS:
         raise ValueError(f"Unknown build: {build!r}. Valid: {list(_BUILD_PARAMS)}")
-    return _BUILD_PARAMS[build]
+    return dict(_BUILD_PARAMS[build])
 
 
 def get_accessory_bone(acc_id: str) -> str:
@@ -37,7 +37,7 @@ def get_accessory_bone(acc_id: str) -> str:
     return _ACCESSORY_BONES[acc_id]
 
 
-def get_hair_library_name(style: str):
+def get_hair_library_name(style: str) -> str | None:
     if style not in _VALID_HAIR:
         raise ValueError(f"Unknown hair: {style!r}. Valid: {_VALID_HAIR}")
     return None if style == "none" else style
@@ -46,4 +46,4 @@ def get_hair_library_name(style: str):
 def get_bot_wheel_offsets(wheel_base: str) -> dict:
     if wheel_base not in _BOT_WHEEL_OFFSETS:
         raise ValueError(f"Unknown wheel_base: {wheel_base!r}. Valid: {list(_BOT_WHEEL_OFFSETS)}")
-    return _BOT_WHEEL_OFFSETS[wheel_base]
+    return dict(_BOT_WHEEL_OFFSETS[wheel_base])
