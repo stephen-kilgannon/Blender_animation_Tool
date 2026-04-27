@@ -1,0 +1,13 @@
+{
+  "pass": true,
+  "suit": {
+    "registry_hex": "#6B6B6B",
+    "actual_rgba": [
+      0.4196,
+      0.4196,
+      0.4196
+    ],
+    "delta_e_approx": 0.0,
+    "pass": true
+  }
+}

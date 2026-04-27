@@ -125,6 +125,29 @@ The character will now show their full color scheme as defined in `characters/ch
 
 ---
 
+## Mandatory quality feedback loop (for all build changes)
+
+For any change that affects generated visuals (geometry, rigging, shading, camera, render output, animation), do not stop at script success alone.
+
+1. Run the relevant build step and tests.
+2. Open the generated `.blend` in Blender.
+3. Do a zoomed-out pass (silhouette, readability, composition, color blocking).
+4. Do a zoomed-in pass (stroke quality, overlaps/intersections, material behavior, artifacts).
+5. Iterate: adjust code or generation parameters, rebuild, and re-open until quality is acceptable.
+
+PowerShell launch reminder:
+
+```powershell
+& "C:\Program Files\Blender Foundation\Blender 5.0\blender.exe" "characters\sasha\sasha.blend"
+```
+
+A build change is complete only when both are true:
+
+- The pipeline works functionally (scripts/operators run and tests pass).
+- The result passes visual QA in Blender at both zoom levels.
+
+---
+
 ## Rebuilding a single character
 
 To re-assemble just one character without running the full build:

@@ -1,0 +1,33 @@
+{
+  "pass": false,
+  "jacket": {
+    "registry_hex": "#1A1A1A",
+    "actual_rgba": [
+      0.2941,
+      0.2118,
+      0.1294
+    ],
+    "delta_e_approx": 56.87,
+    "pass": false
+  },
+  "terminal": {
+    "registry_hex": "#39FF14",
+    "actual_rgba": [
+      0.2235,
+      1.0,
+      0.0784
+    ],
+    "delta_e_approx": 0.0,
+    "pass": true
+  },
+  "boots": {
+    "registry_hex": "#4B3621",
+    "actual_rgba": [
+      0.2941,
+      0.2118,
+      0.1294
+    ],
+    "delta_e_approx": 0.0,
+    "pass": true
+  }
+}

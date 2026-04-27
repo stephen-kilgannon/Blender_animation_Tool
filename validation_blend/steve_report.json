@@ -1,0 +1,17 @@
+{
+  "pass": true,
+  "chassis": {
+    "pass": true,
+    "note": "no fill material"
+  },
+  "display": {
+    "registry_hex": "#00FFFF",
+    "actual_rgba": [
+      0.0,
+      1.0,
+      1.0
+    ],
+    "delta_e_approx": 0.0,
+    "pass": true
+  }
+}

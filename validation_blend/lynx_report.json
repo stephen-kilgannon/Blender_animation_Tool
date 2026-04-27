@@ -1,0 +1,33 @@
+{
+  "pass": false,
+  "hoodie": {
+    "registry_hex": "#1A1A1A",
+    "actual_rgba": [
+      0.102,
+      0.102,
+      0.102
+    ],
+    "delta_e_approx": 0.0,
+    "pass": true
+  },
+  "sneakers": {
+    "registry_hex": "#D32F2F",
+    "actual_rgba": [
+      0.0,
+      1.0,
+      1.0
+    ],
+    "delta_e_approx": 362.01,
+    "pass": false
+  },
+  "gloves": {
+    "registry_hex": "#00FFFF",
+    "actual_rgba": [
+      0.0,
+      1.0,
+      1.0
+    ],
+    "delta_e_approx": 0.0,
+    "pass": true
+  }
+}

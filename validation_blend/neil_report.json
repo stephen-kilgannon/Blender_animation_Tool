@@ -1,0 +1,23 @@
+{
+  "pass": true,
+  "jumpsuit": {
+    "registry_hex": "#BDB76B",
+    "actual_rgba": [
+      0.7412,
+      0.7176,
+      0.4196
+    ],
+    "delta_e_approx": 0.0,
+    "pass": true
+  },
+  "diagnostic": {
+    "registry_hex": "#00FF41",
+    "actual_rgba": [
+      0.0,
+      1.0,
+      0.2549
+    ],
+    "delta_e_approx": 0.0,
+    "pass": true
+  }
+}

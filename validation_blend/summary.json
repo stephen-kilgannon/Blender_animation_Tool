@@ -1,0 +1,29 @@
+{
+  "sasha": {
+    "pass": true
+  },
+  "trevor": {
+    "pass": false
+  },
+  "neil": {
+    "pass": true
+  },
+  "lynx": {
+    "pass": false
+  },
+  "steve": {
+    "pass": true
+  },
+  "enforcer": {
+    "pass": true
+  },
+  "cryptolocker": {
+    "pass": true
+  },
+  "syndicate": {
+    "pass": true
+  },
+  "auditor": {
+    "pass": true
+  }
+}

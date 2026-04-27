@@ -45,6 +45,27 @@ pytest tests/test_foo.py -v         # single file
 - Never test bpy internals — only test our code's behaviour
 - Integration tests in `tests/test_character_pipeline_integration.py` use real registry
 
+## Mandatory Visual Validation Loop
+
+When building or changing anything that affects scene output (character assembly, modeling, rigging, shading, camera, rendering, animation, or Blender operators), do not stop at procedural generation or passing tests.
+
+- Always run relevant automated tests first
+- Always open the produced `.blend` in Blender GUI and verify the result visually
+- In PowerShell, launch Blender with the call operator:
+
+```powershell
+& "C:\Program Files\Blender Foundation\Blender 5.0\blender.exe" "characters\sasha\sasha.blend"
+```
+
+- Perform a zoomed-out quality pass to validate silhouette, pose readability, color blocking, and composition
+- Perform a zoomed-in quality pass to validate stroke quality, intersections, material behavior, and artifacting
+- If quality is not acceptable, iterate: adjust generation logic or params, rebuild, reopen in Blender, and re-check
+
+Done criteria for build tasks:
+
+- Functional correctness: scripts/operators execute and tests pass
+- Visual correctness: Blender-open review confirms production-ready quality at both zoom levels
+
 ## Operators
 
 All operators follow this pattern (see `pipeline/render_operators.py` for reference):

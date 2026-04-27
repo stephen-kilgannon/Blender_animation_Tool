@@ -12,7 +12,8 @@
       "Bash(grep *)",
       "Bash(.venv/Scripts/pytest tests/test_character_registry.py -v)",
       "Bash(.venv/Scripts/pytest tests/ -v)",
-      "Bash(pytest *)"
+      "Bash(pytest *)",
+      "Bash(git *)"
     ]
   }
 }
