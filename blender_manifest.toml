@@ -8,7 +8,15 @@ type = "add-on"
 blender_version_min = "5.0.0"
 license = ["SPDX:GPL-2.0-or-later"]
 category = "Pipeline"
-wheels = ["wheels/gazu-0.8.25-py3-none-any.whl"]
+wheels = [
+    "wheels/gazu-0.8.25-py3-none-any.whl",
+    "wheels/pillow-10.4.0-cp311-cp311-win_amd64.whl",
+    "wheels/numpy-2.4.4-cp311-cp311-win_amd64.whl",
+    "wheels/scikit_learn-1.5.2-cp311-cp311-win_amd64.whl",
+    "wheels/scipy-1.17.1-cp311-cp311-win_amd64.whl",
+    "wheels/joblib-1.5.3-py3-none-any.whl",
+    "wheels/threadpoolctl-3.6.0-py3-none-any.whl",
+]
 
 [permissions]
 network = "Communicate with Kitsu production server"
