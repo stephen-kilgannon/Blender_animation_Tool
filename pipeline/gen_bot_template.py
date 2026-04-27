@@ -16,15 +16,6 @@ MATERIALS = [
     ("GP.Outline", None,                      (0.0, 0.0, 0.0, 1.0)),
 ]
 
-# Screen expression frames: {frame_number: description}
-SCREEN_FRAMES = {
-    1: "default_smile",
-    2: "confused",
-    3: "sad",
-    4: "glitch",
-    5: "error",
-}
-
 
 def build_template(output_path: str) -> None:
     bpy.ops.wm.read_factory_settings(use_empty=True)
