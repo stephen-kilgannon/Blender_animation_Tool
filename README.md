@@ -1,78 +1,211 @@
-# Sci-Fi Pipeline Toolkit
+# DEVSECOPS: The Animated Series — Pipeline Toolkit
 
-A [Blender](https://www.blender.org/) 5.0 extension providing production automation tools for sci-fi animation pipelines. Covers the full production arc: hard-surface modeling, mechanical rigging, data-driven animation, asset management, Kitsu integration, shot assembly, procedural shading, and headless rendering.
+A Blender 5.0 Python extension that procedurally generates all assets for a 2D satirical sci-fi animated show. Every character, prop, and library file is built entirely from Python — no manual modelling required.
+
+---
+
+## What This Is
+
+This project generates 9 Grease Pencil characters in Blender's 2D animation style, ready for rigging, animation, and compositing. The pipeline runs headlessly (no GUI needed) to produce `.blend` files you can then open and work with interactively.
+
+**The 9 characters:**
+
+| Name | Faction | Type |
+|------|---------|------|
+| Sasha | Crew | Humanoid |
+| Trevor | Crew | Humanoid |
+| Neil | Crew | Humanoid |
+| Lynx | Crew | Humanoid |
+| Steve | Crew | Bot |
+| Enforcer | Corp | Humanoid |
+| Cryptolocker | Corp | Bot |
+| Syndicate | Corp | Humanoid |
+| Auditor | Corp | Humanoid |
+
+---
 
 ## Requirements
 
-- Blender 5.0 or later
-- Python 3.11 or later (bundled with Blender 5.0)
+- **Blender 5.0** — [Download here](https://www.blender.org/download/)
+- **Python 3.11+** — Used to run the build orchestrator (Blender 5.0 ships its own Python for scripts; this is for running `build_all.py` outside Blender)
 
-## Installation
+---
 
-1. Download the latest `.zip` release from the repository.
-2. In Blender: **Edit → Preferences → Extensions → Install from Disk…**
-3. Select the `.zip` file and click **Install Extension**.
-4. Enable **Sci-Fi Pipeline Toolkit** in the Extensions list.
+## Step 1: Clone and set up
 
-The Gazu SDK (required for Kitsu integration) is bundled in the package — no separate installation needed.
+```bash
+git clone <repo-url>
+cd DevSecOps_2
+```
 
-## Feature Overview
+No `pip install` needed — all third-party dependencies are bundled as `.whl` files inside the extension package.
 
-| Operator | Category | Purpose |
-|---|---|---|
-| `pipeline.apply_booleans` | Modeling | Apply all boolean modifiers on selected mesh objects |
-| `pipeline.greebify` | Modeling | Scatter greeble instances from a `GreebleDetails` collection onto the active mesh |
-| `pipeline.smart_unwrap` | Modeling | UV-unwrap selected meshes and warn on high texel density |
-| `pipeline.build_bone_chain` | Rigging | Build a 3-bone robot arm chain on the active armature |
-| `pipeline.add_ik_constraint` | Rigging | Add an IK constraint to a named bone targeting `IK_Target` |
-| `pipeline.add_driver` | Rigging | Link a property on the active object to a source object via an expression driver |
-| `pipeline.insert_keyframes` | Animation | Insert keyframes on the active object (safe or bulk mode) |
-| `pipeline.build_camera_rig` | Animation | Attach selected camera to a curve with Follow Path + Damped Track |
-| `pipeline.dolly_zoom` | Animation | Keyframe a dolly zoom effect on the active camera |
-| `pipeline.mark_asset` | Assets | Mark the active object as a Blender Asset with catalog/description/author |
-| `pipeline.clear_asset` | Assets | Remove asset status from the active object |
-| `pipeline.build_shot_collections` | Shots | Create `.anim`, `.fx`, and `.lighting` collections in the current scene |
-| `pipeline.create_pbr_shader` | Shading | Generate a procedural PBR material and assign it to the active object |
-| `pipeline.set_render_settings` | Rendering | Configure engine, resolution, frame range, and output path on the current scene |
-| `pipeline.create_character` | Characters | Duplicate the correct rig template and link it from the shared library based on `characters_registry.json` |
-| `pipeline.apply_faction_palette` | Characters | Apply crew or corp faction palette colors to all selected mesh objects |
-| `pipeline.build_emotion_map` | Characters | Add the 6 standard emotion shape keys to the active mesh (Neutral, Angry, Stressed, Happy, Focused, Defeated) |
-| `pipeline.setup_sprite_cameras` | Characters | Create front, side, and quarter-turn turnaround cameras at 512 × 512 / 12-frame sprite sheet settings |
-| `pipeline.link_library_vfx` | Characters | Link the faction VFX node group from the shared library into the current file |
+---
 
-## Character Generation
+## Step 2: Point the pipeline at your Blender installation
 
-All 9 characters are generated procedurally by the Phase 2 pipeline. Run the full build once to produce the `.blend` files:
+The build pipeline calls Blender headlessly. Set the `BLENDER_BIN` environment variable to your Blender 5.0 executable before running any pipeline command.
 
+**Windows (Command Prompt):**
 ```bat
 set BLENDER_BIN=C:\Program Files\Blender Foundation\Blender 5.0\blender.exe
+```
+
+**Windows (PowerShell):**
+```powershell
+$env:BLENDER_BIN = "C:\Program Files\Blender Foundation\Blender 5.0\blender.exe"
+```
+
+**macOS / Linux:**
+```bash
+export BLENDER_BIN=/Applications/Blender.app/Contents/MacOS/Blender
+```
+
+If you skip this step, the pipeline will try to find `blender` on your `PATH`.
+
+---
+
+## Step 3: Build all characters
+
+Run the build orchestrator from the project root. This generates every template library and all 9 character `.blend` files in sequence.
+
+```bash
 python pipeline/build_all.py
 ```
 
-This runs every step in order: humanoid template → bot template → shared libraries → assemble all characters → render turnarounds → validate colors.
+**What it does, in order:**
 
-### Viewing a character in Blender
+| Step | Script | Output |
+|------|--------|--------|
+| 1 | `gen_humanoid_template.py` | `library/humanoid_template.blend` |
+| 2 | `gen_bot_template.py` | `library/bot_template.blend` |
+| 3 | `gen_library.py` | `library/devsecops_library.blend` |
+| 4 | `gen_hair_library.py` | `library/hair_library.blend` |
+| 5 | `gen_props_library.py` | `library/props_library.blend` |
+| 6 | `assemble_characters.py` | `characters/<name>/<name>.blend` × 9 |
+| 7 | `render_batch.py` | `renders/<name>/` — PNG turnarounds |
+| 8 | `validate_blend_colors.py` | `validation_blend/<name>_report.json` |
 
-Open any assembled character directly:
+The full build takes roughly **3–5 minutes** on a modern machine.
 
+Once it finishes, you will have a `characters/` folder with one subdirectory per character, each containing a ready-to-open `.blend` file.
+
+---
+
+## Step 4: Open a character in Blender
+
+Open any character's `.blend` file directly with Blender:
+
+**Windows:**
 ```bat
 "C:\Program Files\Blender Foundation\Blender 5.0\blender.exe" characters\sasha\sasha.blend
 ```
 
-Once Blender opens:
+**macOS:**
+```bash
+/Applications/Blender.app/Contents/MacOS/Blender characters/sasha/sasha.blend
+```
 
-1. Press **A** — select all objects
-2. Press **Numpad .** — frame everything in the viewport
-3. Press **Numpad 1** — front orthographic view
-4. Press **Z** → **Material Preview** — shows fill colors (suit, skin, hair, accents)
+Replace `sasha` with any character name: `trevor`, `neil`, `lynx`, `steve`, `enforcer`, `cryptolocker`, `syndicate`, `auditor`.
 
-Available characters: `sasha`, `trevor`, `neil`, `lynx`, `steve`, `enforcer`, `cryptolocker`, `syndicate`, `auditor`
+---
 
-## Documentation
+## Step 5: View the character correctly in the Blender viewport
 
-- **[Artist Guide](docs/artist/README.md)** — Workflow-oriented operator reference for animators, modelers, lighters, and character artists
-- **[Developer Guide](docs/developer/README.md)** — Architecture, manifest schema, testing, and extension development reference
+When Blender first opens the file, the character may appear as flat black outlines. This is normal — Grease Pencil in Solid mode shows stroke geometry without fill colors. Do these four steps to see the full character:
+
+| Shortcut | What it does |
+|----------|-------------|
+| **A** | Select all objects in the scene |
+| **Numpad .** | Zoom the viewport to fit all selected objects |
+| **Numpad 1** | Switch to front orthographic view |
+| **Z**, then click **Material Preview** | Show Grease Pencil fill colors (suit, skin, hair, accents) |
+
+The character will now show their full color scheme as defined in `characters/characters_registry.json`.
+
+---
+
+## Rebuilding a single character
+
+To re-assemble just one character without running the full build:
+
+```bash
+$env:BLENDER_BIN = "C:\Program Files\Blender Foundation\Blender 5.0\blender.exe"
+
+& $env:BLENDER_BIN --background --python pipeline/assemble_characters.py `
+  -- characters/characters_registry.json library characters --character sasha
+```
+
+---
+
+## Adding or modifying a character
+
+All character definitions live in a single file:
+
+```
+characters/characters_registry.json
+```
+
+Each entry specifies the archetype (`humanoid` or `bot`), faction, color palette, and procedural generation parameters (proportions, hair, accessories). **No Python changes are needed** to add a new character — add a JSON entry and re-run the build.
+
+Example entry:
+```json
+"sasha": {
+  "archetype": "humanoid",
+  "faction": "crew",
+  "colors": {
+    "suit": "#2C2C2C",
+    "undershirt": "#A2CFFE",
+    "glow": "#00FFFF"
+  },
+  "gen": {
+    "head_count": 5.5,
+    "build": "athletic",
+    "hair": "power_bob",
+    "accessories": ["executive_tablet", "lapel_pin_cyan"]
+  }
+}
+```
+
+---
+
+## Installing as a Blender extension
+
+To use the pipeline operators interactively inside Blender:
+
+1. Zip the project folder (excluding `.worktrees/`, `library/`, `characters/`, `renders/`).
+2. In Blender: **Edit → Preferences → Extensions → Install from Disk…**
+3. Select the `.zip` and click **Install Extension**.
+4. Enable **Sci-Fi Pipeline Toolkit** in the Extensions list.
+
+The operators then appear in the **N-panel** (press **N** in the viewport) under the **Pipeline** tab.
+
+---
+
+## Operator reference
+
+| Operator | Category | Purpose |
+|----------|----------|---------|
+| `pipeline.create_character` | Characters | Assemble a character from the registry into the current scene |
+| `pipeline.apply_faction_palette` | Characters | Apply crew or corp faction colors to selected objects |
+| `pipeline.build_emotion_map` | Characters | Add 6 emotion keyframes (Neutral, Angry, Stressed, Happy, Focused, Defeated) |
+| `pipeline.setup_sprite_cameras` | Characters | Create front, side, and quarter-turn turnaround cameras at 512×512 |
+| `pipeline.set_render_settings` | Rendering | Configure engine, resolution, frame range, and output path |
+| `pipeline.build_shot_collections` | Shots | Create `.anim`, `.fx`, and `.lighting` collections |
+| `pipeline.mark_asset` | Assets | Mark the active object as a Blender Asset |
+| `pipeline.build_camera_rig` | Animation | Attach a camera to a curve with Follow Path + Damped Track |
+| `pipeline.create_pbr_shader` | Shading | Generate a procedural PBR material |
+
+---
 
 ## Development
 
-See [docs/developer/README.md](docs/developer/README.md) to get started.
+```bash
+# Install dev dependencies
+pip install -r requirements-dev.txt
+
+# Run the full test suite (295 tests)
+pytest tests/ -v
+```
+
+See [docs/developer/README.md](docs/developer/README.md) for architecture, testing patterns, and how to add new operators.
