@@ -65,3 +65,17 @@ def test_get_bot_wheel_offsets_tank():
 def test_get_bot_wheel_offsets_unknown_raises():
     with pytest.raises(ValueError, match="Unknown wheel_base"):
         get_bot_wheel_offsets("hovercraft")
+
+
+# ── gen_humanoid_template helpers ─────────────────────────────────────────────
+
+def test_get_build_params_lean_shoulder_narrower_than_athletic():
+    lean = get_build_params("lean")
+    athletic = get_build_params("athletic")
+    assert lean["shoulder_scale"] < athletic["shoulder_scale"]
+
+
+def test_get_build_params_stocky_hip_wider_than_lean():
+    stocky = get_build_params("stocky")
+    lean = get_build_params("lean")
+    assert stocky["hip_scale"] > lean["hip_scale"]
