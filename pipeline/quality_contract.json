@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "automated_threshold": 0.9,
+  "color_accuracy_threshold": 0.95,
+  "weights": {
+    "pipeline_success": 0.35,
+    "render_coverage": 0.35,
+    "color_accuracy": 0.3
+  },
+  "required_renders": [
+    "turnaround_front.png",
+    "turnaround_side.png",
+    "turnaround_quarter.png",
+    "silhouette_front.png",
+    "silhouette_side.png",
+    "silhouette_quarter.png",
+    "emotion_neutral.png",
+    "emotion_angry.png",
+    "emotion_stressed.png",
+    "emotion_happy.png",
+    "emotion_focused.png",
+    "emotion_defeated.png"
+  ],
+  "visual_gate": {
+    "required": true,
+    "checklist": [
+      "Zoomed-out: silhouette readability",
+      "Zoomed-out: composition and color blocking",
+      "Zoomed-in: stroke intersections and artifacts",
+      "Zoomed-in: line quality and material behavior"
+    ]
+  }
+}

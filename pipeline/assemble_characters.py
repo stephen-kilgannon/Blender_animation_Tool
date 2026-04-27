@@ -129,4 +129,18 @@ if __name__ == "__main__":
     reg = args[0] if len(args) > 0 else "characters/characters_registry.json"
     lib = args[1] if len(args) > 1 else "library"
     out = args[2] if len(args) > 2 else "characters"
-    main(reg, lib, out)
+    character_filter = None
+    if "--character" in args:
+        idx = args.index("--character")
+        if idx + 1 < len(args):
+            character_filter = args[idx + 1]
+
+    if character_filter:
+        registry = load_registry(reg)
+        cfg = registry.get(character_filter)
+        if cfg is None:
+            print(f"[assemble] Character not found: {character_filter}")
+            sys.exit(1)
+        assemble_character(character_filter, cfg, lib, out)
+    else:
+        main(reg, lib, out)

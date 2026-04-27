@@ -159,6 +159,27 @@ $env:BLENDER_BIN = "C:\Program Files\Blender Foundation\Blender 5.0\blender.exe"
   -- characters/characters_registry.json library characters --character sasha
 ```
 
+## Iterative quality loop (build -> render -> validate -> review)
+
+Use the loop runner to enforce iteration with measurable gates and Blender visual review:
+
+```powershell
+$env:BLENDER_BIN = "C:\Program Files\Blender Foundation\Blender 5.0\blender.exe"
+
+python pipeline/iterate_quality.py `
+  --character sasha `
+  --max-iterations 3 `
+  --pause-for-edits
+```
+
+What this does per iteration:
+
+1. Re-assembles the selected character.
+2. Renders the required turnaround/silhouette/emotion evidence set.
+3. Validates blend colors and computes an automated score from `pipeline/quality_contract.json`.
+4. Opens Blender GUI for zoomed-out and zoomed-in visual QA.
+5. Writes per-iteration reports to `validation_blend/<character>_iteration_<n>.json` and summary to `validation_blend/<character>_quality_loop_summary.json`.
+
 ---
 
 ## Adding or modifying a character

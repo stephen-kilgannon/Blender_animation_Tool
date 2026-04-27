@@ -43,9 +43,10 @@ def validate_character_blend(name: str, colors: dict, characters_dir: str) -> di
     if gp_obj is None:
         return {"pass": False, "reason": "GP object not found"}
 
-    mat_by_name = {m.name: m for m in gp_obj.data.materials if m}
+    materials = list(getattr(gp_obj.data, "materials", []))
+    mat_by_name = {m.name: m for m in materials if m}
 
-    result = {"pass": True}
+    result: dict[str, object] = {"pass": True}
     for color_key, registry_hex in colors.items():
         mat_name = SLOT_MAP.get(color_key)
         if mat_name is None:
@@ -76,15 +77,27 @@ def main() -> None:
     registry_path = argv[0] if len(argv) > 0 else "characters/characters_registry.json"
     characters_dir = argv[1] if len(argv) > 1 else "characters"
     output_dir = argv[2] if len(argv) > 2 else "validation_blend"
+    character_filter = None
+
+    if "--character" in argv:
+        idx = argv.index("--character")
+        if idx + 1 < len(argv):
+            character_filter = argv[idx + 1]
 
     with open(registry_path) as f:
         registry = json.load(f)
+
+    if character_filter and character_filter not in registry:
+        print(f"[validate_blend] Character not found: {character_filter}")
+        sys.exit(1)
 
     os.makedirs(output_dir, exist_ok=True)
     summary = {}
     all_pass = True
 
     for name, cfg in registry.items():
+        if character_filter and name != character_filter:
+            continue
         colors = cfg.get("colors", {})
         if not colors:
             summary[name] = {"pass": True, "note": "no colors to validate"}
