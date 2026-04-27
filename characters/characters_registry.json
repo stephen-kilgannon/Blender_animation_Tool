@@ -1,38 +1,74 @@
 {
   "sasha": {
     "archetype": "humanoid", "faction": "crew", "palette": "crew_cyan",
-    "colors": {"suit": "#2C2C2C", "undershirt": "#A2CFFE", "glow": "#00FFFF"}
+    "colors": {"suit": "#2C2C2C", "undershirt": "#A2CFFE", "glow": "#00FFFF"},
+    "gen": {
+      "head_count": 5.5, "build": "athletic", "hair": "power_bob",
+      "accessories": ["executive_tablet", "lapel_pin_cyan"], "silhouette": "clean_severe"
+    }
   },
   "trevor": {
     "archetype": "humanoid", "faction": "crew", "palette": "crew_cyan",
-    "colors": {"jacket": "#1A1A1A", "terminal": "#39FF14", "boots": "#4B3621"}
+    "colors": {"jacket": "#1A1A1A", "terminal": "#39FF14", "boots": "#4B3621"},
+    "gen": {
+      "head_count": 5.0, "build": "lean", "hair": "buzzcut",
+      "accessories": ["tool_belt"], "silhouette": "relaxed"
+    }
   },
   "neil": {
     "archetype": "humanoid", "faction": "crew", "palette": "crew_cyan",
-    "colors": {"jumpsuit": "#BDB76B", "diagnostic": "#00FF41"}
+    "colors": {"jumpsuit": "#BDB76B", "diagnostic": "#00FF41"},
+    "gen": {
+      "head_count": 4.8, "build": "stocky", "hair": "buzzcut",
+      "accessories": ["tool_belt"], "silhouette": "compact"
+    }
   },
   "lynx": {
     "archetype": "humanoid", "faction": "crew", "palette": "crew_cyan",
-    "colors": {"hoodie": "#1A1A1A", "sneakers": "#D32F2F", "gloves": "#00FFFF"}
+    "colors": {"hoodie": "#1A1A1A", "sneakers": "#D32F2F", "gloves": "#00FFFF"},
+    "gen": {
+      "head_count": 5.0, "build": "lean", "hair": "hood",
+      "accessories": ["hoodie_overlay"], "silhouette": "relaxed"
+    }
   },
   "steve": {
     "archetype": "bot", "faction": "crew", "palette": "crew_cyan",
-    "colors": {"chassis": "#A0A0A0", "display": "#00FFFF"}
+    "colors": {"chassis": "#A0A0A0", "display": "#00FFFF"},
+    "gen": {
+      "display_type": "crt_boxy", "wheel_base": "gyro_single",
+      "antenna_style": "dual_bent", "detail_stickers": true
+    }
   },
   "enforcer": {
     "archetype": "humanoid", "faction": "corp", "palette": "corp_grey",
-    "colors": {"chassis": "#1A1A1A", "visor": "#FF0000"}
+    "colors": {"chassis": "#1A1A1A", "visor": "#FF0000"},
+    "gen": {
+      "head_count": 5.5, "build": "heavy", "hair": "none",
+      "accessories": [], "silhouette": "imposing"
+    }
   },
   "cryptolocker": {
     "archetype": "bot", "faction": "corp", "palette": "corp_grey",
-    "colors": {"chassis": "#2C2C2C", "cage": "#FF0080"}
+    "colors": {"chassis": "#2C2C2C", "cage": "#FF0080"},
+    "gen": {
+      "display_type": "crt_boxy", "wheel_base": "tank_quad",
+      "antenna_style": "none", "detail_stickers": false
+    }
   },
   "syndicate": {
     "archetype": "humanoid", "faction": "corp", "palette": "corp_grey",
-    "colors": {"suit": "#1A1A1A", "accent": "#FF0080"}
+    "colors": {"suit": "#1A1A1A", "accent": "#FF0080"},
+    "gen": {
+      "head_count": 5.5, "build": "lean", "hair": "none",
+      "accessories": [], "silhouette": "clean_severe"
+    }
   },
   "auditor": {
     "archetype": "humanoid", "faction": "corp", "palette": "corp_grey",
-    "colors": {"suit": "#6B6B6B"}
+    "colors": {"suit": "#6B6B6B"},
+    "gen": {
+      "head_count": 5.0, "build": "stocky", "hair": "none",
+      "accessories": [], "silhouette": "imposing"
+    }
   }
 }

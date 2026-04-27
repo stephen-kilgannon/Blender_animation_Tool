@@ -11,3 +11,7 @@ build/
 *.pyo
 .DS_Store
 Thumbs.db
+library/*.blend
+characters/**/*.blend
+renders/
+validation/

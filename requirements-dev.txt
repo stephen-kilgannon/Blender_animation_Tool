@@ -1,2 +1,4 @@
 fake-bpy-module-latest==20260425
 pytest==9.0.3
+Pillow>=10.0.0
+scikit-learn>=1.4.0
