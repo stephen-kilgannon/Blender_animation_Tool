@@ -51,6 +51,10 @@ pytest tests/test_foo.py -v         # single file
 - YAGNI — don't add features not in the spec
 - bpy-dependent code in separate functions so tests can reach pure Python parts
 
+## Git Workflow
+
+After significant commits, add one-sentence summary to CHANGELOG.md with commit hash and date.
+
 ## Visual Analysis Checklist (use with view_image)
 
 Score each aspect 0-10. Pass thresholds:
