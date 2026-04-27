@@ -40,6 +40,34 @@ The Gazu SDK (required for Kitsu integration) is bundled in the package — no s
 | `pipeline.setup_sprite_cameras` | Characters | Create front, side, and quarter-turn turnaround cameras at 512 × 512 / 12-frame sprite sheet settings |
 | `pipeline.link_library_vfx` | Characters | Link the faction VFX node group from the shared library into the current file |
 
+## Character Generation
+
+All 9 characters are generated procedurally by the Phase 2 pipeline. Run the full build once to produce the `.blend` files:
+
+```bat
+set BLENDER_BIN=C:\Program Files\Blender Foundation\Blender 5.0\blender.exe
+python pipeline/build_all.py
+```
+
+This runs every step in order: humanoid template → bot template → shared libraries → assemble all characters → render turnarounds → validate colors.
+
+### Viewing a character in Blender
+
+Open any assembled character directly:
+
+```bat
+"C:\Program Files\Blender Foundation\Blender 5.0\blender.exe" characters\sasha\sasha.blend
+```
+
+Once Blender opens:
+
+1. Press **A** — select all objects
+2. Press **Numpad .** — frame everything in the viewport
+3. Press **Numpad 1** — front orthographic view
+4. Press **Z** → **Material Preview** — shows fill colors (suit, skin, hair, accents)
+
+Available characters: `sasha`, `trevor`, `neil`, `lynx`, `steve`, `enforcer`, `cryptolocker`, `syndicate`, `auditor`
+
 ## Documentation
 
 - **[Artist Guide](docs/artist/README.md)** — Workflow-oriented operator reference for animators, modelers, lighters, and character artists
