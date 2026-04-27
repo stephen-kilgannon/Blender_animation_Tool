@@ -4,30 +4,32 @@ import sys
 
 BLENDER = os.environ.get("BLENDER_BIN", "blender")
 
+_B = [BLENDER, "--factory-startup", "--background"]
+
 STEPS = [
     ("Humanoid template",
-     [BLENDER, "--background", "--python", "pipeline/gen_humanoid_template.py",
+     [*_B, "--python", "pipeline/gen_humanoid_template.py",
       "--", "library/humanoid_template.blend"]),
     ("Bot template",
-     [BLENDER, "--background", "--python", "pipeline/gen_bot_template.py",
+     [*_B, "--python", "pipeline/gen_bot_template.py",
       "--", "library/bot_template.blend"]),
     ("Shared library",
-     [BLENDER, "--background", "--python", "pipeline/gen_library.py",
+     [*_B, "--python", "pipeline/gen_library.py",
       "--", "library/devsecops_library.blend"]),
     ("Hair library",
-     [BLENDER, "--background", "--python", "pipeline/gen_hair_library.py",
+     [*_B, "--python", "pipeline/gen_hair_library.py",
       "--", "library/hair_library.blend"]),
     ("Props library",
-     [BLENDER, "--background", "--python", "pipeline/gen_props_library.py",
+     [*_B, "--python", "pipeline/gen_props_library.py",
       "--", "library/props_library.blend"]),
     ("Assemble characters",
-     [BLENDER, "--background", "--python", "pipeline/assemble_characters.py",
+     [*_B, "--python", "pipeline/assemble_characters.py",
       "--", "characters/characters_registry.json", "library", "characters"]),
     ("Render all",
-     [BLENDER, "--background", "--python", "pipeline/render_batch.py",
+     [*_B, "--python", "pipeline/render_batch.py",
       "--", "--all"]),
     ("Validate colors",
-     [BLENDER, "--background", "--python", "pipeline/validate_blend_colors.py",
+     [*_B, "--python", "pipeline/validate_blend_colors.py",
       "--", "characters/characters_registry.json", "characters", "validation_blend"]),
 ]
 
