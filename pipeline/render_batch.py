@@ -1,0 +1,101 @@
+import argparse
+import os
+import sys
+import bpy
+from pipeline.character_library import load_registry
+from pipeline.emotion_frames import EMOTION_FRAME_MAP
+
+RENDER_DIR = "renders"
+
+
+def setup_workbench(scene) -> None:
+    scene.render.engine = "BLENDER_WORKBENCH"
+    scene.display.shading.light = "FLAT"
+    scene.display.shading.color_type = "MATERIAL"
+    scene.render.image_settings.file_format = "PNG"
+    scene.render.resolution_x = 512
+    scene.render.resolution_y = 512
+
+
+def render_pass(scene, camera_name: str, filepath: str) -> None:
+    cam = bpy.data.objects.get(camera_name)
+    if cam is None:
+        print(f"[render_batch] WARNING: camera {camera_name!r} not found, skipping")
+        return
+    scene.camera = cam
+    scene.render.filepath = filepath
+    bpy.ops.render.render(write_still=True)
+    print(f"[render_batch] Rendered: {filepath}")
+
+
+def override_all_fills_black(gp_objects: list) -> list:
+    saved = []
+    for gp_obj in gp_objects:
+        for mat in gp_obj.data.materials:
+            if mat and mat.grease_pencil:
+                saved.append((mat, tuple(mat.grease_pencil.fill_color)))
+                mat.grease_pencil.fill_color = (0.0, 0.0, 0.0, 1.0)
+    return saved
+
+
+def restore_fills(saved: list) -> None:
+    for mat, colour in saved:
+        mat.grease_pencil.fill_color = colour
+
+
+def render_character(name: str, blend_path: str) -> None:
+    bpy.ops.wm.open_mainfile(filepath=blend_path)
+    scene = bpy.context.scene
+    setup_workbench(scene)
+    out_dir = os.path.join(RENDER_DIR, name)
+    os.makedirs(out_dir, exist_ok=True)
+
+    gp_objects = [o for o in bpy.data.objects if o.type == "GREASEPENCIL"]
+
+    for angle in ("front", "side", "quarter"):
+        render_pass(scene, f"{name}_{angle}_cam",
+                    os.path.join(out_dir, f"turnaround_{angle}.png"))
+
+    saved = override_all_fills_black(gp_objects)
+    for angle in ("front", "side", "quarter"):
+        render_pass(scene, f"{name}_{angle}_cam",
+                    os.path.join(out_dir, f"silhouette_{angle}.png"))
+    restore_fills(saved)
+
+    for emotion, frame_num in EMOTION_FRAME_MAP.items():
+        scene.frame_set(frame_num)
+        render_pass(scene, f"{name}_front_cam",
+                    os.path.join(out_dir, f"emotion_{emotion.lower()}.png"))
+
+    scene.frame_set(1)
+
+
+def main() -> None:
+    argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--character", default=None)
+    parser.add_argument("--all", action="store_true")
+    parser.add_argument("--registry", default="characters/characters_registry.json")
+    parser.add_argument("--characters-dir", default="characters")
+    args = parser.parse_args(argv)
+
+    registry = load_registry(args.registry)
+
+    if args.all:
+        names = list(registry.keys())
+    elif args.character:
+        names = [args.character]
+    else:
+        print("Specify --character NAME or --all")
+        sys.exit(1)
+
+    for name in names:
+        blend_path = os.path.join(args.characters_dir, name, f"{name}.blend")
+        if not os.path.exists(blend_path):
+            print(f"[render_batch] SKIP {name}: {blend_path} not found")
+            continue
+        render_character(name, blend_path)
+
+
+if __name__ == "__main__":
+    main()
