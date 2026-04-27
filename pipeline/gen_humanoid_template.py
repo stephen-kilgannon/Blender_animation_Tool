@@ -1,8 +1,7 @@
 import sys
-import math
 import bpy
 from pipeline.gp_utils import (
-    hex_to_rgba, make_gp_material, add_rect_stroke,
+    make_gp_material, add_rect_stroke,
     add_polyline_stroke, new_gp_layer, new_gp_frame,
 )
 
@@ -16,6 +15,7 @@ NECK_H = 0.25
 TORSO_H = 1.8
 ARM_W = 0.25
 LEG_W = 0.32
+TORSO_HW = 0.55
 
 LAYER_ORDER = [
     "fill.suit", "fill.skin", "fill.hair", "fill.accent", "fill.glow",
@@ -30,11 +30,6 @@ MATERIALS = [
     ("GP.Glow",    (0.0,  1.0,  1.0,  1.0), None),
     ("GP.Outline", None,                     (0.0, 0.0, 0.0, 1.0)),
 ]
-
-EMOTION_FRAMES = {
-    1: "Neutral", 2: "Angry", 3: "Stressed",
-    4: "Happy",   5: "Focused", 6: "Defeated",
-}
 
 
 def build_template(output_path: str) -> None:
@@ -84,7 +79,7 @@ def _draw_body(layers: dict, mat_index: dict, frame_number: int) -> None:
     add_rect_stroke(out_frame, -hw, y_chin, hw, y_top,
                     mat_idx=mat_index["GP.Outline"], line_width=25)
 
-    tw = 0.55
+    tw = TORSO_HW
     add_rect_stroke(out_frame, -tw, y_torso_bot, tw, y_neck_bot,
                     mat_idx=mat_index["GP.Outline"], line_width=25)
 
