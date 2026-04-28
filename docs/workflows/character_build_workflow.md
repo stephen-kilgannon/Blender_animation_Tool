@@ -15,26 +15,42 @@ Trigger this process when working on anything that affects visual output:
 
 **Before building anything**, understand what you're building toward:
 
-1. **View the reference mockup**:
+1. **Check for costume variants**:
    ```
-   Use view_image on: characters/<name>/reference_mockup.jpeg
+   List directory: characters/<name>/
+   Look for: office_*, field_*, or other variant prefixes
    ```
-   This is the target design. Study the visual language, proportions, equipment, and color blocking.
+   Some characters have multiple costume variants (e.g., Sasha: office vs field). Determine which variant you're building.
 
-2. **Read the character spec**:
+2. **View the reference files**:
+   ```
+   Use view_image on: characters/<name>/<variant>_turnaround.jpeg
+   Use view_image on: characters/<name>/<variant>_equipment.jpeg
+   Use view_image on: characters/<name>/expressions.jpeg (shared)
+   ```
+   These are the target designs. Study the visual language, proportions, equipment, and color blocking.
+
+3. **Watch the animation reference** (if available):
+   ```
+   Note: characters/<name>/*.mp4 (animation quality target)
+   ```
+   This shows the character in motion - movement rhythm, posture, and personality through animation.
+
+4. **Read the character spec**:
    ```
    Read: characters/<name>/character_spec.md
    ```
-   This describes the character's role, personality through design, signature elements, and build targets.
+   This describes the character's role, personality through design, signature elements, build targets, and variant differences.
 
-3. **Note key design elements**:
+5. **Note key design elements**:
    - Height in heads (e.g., Sasha: 6.8 heads)
    - Build type (lean/athletic/stocky)
+   - Costume variant (office/field/etc.)
    - Signature equipment and wardrobe
    - Color palette (crew cyan vs corp magenta)
    - Personality through posture and expression
 
-**The goal**: Generate output that matches the reference mockup's visual identity and character spec description.
+**The goal**: Generate output that matches the reference images' visual identity and character spec description.
 
 ## Build + Render Pipeline
 

@@ -6,10 +6,10 @@ Blender 5.0 Python extension for 2D animated show. 9 Grease Pencil characters ge
 
 When working on character builds or visual assets:
 
-1. **Read character reference first** — View `characters/<name>/reference_mockup.jpeg` and read `characters/<name>/character_spec.md` to understand target design
+1. **Read character reference first** — Check `characters/<name>/` for variant prefixes (office_*, field_*), then view turnaround/equipment/expressions JPEGs and any MP4 animation references, read `character_spec.md` to understand target design
 2. **Use the visual quality loop** — See [docs/workflows/character_build_workflow.md](docs/workflows/character_build_workflow.md) for complete process
 3. **Use view_image to analyze renders** — Score each render 0-10 using checklist below
-4. **Compare renders against reference** — Assess how well generated output matches target mockup and spec
+4. **Compare renders against reference** — Assess how well generated output matches target references and spec
 5. **Iterate until quality passes** — All categories must meet thresholds (silhouette/turnaround/emotion ≥7.0, technical ≥8.0)
 6. **Adjust registry parameters** — Use the parameter adjustment table in workflow doc
 7. **Verify in Blender GUI** — Open final .blend to confirm before reporting success
@@ -61,16 +61,16 @@ Score each aspect 0-10. Pass thresholds:
 - **Silhouettes/Turnarounds/Emotions**: avg ≥ 7.0
 - **Technical Quality**: avg ≥ 8.0
 
-Compare renders against `characters/<name>/reference_mockup.jpeg` at each step.
+Compare renders against `characters/<name>/<variant>_turnaround.jpeg` and `<variant>_silhouette.jpeg` at each step.
 
 **Silhouettes** (front/side/quarter):
 - Readability, shape language, distinctiveness
-- **Reference check**: Does silhouette match mockup's shape?
+- **Reference check**: Does silhouette match reference shape?
 - **If avg < 7.0**: Increase `head_count` by 0.25-0.5, or try different `build` variant
 
 **Turnarounds** (front/side/quarter):
 - Proportions, line weight, color blocking, composition
-- **Reference check**: Do proportions and equipment match mockup?
+- **Reference check**: Do proportions and equipment match reference?
 - **If avg < 7.0**: Adjust `head_count` ±0.25, or switch `build` (lean/athletic/stocky)
 
 **Emotions** (neutral/angry/stressed/happy/focused/defeated):

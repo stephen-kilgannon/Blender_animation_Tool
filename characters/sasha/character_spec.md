@@ -6,7 +6,44 @@
 - **Role**: Crew lead, confident problem-solver
 - **Team**: Crew (cyan palette)
 
-## Key Features
+## Costume Variants
+
+Sasha has **two costume variants** for different environments:
+
+### Office Variant (Meetings/Command Center)
+**Wardrobe:**
+- Navy blue blazer (#003366) with crew cyan lapel pin
+- Light blue button-down shirt
+- Dark dress pants
+- Heels (practical height for fast movement)
+- Professional office aesthetic
+
+**Equipment:**
+- Tablet (45-degree angle carry position)
+- Crew cyan access badge on belt
+- Minimal visible tech
+
+**When to Use:** Business meetings, command center coordination, client-facing scenes
+
+### Field Variant (Server Room/On-Site)
+**Wardrobe:**
+- Light blue button-down (office base layer)
+- Tactical field vest (#1A1A1A) with cable loops and pouches
+- Utility belt with badge and devices
+- Navy cargo pants (practical field version)
+- Black heeled shoes (shorter heels, field-appropriate)
+- Professional + functional hybrid
+
+**Equipment:**
+- Cyan holo-deck projector on left wrist
+- Tactical data tablet
+- Field diagnostic tools on belt
+- Cable management clips
+- Clean, maintained gear (not worn like Trevor's)
+
+**When to Use:** Server room incidents, field diagnostics, hands-on technical work
+
+## Shared Elements (Both Variants)
 
 **Face & Expression:**
 - Confident, analytical gaze
@@ -14,23 +51,11 @@
 - Expressions range from focused intensity to subtle smirk
 - Short practical hairstyle
 
-**Wardrobe:**
-- Tactical field vest (#1A1A1A black) with hidden pockets
-- Form-fitting underlayer for mobility
-- Crew cyan accents on tech elements
-- Professional but field-ready aesthetic
-
-**Signature Equipment:**
-- Cyan holo-deck projector on left wrist
-- Tactical data tablet
-- Field diagnostic tools on belt
-- Clean, maintained gear (not worn like Trevor's)
-
-## Color Blocking
-- **Primary**: Dark tactical black (#1A1A1A)
-- **Secondary**: Navy utility tones (#003366)
+**Color Blocking:**
+- **Primary**: Navy blue (#003366) or dark tactical black (#1A1A1A)
+- **Secondary**: Light blue office shirt
 - **Accent**: Crew cyan (#00FFFF) on tech elements
-- **Tertiary**: Construction orange (#FF6600) safety trim
+- **Tertiary**: Construction orange (#FF6600) safety trim (field only)
 
 ## Movement & Personality
 - **Walk cycle**: Confident stride, purposeful 8-frame
@@ -38,10 +63,11 @@
   - Analyzing holo-display with arms crossed
   - Pointing while explaining technical solution
   - "Ready to deploy" stance
+  - One hand on hip, tablet at 45-degree angle
 - **Energy**: Calm authority, technical confidence
 
 ## Story Through Design
-Sasha is the crew's technical anchor. Her gear is clean and organized because she believes "proper maintenance prevents catastrophic failure." The cyan holo-deck isn't just a tool—it's an extension of her analytical mind. Every element of her design communicates competence and reliability.
+Sasha is the crew's technical anchor. Her gear is clean and organized because she believes "proper maintenance prevents catastrophic failure." The office variant shows her business-facing professionalism, while the field variant reveals the hands-on engineer underneath. The cyan holo-deck (field) or badge (office) isn't just a tool—it's an extension of her analytical mind. Every element communicates competence and reliability.
 
 ## Build Target
-When generating Sasha, the silhouette should immediately read as "capable field engineer." The cyan tech accents should create visual hierarchy against the dark tactical gear. Her proportions and posture should convey confidence without aggression.
+When generating Sasha, the silhouette should immediately read as "capable field engineer" or "commanding professional" depending on variant. The cyan tech accents should create visual hierarchy against navy (office) or black (field) gear. Her proportions and posture should convey confidence without aggression.
