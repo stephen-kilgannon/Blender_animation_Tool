@@ -42,7 +42,7 @@ def restore_fills(saved: list) -> None:
         mat.grease_pencil.fill_color = colour
 
 
-def render_character(name: str, blend_path: str) -> None:
+def render_character(name: str, blend_path: str, cfg: dict = None) -> None:
     bpy.ops.wm.open_mainfile(filepath=blend_path)
     scene = bpy.context.scene
     setup_workbench(scene)
@@ -51,16 +51,31 @@ def render_character(name: str, blend_path: str) -> None:
 
     gp_objects = [o for o in bpy.data.objects if o.type == "GREASEPENCIL"]
 
-    for angle in ("front", "side", "quarter"):
-        render_pass(scene, f"{name}_{angle}_cam",
-                    os.path.join(out_dir, f"turnaround_{angle}.png"))
+    costumes = (cfg or {}).get("costumes", {})
+    if costumes:
+        for variant_name, variant_cfg in costumes.items():
+            frame_num = variant_cfg["frame"]
+            scene.frame_set(frame_num)
+            for angle in ("front", "side", "quarter"):
+                render_pass(scene, f"{name}_{angle}_cam",
+                            os.path.join(out_dir, f"turnaround_{variant_name}_{angle}.png"))
+            saved = override_all_fills_black(gp_objects)
+            for angle in ("front", "side", "quarter"):
+                render_pass(scene, f"{name}_{angle}_cam",
+                            os.path.join(out_dir, f"silhouette_{variant_name}_{angle}.png"))
+            restore_fills(saved)
+    else:
+        scene.frame_set(1)
+        for angle in ("front", "side", "quarter"):
+            render_pass(scene, f"{name}_{angle}_cam",
+                        os.path.join(out_dir, f"turnaround_{angle}.png"))
+        saved = override_all_fills_black(gp_objects)
+        for angle in ("front", "side", "quarter"):
+            render_pass(scene, f"{name}_{angle}_cam",
+                        os.path.join(out_dir, f"silhouette_{angle}.png"))
+        restore_fills(saved)
 
-    saved = override_all_fills_black(gp_objects)
-    for angle in ("front", "side", "quarter"):
-        render_pass(scene, f"{name}_{angle}_cam",
-                    os.path.join(out_dir, f"silhouette_{angle}.png"))
-    restore_fills(saved)
-
+    scene.frame_set(1)
     for emotion, frame_num in EMOTION_FRAME_MAP.items():
         scene.frame_set(frame_num)
         render_pass(scene, f"{name}_front_cam",
@@ -93,7 +108,8 @@ def main() -> None:
         if not os.path.exists(blend_path):
             print(f"[render_batch] SKIP {name}: {blend_path} not found")
             continue
-        render_character(name, blend_path)
+        cfg = registry.get(name, {})
+        render_character(name, blend_path, cfg=cfg)
 
 
 if __name__ == "__main__":
