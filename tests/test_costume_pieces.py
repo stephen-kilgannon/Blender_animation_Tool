@@ -59,3 +59,37 @@ def test_draw_office_costume_calls_all_pieces():
     lm = compute_landmarks(6.8)
     draw_office_costume(mock_frame, lm, mock_gp_data)
     assert mock_frame.drawing.add_strokes.call_count > 5
+
+
+def test_draw_field_vest_creates_strokes():
+    from pipeline.costume_pieces import draw_field_vest
+    mock_frame = MagicMock()
+    lm = compute_landmarks(6.8)
+    draw_field_vest(mock_frame, lm, suit_mat_idx=0, out_mat_idx=0)
+    assert mock_frame.drawing.add_strokes.call_count >= 3  # vest + straps + pouches
+
+
+def test_draw_field_trousers_wider_than_office():
+    from pipeline.costume_pieces import draw_field_trousers
+    mock_frame = MagicMock()
+    lm = compute_landmarks(6.8)
+    draw_field_trousers(mock_frame, lm, suit_mat_idx=0, out_mat_idx=0)
+    assert mock_frame.drawing.add_strokes.call_count >= 2
+
+
+def test_draw_field_belt_creates_strokes():
+    from pipeline.costume_pieces import draw_field_belt
+    mock_frame = MagicMock()
+    lm = compute_landmarks(6.8)
+    draw_field_belt(mock_frame, lm, suit_mat_idx=0, glow_mat_idx=0, out_mat_idx=0)
+    assert mock_frame.drawing.add_strokes.call_count >= 2  # belt + badge
+
+
+def test_draw_field_costume_calls_all_pieces():
+    from pipeline.costume_pieces import draw_field_costume
+    mock_frame = MagicMock()
+    mock_gp_data = MagicMock()
+    mock_gp_data.materials = []
+    lm = compute_landmarks(6.8)
+    draw_field_costume(mock_frame, lm, mock_gp_data)
+    assert mock_frame.drawing.add_strokes.call_count > 8
