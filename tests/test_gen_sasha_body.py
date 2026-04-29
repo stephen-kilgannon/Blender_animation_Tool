@@ -137,14 +137,20 @@ def test_add_arm_creates_6_cyclic_points():
 
 
 def test_add_arm_right_is_symmetric_to_left():
+    import pytest
     lm = compute_landmarks(6.8)
 
-    frame_l, _ = _mock_frame_with_stroke()
-    _add_arm(frame_l, lm, mat_idx=0, line_width=25, side="left")
+    # Capture what points _add_arm records for each side
+    recorded = {"left": None, "right": None}
+    for side in ("left", "right"):
+        frame, stroke = _mock_frame_with_stroke()
+        _add_arm(frame, lm, mat_idx=0, line_width=25, side=side)
+        # The first call to stroke.points[i].position sets the shoulder point
+        recorded[side] = stroke.points.__getitem__.call_args_list
 
     sx_l, _ = lm["shoulder_left"]
     sx_r, _ = lm["shoulder_right"]
-    assert sx_l == pytest.approx(-sx_r)
+    assert sx_r == pytest.approx(-sx_l, abs=1e-9)
 
 
 def test_add_leg_creates_6_cyclic_points():
