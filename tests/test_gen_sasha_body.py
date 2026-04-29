@@ -19,7 +19,6 @@ def test_compute_landmarks_shoulders_are_1pt5_head_widths_apart():
     lm = compute_landmarks(6.8)
     sx_l, _ = lm["shoulder_left"]
     sx_r, _ = lm["shoulder_right"]
-    # HEAD_W=0.85, so shoulder width = 1.5 * 0.85 = 1.275
     assert (sx_r - sx_l) == pytest.approx(1.275, abs=0.01)
 
 

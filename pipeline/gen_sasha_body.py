@@ -1,7 +1,3 @@
-import os
-import sys
-import math
-sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import bpy
 from pipeline.gp_utils import (
     make_gp_material, add_polyline_stroke, new_gp_layer, new_gp_frame,
@@ -22,20 +18,20 @@ LAYERS = ["body_outline", "body_detail", "face", "hair", "landmarks"]
 
 
 def compute_landmarks(head_count: float = 6.8) -> dict:
-    hw = HEAD_W / 2  # 0.425
+    hw = HEAD_W / 2
 
     head_top_z = head_count
     chin_z     = head_top_z - 1.0
     neck_bot_z = chin_z - 0.45
 
-    shoulder_x = hw * 1.5       # 0.6375
+    shoulder_x = hw * 1.5
     shoulder_z = neck_bot_z
     armpit_z   = shoulder_z - 0.40
 
-    waist_x = hw * 0.85         # 0.36125
+    waist_x = hw * 0.85
     waist_z = neck_bot_z - 1.45
 
-    hip_x = hw * 1.10           # 0.4675
+    hip_x = hw * 1.10
     hip_z = waist_z - 0.50
 
     crotch_z = hip_z - 0.30
