@@ -53,3 +53,40 @@ def test_apply_color_overrides_sets_fill_on_matching_material():
         assert mock_mat.grease_pencil.fill_color == pytest.approx(
             (0x2C/255, 0x2C/255, 0x2C/255, 1.0), abs=1e-3
         )
+
+
+def test_build_costume_variants_creates_office_layer():
+    from pipeline.assemble_characters import build_costume_variants
+    from pipeline.gen_sasha_body import compute_landmarks
+
+    mock_gp_obj = MagicMock()
+    mock_gp_obj.data.materials = []
+    lm = compute_landmarks(6.8)
+    costumes = {
+        "office": {"frame": 1, "pieces": ["office_blazer"]},
+    }
+
+    with patch("pipeline.assemble_characters.new_gp_layer") as mock_layer, \
+         patch("pipeline.assemble_characters.new_gp_frame") as mock_frame, \
+         patch("pipeline.assemble_characters.draw_office_costume"), \
+         patch("pipeline.assemble_characters.draw_field_costume"):
+        build_costume_variants(mock_gp_obj, costumes, lm)
+
+    layer_names = [c[0][1] for c in mock_layer.call_args_list]
+    assert "costume.office" in layer_names
+
+
+def test_build_costume_variants_skips_unknown_variant():
+    from pipeline.assemble_characters import build_costume_variants
+    from pipeline.gen_sasha_body import compute_landmarks
+
+    mock_gp_obj = MagicMock()
+    mock_gp_obj.data.materials = []
+    lm = compute_landmarks(6.8)
+    costumes = {"unknown_variant": {"frame": 99, "pieces": []}}
+
+    with patch("pipeline.assemble_characters.new_gp_layer"), \
+         patch("pipeline.assemble_characters.new_gp_frame"), \
+         patch("pipeline.assemble_characters.draw_office_costume"), \
+         patch("pipeline.assemble_characters.draw_field_costume"):
+        build_costume_variants(mock_gp_obj, costumes, lm)

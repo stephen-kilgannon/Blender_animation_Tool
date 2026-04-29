@@ -15,6 +15,18 @@
       "body_template": "sasha_body",
       "accessories": [],
       "silhouette": "clean_severe"
+    },
+    "costumes": {
+      "office": {
+        "frame": 1,
+        "pieces": ["office_blazer", "office_shirt_detail", "office_trousers",
+                   "office_shoes", "office_lapel_pin", "office_tablet"]
+      },
+      "field": {
+        "frame": 20,
+        "pieces": ["field_shirt", "field_vest", "field_trousers",
+                   "field_shoes", "field_belt"]
+      }
     }
   },
   "trevor": {

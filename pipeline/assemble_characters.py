@@ -3,7 +3,8 @@ import shutil
 import sys
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import bpy
-from pipeline.gp_utils import hex_to_rgba
+from pipeline.gp_utils import hex_to_rgba, new_gp_layer, new_gp_frame
+from pipeline.costume_pieces import draw_office_costume, draw_field_costume
 from pipeline.stroke_variants import (
     apply_scale_to_gp_object,
     apply_build_variant_to_gp_object,
@@ -62,6 +63,24 @@ def apply_color_overrides(gp_data, colors: dict, slot_map: dict) -> None:
                 break
 
 
+_COSTUME_DRAWERS = {
+    "office": draw_office_costume,
+    "field":  draw_field_costume,
+}
+
+
+def build_costume_variants(gp_obj, costumes: dict, lm: dict) -> None:
+    gp_data = gp_obj.data
+    for variant_name, variant_cfg in costumes.items():
+        drawer = _COSTUME_DRAWERS.get(variant_name)
+        if drawer is None:
+            continue
+        frame_num = variant_cfg["frame"]
+        layer = new_gp_layer(gp_data, f"costume.{variant_name}")
+        frame = new_gp_frame(layer, frame_num)
+        drawer(frame, lm, gp_data)
+
+
 def assemble_character(name: str, cfg: dict, library_dir: str, output_dir: str) -> None:
     archetype = cfg["archetype"]
     gen = cfg.get("gen", {})
@@ -100,6 +119,13 @@ def assemble_character(name: str, cfg: dict, library_dir: str, output_dir: str) 
             attach_accessory(bpy.context.scene, gp_obj, acc_id, props_lib)
         write_emotion_frames(gp_obj)
         apply_color_overrides(gp_obj.data, cfg.get("colors", {}), HUMANOID_SLOT_MAP)
+
+        costumes = cfg.get("costumes", {})
+        if costumes and body_template:
+            from pipeline.gen_sasha_body import compute_landmarks
+            head_count = gen.get("head_count", 6.8)
+            lm = compute_landmarks(head_count)
+            build_costume_variants(gp_obj, costumes, lm)
 
     scene = bpy.context.scene
     scene.render.resolution_x = 512
