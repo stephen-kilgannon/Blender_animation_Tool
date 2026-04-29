@@ -1,0 +1,61 @@
+# tests/test_costume_pieces.py
+import pytest
+from unittest.mock import MagicMock
+from pipeline.gen_sasha_body import compute_landmarks
+
+
+def _mock_frame_with_stroke():
+    mock_frame = MagicMock()
+    mock_stroke = MagicMock()
+    mock_frame.drawing.strokes.__getitem__ = MagicMock(return_value=mock_stroke)
+    return mock_frame, mock_stroke
+
+
+def test_draw_office_blazer_creates_strokes():
+    from pipeline.costume_pieces import draw_office_blazer
+    mock_frame = MagicMock()
+    lm = compute_landmarks(6.8)
+    draw_office_blazer(mock_frame, lm, suit_mat_idx=0, out_mat_idx=0)
+    assert mock_frame.drawing.add_strokes.call_count >= 2  # blazer body + lapels
+
+
+def test_draw_office_trousers_creates_closed_stroke():
+    from pipeline.costume_pieces import draw_office_trousers
+    mock_frame = MagicMock()
+    lm = compute_landmarks(6.8)
+    draw_office_trousers(mock_frame, lm, suit_mat_idx=0, out_mat_idx=0)
+    assert mock_frame.drawing.add_strokes.call_count >= 4  # left leg + right leg + 2 seams
+
+
+def test_draw_office_shoes_creates_two_strokes():
+    from pipeline.costume_pieces import draw_office_shoes
+    mock_frame = MagicMock()
+    lm = compute_landmarks(6.8)
+    draw_office_shoes(mock_frame, lm, suit_mat_idx=0, out_mat_idx=0)
+    assert mock_frame.drawing.add_strokes.call_count == 2  # left + right shoe
+
+
+def test_draw_office_lapel_pin_creates_stroke():
+    from pipeline.costume_pieces import draw_office_lapel_pin
+    mock_frame = MagicMock()
+    lm = compute_landmarks(6.8)
+    draw_office_lapel_pin(mock_frame, lm, glow_mat_idx=0)
+    assert mock_frame.drawing.add_strokes.call_count >= 1
+
+
+def test_draw_office_tablet_creates_strokes():
+    from pipeline.costume_pieces import draw_office_tablet
+    mock_frame = MagicMock()
+    lm = compute_landmarks(6.8)
+    draw_office_tablet(mock_frame, lm, glow_mat_idx=0, out_mat_idx=0)
+    assert mock_frame.drawing.add_strokes.call_count >= 1
+
+
+def test_draw_office_costume_calls_all_pieces():
+    from pipeline.costume_pieces import draw_office_costume
+    mock_frame = MagicMock()
+    mock_gp_data = MagicMock()
+    mock_gp_data.materials = []
+    lm = compute_landmarks(6.8)
+    draw_office_costume(mock_frame, lm, mock_gp_data)
+    assert mock_frame.drawing.add_strokes.call_count > 5
