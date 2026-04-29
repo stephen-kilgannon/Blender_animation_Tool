@@ -23,14 +23,12 @@ def test_get_template_path_unknown_raises():
 
 
 def test_get_template_path_sasha_body():
-    from pipeline.assemble_characters import get_template_path
     path = get_template_path("humanoid", library_dir="library", body_template="sasha_body")
     assert path == "library/sasha_body.blend"
 
 
 def test_get_template_path_unknown_raises_with_body_template():
-    from pipeline.assemble_characters import get_template_path
-    with pytest.raises(ValueError, match="Unknown"):
+    with pytest.raises(ValueError, match="Unknown template key: 'nonexistent'"):
         get_template_path("humanoid", library_dir="library", body_template="nonexistent")
 
 
