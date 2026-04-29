@@ -1,9 +1,10 @@
 # tests/test_gen_sasha_body.py
 import pytest
-from unittest.mock import MagicMock
+from unittest.mock import MagicMock, patch
 from pipeline.gen_sasha_body import (
     compute_landmarks, _oval_points,
     _add_head_oval, _add_neck, _add_body_contour, _add_arm, _add_leg,
+    _add_face, _add_power_bob, _add_debug_landmarks,
 )
 
 
@@ -160,3 +161,70 @@ def test_add_leg_creates_6_cyclic_points():
 
     mock_frame.drawing.add_strokes.assert_called_once_with([6])
     assert mock_stroke.cyclic is True
+
+
+def test_add_face_creates_6_strokes():
+    mock_frame = MagicMock()
+    lm = compute_landmarks(6.8)
+    _add_face(mock_frame, lm, mat_idx=0, line_width=10)
+    assert mock_frame.drawing.add_strokes.call_count == 6
+
+
+def test_add_face_mouth_is_4_point_arc():
+    mock_frame = MagicMock()
+    lm = compute_landmarks(6.8)
+    _add_face(mock_frame, lm, mat_idx=0, line_width=10)
+    calls = mock_frame.drawing.add_strokes.call_args_list
+    assert calls[-1][0][0] == [4]
+
+
+def test_add_power_bob_creates_6_strokes():
+    mock_frame = MagicMock()
+    lm = compute_landmarks(6.8)
+    _add_power_bob(mock_frame, lm, mat_idx=0, line_width=15)
+    assert mock_frame.drawing.add_strokes.call_count == 6
+
+
+def test_add_debug_landmarks_creates_two_strokes_per_coord_landmark():
+    mock_frame = MagicMock()
+    lm = compute_landmarks(6.8)
+    _add_debug_landmarks(mock_frame, lm, mat_idx=0, line_width=5)
+    coord_count = sum(1 for v in lm.values() if isinstance(v, tuple))
+    assert mock_frame.drawing.add_strokes.call_count == coord_count * 2
+
+
+def test_build_sasha_body_creates_face_layer():
+    import pipeline.gen_sasha_body as module
+    with patch.object(module, "bpy") as mock_bpy, \
+         patch("pipeline.gp_utils.bpy") as mock_gp_utils_bpy:
+        mock_gp = MagicMock()
+        mock_bpy.context.active_object = mock_gp
+        mock_bpy.data.collections.new.return_value = MagicMock()
+        mock_gp.users_collection = []
+
+        mock_gp_utils_bpy.data.materials.new.return_value = MagicMock()
+        mock_gp_utils_bpy.data.materials.create_gpencil_data.return_value = None
+
+        from pipeline.gen_sasha_body import build_sasha_body
+        build_sasha_body("library/sasha_body.blend")
+
+    layer_names = [c[0][0] for c in mock_gp.data.layers.new.call_args_list]
+    assert "face" in layer_names
+
+
+def test_build_sasha_body_object_named_hum_gp():
+    import pipeline.gen_sasha_body as module
+    with patch.object(module, "bpy") as mock_bpy, \
+         patch("pipeline.gp_utils.bpy") as mock_gp_utils_bpy:
+        mock_gp = MagicMock()
+        mock_bpy.context.active_object = mock_gp
+        mock_bpy.data.collections.new.return_value = MagicMock()
+        mock_gp.users_collection = []
+
+        mock_gp_utils_bpy.data.materials.new.return_value = MagicMock()
+        mock_gp_utils_bpy.data.materials.create_gpencil_data.return_value = None
+
+        from pipeline.gen_sasha_body import build_sasha_body
+        build_sasha_body("library/sasha_body.blend")
+
+    assert mock_gp.name == "HUM.GP"

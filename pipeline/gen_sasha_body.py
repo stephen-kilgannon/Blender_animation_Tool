@@ -171,3 +171,147 @@ def _add_leg(frame, lm: dict, mat_idx: int, line_width: int = 25, side: str = "l
         (hx,                      0.0, hz),
     ]
     add_polyline_stroke(frame, pts, mat_idx=mat_idx, line_width=line_width, cyclic=True)
+
+
+def _add_face(frame, lm: dict, mat_idx: int, line_width: int = 10) -> None:
+    _, ht = lm["head_top"]
+    _, ch = lm["chin"]
+    hh = ht - ch
+
+    eye_z  = ht - 0.40 * hh
+    brow_z = ht - 0.30 * hh
+    nose_top_z = ht - 0.55 * hh
+    nose_z = ht - 0.60 * hh
+    mth_z  = ht - 0.75 * hh
+
+    add_polyline_stroke(frame, [(-0.20, 0, eye_z), (-0.08, 0, eye_z)],
+                        mat_idx=mat_idx, line_width=40)
+    add_polyline_stroke(frame, [(0.08, 0, eye_z), (0.20, 0, eye_z)],
+                        mat_idx=mat_idx, line_width=40)
+    add_polyline_stroke(frame, [(-0.22, 0, brow_z), (-0.08, 0, brow_z + 0.04)],
+                        mat_idx=mat_idx, line_width=line_width)
+    add_polyline_stroke(frame, [(0.08, 0, brow_z + 0.04), (0.22, 0, brow_z)],
+                        mat_idx=mat_idx, line_width=line_width)
+    add_polyline_stroke(frame, [(-0.05, 0, nose_z), (0.0, 0, nose_top_z), (0.05, 0, nose_z)],
+                        mat_idx=mat_idx, line_width=line_width)
+    add_polyline_stroke(frame,
+                        [(-0.12, 0, mth_z + 0.03), (-0.04, 0, mth_z),
+                         ( 0.04, 0, mth_z), ( 0.12, 0, mth_z + 0.03)],
+                        mat_idx=mat_idx, line_width=line_width)
+
+
+def _add_power_bob(frame, lm: dict, mat_idx: int, line_width: int = 15) -> None:
+    _, ht = lm["head_top"]
+    _, ch = lm["chin"]
+    rx = lm["head_rx"]
+
+    add_polyline_stroke(frame,
+        [(-rx * 0.90, 0, ht - 0.05), (-rx * 0.50, 0, ht + 0.02),
+         (0.0,        0, ht + 0.04), ( rx * 0.50, 0, ht + 0.02),
+         ( rx * 0.90, 0, ht - 0.05)],
+        mat_idx=mat_idx, line_width=line_width)
+
+    add_polyline_stroke(frame,
+        [(-rx * 0.90, 0, ht - 0.05), (-rx * 1.10, 0, ht - 0.40),
+         (-rx * 1.15, 0, ht - 0.75), (-rx * 1.10, 0, ht - 1.00),
+         (-rx * 0.85, 0, ch + 0.08)],
+        mat_idx=mat_idx, line_width=line_width)
+
+    add_polyline_stroke(frame,
+        [( rx * 0.90, 0, ht - 0.05), ( rx * 1.10, 0, ht - 0.40),
+         ( rx * 1.15, 0, ht - 0.75), ( rx * 1.10, 0, ht - 1.00),
+         ( rx * 0.85, 0, ch + 0.08)],
+        mat_idx=mat_idx, line_width=line_width)
+
+    add_polyline_stroke(frame,
+        [(-rx * 0.80, 0, ch + 0.08), (-rx * 0.95, 0, ch + 0.02),
+         (-rx * 0.78, 0, ch - 0.06)],
+        mat_idx=mat_idx, line_width=line_width - 3)
+
+    add_polyline_stroke(frame,
+        [( rx * 0.80, 0, ch + 0.08), ( rx * 0.95, 0, ch + 0.02),
+         ( rx * 0.78, 0, ch - 0.06)],
+        mat_idx=mat_idx, line_width=line_width - 3)
+
+    add_polyline_stroke(frame,
+        [(-rx * 0.78, 0, ch - 0.06), (-rx * 0.30, 0, ch - 0.16),
+         (0.0,        0, ch - 0.18), ( rx * 0.30, 0, ch - 0.16),
+         ( rx * 0.78, 0, ch - 0.06)],
+        mat_idx=mat_idx, line_width=line_width - 5)
+
+
+def _add_debug_landmarks(frame, lm: dict, mat_idx: int, line_width: int = 5) -> None:
+    sz = 0.03
+    for val in lm.values():
+        if not isinstance(val, tuple):
+            continue
+        x, z = val
+        add_polyline_stroke(frame, [(x - sz, 0, z), (x + sz, 0, z)],
+                            mat_idx=mat_idx, line_width=line_width)
+        add_polyline_stroke(frame, [(x, 0, z - sz), (x, 0, z + sz)],
+                            mat_idx=mat_idx, line_width=line_width)
+
+
+def build_sasha_body(output_path: str, head_count: float = 6.8) -> None:
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+
+    bpy.ops.object.grease_pencil_add(type="EMPTY")
+    gp_obj = bpy.context.active_object
+    gp_obj.name = "HUM.GP"
+    gp_data = gp_obj.data
+    gp_data.name = "HUM.GP"
+
+    mat_index = {}
+    for i, (name, fill, stroke) in enumerate(MATERIALS):
+        mat = make_gp_material(name, fill_color=fill,
+                               stroke_color=stroke if stroke else (0, 0, 0, 1))
+        if fill is None:
+            mat.grease_pencil.show_fill = False
+        if stroke is None:
+            mat.grease_pencil.show_stroke = False
+        gp_data.materials.append(mat)
+        mat_index[name] = i
+
+    layers = {}
+    for name in LAYERS:
+        layers[name] = new_gp_layer(gp_data, name)
+
+    lm = compute_landmarks(head_count)
+    out_idx = mat_index["GP.Outline"]
+    skin_idx = mat_index["GP.Skin"]
+    suit_idx = mat_index["GP.Suit"]
+    hair_idx = mat_index["GP.Hair"]
+
+    out_frame = new_gp_frame(layers["body_outline"], 1)
+    _add_head_oval(out_frame, lm, mat_idx=skin_idx, line_width=25)
+    _add_neck(out_frame, lm, mat_idx=skin_idx, line_width=25)
+    _add_body_contour(out_frame, lm, mat_idx=suit_idx, line_width=25)
+    _add_arm(out_frame, lm, mat_idx=skin_idx, line_width=25, side="left")
+    _add_arm(out_frame, lm, mat_idx=skin_idx, line_width=25, side="right")
+    _add_leg(out_frame, lm, mat_idx=suit_idx, line_width=25, side="left")
+    _add_leg(out_frame, lm, mat_idx=suit_idx, line_width=25, side="right")
+
+    face_frame = new_gp_frame(layers["face"], 1)
+    _add_face(face_frame, lm, mat_idx=out_idx, line_width=10)
+
+    hair_frame = new_gp_frame(layers["hair"], 1)
+    _add_power_bob(hair_frame, lm, mat_idx=hair_idx, line_width=15)
+
+    lm_frame = new_gp_frame(layers["landmarks"], 1)
+    _add_debug_landmarks(lm_frame, lm, mat_idx=out_idx, line_width=5)
+    layers["landmarks"].hide = True
+
+    coll = bpy.data.collections.new("HUM_Template")
+    bpy.context.scene.collection.children.link(coll)
+    for c in list(gp_obj.users_collection):
+        c.objects.unlink(gp_obj)
+    coll.objects.link(gp_obj)
+
+    bpy.ops.wm.save_as_mainfile(filepath=output_path)
+    print(f"[gen_sasha_body] Saved: {output_path}")
+
+
+if __name__ == "__main__":
+    import sys
+    output = sys.argv[sys.argv.index("--") + 1] if "--" in sys.argv else "library/sasha_body.blend"
+    build_sasha_body(output)
