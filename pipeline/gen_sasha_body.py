@@ -308,10 +308,10 @@ def build_sasha_body(output_path: str, head_count: float = 6.8) -> None:
     coll.objects.link(gp_obj)
 
     bpy.ops.wm.save_as_mainfile(filepath=output_path)
-    print(f"[gen_sasha_body] Saved: {output_path}")
 
 
 if __name__ == "__main__":
     import sys
     output = sys.argv[sys.argv.index("--") + 1] if "--" in sys.argv else "library/sasha_body.blend"
     build_sasha_body(output)
+    print(f"[gen_sasha_body] Saved: {output}")
