@@ -1,6 +1,10 @@
 # tests/test_gen_sasha_body.py
 import pytest
-from pipeline.gen_sasha_body import compute_landmarks
+from unittest.mock import MagicMock
+from pipeline.gen_sasha_body import (
+    compute_landmarks, _oval_points,
+    _add_head_oval, _add_neck, _add_body_contour, _add_arm, _add_leg,
+)
 
 
 def test_compute_landmarks_head_top_equals_head_count():
@@ -76,3 +80,77 @@ def test_compute_landmarks_parametric_head_count():
     _, ht7 = lm7["head_top"]
     assert ht5 == pytest.approx(5.0)
     assert ht7 == pytest.approx(7.0)
+
+
+def _mock_frame_with_stroke():
+    mock_frame = MagicMock()
+    mock_stroke = MagicMock()
+    mock_frame.drawing.strokes.__getitem__ = MagicMock(return_value=mock_stroke)
+    return mock_frame, mock_stroke
+
+
+def test_oval_points_returns_n_points():
+    pts = _oval_points(cx=0, cz=6.3, rx=0.425, rz=0.5, n=8)
+    assert len(pts) == 8
+
+
+def test_oval_points_each_element_is_3_tuple():
+    pts = _oval_points(0, 6.3, 0.425, 0.5, n=8)
+    for pt in pts:
+        assert len(pt) == 3
+
+
+def test_add_head_oval_creates_8_cyclic_points():
+    mock_frame, mock_stroke = _mock_frame_with_stroke()
+    lm = compute_landmarks(6.8)
+    _add_head_oval(mock_frame, lm, mat_idx=0, line_width=25)
+
+    mock_frame.drawing.add_strokes.assert_called_once_with([8])
+    assert mock_stroke.cyclic is True
+
+
+def test_add_neck_creates_4_cyclic_points():
+    mock_frame, mock_stroke = _mock_frame_with_stroke()
+    lm = compute_landmarks(6.8)
+    _add_neck(mock_frame, lm, mat_idx=0, line_width=25)
+
+    mock_frame.drawing.add_strokes.assert_called_once_with([4])
+    assert mock_stroke.cyclic is True
+
+
+def test_add_body_contour_creates_12_cyclic_points():
+    mock_frame, mock_stroke = _mock_frame_with_stroke()
+    lm = compute_landmarks(6.8)
+    _add_body_contour(mock_frame, lm, mat_idx=0, line_width=25)
+
+    mock_frame.drawing.add_strokes.assert_called_once_with([12])
+    assert mock_stroke.cyclic is True
+
+
+def test_add_arm_creates_6_cyclic_points():
+    mock_frame, mock_stroke = _mock_frame_with_stroke()
+    lm = compute_landmarks(6.8)
+    _add_arm(mock_frame, lm, mat_idx=0, line_width=25, side="left")
+
+    mock_frame.drawing.add_strokes.assert_called_once_with([6])
+    assert mock_stroke.cyclic is True
+
+
+def test_add_arm_right_is_symmetric_to_left():
+    lm = compute_landmarks(6.8)
+
+    frame_l, _ = _mock_frame_with_stroke()
+    _add_arm(frame_l, lm, mat_idx=0, line_width=25, side="left")
+
+    sx_l, _ = lm["shoulder_left"]
+    sx_r, _ = lm["shoulder_right"]
+    assert sx_l == pytest.approx(-sx_r)
+
+
+def test_add_leg_creates_6_cyclic_points():
+    mock_frame, mock_stroke = _mock_frame_with_stroke()
+    lm = compute_landmarks(6.8)
+    _add_leg(mock_frame, lm, mat_idx=0, line_width=25, side="left")
+
+    mock_frame.drawing.add_strokes.assert_called_once_with([6])
+    assert mock_stroke.cyclic is True
