@@ -2,6 +2,10 @@
 
 One-sentence summaries of significant commits.
 
+## 2026-04-29
+
+**c4819fc** - Add `build_costume_variants()` to assembler, costumes block to Sasha registry, and costume_library build step.
+
 ## 2026-04-28
 
 **cf04e0e** - Add costume variant system and clean reference images for Sasha
