@@ -18,8 +18,20 @@ def test_get_template_path_bot():
 
 
 def test_get_template_path_unknown_raises():
-    with pytest.raises(ValueError, match="Unknown archetype"):
+    with pytest.raises(ValueError, match="Unknown"):
         get_template_path("alien", library_dir="library")
+
+
+def test_get_template_path_sasha_body():
+    from pipeline.assemble_characters import get_template_path
+    path = get_template_path("humanoid", library_dir="library", body_template="sasha_body")
+    assert path == "library/sasha_body.blend"
+
+
+def test_get_template_path_unknown_raises_with_body_template():
+    from pipeline.assemble_characters import get_template_path
+    with pytest.raises(ValueError, match="Unknown"):
+        get_template_path("humanoid", library_dir="library", body_template="nonexistent")
 
 
 def test_get_output_path():

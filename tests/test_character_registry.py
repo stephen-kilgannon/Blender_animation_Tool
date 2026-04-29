@@ -64,7 +64,7 @@ def test_corp_characters_use_corp_faction():
 def test_colors_block_contains_spec_hex_values():
     data = _load()
     # Spot-check a sample of spec-documented hex values so drift is caught
-    assert data["sasha"]["colors"]["suit"] == "#2C2C2C"
+    assert data["sasha"]["colors"]["suit"] == "#003366"
     assert data["neil"]["colors"]["jumpsuit"] == "#BDB76B"
     assert data["lynx"]["colors"]["sneakers"] == "#D32F2F"
     assert data["enforcer"]["colors"]["visor"] == "#FF0000"

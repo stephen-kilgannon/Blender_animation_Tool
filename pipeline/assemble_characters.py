@@ -33,15 +33,17 @@ HUMANOID_SLOT_MAP = {
 }
 
 TEMPLATE_MAP = {
-    "humanoid": "humanoid_template.blend",
-    "bot":      "bot_template.blend",
+    "humanoid":   "humanoid_template.blend",
+    "bot":        "bot_template.blend",
+    "sasha_body": "sasha_body.blend",
 }
 
 
-def get_template_path(archetype: str, library_dir: str) -> str:
-    if archetype not in TEMPLATE_MAP:
-        raise ValueError(f"Unknown archetype: {archetype!r}. Valid: {list(TEMPLATE_MAP)}")
-    return f"{library_dir}/{TEMPLATE_MAP[archetype]}"
+def get_template_path(archetype: str, library_dir: str, body_template: str = None) -> str:
+    key = body_template if body_template else archetype
+    if key not in TEMPLATE_MAP:
+        raise ValueError(f"Unknown template key: {key!r}. Valid: {list(TEMPLATE_MAP)}")
+    return f"{library_dir}/{TEMPLATE_MAP[key]}"
 
 
 def get_output_path(name: str, base_dir: str) -> str:
@@ -63,7 +65,8 @@ def apply_color_overrides(gp_data, colors: dict, slot_map: dict) -> None:
 def assemble_character(name: str, cfg: dict, library_dir: str, output_dir: str) -> None:
     archetype = cfg["archetype"]
     gen = cfg.get("gen", {})
-    template_path = get_template_path(archetype, library_dir)
+    body_template = gen.get("body_template")
+    template_path = get_template_path(archetype, library_dir, body_template)
     output_path = get_output_path(name, output_dir)
 
     os.makedirs(os.path.dirname(output_path), exist_ok=True)
@@ -88,8 +91,10 @@ def assemble_character(name: str, cfg: dict, library_dir: str, output_dir: str) 
         hair_lib = os.path.join(library_dir, "hair_library.blend")
         props_lib = os.path.join(library_dir, "props_library.blend")
 
-        apply_scale_to_gp_object(gp_obj, head_count)
-        apply_build_variant_to_gp_object(gp_obj, build)
+        if not body_template:
+            apply_scale_to_gp_object(gp_obj, head_count)
+            apply_build_variant_to_gp_object(gp_obj, build)
+
         attach_hair(bpy.context.scene, gp_obj, hair_style, hair_lib)
         for acc_id in accessories:
             attach_accessory(bpy.context.scene, gp_obj, acc_id, props_lib)
@@ -99,7 +104,7 @@ def assemble_character(name: str, cfg: dict, library_dir: str, output_dir: str) 
     scene = bpy.context.scene
     scene.render.resolution_x = 512
     scene.render.resolution_y = 512
-    scene.frame_end = 12
+    scene.frame_end = 25
     _add_sprite_cameras(scene, name)
 
     bpy.ops.wm.save_as_mainfile(filepath=output_path)

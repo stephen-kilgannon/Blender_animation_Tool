@@ -1,10 +1,20 @@
 {
   "sasha": {
-    "archetype": "humanoid", "faction": "crew", "palette": "crew_cyan",
-    "colors": {"suit": "#2C2C2C", "undershirt": "#A2CFFE", "glow": "#00FFFF"},
+    "archetype": "humanoid",
+    "faction": "crew",
+    "palette": "crew_cyan",
+    "colors": {
+      "suit": "#003366",
+      "undershirt": "#A2CFFE",
+      "glow": "#00FFFF"
+    },
     "gen": {
-      "head_count": 5.5, "build": "athletic", "hair": "power_bob",
-      "accessories": ["executive_tablet", "lapel_pin_cyan"], "silhouette": "clean_severe"
+      "head_count": 6.8,
+      "build": "athletic",
+      "hair": "none",
+      "body_template": "sasha_body",
+      "accessories": [],
+      "silhouette": "clean_severe"
     }
   },
   "trevor": {
