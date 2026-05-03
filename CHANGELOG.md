@@ -2,6 +2,10 @@
 
 One-sentence summaries of significant commits.
 
+## 2026-05-03
+
+**f52bf20** - Merge Sasha V2: landmark-driven body, office/field costume variants with layer-based switching, per-emotion face drawings, fixed render pipeline (EEVEE world background, orthographic cameras, duplicate GP object cleanup).
+
 ## 2026-04-29
 
 **c4819fc** - Add `build_costume_variants()` to assembler, costumes block to Sasha registry, and costume_library build step.
