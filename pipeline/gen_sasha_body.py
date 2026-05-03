@@ -6,6 +6,15 @@ import math
 from pipeline.gp_utils import (
     make_gp_material, add_polyline_stroke, new_gp_layer, new_gp_frame,
 )
+from pipeline.emotion_frames import EMOTION_FRAME_MAP
+
+_EMOTION_FACE = {
+    "Angry":    dict(brow_inner_lift=-0.12,  brow_outer_lift=0.05,  mouth="frown"),
+    "Stressed": dict(brow_inner_lift=0.12,   brow_outer_lift=0.10,  mouth="open"),
+    "Happy":    dict(brow_inner_lift=0.06,   brow_outer_lift=0.09,  mouth="smile"),
+    "Focused":  dict(brow_inner_lift=-0.07,  brow_outer_lift=0.01,  mouth="flat"),
+    "Defeated": dict(brow_inner_lift=0.10,   brow_outer_lift=-0.05, mouth="frown"),
+}
 
 HEAD_W = 0.85
 
@@ -152,9 +161,9 @@ def _add_arm(frame, lm: dict, mat_idx: int, line_width: int = 25, side: str = "l
         (sx,                    0.0, sz),
         (ex,                    0.0, ez),
         (wx,                    0.0, wz),
-        (wx + 0.12 * body_dir,  0.0, wz),
-        (ex + 0.12 * body_dir,  0.0, ez),
-        (ax + 0.06 * body_dir,  0.0, az),
+        (wx + 0.14 * body_dir,  0.0, wz),
+        (ex + 0.14 * body_dir,  0.0, ez),
+        (ax,                    0.0, az),
     ]
     add_polyline_stroke(frame, pts, mat_idx=mat_idx, line_width=line_width, cyclic=True)
 
@@ -176,7 +185,9 @@ def _add_leg(frame, lm: dict, mat_idx: int, line_width: int = 25, side: str = "l
     add_polyline_stroke(frame, pts, mat_idx=mat_idx, line_width=line_width, cyclic=True)
 
 
-def _add_face(frame, lm: dict, mat_idx: int, line_width: int = 10) -> None:
+def _add_face(frame, lm: dict, mat_idx: int, line_width: int = 10,
+              brow_inner_lift: float = 0.0, brow_outer_lift: float = 0.0,
+              mouth: str = "flat") -> None:
     _, ht = lm["head_top"]
     _, ch = lm["chin"]
     hh = ht - ch
@@ -191,16 +202,26 @@ def _add_face(frame, lm: dict, mat_idx: int, line_width: int = 10) -> None:
                         mat_idx=mat_idx, line_width=40)
     add_polyline_stroke(frame, [(0.08, 0, eye_z), (0.20, 0, eye_z)],
                         mat_idx=mat_idx, line_width=40)
-    add_polyline_stroke(frame, [(-0.22, 0, brow_z), (-0.08, 0, brow_z + 0.04)],
+
+    bl_inner = brow_z + brow_inner_lift
+    bl_outer = brow_z + brow_outer_lift
+    add_polyline_stroke(frame, [(-0.22, 0, bl_outer), (-0.08, 0, bl_inner + 0.04)],
                         mat_idx=mat_idx, line_width=line_width)
-    add_polyline_stroke(frame, [(0.08, 0, brow_z + 0.04), (0.22, 0, brow_z)],
+    add_polyline_stroke(frame, [(0.08, 0, bl_inner + 0.04), (0.22, 0, bl_outer)],
                         mat_idx=mat_idx, line_width=line_width)
+
     add_polyline_stroke(frame, [(-0.05, 0, nose_z), (0.0, 0, nose_top_z), (0.05, 0, nose_z)],
                         mat_idx=mat_idx, line_width=line_width)
-    add_polyline_stroke(frame,
-                        [(-0.12, 0, mth_z + 0.03), (-0.04, 0, mth_z),
-                         ( 0.04, 0, mth_z), ( 0.12, 0, mth_z + 0.03)],
-                        mat_idx=mat_idx, line_width=line_width)
+
+    if mouth == "smile":
+        pts = [(-0.12, 0, mth_z), (-0.04, 0, mth_z + 0.04), (0.04, 0, mth_z + 0.04), (0.12, 0, mth_z)]
+    elif mouth == "frown":
+        pts = [(-0.12, 0, mth_z + 0.05), (-0.04, 0, mth_z), (0.04, 0, mth_z), (0.12, 0, mth_z + 0.05)]
+    elif mouth == "open":
+        pts = [(-0.10, 0, mth_z + 0.04), (-0.04, 0, mth_z - 0.02), (0.04, 0, mth_z - 0.02), (0.10, 0, mth_z + 0.04)]
+    else:
+        pts = [(-0.12, 0, mth_z + 0.03), (-0.04, 0, mth_z), (0.04, 0, mth_z), (0.12, 0, mth_z + 0.03)]
+    add_polyline_stroke(frame, pts, mat_idx=mat_idx, line_width=line_width)
 
 
 def _add_power_bob(frame, lm: dict, mat_idx: int, line_width: int = 15) -> None:
@@ -296,6 +317,13 @@ def build_sasha_body(output_path: str, head_count: float = 6.8) -> None:
 
     face_frame = new_gp_frame(layers["face"], 1)
     _add_face(face_frame, lm, mat_idx=out_idx, line_width=10)
+
+    for emotion, frame_num in EMOTION_FRAME_MAP.items():
+        if emotion == "Neutral":
+            continue
+        emo_cfg = _EMOTION_FACE.get(emotion, {})
+        emo_face_frame = new_gp_frame(layers["face"], frame_num)
+        _add_face(emo_face_frame, lm, mat_idx=out_idx, line_width=10, **emo_cfg)
 
     hair_frame = new_gp_frame(layers["hair"], 1)
     _add_power_bob(hair_frame, lm, mat_idx=hair_idx, line_width=15)

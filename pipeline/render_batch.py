@@ -14,6 +14,13 @@ def setup_workbench(scene) -> None:
     scene.render.image_settings.file_format = "PNG"
     scene.render.resolution_x = 512
     scene.render.resolution_y = 512
+    world = bpy.data.worlds.new("RenderWorld")
+    world.use_nodes = True
+    bg_node = world.node_tree.nodes.get("Background")
+    if bg_node:
+        bg_node.inputs[0].default_value = (0.75, 0.75, 0.75, 1.0)
+        bg_node.inputs[1].default_value = 1.0
+    scene.world = world
 
 
 def render_pass(scene, camera_name: str, filepath: str) -> None:

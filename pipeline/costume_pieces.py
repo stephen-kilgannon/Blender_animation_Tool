@@ -172,7 +172,8 @@ def draw_office_costume(frame, lm: dict, gp_data) -> None:
     draw_office_tablet(frame, lm, glow_mat_idx=glow_idx, out_mat_idx=out_idx)
 
 
-def draw_field_vest(frame, lm: dict, suit_mat_idx: int, out_mat_idx: int) -> None:
+def draw_field_vest(frame, lm: dict, suit_mat_idx: int, out_mat_idx: int,
+                    glow_mat_idx: int = 0) -> None:
     _, neck_z  = lm["neck_bottom"]
     sl_x, sl_z = lm["shoulder_left"]
     sr_x, sr_z = lm["shoulder_right"]
@@ -186,23 +187,23 @@ def draw_field_vest(frame, lm: dict, suit_mat_idx: int, out_mat_idx: int) -> Non
     neck_in = 0.20
     vest_pts = [
         ( neck_in,       0.02, neck_z),
-        ( sr_x,          0.02, sr_z),
-        ( ar_x,          0.02, ar_z),
-        ( wr_x * 1.05,   0.02, wr_z + 0.20),
+        ( sr_x * 1.25,   0.02, sr_z),
+        ( ar_x * 1.25,   0.02, ar_z),
+        ( wr_x * 1.10,   0.02, wr_z + 0.20),
         ( hr_x,          0.02, hr_z),
         ( hl_x,          0.02, hl_z),
-        ( wl_x * 1.05,   0.02, wl_z + 0.20),
-        ( al_x,          0.02, al_z),
-        ( sl_x,          0.02, sl_z),
+        ( wl_x * 1.10,   0.02, wl_z + 0.20),
+        ( al_x * 1.25,   0.02, al_z),
+        ( sl_x * 1.25,   0.02, sl_z),
         (-neck_in,       0.02, neck_z),
     ]
-    add_polyline_stroke(frame, vest_pts, mat_idx=suit_mat_idx, line_width=25, cyclic=True)
+    add_polyline_stroke(frame, vest_pts, mat_idx=glow_mat_idx, line_width=30, cyclic=True)
 
     add_polyline_stroke(frame,
-        [(sl_x * 0.5, 0.02, sl_z), (sl_x * 0.5, 0.02, sl_z - 0.60)],
+        [(sl_x * 0.5, 0.03, sl_z), (sl_x * 0.5, 0.03, sl_z - 0.60)],
         mat_idx=out_mat_idx, line_width=12)
     add_polyline_stroke(frame,
-        [(sr_x * 0.5, 0.02, sr_z), (sr_x * 0.5, 0.02, sr_z - 0.60)],
+        [(sr_x * 0.5, 0.03, sr_z), (sr_x * 0.5, 0.03, sr_z - 0.60)],
         mat_idx=out_mat_idx, line_width=12)
 
     pouch_z1 = neck_z - 0.55
@@ -321,7 +322,7 @@ def draw_field_costume(frame, lm: dict, gp_data) -> None:
     glow_idx = _get_mat_idx(gp_data, "GP.Glow")
 
     draw_field_shirt(frame, lm, skin_mat_idx=skin_idx, out_mat_idx=out_idx)
-    draw_field_vest(frame, lm, suit_mat_idx=suit_idx, out_mat_idx=out_idx)
+    draw_field_vest(frame, lm, suit_mat_idx=suit_idx, out_mat_idx=out_idx, glow_mat_idx=glow_idx)
     draw_field_trousers(frame, lm, suit_mat_idx=suit_idx, out_mat_idx=out_idx)
     draw_field_shoes(frame, lm, suit_mat_idx=suit_idx, out_mat_idx=out_idx)
     draw_field_belt(frame, lm, suit_mat_idx=suit_idx, glow_mat_idx=glow_idx,

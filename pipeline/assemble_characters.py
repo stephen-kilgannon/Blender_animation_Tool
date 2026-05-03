@@ -71,6 +71,7 @@ _COSTUME_DRAWERS = {
 
 def build_costume_variants(gp_obj, costumes: dict, lm: dict) -> None:
     gp_data = gp_obj.data
+    all_frames = {cfg["frame"] for cfg in costumes.values()}
     for variant_name, variant_cfg in costumes.items():
         drawer = _COSTUME_DRAWERS.get(variant_name)
         if drawer is None:
@@ -79,6 +80,9 @@ def build_costume_variants(gp_obj, costumes: dict, lm: dict) -> None:
         layer = new_gp_layer(gp_data, f"costume.{variant_name}")
         frame = new_gp_frame(layer, frame_num)
         drawer(frame, lm, gp_data)
+        for other_frame in sorted(all_frames):
+            if other_frame != frame_num:
+                new_gp_frame(layer, other_frame)
 
 
 def assemble_character(name: str, cfg: dict, library_dir: str, output_dir: str) -> None:
@@ -101,6 +105,10 @@ def assemble_character(name: str, cfg: dict, library_dir: str, output_dir: str) 
 
     gp_name = "HUM.GP" if archetype == "humanoid" else "BOT.GP"
     gp_obj = bpy.data.objects.get(gp_name)
+    for suffix in (".001", ".002", ".003"):
+        dup = bpy.data.objects.get(f"{gp_name}{suffix}")
+        if dup:
+            bpy.data.objects.remove(dup, do_unlink=True)
 
     if gp_obj and archetype == "humanoid":
         head_count = gen.get("head_count", 5.0)
@@ -138,15 +146,19 @@ def assemble_character(name: str, cfg: dict, library_dir: str, output_dir: str) 
 
 
 def _add_sprite_cameras(scene, char_name: str) -> None:
-    angles = {
-        "front":   (1.5708, 0.0, 0.0),
-        "side":    (1.5708, 0.0, 1.5708),
-        "quarter": (1.5708, 0.0, 0.7854),
+    # Character spans ~Z=[0,7], center at 3.5; ortho scale 9 gives full-body framing
+    center_z = 3.5
+    positions_rots = {
+        "front":   ((0.0,   -6.0, center_z), (1.5708, 0.0, 0.0)),
+        "side":    ((6.0,    0.0, center_z), (1.5708, 0.0, 1.5708)),
+        "quarter": ((4.243, -4.243, center_z), (1.5708, 0.0, 0.7854)),
     }
-    for angle_name, rot in angles.items():
-        bpy.ops.object.camera_add(rotation=rot, location=(0, -5, 2.5))
+    for angle_name, (loc, rot) in positions_rots.items():
+        bpy.ops.object.camera_add(rotation=rot, location=loc)
         cam = bpy.context.active_object
         cam.name = f"{char_name}_{angle_name}_cam"
+        cam.data.type = "ORTHO"
+        cam.data.ortho_scale = 9.0
 
 
 def main(registry_path: str, library_dir: str, output_dir: str) -> None:
