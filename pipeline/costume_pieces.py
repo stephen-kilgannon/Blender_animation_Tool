@@ -197,7 +197,7 @@ def draw_field_vest(frame, lm: dict, suit_mat_idx: int, out_mat_idx: int,
         ( sl_x * 1.25,   0.02, sl_z),
         (-neck_in,       0.02, neck_z),
     ]
-    add_polyline_stroke(frame, vest_pts, mat_idx=glow_mat_idx, line_width=30, cyclic=True)
+    add_polyline_stroke(frame, vest_pts, mat_idx=suit_mat_idx, line_width=30, cyclic=True)
 
     add_polyline_stroke(frame,
         [(sl_x * 0.5, 0.03, sl_z), (sl_x * 0.5, 0.03, sl_z - 0.60)],
