@@ -11,7 +11,17 @@ def _get_mat_idx(gp_data, mat_name: str) -> int:
     return 0
 
 
-def draw_office_blazer(frame, lm: dict, suit_mat_idx: int, out_mat_idx: int) -> None:
+def _get_fill_color(gp_data, mat_name: str):
+    for mat in gp_data.materials:
+        if mat and mat.name == mat_name:
+            gp = getattr(mat, "grease_pencil", None)
+            if gp and gp.show_fill:
+                return tuple(gp.fill_color)
+    return None
+
+
+def draw_office_blazer(frame, lm: dict, suit_mat_idx: int, out_mat_idx: int,
+                       suit_fill=None) -> None:
     _, neck_z  = lm["neck_bottom"]
     sl_x, sl_z = lm["shoulder_left"]
     sr_x, sr_z = lm["shoulder_right"]
@@ -23,59 +33,76 @@ def draw_office_blazer(frame, lm: dict, suit_mat_idx: int, out_mat_idx: int) -> 
     hr_x, hr_z = lm["hip_right"]
 
     neck_in = 0.22
-    blazer_pts = [
+    gap = 0.16
+
+    # Right panel — leaves center gap open so shirt layer shows through
+    add_polyline_stroke(frame, [
+        ( gap,    0.02, neck_z),
         ( neck_in, 0.02, neck_z),
-        ( sr_x,    0.02, sr_z),
-        ( ar_x,    0.02, ar_z),
-        ( wr_x,    0.02, wr_z),
-        ( hr_x,    0.02, hr_z),
-        ( hl_x,    0.02, hl_z),
-        ( wl_x,    0.02, wl_z),
-        ( al_x,    0.02, al_z),
-        ( sl_x,    0.02, sl_z),
+        ( sr_x,   0.02, sr_z),
+        ( ar_x,   0.02, ar_z),
+        ( wr_x,   0.02, wr_z),
+        ( hr_x,   0.02, hr_z),
+        ( gap,    0.02, hr_z),
+    ], mat_idx=suit_mat_idx, line_width=25, cyclic=True, fill_color=suit_fill)
+
+    # Left panel — mirror
+    add_polyline_stroke(frame, [
+        (-gap,    0.02, neck_z),
         (-neck_in, 0.02, neck_z),
-    ]
-    add_polyline_stroke(frame, blazer_pts, mat_idx=suit_mat_idx, line_width=25, cyclic=True)
+        ( sl_x,   0.02, sl_z),
+        ( al_x,   0.02, al_z),
+        ( wl_x,   0.02, wl_z),
+        ( hl_x,   0.02, hl_z),
+        (-gap,    0.02, hl_z),
+    ], mat_idx=suit_mat_idx, line_width=25, cyclic=True, fill_color=suit_fill)
 
     add_polyline_stroke(frame,
-        [(-neck_in, 0.02, neck_z), (-0.10, 0.02, neck_z - 0.25),
-         (-0.18, 0.02, neck_z - 0.45)],
-        mat_idx=out_mat_idx, line_width=10)
+        [(-neck_in, -0.02, neck_z), (-0.14, -0.02, neck_z - 0.20),
+         (-0.16, -0.02, neck_z - 0.50)],
+        mat_idx=out_mat_idx, line_width=18)
 
     add_polyline_stroke(frame,
-        [( neck_in, 0.02, neck_z), ( 0.10, 0.02, neck_z - 0.25),
-         ( 0.18, 0.02, neck_z - 0.45)],
-        mat_idx=out_mat_idx, line_width=10)
+        [( neck_in, -0.02, neck_z), ( 0.14, -0.02, neck_z - 0.20),
+         ( 0.16, -0.02, neck_z - 0.50)],
+        mat_idx=out_mat_idx, line_width=18)
 
     _, button_z1 = lm["waist_left"]
     button_z2 = button_z1 + 0.25
-    add_polyline_stroke(frame, [(0.02, 0.02, button_z2), (0.02, 0.02, button_z2)],
+    add_polyline_stroke(frame, [(0.02, -0.01, button_z2), (0.02, -0.01, button_z2)],
                         mat_idx=out_mat_idx, line_width=20)
-    add_polyline_stroke(frame, [(0.02, 0.02, button_z2 - 0.18), (0.02, 0.02, button_z2 - 0.18)],
+    add_polyline_stroke(frame, [(0.02, -0.01, button_z2 - 0.18), (0.02, -0.01, button_z2 - 0.18)],
                         mat_idx=out_mat_idx, line_width=20)
 
 
-def draw_office_shirt_detail(frame, lm: dict, skin_mat_idx: int, out_mat_idx: int) -> None:
-    _, neck_z  = lm["neck_bottom"]
-    _, chin_z  = lm["chin"]
-    wr_x, _    = lm["wrist_right"]
-    wl_x, _    = lm["wrist_left"]
-    _, wrist_z = lm["wrist_left"]
+def draw_office_shirt_detail(frame, lm: dict, shirt_mat_idx: int, out_mat_idx: int,
+                              shirt_fill=None) -> None:
+    _, neck_z   = lm["neck_bottom"]
+    _, chin_z   = lm["chin"]
+    _, hip_z    = lm["hip_right"]
+    wl_x, wl_z = lm["wrist_left"]
+    wr_x, wr_z = lm["wrist_right"]
+
+    shirt_pts = [
+        (-0.16, 0.01, chin_z - 0.04),
+        ( 0.16, 0.01, chin_z - 0.04),
+        ( 0.16, 0.01, hip_z + 0.08),
+        (-0.16, 0.01, hip_z + 0.08),
+    ]
+    add_polyline_stroke(frame, shirt_pts, mat_idx=shirt_mat_idx, line_width=25, cyclic=True,
+                        fill_color=shirt_fill)
 
     add_polyline_stroke(frame,
-        [(-0.10, 0.03, chin_z - 0.10), (0.0, 0.03, neck_z + 0.10), (0.10, 0.03, chin_z - 0.10)],
-        mat_idx=skin_mat_idx, line_width=10)
+        [(wl_x + 0.02, -0.01, wl_z + 0.12), (wl_x + 0.14, -0.01, wl_z + 0.12)],
+        mat_idx=shirt_mat_idx, line_width=18)
 
     add_polyline_stroke(frame,
-        [(wl_x + 0.02, 0.02, wrist_z + 0.08), (wl_x + 0.12, 0.02, wrist_z + 0.08)],
-        mat_idx=skin_mat_idx, line_width=12)
-
-    add_polyline_stroke(frame,
-        [(wr_x - 0.12, 0.02, wrist_z + 0.08), (wr_x - 0.02, 0.02, wrist_z + 0.08)],
-        mat_idx=skin_mat_idx, line_width=12)
+        [(wr_x - 0.14, -0.01, wr_z + 0.12), (wr_x - 0.02, -0.01, wr_z + 0.12)],
+        mat_idx=shirt_mat_idx, line_width=18)
 
 
-def draw_office_trousers(frame, lm: dict, suit_mat_idx: int, out_mat_idx: int) -> None:
+def draw_office_trousers(frame, lm: dict, suit_mat_idx: int, out_mat_idx: int,
+                         suit_fill=None) -> None:
     hl_x, hl_z = lm["hip_left"]
     hr_x, hr_z = lm["hip_right"]
     kl_x, kl_z = lm["knee_left"]
@@ -92,7 +119,7 @@ def draw_office_trousers(frame, lm: dict, suit_mat_idx: int, out_mat_idx: int) -
          (al_x - 0.11, 0.02, al_z),
          (kl_x - 0.13, 0.02, kl_z),
          (hl_x,        0.02, hl_z)],
-        mat_idx=suit_mat_idx, line_width=25, cyclic=True)
+        mat_idx=suit_mat_idx, line_width=25, cyclic=True, fill_color=suit_fill)
 
     add_polyline_stroke(frame,
         [(cr_x,        0.02, cr_z),
@@ -101,7 +128,7 @@ def draw_office_trousers(frame, lm: dict, suit_mat_idx: int, out_mat_idx: int) -
          (ar_x + 0.11, 0.02, ar_z),
          (kr_x + 0.13, 0.02, kr_z),
          (hr_x,        0.02, hr_z)],
-        mat_idx=suit_mat_idx, line_width=25, cyclic=True)
+        mat_idx=suit_mat_idx, line_width=25, cyclic=True, fill_color=suit_fill)
 
     add_polyline_stroke(frame,
         [(cl_x + 0.03, 0.02, cl_z), (cl_x + 0.04, 0.02, al_z + 0.1)],
@@ -111,7 +138,8 @@ def draw_office_trousers(frame, lm: dict, suit_mat_idx: int, out_mat_idx: int) -
         mat_idx=out_mat_idx, line_width=8)
 
 
-def draw_office_shoes(frame, lm: dict, suit_mat_idx: int, out_mat_idx: int) -> None:
+def draw_office_shoes(frame, lm: dict, suit_mat_idx: int, out_mat_idx: int,
+                      suit_fill=None) -> None:
     al_x, al_z = lm["ankle_left"]
     ar_x, ar_z = lm["ankle_right"]
 
@@ -122,7 +150,7 @@ def draw_office_shoes(frame, lm: dict, suit_mat_idx: int, out_mat_idx: int) -> N
          (al_x + 0.05, 0.02, al_z - 0.22),
          (al_x + 0.08, 0.02, al_z - 0.18),
          (al_x + 0.08, 0.02, al_z)],
-        mat_idx=suit_mat_idx, line_width=20, cyclic=True)
+        mat_idx=suit_mat_idx, line_width=20, cyclic=True, fill_color=suit_fill)
 
     add_polyline_stroke(frame,
         [(ar_x + 0.15, 0.02, ar_z),
@@ -131,7 +159,7 @@ def draw_office_shoes(frame, lm: dict, suit_mat_idx: int, out_mat_idx: int) -> N
          (ar_x - 0.05, 0.02, ar_z - 0.22),
          (ar_x - 0.08, 0.02, ar_z - 0.18),
          (ar_x - 0.08, 0.02, ar_z)],
-        mat_idx=suit_mat_idx, line_width=20, cyclic=True)
+        mat_idx=suit_mat_idx, line_width=20, cyclic=True, fill_color=suit_fill)
 
 
 def draw_office_lapel_pin(frame, lm: dict, glow_mat_idx: int) -> None:
@@ -159,21 +187,27 @@ def draw_office_tablet(frame, lm: dict, glow_mat_idx: int, out_mat_idx: int) -> 
 
 
 def draw_office_costume(frame, lm: dict, gp_data) -> None:
-    suit_idx = _get_mat_idx(gp_data, "GP.Suit")
-    skin_idx = _get_mat_idx(gp_data, "GP.Skin")
-    out_idx  = _get_mat_idx(gp_data, "GP.Outline")
-    glow_idx = _get_mat_idx(gp_data, "GP.Glow")
+    suit_idx   = _get_mat_idx(gp_data, "GP.Suit")
+    shirt_idx  = _get_mat_idx(gp_data, "GP.Shirt")
+    out_idx    = _get_mat_idx(gp_data, "GP.Outline")
+    glow_idx   = _get_mat_idx(gp_data, "GP.Glow")
+    suit_fill  = _get_fill_color(gp_data, "GP.Suit")
+    shirt_fill = _get_fill_color(gp_data, "GP.Shirt")
 
-    draw_office_blazer(frame, lm, suit_mat_idx=suit_idx, out_mat_idx=out_idx)
-    draw_office_shirt_detail(frame, lm, skin_mat_idx=skin_idx, out_mat_idx=out_idx)
-    draw_office_trousers(frame, lm, suit_mat_idx=suit_idx, out_mat_idx=out_idx)
-    draw_office_shoes(frame, lm, suit_mat_idx=suit_idx, out_mat_idx=out_idx)
+    draw_office_blazer(frame, lm, suit_mat_idx=suit_idx, out_mat_idx=out_idx,
+                       suit_fill=suit_fill)
+    draw_office_shirt_detail(frame, lm, shirt_mat_idx=shirt_idx, out_mat_idx=out_idx,
+                              shirt_fill=shirt_fill)
+    draw_office_trousers(frame, lm, suit_mat_idx=suit_idx, out_mat_idx=out_idx,
+                         suit_fill=suit_fill)
+    draw_office_shoes(frame, lm, suit_mat_idx=suit_idx, out_mat_idx=out_idx,
+                      suit_fill=suit_fill)
     draw_office_lapel_pin(frame, lm, glow_mat_idx=glow_idx)
     draw_office_tablet(frame, lm, glow_mat_idx=glow_idx, out_mat_idx=out_idx)
 
 
 def draw_field_vest(frame, lm: dict, suit_mat_idx: int, out_mat_idx: int,
-                    glow_mat_idx: int = 0) -> None:
+                    glow_mat_idx: int = 0, suit_fill=None) -> None:
     _, neck_z  = lm["neck_bottom"]
     sl_x, sl_z = lm["shoulder_left"]
     sr_x, sr_z = lm["shoulder_right"]
@@ -197,7 +231,8 @@ def draw_field_vest(frame, lm: dict, suit_mat_idx: int, out_mat_idx: int,
         ( sl_x * 1.25,   0.02, sl_z),
         (-neck_in,       0.02, neck_z),
     ]
-    add_polyline_stroke(frame, vest_pts, mat_idx=suit_mat_idx, line_width=30, cyclic=True)
+    add_polyline_stroke(frame, vest_pts, mat_idx=suit_mat_idx, line_width=30, cyclic=True,
+                        fill_color=suit_fill)
 
     add_polyline_stroke(frame,
         [(sl_x * 0.5, 0.03, sl_z), (sl_x * 0.5, 0.03, sl_z - 0.60)],
@@ -221,24 +256,33 @@ def draw_field_vest(frame, lm: dict, suit_mat_idx: int, out_mat_idx: int,
         mat_idx=out_mat_idx, line_width=7)
 
 
-def draw_field_shirt(frame, lm: dict, skin_mat_idx: int, out_mat_idx: int) -> None:
+def draw_field_shirt(frame, lm: dict, shirt_mat_idx: int, out_mat_idx: int,
+                     shirt_fill=None) -> None:
     _, neck_z   = lm["neck_bottom"]
     _, chin_z   = lm["chin"]
+    _, hip_z    = lm["hip_right"]
     wl_x, wl_z  = lm["wrist_left"]
     wr_x, wr_z  = lm["wrist_right"]
 
+    shirt_pts = [
+        (-0.09, 0.01, chin_z - 0.06),
+        ( 0.09, 0.01, chin_z - 0.06),
+        ( 0.11, 0.01, hip_z + 0.06),
+        (-0.11, 0.01, hip_z + 0.06),
+    ]
+    add_polyline_stroke(frame, shirt_pts, mat_idx=shirt_mat_idx, line_width=8, cyclic=True,
+                        fill_color=shirt_fill)
+
     add_polyline_stroke(frame,
-        [(-0.10, 0.01, chin_z - 0.08), (0.0, 0.01, neck_z + 0.12), (0.10, 0.01, chin_z - 0.08)],
-        mat_idx=skin_mat_idx, line_width=10)
+        [(wl_x + 0.02, 0.01, wl_z + 0.12), (wl_x + 0.14, 0.01, wl_z + 0.12)],
+        mat_idx=shirt_mat_idx, line_width=15)
     add_polyline_stroke(frame,
-        [(wl_x + 0.02, 0.01, wl_z + 0.10), (wl_x + 0.14, 0.01, wl_z + 0.10)],
-        mat_idx=skin_mat_idx, line_width=12)
-    add_polyline_stroke(frame,
-        [(wr_x - 0.14, 0.01, wr_z + 0.10), (wr_x - 0.02, 0.01, wr_z + 0.10)],
-        mat_idx=skin_mat_idx, line_width=12)
+        [(wr_x - 0.14, 0.01, wr_z + 0.12), (wr_x - 0.02, 0.01, wr_z + 0.12)],
+        mat_idx=shirt_mat_idx, line_width=15)
 
 
-def draw_field_trousers(frame, lm: dict, suit_mat_idx: int, out_mat_idx: int) -> None:
+def draw_field_trousers(frame, lm: dict, suit_mat_idx: int, out_mat_idx: int,
+                        suit_fill=None) -> None:
     hl_x, hl_z = lm["hip_left"]
     hr_x, hr_z = lm["hip_right"]
     kl_x, kl_z = lm["knee_left"]
@@ -256,7 +300,7 @@ def draw_field_trousers(frame, lm: dict, suit_mat_idx: int, out_mat_idx: int) ->
          (al_x - 0.11 - extra,    0.02, al_z),
          (kl_x - 0.13 - extra,    0.02, kl_z),
          (hl_x - extra,           0.02, hl_z)],
-        mat_idx=suit_mat_idx, line_width=25, cyclic=True)
+        mat_idx=suit_mat_idx, line_width=25, cyclic=True, fill_color=suit_fill)
 
     add_polyline_stroke(frame,
         [(cr_x,                   0.02, cr_z),
@@ -265,7 +309,7 @@ def draw_field_trousers(frame, lm: dict, suit_mat_idx: int, out_mat_idx: int) ->
          (ar_x + 0.11 + extra,    0.02, ar_z),
          (kr_x + 0.13 + extra,    0.02, kr_z),
          (hr_x + extra,           0.02, hr_z)],
-        mat_idx=suit_mat_idx, line_width=25, cyclic=True)
+        mat_idx=suit_mat_idx, line_width=25, cyclic=True, fill_color=suit_fill)
 
     for side_x, sign in [(hl_x - extra, 1), (hr_x + extra, -1)]:
         for pz in [hl_z - 0.25, hl_z - 0.55]:
@@ -276,7 +320,8 @@ def draw_field_trousers(frame, lm: dict, suit_mat_idx: int, out_mat_idx: int) ->
                 mat_idx=out_mat_idx, line_width=7, cyclic=True)
 
 
-def draw_field_shoes(frame, lm: dict, suit_mat_idx: int, out_mat_idx: int) -> None:
+def draw_field_shoes(frame, lm: dict, suit_mat_idx: int, out_mat_idx: int,
+                     suit_fill=None) -> None:
     al_x, al_z = lm["ankle_left"]
     ar_x, ar_z = lm["ankle_right"]
 
@@ -286,7 +331,7 @@ def draw_field_shoes(frame, lm: dict, suit_mat_idx: int, out_mat_idx: int) -> No
          (al_x - 0.10, 0.02, al_z - 0.16),
          (al_x + 0.08, 0.02, al_z - 0.16),
          (al_x + 0.08, 0.02, al_z)],
-        mat_idx=suit_mat_idx, line_width=20, cyclic=True)
+        mat_idx=suit_mat_idx, line_width=20, cyclic=True, fill_color=suit_fill)
 
     add_polyline_stroke(frame,
         [(ar_x + 0.15, 0.02, ar_z),
@@ -294,7 +339,7 @@ def draw_field_shoes(frame, lm: dict, suit_mat_idx: int, out_mat_idx: int) -> No
          (ar_x + 0.10, 0.02, ar_z - 0.16),
          (ar_x - 0.08, 0.02, ar_z - 0.16),
          (ar_x - 0.08, 0.02, ar_z)],
-        mat_idx=suit_mat_idx, line_width=20, cyclic=True)
+        mat_idx=suit_mat_idx, line_width=20, cyclic=True, fill_color=suit_fill)
 
 
 def draw_field_belt(frame, lm: dict, suit_mat_idx: int, glow_mat_idx: int,
@@ -316,14 +361,20 @@ def draw_field_belt(frame, lm: dict, suit_mat_idx: int, glow_mat_idx: int,
 
 
 def draw_field_costume(frame, lm: dict, gp_data) -> None:
-    suit_idx = _get_mat_idx(gp_data, "GP.Suit")
-    skin_idx = _get_mat_idx(gp_data, "GP.Skin")
-    out_idx  = _get_mat_idx(gp_data, "GP.Outline")
-    glow_idx = _get_mat_idx(gp_data, "GP.Glow")
+    suit_idx   = _get_mat_idx(gp_data, "GP.Suit")
+    shirt_idx  = _get_mat_idx(gp_data, "GP.Shirt")
+    out_idx    = _get_mat_idx(gp_data, "GP.Outline")
+    glow_idx   = _get_mat_idx(gp_data, "GP.Glow")
+    suit_fill  = _get_fill_color(gp_data, "GP.Suit")
+    shirt_fill = _get_fill_color(gp_data, "GP.Shirt")
 
-    draw_field_shirt(frame, lm, skin_mat_idx=skin_idx, out_mat_idx=out_idx)
-    draw_field_vest(frame, lm, suit_mat_idx=suit_idx, out_mat_idx=out_idx, glow_mat_idx=glow_idx)
-    draw_field_trousers(frame, lm, suit_mat_idx=suit_idx, out_mat_idx=out_idx)
-    draw_field_shoes(frame, lm, suit_mat_idx=suit_idx, out_mat_idx=out_idx)
+    draw_field_shirt(frame, lm, shirt_mat_idx=shirt_idx, out_mat_idx=out_idx,
+                     shirt_fill=shirt_fill)
+    draw_field_vest(frame, lm, suit_mat_idx=suit_idx, out_mat_idx=out_idx,
+                    glow_mat_idx=glow_idx, suit_fill=suit_fill)
+    draw_field_trousers(frame, lm, suit_mat_idx=suit_idx, out_mat_idx=out_idx,
+                        suit_fill=suit_fill)
+    draw_field_shoes(frame, lm, suit_mat_idx=suit_idx, out_mat_idx=out_idx,
+                     suit_fill=suit_fill)
     draw_field_belt(frame, lm, suit_mat_idx=suit_idx, glow_mat_idx=glow_idx,
                     out_mat_idx=out_idx)

@@ -28,7 +28,8 @@ def make_gp_material(
 
 
 def add_rect_stroke(frame, x0: float, y0: float, x1: float, y1: float,
-                    z: float = 0.0, mat_idx: int = 0, line_width: int = 25) -> None:
+                    z: float = 0.0, mat_idx: int = 0, line_width: int = 25,
+                    fill_color=None) -> None:
     drawing = frame.drawing
     drawing.add_strokes([4])
     stroke = drawing.strokes[-1]
@@ -40,10 +41,14 @@ def add_rect_stroke(frame, x0: float, y0: float, x1: float, y1: float,
     for i, co in enumerate(coords):
         stroke.points[i].position = co
         stroke.points[i].radius = radius
+    if fill_color is not None:
+        stroke.fill_color = fill_color
+        stroke.fill_opacity = 1.0
 
 
 def add_polyline_stroke(frame, points: list, mat_idx: int = 0,
-                        line_width: int = 10, cyclic: bool = False) -> None:
+                        line_width: int = 10, cyclic: bool = False,
+                        fill_color=None) -> None:
     drawing = frame.drawing
     drawing.add_strokes([len(points)])
     stroke = drawing.strokes[-1]
@@ -53,6 +58,9 @@ def add_polyline_stroke(frame, points: list, mat_idx: int = 0,
     for i, co in enumerate(points):
         stroke.points[i].position = co
         stroke.points[i].radius = radius
+    if fill_color is not None and cyclic:
+        stroke.fill_color = fill_color
+        stroke.fill_opacity = 1.0
 
 
 def new_gp_layer(gp_data, name: str) -> object:

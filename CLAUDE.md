@@ -33,11 +33,47 @@ import bl_ext.user_default.scifi_pipeline.pipeline.character_library
 ```
 Outside Blender (tests/scripts), use bare imports.
 
+## Environment
+
+**Blender 5.0:**
+```
+C:\Program Files\Blender Foundation\Blender 5.0\blender.exe
+```
+
+**Python venv** (gitignored, at repo root — always use this, never system Python):
+```powershell
+# From repo root
+.venv\Scripts\python.exe -m pytest tests/ -v
+
+# From a worktree (e.g. .worktrees/sasha-quality)
+& "C:\Users\Stephen\Documents\DevSecOps_2\.venv\Scripts\python.exe" -m pytest tests/ -v
+```
+
+## Build Commands
+
+All commands run from repo root (or worktree root). Set `BLENDER_BIN` or use the full path.
+
+```powershell
+$b = "C:\Program Files\Blender Foundation\Blender 5.0\blender.exe"
+
+# Full pipeline (all steps)
+& .venv\Scripts\python.exe pipeline/build_all.py
+
+# Individual steps — run from repo/worktree root:
+& $b --factory-startup --background --python pipeline/gen_sasha_body.py -- library/sasha_body.blend
+& $b --factory-startup --background --python pipeline/assemble_characters.py -- characters/characters_registry.json library characters
+& $b --factory-startup --background --python pipeline/render_batch.py -- --character sasha
+& $b --factory-startup --background --python pipeline/render_batch.py -- --all
+```
+
+**Render output:** `renders/<name>/` — turnaround_office_front.png, silhouette_office_front.png, emotion_neutral.png, etc.
+
 ## Testing
 
 ```bash
-pytest tests/ -v                    # full suite (excludes blender_smoke_test.py)
-pytest tests/test_foo.py -v         # single file
+# Always activate venv first (system Python lacks fake-bpy-module)
+& "C:\Users\Stephen\Documents\DevSecOps_2\.venv\Scripts\python.exe" -m pytest tests/ -v
+& "C:\Users\Stephen\Documents\DevSecOps_2\.venv\Scripts\python.exe" -m pytest tests/test_foo.py -v
 ```
 
 - Pure Python functions: test directly

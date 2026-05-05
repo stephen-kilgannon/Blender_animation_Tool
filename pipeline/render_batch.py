@@ -14,6 +14,8 @@ def setup_workbench(scene) -> None:
     scene.render.image_settings.file_format = "PNG"
     scene.render.resolution_x = 512
     scene.render.resolution_y = 512
+    scene.view_settings.view_transform = "Standard"
+    scene.view_settings.look = "None"
     world = bpy.data.worlds.new("RenderWorld")
     world.use_nodes = True
     bg_node = world.node_tree.nodes.get("Background")
@@ -37,16 +39,20 @@ def render_pass(scene, camera_name: str, filepath: str) -> None:
 def override_all_fills_black(gp_objects: list) -> list:
     saved = []
     for gp_obj in gp_objects:
-        for mat in gp_obj.data.materials:
-            if mat and mat.grease_pencil:
-                saved.append((mat, tuple(mat.grease_pencil.fill_color)))
-                mat.grease_pencil.fill_color = (0.0, 0.0, 0.0, 1.0)
+        for layer in gp_obj.data.layers:
+            for frame in layer.frames:
+                for stroke in frame.drawing.strokes:
+                    if stroke.cyclic:
+                        saved.append((stroke, tuple(stroke.fill_color), stroke.fill_opacity))
+                        stroke.fill_color = (0.0, 0.0, 0.0, 1.0)
+                        stroke.fill_opacity = 1.0
     return saved
 
 
 def restore_fills(saved: list) -> None:
-    for mat, colour in saved:
-        mat.grease_pencil.fill_color = colour
+    for stroke, colour, opacity in saved:
+        stroke.fill_color = colour
+        stroke.fill_opacity = opacity
 
 
 def render_character(name: str, blend_path: str, cfg: dict = None) -> None:
