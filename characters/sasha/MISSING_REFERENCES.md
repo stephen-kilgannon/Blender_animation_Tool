@@ -1,19 +1,16 @@
-# Missing Reference Images for Sasha
+# Reference Images for Sasha
 
 ## Current Status
 
 ✅ **Have:**
-- wardrobe_variants.jpeg (8 costume variants, clean design reference)
-- office_turnaround.jpeg (4 turnaround views + 4 action poses)
-- office_silhouette.jpeg (matching office turnaround)
-- field_turnaround.jpeg (field costume turnaround + 2 action poses)
-- field_equipment.jpeg (field costume equipment details)
-- expressions.jpeg (shared across variants)
-- Image_Animation_To_Video.mp4 (animation quality target)
+- front.jpeg — front turnaround reference (cel-shaded, A-pose, grey background)
+- side.jpeg — side turnaround reference
+- back.jpeg — back turnaround reference
+- expressions.jpeg — 6-state expression map (neutral/angry/stressed/happy/focused/defeated)
+- Image_Animation_To_Video.mp4 — animation quality target
 
 ❌ **Still Need:**
-- office_equipment.jpeg (office costume equipment closeups)
-- field_silhouette.jpeg (field costume silhouettes)
+- silhouette.jpeg — flat black silhouette pass matching front/side/back framing
 
 ---
 

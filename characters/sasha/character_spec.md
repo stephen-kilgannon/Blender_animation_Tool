@@ -1,73 +1,60 @@
-# Sasha — Field Engineer Lead
+# Sasha — Corporate Field Agent / Security Lead
+
+## Reference Images
+- **Turnaround**: `front.jpeg` (front), `side.jpeg` (side), `back.jpeg` (back)
+- **Expressions**: `expressions.jpeg`
+- **Animation target**: `Image_Animation_To_Video.mp4`
 
 ## Visual Identity
 - **Height**: 5'8" (6.8 heads)
-- **Build**: Athletic
-- **Role**: Crew lead, confident problem-solver
+- **Build**: Fit, athletic
+- **Role**: Crew lead, security architect, boardroom-to-server-room operator
 - **Team**: Crew (cyan palette)
 
-## Costume Variants
+## Art Style Directive
+- 2D cel-shaded, consistent with the rest of the show's limited-animation aesthetic.
+- Thick, consistent black ink outlines on silhouette and major internal seams.
+- High-contrast hard-edge shadows with minimal gradients.
+- No noise or props in reference/turnaround renders — neutral medium-grey background only.
 
-Sasha has **two costume variants** for different environments:
+## Physical Appearance
+- Sharp, symmetrical facial features with high cheekbones and dark arched eyebrows.
+- Neutral, professional expression as default.
+- Dark brown bob cut, chin-length, with slight volume. Slight inward curve toward the neck on side view.
+- Medium/olive complexion with hard-edged shadow under jaw and nose.
+- Modeling reference stance: neutral A-pose, arms slightly away from torso, hands open facing inward.
 
-### Office Variant (Meetings/Command Center)
-**Wardrobe:**
-- Navy blue blazer (#003366) with crew cyan lapel pin
-- Light blue button-down shirt
-- Dark dress pants
-- Heels (practical height for fast movement)
-- Professional office aesthetic
+## Wardrobe
+- **Suit jacket**: Dark navy blue two-button tailored blazer (#003366) with notched lapels and flap hip pockets.
+- **Shirt**: Light cerulean blue button-down, tucked in, stiff collar.
+- **Trousers**: Matching dark navy slim-fit dress slacks with a vertical centre crease down each leg.
+- **Footwear**: Dark charcoal or black closed-toe high-heel pumps.
+- **Authority marker**: Small glowing cyan DevSecOps lapel pin — her only jewelry.
 
-**Equipment:**
-- Tablet (45-degree angle carry position)
-- Crew cyan access badge on belt
-- Minimal visible tech
+## Color Blocking
+- **Primary**: Dark navy (#003366)
+- **Secondary**: Cerulean blue shirt
+- **Accent**: Crew cyan (#00FFFF) on lapel pin and any UI/tech elements
+- No tertiary or field-only colours in this variant.
 
-**When to Use:** Business meetings, command center coordination, client-facing scenes
-
-### Field Variant (Server Room/On-Site)
-**Wardrobe:**
-- Light blue button-down (office base layer)
-- Tactical field vest (#1A1A1A) with cable loops and pouches
-- Utility belt with badge and devices
-- Navy cargo pants (practical field version)
-- Black heeled shoes (shorter heels, field-appropriate)
-- Professional + functional hybrid
-
-**Equipment:**
-- Cyan holo-deck projector on left wrist
-- Tactical data tablet
-- Field diagnostic tools on belt
-- Cable management clips
-- Clean, maintained gear (not worn like Trevor's)
-
-**When to Use:** Server room incidents, field diagnostics, hands-on technical work
-
-## Shared Elements (Both Variants)
-
-**Face & Expression:**
-- Confident, analytical gaze
-- "I've debugged this before" energy
-- Expressions range from focused intensity to subtle smirk
-- Short practical hairstyle
-
-**Color Blocking:**
-- **Primary**: Navy blue (#003366) or dark tactical black (#1A1A1A)
-- **Secondary**: Light blue office shirt
-- **Accent**: Crew cyan (#00FFFF) on tech elements
-- **Tertiary**: Construction orange (#FF6600) safety trim (field only)
+## Turnaround Technical Notes
+- **Front**: Perfectly symmetrical stance, clean blazer silhouette dominant.
+- **Side**: Slender profile showing slight spinal S-curve; bob curves inward at collar.
+- **Back**: Vertical jacket seams from shoulder to waist; hair covers back collar.
 
 ## Movement & Personality
-- **Walk cycle**: Confident stride, purposeful 8-frame
-- **Signature poses**: 
-  - Analyzing holo-display with arms crossed
-  - Pointing while explaining technical solution
-  - "Ready to deploy" stance
-  - One hand on hip, tablet at 45-degree angle
-- **Energy**: Calm authority, technical confidence
+- **Walk cycle**: Steady commanding stride, purposeful 8-frame, not rushed.
+- **Signature poses**:
+  - One hand on hip, tablet held at 45-degree angle — lead/command read.
+  - Arms crossed, analysing display — analytical/evaluating read.
+  - Pointing while explaining — directive, not aggressive.
+- **Energy**: Calm authority, technically confident, unshakeable under pressure.
 
-## Story Through Design
-Sasha is the crew's technical anchor. Her gear is clean and organized because she believes "proper maintenance prevents catastrophic failure." The office variant shows her business-facing professionalism, while the field variant reveals the hands-on engineer underneath. The cyan holo-deck (field) or badge (office) isn't just a tool—it's an extension of her analytical mind. Every element communicates competence and reliability.
+## Expression Map (expressions.jpeg)
+Covers: Neutral, Angry, Stressed, Happy, Focused, Defeated.
+- Stress and Focused should be the strongest reads.
+- Neutral should still carry slight tension — she is never fully off-duty.
+- All expressions should keep high cheekbones and jawline shadow consistent.
 
 ## Build Target
-When generating Sasha, the silhouette should immediately read as "capable field engineer" or "commanding professional" depending on variant. The cyan tech accents should create visual hierarchy against navy (office) or black (field) gear. Her proportions and posture should convey confidence without aggression.
+Sasha's silhouette should immediately read as "commanding professional." The navy suit mass is the primary shape. The cyan lapel pin is the only accent break. Proportions and posture must convey authority without aggression. The bob haircut should be a clear secondary silhouette beat above the blazer collar.

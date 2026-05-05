@@ -244,12 +244,12 @@ The operators then appear in the **N-panel** (press **N** in the viewport) under
 
 ## Development
 
-```bash
+```powershell
 # Install dev dependencies
-pip install -r requirements-dev.txt
+.venv\Scripts\python.exe -m pip install -r requirements-dev.txt
 
-# Run the full test suite (295 tests)
-pytest tests/ -v
+# Run the full test suite (337 tests)
+.venv\Scripts\python.exe -m pytest tests/ -v
 ```
 
 See [docs/developer/README.md](docs/developer/README.md) for architecture, testing patterns, and how to add new operators.

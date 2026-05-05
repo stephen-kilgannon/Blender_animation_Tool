@@ -2,15 +2,15 @@
 
 ## Running the Test Suite
 
-```bash
+```powershell
 # Full suite
-pytest tests/ -v
+.venv\Scripts\python.exe -m pytest tests/ -v
 
 # Single module
-pytest tests/test_modeling_operators.py -v
+.venv\Scripts\python.exe -m pytest tests/test_modeling_operators.py -v
 
 # Single test
-pytest tests/test_modeling_operators.py::test_apply_booleans_operator -v
+.venv\Scripts\python.exe -m pytest tests/test_modeling_operators.py::test_apply_booleans_operator -v
 ```
 
 All tests run outside Blender using `unittest.mock`. No Blender installation is required.

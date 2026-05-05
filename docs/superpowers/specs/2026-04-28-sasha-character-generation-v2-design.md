@@ -7,12 +7,10 @@
 **Scope:** Sasha only. Other characters are unaffected unless explicitly noted.
 
 **References:** All stroke geometry must be derived from the following available source images:
-- `characters/sasha/office_turnaround.jpeg` — office costume proportions and detail
-- `characters/sasha/office_silhouette.jpeg` — office silhouette shape language
-- `characters/sasha/field_turnaround.jpeg` — field costume proportions and detail
-- `characters/sasha/field_equipment.jpeg` — field equipment closeup
+- `characters/sasha/front.jpeg` — front turnaround proportions and costume detail
+- `characters/sasha/side.jpeg` — side profile, spine curve, hair silhouette
+- `characters/sasha/back.jpeg` — back view, jacket seams, hair coverage
 - `characters/sasha/expressions.jpeg` — facial expression range
-- `characters/sasha/wardrobe_variants.jpeg` — full variant overview
 
 ---
 
@@ -108,7 +106,7 @@ The `face` layer is written to frame 1. The existing `emotion_frames.py` system 
 
 ### Power Bob Hair
 
-The power bob is a set of layered arc strokes wrapping the head oval — not a single blob. Strokes follow `office_turnaround.jpeg`: volume at the sides, slight inward curve at the ends, fringe across the forehead.
+The power bob is a set of layered arc strokes wrapping the head oval — not a single blob. Strokes follow `front.jpeg` and `side.jpeg`: volume at the sides, slight inward curve at the ends, fringe across the forehead.
 
 Starting stroke count: 6 strokes (fringe, left-side volume, right-side volume, left under-layer, right under-layer, nape curve). Adjust count based on visual quality loop results.
 
@@ -124,7 +122,7 @@ Each costume piece is a standalone GP object positioned at the origin. The assem
 
 ### Office Variant Pieces
 
-All geometry derived from `office_turnaround.jpeg` and `office_silhouette.jpeg`.
+All geometry derived from `front.jpeg`, `side.jpeg`, and `back.jpeg`.
 
 | Object name | Contents | Key geometry notes |
 |-------------|----------|--------------------|
@@ -137,7 +135,7 @@ All geometry derived from `office_turnaround.jpeg` and `office_silhouette.jpeg`.
 
 ### Field Variant Pieces
 
-All geometry derived from `field_turnaround.jpeg` and `field_equipment.jpeg`.
+All geometry derived from `front.jpeg`, `side.jpeg`, and `back.jpeg` (field variant reference images removed — use office turnaround as baseline).
 
 | Object name | Contents | Key geometry notes |
 |-------------|----------|--------------------|
@@ -242,7 +240,7 @@ Output is reviewed against references using `docs/workflows/character_build_work
 
 **Phase A gate (body only — must pass before Phase B begins):**
 - Body silhouette reads as organic human figure, not rectangles
-- Proportions visually approximate `office_turnaround.jpeg` and `office_silhouette.jpeg`
+- Proportions visually approximate `front.jpeg` and `side.jpeg`
 - Landmark debug layer shows correct anchor positions
 
 **Final gates:**
@@ -260,4 +258,4 @@ Output is reviewed against references using `docs/workflows/character_build_work
 - Other characters (trevor, neil, lynx, steve, enforcer, cryptolocker, syndicate, auditor) — untouched
 - Animation loops, walk cycles, sprite sheets — Phase 3
 - Kitsu integration — Phase 3
-- Missing reference images (office_equipment.jpeg, field_silhouette.jpeg) — not required for this spec
+- silhouette.jpeg (flat black silhouette pass) — not required for this spec but tracked in MISSING_REFERENCES.md

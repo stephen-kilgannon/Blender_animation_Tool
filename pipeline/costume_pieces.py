@@ -33,7 +33,7 @@ def draw_office_blazer(frame, lm: dict, suit_mat_idx: int, out_mat_idx: int,
     hr_x, hr_z = lm["hip_right"]
 
     neck_in = 0.22
-    gap = 0.16
+    gap = 0.28
 
     # Right panel — leaves center gap open so shirt layer shows through
     add_polyline_stroke(frame, [
@@ -84,10 +84,10 @@ def draw_office_shirt_detail(frame, lm: dict, shirt_mat_idx: int, out_mat_idx: i
     wr_x, wr_z = lm["wrist_right"]
 
     shirt_pts = [
-        (-0.16, 0.01, chin_z - 0.04),
-        ( 0.16, 0.01, chin_z - 0.04),
-        ( 0.16, 0.01, hip_z + 0.08),
-        (-0.16, 0.01, hip_z + 0.08),
+        (-0.28, 0.01, chin_z - 0.04),
+        ( 0.28, 0.01, chin_z - 0.04),
+        ( 0.28, 0.01, hip_z + 0.08),
+        (-0.28, 0.01, hip_z + 0.08),
     ]
     add_polyline_stroke(frame, shirt_pts, mat_idx=shirt_mat_idx, line_width=25, cyclic=True,
                         fill_color=shirt_fill)

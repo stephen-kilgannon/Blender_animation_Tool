@@ -55,12 +55,13 @@ Trigger this process when working on anything that affects visual output:
 ## Build + Render Pipeline
 
 ```powershell
+$b = "C:\Program Files\Blender Foundation\Blender 5.0\blender.exe"
+
 # 1. Build character
-c:/Users/Stephen/Documents/DevSecOps_2/.venv/Scripts/python.exe pipeline/assemble_characters.py --character <name>
+& $b --factory-startup --background --python pipeline/assemble_characters.py -- characters/characters_registry.json library characters --character <name>
 
 # 2. Render evidence set
-$env:BLENDER_BIN = "C:\Program Files\Blender Foundation\Blender 5.0\blender.exe"
-c:/Users/Stephen/Documents/DevSecOps_2/.venv/Scripts/python.exe pipeline/render_batch.py renders/<character>
+& $b --factory-startup --background --python pipeline/render_batch.py -- --character <name>
 ```
 
 This produces 12 evidence images:
