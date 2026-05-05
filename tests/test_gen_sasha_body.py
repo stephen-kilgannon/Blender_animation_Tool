@@ -119,12 +119,12 @@ def test_add_neck_creates_4_cyclic_points():
     assert mock_stroke.cyclic is True
 
 
-def test_add_body_contour_creates_12_cyclic_points():
+def test_add_body_contour_creates_18_cyclic_points():
     mock_frame, mock_stroke = _mock_frame_with_stroke()
     lm = compute_landmarks(6.8)
     _add_body_contour(mock_frame, lm, mat_idx=0, line_width=25)
 
-    mock_frame.drawing.add_strokes.assert_called_once_with([12])
+    mock_frame.drawing.add_strokes.assert_called_once_with([18])
     assert mock_stroke.cyclic is True
 
 

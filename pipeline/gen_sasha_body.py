@@ -19,15 +19,18 @@ _EMOTION_FACE = {
 HEAD_W = 0.85
 
 MATERIALS = [
-    ("GP.Outline", None,                     (0.0, 0.0, 0.0, 1.0)),
-    ("GP.Skin",    (0.96, 0.80, 0.65, 1.0), (0.0, 0.0, 0.0, 1.0)),
-    ("GP.Suit",    (0.17, 0.17, 0.17, 1.0), (0.0, 0.0, 0.0, 1.0)),
-    ("GP.Hair",    (0.20, 0.20, 0.20, 1.0), (0.0, 0.0, 0.0, 1.0)),
-    ("GP.Accent",  (0.0,  1.0,  1.0,  1.0), (0.0, 0.0, 0.0, 1.0)),
-    ("GP.Glow",    (0.0,  1.0,  1.0,  1.0), None),
+    ("GP.Outline", None,                        (0.0, 0.0, 0.0, 1.0)),
+    ("GP.Skin",    (0.96, 0.80, 0.65,  1.0),   (0.0, 0.0, 0.0, 1.0)),
+    ("GP.Shirt",   (0.635, 0.812, 0.996, 1.0), (0.0, 0.0, 0.0, 1.0)),
+    ("GP.Suit",    (0.0,   0.20,  0.40,  1.0), (0.0, 0.0, 0.0, 1.0)),
+    ("GP.Hair",    (0.20,  0.20,  0.20,  1.0), (0.0, 0.0, 0.0, 1.0)),
+    ("GP.Accent",  (0.0,   1.0,   1.0,   1.0), (0.0, 0.0, 0.0, 1.0)),
+    ("GP.Glow",    (0.0,   1.0,   1.0,   1.0), None),
 ]
 
 LAYERS = ["body_outline", "body_detail", "face", "hair", "landmarks"]
+
+_MAT_FILLS = {name: fill for name, fill, _ in MATERIALS}
 
 
 def compute_landmarks(head_count: float = 6.8) -> dict:
@@ -100,15 +103,18 @@ def _oval_points(cx: float, cz: float, rx: float, rz: float,
     return pts
 
 
-def _add_head_oval(frame, lm: dict, mat_idx: int, line_width: int = 25) -> None:
+def _add_head_oval(frame, lm: dict, mat_idx: int, line_width: int = 25,
+                   fill_color=None) -> None:
     _, ht = lm["head_top"]
     _, ch = lm["chin"]
     cz = (ht + ch) / 2
     pts = _oval_points(cx=0.0, cz=cz, rx=lm["head_rx"], rz=lm["head_rz"], n=8)
-    add_polyline_stroke(frame, pts, mat_idx=mat_idx, line_width=line_width, cyclic=True)
+    add_polyline_stroke(frame, pts, mat_idx=mat_idx, line_width=line_width, cyclic=True,
+                        fill_color=fill_color)
 
 
-def _add_neck(frame, lm: dict, mat_idx: int, line_width: int = 25) -> None:
+def _add_neck(frame, lm: dict, mat_idx: int, line_width: int = 25,
+              fill_color=None) -> None:
     _, chin_z = lm["chin"]
     _, neck_z = lm["neck_bottom"]
     pts = [
@@ -117,10 +123,12 @@ def _add_neck(frame, lm: dict, mat_idx: int, line_width: int = 25) -> None:
         ( 0.20, 0.0, neck_z),
         (-0.20, 0.0, neck_z),
     ]
-    add_polyline_stroke(frame, pts, mat_idx=mat_idx, line_width=line_width, cyclic=True)
+    add_polyline_stroke(frame, pts, mat_idx=mat_idx, line_width=line_width, cyclic=True,
+                        fill_color=fill_color)
 
 
-def _add_body_contour(frame, lm: dict, mat_idx: int, line_width: int = 25) -> None:
+def _add_body_contour(frame, lm: dict, mat_idx: int, line_width: int = 25,
+                      fill_color=None) -> None:
     _, neck_z   = lm["neck_bottom"]
     sr_x, sr_z = lm["shoulder_right"]
     ar_x, ar_z = lm["armpit_right"]
@@ -134,24 +142,48 @@ def _add_body_contour(frame, lm: dict, mat_idx: int, line_width: int = 25) -> No
     sl_x, sl_z = lm["shoulder_left"]
 
     neck_in = 0.20
+    bow = 0.04
+
+    rm1_x = ar_x + (wr_x - ar_x) * 0.35 - bow
+    rm1_z = ar_z + (wr_z - ar_z) * 0.35
+    rm2_x = ar_x + (wr_x - ar_x) * 0.70 - bow
+    rm2_z = ar_z + (wr_z - ar_z) * 0.70
+    rh1_x = (wr_x + hr_x) * 0.50 + 0.02
+    rh1_z = (wr_z + hr_z) * 0.50
+
+    lm2_x = al_x + (wl_x - al_x) * 0.70 + bow
+    lm2_z = rm2_z
+    lm1_x = al_x + (wl_x - al_x) * 0.35 + bow
+    lm1_z = rm1_z
+    lh1_x = (wl_x + hl_x) * 0.50 - 0.02
+    lh1_z = rh1_z
+
     pts = [
         ( neck_in, 0.0, neck_z),
         ( sr_x,    0.0, sr_z),
         ( ar_x,    0.0, ar_z),
+        ( rm1_x,   0.0, rm1_z),
+        ( rm2_x,   0.0, rm2_z),
         ( wr_x,    0.0, wr_z),
+        ( rh1_x,   0.0, rh1_z),
         ( hr_x,    0.0, hr_z),
         ( cr_x,    0.0, cr_z),
         ( cl_x,    0.0, cl_z),
         ( hl_x,    0.0, hl_z),
+        ( lh1_x,   0.0, lh1_z),
         ( wl_x,    0.0, wl_z),
+        ( lm2_x,   0.0, lm2_z),
+        ( lm1_x,   0.0, lm1_z),
         ( al_x,    0.0, al_z),
         ( sl_x,    0.0, sl_z),
         (-neck_in, 0.0, neck_z),
     ]
-    add_polyline_stroke(frame, pts, mat_idx=mat_idx, line_width=line_width, cyclic=True)
+    add_polyline_stroke(frame, pts, mat_idx=mat_idx, line_width=line_width, cyclic=True,
+                        fill_color=fill_color)
 
 
-def _add_arm(frame, lm: dict, mat_idx: int, line_width: int = 25, side: str = "left") -> None:
+def _add_arm(frame, lm: dict, mat_idx: int, line_width: int = 25, side: str = "left",
+             fill_color=None) -> None:
     sx, sz = lm[f"shoulder_{side}"]
     ex, ez = lm[f"elbow_{side}"]
     wx, wz = lm[f"wrist_{side}"]
@@ -165,10 +197,12 @@ def _add_arm(frame, lm: dict, mat_idx: int, line_width: int = 25, side: str = "l
         (ex + 0.14 * body_dir,  0.0, ez),
         (ax,                    0.0, az),
     ]
-    add_polyline_stroke(frame, pts, mat_idx=mat_idx, line_width=line_width, cyclic=True)
+    add_polyline_stroke(frame, pts, mat_idx=mat_idx, line_width=line_width, cyclic=True,
+                        fill_color=fill_color)
 
 
-def _add_leg(frame, lm: dict, mat_idx: int, line_width: int = 25, side: str = "left") -> None:
+def _add_leg(frame, lm: dict, mat_idx: int, line_width: int = 25, side: str = "left",
+             fill_color=None) -> None:
     hx, hz = lm[f"hip_{side}"]
     cx, cz = lm[f"crotch_{side}"]
     kx, kz = lm[f"knee_{side}"]
@@ -182,7 +216,8 @@ def _add_leg(frame, lm: dict, mat_idx: int, line_width: int = 25, side: str = "l
         (kx - 0.13 * body_dir,    0.0, kz),
         (hx,                      0.0, hz),
     ]
-    add_polyline_stroke(frame, pts, mat_idx=mat_idx, line_width=line_width, cyclic=True)
+    add_polyline_stroke(frame, pts, mat_idx=mat_idx, line_width=line_width, cyclic=True,
+                        fill_color=fill_color)
 
 
 def _add_face(frame, lm: dict, mat_idx: int, line_width: int = 10,
@@ -285,8 +320,11 @@ def build_sasha_body(output_path: str, head_count: float = 6.8) -> None:
     gp_data = gp_obj.data
     gp_data.name = "HUM.GP"
 
+    while gp_data.materials:
+        gp_data.materials.pop(index=0)
+
     mat_index = {}
-    for i, (name, fill, stroke) in enumerate(MATERIALS):
+    for name, fill, stroke in MATERIALS:
         mat = make_gp_material(name, fill_color=fill,
                                stroke_color=stroke if stroke else (0, 0, 0, 1))
         if fill is None:
@@ -294,26 +332,40 @@ def build_sasha_body(output_path: str, head_count: float = 6.8) -> None:
         if stroke is None:
             mat.grease_pencil.show_stroke = False
         gp_data.materials.append(mat)
-        mat_index[name] = i
+        mat_index[name] = len(gp_data.materials) - 1
 
     layers = {}
     for name in LAYERS:
         layers[name] = new_gp_layer(gp_data, name)
 
     lm = compute_landmarks(head_count)
-    out_idx = mat_index["GP.Outline"]
-    skin_idx = mat_index["GP.Skin"]
-    suit_idx = mat_index["GP.Suit"]
-    hair_idx = mat_index["GP.Hair"]
+    out_idx   = mat_index["GP.Outline"]
+    skin_idx  = mat_index["GP.Skin"]
+    shirt_idx = mat_index["GP.Shirt"]
+    suit_idx  = mat_index["GP.Suit"]
+    hair_idx  = mat_index["GP.Hair"]
+
+    skin_fill  = _MAT_FILLS["GP.Skin"]
+    shirt_fill = _MAT_FILLS["GP.Shirt"]
+    suit_fill  = _MAT_FILLS["GP.Suit"]
 
     out_frame = new_gp_frame(layers["body_outline"], 1)
-    _add_head_oval(out_frame, lm, mat_idx=skin_idx, line_width=25)
-    _add_neck(out_frame, lm, mat_idx=skin_idx, line_width=25)
-    _add_body_contour(out_frame, lm, mat_idx=suit_idx, line_width=25)
-    _add_arm(out_frame, lm, mat_idx=skin_idx, line_width=25, side="left")
-    _add_arm(out_frame, lm, mat_idx=skin_idx, line_width=25, side="right")
-    _add_leg(out_frame, lm, mat_idx=suit_idx, line_width=25, side="left")
-    _add_leg(out_frame, lm, mat_idx=suit_idx, line_width=25, side="right")
+    _add_head_oval(out_frame, lm, mat_idx=skin_idx, line_width=25, fill_color=skin_fill)
+    _add_neck(out_frame, lm, mat_idx=skin_idx, line_width=25, fill_color=skin_fill)
+    _add_body_contour(out_frame, lm, mat_idx=shirt_idx, line_width=25, fill_color=shirt_fill)
+    _add_arm(out_frame, lm, mat_idx=suit_idx, line_width=25, side="left", fill_color=suit_fill)
+    _add_arm(out_frame, lm, mat_idx=suit_idx, line_width=25, side="right", fill_color=suit_fill)
+    _add_leg(out_frame, lm, mat_idx=suit_idx, line_width=25, side="left", fill_color=suit_fill)
+    _add_leg(out_frame, lm, mat_idx=suit_idx, line_width=25, side="right", fill_color=suit_fill)
+
+    field_frame = new_gp_frame(layers["body_outline"], 20)
+    _add_head_oval(field_frame, lm, mat_idx=skin_idx, line_width=25, fill_color=skin_fill)
+    _add_neck(field_frame, lm, mat_idx=skin_idx, line_width=25, fill_color=skin_fill)
+    _add_body_contour(field_frame, lm, mat_idx=shirt_idx, line_width=25, fill_color=shirt_fill)
+    _add_arm(field_frame, lm, mat_idx=shirt_idx, line_width=25, side="left", fill_color=shirt_fill)
+    _add_arm(field_frame, lm, mat_idx=shirt_idx, line_width=25, side="right", fill_color=shirt_fill)
+    _add_leg(field_frame, lm, mat_idx=suit_idx, line_width=25, side="left", fill_color=suit_fill)
+    _add_leg(field_frame, lm, mat_idx=suit_idx, line_width=25, side="right", fill_color=suit_fill)
 
     face_frame = new_gp_frame(layers["face"], 1)
     _add_face(face_frame, lm, mat_idx=out_idx, line_width=10)
@@ -324,6 +376,9 @@ def build_sasha_body(output_path: str, head_count: float = 6.8) -> None:
         emo_cfg = _EMOTION_FACE.get(emotion, {})
         emo_face_frame = new_gp_frame(layers["face"], frame_num)
         _add_face(emo_face_frame, lm, mat_idx=out_idx, line_width=10, **emo_cfg)
+
+    field_face_frame = new_gp_frame(layers["face"], 20)
+    _add_face(field_face_frame, lm, mat_idx=out_idx, line_width=10)
 
     hair_frame = new_gp_frame(layers["hair"], 1)
     _add_power_bob(hair_frame, lm, mat_idx=hair_idx, line_width=15)
