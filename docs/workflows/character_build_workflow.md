@@ -24,9 +24,13 @@ Trigger this process when working on anything that affects visual output:
 
 2. **View the reference files**:
    ```
-   Use view_image on: characters/<name>/<variant>_turnaround.jpeg
-   Use view_image on: characters/<name>/<variant>_equipment.jpeg
-   Use view_image on: characters/<name>/expressions.jpeg (shared)
+   Check characters/<name>/character_spec.md (Reference Images section) for exact filenames.
+
+   Typical files:
+     front.jpeg, side.jpeg, back.jpeg  — turnaround views
+     silhouette.jpeg                   — silhouette pass
+     expressions.jpeg                  — expression grid (see spec for cell map)
+     <variant>_equipment.jpeg          — equipment detail (if it exists)
    ```
    These are the target designs. Study the visual language, proportions, equipment, and color blocking.
 
@@ -104,7 +108,8 @@ View the reference mockup alongside your renders:
 ## Color Validation
 
 ```powershell
-c:/Users/Stephen/Documents/DevSecOps_2/.venv/Scripts/python.exe pipeline/validate_blend_colors.py characters/<character>/<character>.blend --character <character>
+$b = "C:\Program Files\Blender Foundation\Blender 5.0\blender.exe"
+& $b --factory-startup --background --python pipeline/validate_blend_colors.py -- characters/characters_registry.json characters validation_blend --character <character>
 ```
 
 **Pass threshold:** ≥ 95% accuracy
@@ -173,8 +178,8 @@ Open the `.blend` file and confirm:
 For semi-automated workflow with GUI review gates:
 
 ```powershell
-$env:BLENDER_BIN = "C:\Program Files\Blender Foundation\Blender 5.0\blender.exe"
-c:/Users/Stephen/Documents/DevSecOps_2/.venv/Scripts/python.exe pipeline/iterate_quality.py --character <name> --max-iterations 3 --pause-for-edits
+$b = "C:\Program Files\Blender Foundation\Blender 5.0\blender.exe"
+.venv\Scripts\python.exe pipeline/iterate_quality.py --character <name> --max-iterations 3 --pause-for-edits
 ```
 
 This tool:

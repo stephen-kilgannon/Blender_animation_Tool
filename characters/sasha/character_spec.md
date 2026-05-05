@@ -2,7 +2,8 @@
 
 ## Reference Images
 - **Turnaround**: `front.jpeg` (front), `side.jpeg` (side), `back.jpeg` (back)
-- **Expressions**: `expressions.jpeg`
+- **Silhouette**: `silhouette.jpeg`
+- **Expressions**: `expressions.jpeg` (3×3 grid — see Expression Map section for cell mapping)
 - **Animation target**: `Image_Animation_To_Video.mp4`
 
 ## Visual Identity
@@ -50,8 +51,21 @@
   - Pointing while explaining — directive, not aggressive.
 - **Energy**: Calm authority, technically confident, unshakeable under pressure.
 
-## Expression Map (expressions.jpeg)
+## Expression Map
 Covers: Neutral, Angry, Stressed, Happy, Focused, Defeated.
+Source file: `expressions.jpeg` (3×3 grid — individual crops pending).
+
+### Grid layout (expressions.jpeg — temporary until individual files are cropped)
+`expressions.jpeg` is a 3×3 grid of head/shoulder panels, read left-to-right, top-to-bottom:
+
+| | Col 1 | Col 2 | Col 3 |
+|---|---|---|---|
+| **Row 1** | Neutral (¾ left, calm, lips parted) | Surprised (front, eyes wide, mouth open round) | Stressed (¾ right, eyes wide, alarmed) |
+| **Row 2** | Happy (¾ left, mouth open, engaged) | Focused (front, brows furrowed, intense) | Angry (¾ right, teeth bared, brows knitted) |
+| **Row 3** | Determined (front, stern, mouth closed) | Shouting (front, mouth wide open, aggressive) | Defeated (¾ right, downcast, deflated) |
+
+Pipeline emotions map to: Neutral→R1C1, Stressed→R1C3, Happy→R2C1, Focused→R2C2, Angry→R2C3, Defeated→R3C3.
+When using `view_image` on `expressions.jpeg`, locate the target cell using this table.
 - Stress and Focused should be the strongest reads.
 - Neutral should still carry slight tension — she is never fully off-duty.
 - All expressions should keep high cheekbones and jawline shadow consistent.

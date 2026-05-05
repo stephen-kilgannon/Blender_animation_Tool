@@ -6,11 +6,13 @@
 - front.jpeg — front turnaround reference (cel-shaded, A-pose, grey background)
 - side.jpeg — side turnaround reference
 - back.jpeg — back turnaround reference
-- expressions.jpeg — 6-state expression map (neutral/angry/stressed/happy/focused/defeated)
+- silhouette.jpeg — flat black silhouette (front view)
+- expressions.jpeg — 3×3 expression grid (source; individual crops not yet done)
 - Image_Animation_To_Video.mp4 — animation quality target
 
 ❌ **Still Need:**
-- silhouette.jpeg — flat black silhouette pass matching front/side/back framing
+- office_equipment.jpeg — equipment/wardrobe detail sheet
+- expression_neutral.jpeg through expression_defeated.jpeg — individual crops from expressions.jpeg grid
 
 ---
 
