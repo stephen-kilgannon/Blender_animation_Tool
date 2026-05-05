@@ -42,11 +42,7 @@ C:\Program Files\Blender Foundation\Blender 5.0\blender.exe
 
 **Python venv** (gitignored, at repo root — always use this, never system Python):
 ```powershell
-# From repo root
 .venv\Scripts\python.exe -m pytest tests/ -v
-
-# From a worktree (e.g. .worktrees/sasha-quality)
-& "C:\Users\Stephen\Documents\DevSecOps_2\.venv\Scripts\python.exe" -m pytest tests/ -v
 ```
 
 ## Build Commands
@@ -66,14 +62,22 @@ $b = "C:\Program Files\Blender Foundation\Blender 5.0\blender.exe"
 & $b --factory-startup --background --python pipeline/render_batch.py -- --all
 ```
 
+**Fast rebuild — single character (copy-paste this):**
+```powershell
+$b = "C:\Program Files\Blender Foundation\Blender 5.0\blender.exe"
+& $b --factory-startup --background --python pipeline/gen_sasha_body.py -- library/sasha_body.blend
+& $b --factory-startup --background --python pipeline/assemble_characters.py -- characters/characters_registry.json library characters --character sasha
+& $b --factory-startup --background --python pipeline/render_batch.py -- --character sasha
+```
+
 **Render output:** `renders/<name>/` — turnaround_office_front.png, silhouette_office_front.png, emotion_neutral.png, etc.
 
 ## Testing
 
-```bash
-# Always activate venv first (system Python lacks fake-bpy-module)
-& "C:\Users\Stephen\Documents\DevSecOps_2\.venv\Scripts\python.exe" -m pytest tests/ -v
-& "C:\Users\Stephen\Documents\DevSecOps_2\.venv\Scripts\python.exe" -m pytest tests/test_foo.py -v
+```powershell
+# Always use venv (system Python lacks fake-bpy-module)
+.venv\Scripts\python.exe -m pytest tests/ -v              # full suite
+.venv\Scripts\python.exe -m pytest tests/test_foo.py -v  # single file
 ```
 
 - Pure Python functions: test directly
