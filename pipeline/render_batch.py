@@ -10,10 +10,12 @@ RENDER_DIR = os.path.abspath("renders")
 
 
 def setup_workbench(scene) -> None:
-    scene.render.engine = "BLENDER_EEVEE"
+    scene.render.engine = "BLENDER_WORKBENCH"
     scene.render.image_settings.file_format = "PNG"
     scene.render.resolution_x = 512
     scene.render.resolution_y = 512
+    scene.display.shading.color_type = "MATERIAL"
+    scene.display.shading.light = "FLAT"
     scene.view_settings.view_transform = "Standard"
     scene.view_settings.look = "None"
     world = bpy.data.worlds.new("RenderWorld")
@@ -55,6 +57,15 @@ def restore_fills(saved: list) -> None:
         stroke.fill_opacity = opacity
 
 
+# Side and quarter frames are always base+9 and base+19 relative to the
+# costume's front-view base frame (e.g. office base=1 → side=10, quarter=20).
+_ANGLE_OFFSETS = {"front": 0, "side": 9, "quarter": 19}
+
+
+def _angle_frame(base: int, angle: str) -> int:
+    return base + _ANGLE_OFFSETS[angle]
+
+
 def render_character(name: str, blend_path: str, cfg: dict = None) -> None:
     bpy.ops.wm.open_mainfile(filepath=blend_path)
     scene = bpy.context.scene
@@ -67,23 +78,25 @@ def render_character(name: str, blend_path: str, cfg: dict = None) -> None:
     costumes = (cfg or {}).get("costumes", {})
     if costumes:
         for variant_name, variant_cfg in costumes.items():
-            frame_num = variant_cfg["frame"]
-            scene.frame_set(frame_num)
+            base_frame = variant_cfg["frame"]
             for angle in ("front", "side", "quarter"):
+                scene.frame_set(_angle_frame(base_frame, angle))
                 render_pass(scene, f"{name}_{angle}_cam",
                             os.path.join(out_dir, f"turnaround_{variant_name}_{angle}.png"))
             saved = override_all_fills_black(gp_objects)
             for angle in ("front", "side", "quarter"):
+                scene.frame_set(_angle_frame(base_frame, angle))
                 render_pass(scene, f"{name}_{angle}_cam",
                             os.path.join(out_dir, f"silhouette_{variant_name}_{angle}.png"))
             restore_fills(saved)
     else:
-        scene.frame_set(1)
         for angle in ("front", "side", "quarter"):
+            scene.frame_set(_angle_frame(1, angle))
             render_pass(scene, f"{name}_{angle}_cam",
                         os.path.join(out_dir, f"turnaround_{angle}.png"))
         saved = override_all_fills_black(gp_objects)
         for angle in ("front", "side", "quarter"):
+            scene.frame_set(_angle_frame(1, angle))
             render_pass(scene, f"{name}_{angle}_cam",
                         os.path.join(out_dir, f"silhouette_{angle}.png"))
         restore_fills(saved)
