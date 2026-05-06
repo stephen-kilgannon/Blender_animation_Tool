@@ -12,7 +12,7 @@
       "head_count": 6.8,
       "build": "athletic",
       "hair": "none",
-      "body_template": "sasha_body",
+      "body_template": "humanoid_template",
       "accessories": [],
       "silhouette": "clean_severe"
     },
@@ -23,7 +23,7 @@
                    "office_shoes", "office_lapel_pin", "office_tablet"]
       },
       "field": {
-        "frame": 20,
+        "frame": 31,
         "pieces": ["field_shirt", "field_vest", "field_trousers",
                    "field_shoes", "field_belt"]
       }

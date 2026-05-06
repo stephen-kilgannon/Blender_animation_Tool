@@ -20,7 +20,7 @@ HUMANOID_SLOT_MAP = {
     "jumpsuit":   "GP.Suit",
     "hoodie":     "GP.Suit",
     "chassis":    "GP.Suit",
-    "undershirt": "GP.Skin",
+    "undershirt": "GP.Shirt",
     "glow":       "GP.Glow",
     "display":    "GP.Glow",
     "accent":     "GP.Accent",
@@ -34,9 +34,10 @@ HUMANOID_SLOT_MAP = {
 }
 
 TEMPLATE_MAP = {
-    "humanoid":   "humanoid_template.blend",
-    "bot":        "bot_template.blend",
-    "sasha_body": "sasha_body.blend",
+    "humanoid":          "humanoid_template.blend",
+    "humanoid_template": "humanoid_template.blend",
+    "bot":               "bot_template.blend",
+    "sasha_body":        "sasha_body.blend",
 }
 
 
@@ -125,12 +126,13 @@ def assemble_character(name: str, cfg: dict, library_dir: str, output_dir: str) 
         attach_hair(bpy.context.scene, gp_obj, hair_style, hair_lib)
         for acc_id in accessories:
             attach_accessory(bpy.context.scene, gp_obj, acc_id, props_lib)
-        write_emotion_frames(gp_obj)
+        if body_template != "humanoid_template":
+            write_emotion_frames(gp_obj)
         apply_color_overrides(gp_obj.data, cfg.get("colors", {}), HUMANOID_SLOT_MAP)
 
         costumes = cfg.get("costumes", {})
-        if costumes and body_template:
-            from pipeline.gen_sasha_body import compute_landmarks
+        if costumes and body_template == "humanoid_template":
+            from pipeline.gen_humanoid_template import compute_landmarks
             head_count = gen.get("head_count", 6.8)
             lm = compute_landmarks(head_count)
             build_costume_variants(gp_obj, costumes, lm)
