@@ -106,12 +106,16 @@ correct frame before each camera angle fires.
 
 | Frame | Geometry |
 |---|---|
-| 1 | Front-view (office costume) |
-| 2 | Side-view (office costume) |
-| 3 | Quarter-view (office costume) |
-| 11 | Front-view (field costume) |
-| 12 | Side-view (field costume) |
-| 13 | Quarter-view (field costume) |
+| 1–6 | Front-view office: neutral, angry, stressed, happy, focused, defeated |
+| 10 | Side-view (office costume) |
+| 20 | Quarter-view (office costume) |
+| 31–36 | Front-view field: neutral, angry, stressed, happy, focused, defeated |
+| 40 | Side-view (field costume) |
+| 50 | Quarter-view (field costume) |
+
+Emotion frames (1–6, 31–36) are on the front-facing body geometry. The `face` layer uses the same
+frame numbers so body and expression advance together. Side and quarter frames (10, 20, 40, 50)
+show the neutral pose only — emotion variants are front-view only.
 
 Side and quarter drawings are distinct authored shapes — profile head, jacket profile, trouser
 profile, hair inward curve at collar — not transformations of the front. This is how 2D animation
