@@ -133,8 +133,7 @@ def assemble_character(name: str, cfg: dict, library_dir: str, output_dir: str) 
         costumes = cfg.get("costumes", {})
         if costumes and body_template == "humanoid_template":
             from pipeline.gen_humanoid_template import compute_landmarks
-            head_count = gen.get("head_count", 6.8)
-            lm = compute_landmarks(head_count)
+            lm = compute_landmarks(5.0)  # template is always built at 5.0 heads
             build_costume_variants(gp_obj, costumes, lm)
 
     scene = bpy.context.scene
@@ -160,7 +159,7 @@ def _add_sprite_cameras(scene, char_name: str) -> None:
         cam = bpy.context.active_object
         cam.name = f"{char_name}_{angle_name}_cam"
         cam.data.type = "ORTHO"
-        cam.data.ortho_scale = 9.0
+        cam.data.ortho_scale = 7.0
 
 
 def main(registry_path: str, library_dir: str, output_dir: str) -> None:

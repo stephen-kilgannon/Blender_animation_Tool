@@ -30,7 +30,7 @@ MATERIALS = [
 ]
 
 LAYERS = [
-    "fill.suit", "fill.skin", "fill.hair", "fill.accent",
+    "fill.suit", "fill.hair", "fill.skin", "fill.accent",
     "fill.glow", "detail", "outline", "face",
 ]
 
@@ -60,13 +60,35 @@ def _stroke(frame, pts, mat_idx, lw, cyclic=True):
 
 
 def compute_landmarks(head_count: float = 5.0) -> dict:
-    top = float(head_count)
-    chin = top - HEAD_H
-    neck_bot = chin - NECK_H
-    torso_bot = neck_bot - TORSO_H
+    hw = HEAD_W / 2
+
+    top        = float(head_count)
+    chin       = top - HEAD_H
+    neck_bot   = chin - 0.45
+    torso_bot  = neck_bot - TORSO_H
+
+    shoulder_x = hw * 1.5
+    shoulder_z = neck_bot
+    armpit_z   = shoulder_z - 0.40
+    waist_x    = hw * 0.85
+    waist_z    = neck_bot - 1.45
+    hip_x      = hw * 1.10
+    hip_z      = waist_z - 0.50
+    crotch_x   = 0.15
+    crotch_z   = hip_z - 0.30
+    knee_x     = 0.27
+    knee_z     = crotch_z - 1.30
+    ankle_x    = 0.22
+    ankle_z    = knee_z - 1.40
+    wrist_x    = shoulder_x * 0.92
+    wrist_z    = hip_z
+    elbow_x    = shoulder_x + 0.12
+    elbow_z    = (armpit_z + wrist_z) / 2
+
     return {
+        # Scalar keys used internally by gen_humanoid_template drawing functions
         "top":      top,
-        "chin":     chin,
+        "chin_z":   chin,
         "neck_bot": neck_bot,
         "torso_bot": torso_bot,
         "shoe_top": SHOE_H,
@@ -76,13 +98,37 @@ def compute_landmarks(head_count: float = 5.0) -> dict:
         "brow_z":   chin + HEAD_H * 0.52,
         "nose_z":   chin + HEAD_H * 0.22,
         "mouth_z":  chin + HEAD_H * 0.12,
+        # (x, z) tuple keys expected by costume_pieces.py drawers
+        "head_top":       (0.0,         top),
+        "chin":           (0.0,         chin),
+        "neck_bottom":    (0.0,         neck_bot),
+        "head_rx":        hw,
+        "head_rz":        0.5,
+        "shoulder_left":  (-shoulder_x, shoulder_z),
+        "shoulder_right": ( shoulder_x, shoulder_z),
+        "armpit_left":    (-shoulder_x, armpit_z),
+        "armpit_right":   ( shoulder_x, armpit_z),
+        "waist_left":     (-waist_x,    waist_z),
+        "waist_right":    ( waist_x,    waist_z),
+        "hip_left":       (-hip_x,      hip_z),
+        "hip_right":      ( hip_x,      hip_z),
+        "crotch_left":    (-crotch_x,   crotch_z),
+        "crotch_right":   ( crotch_x,   crotch_z),
+        "knee_left":      (-knee_x,     knee_z),
+        "knee_right":     ( knee_x,     knee_z),
+        "ankle_left":     (-ankle_x,    ankle_z),
+        "ankle_right":    ( ankle_x,    ankle_z),
+        "elbow_left":     (-elbow_x,    elbow_z),
+        "elbow_right":    ( elbow_x,    elbow_z),
+        "wrist_left":     (-wrist_x,    wrist_z),
+        "wrist_right":    ( wrist_x,    wrist_z),
     }
 
 
 # ── Front-view fill helpers ───────────────────────────────────────────────────
 
 def _fill_hair_bob(frame, lm, mat_idx):
-    cy = lm["chin"] + HEAD_H * 0.38
+    cy = lm["chin_z"] + HEAD_H * 0.38
     _stroke(frame, _oval(0, cy, HEAD_W / 2 + 0.07, HEAD_H * 0.60, n=20), mat_idx, 1)
 
 
@@ -94,7 +140,7 @@ def _fill_neck(frame, lm, mat_idx):
     nw = 0.09
     _stroke(frame, [
         (-nw, 0, lm["neck_bot"]), (nw, 0, lm["neck_bot"]),
-        (nw, 0, lm["chin"]),      (-nw, 0, lm["chin"]),
+        (nw, 0, lm["chin_z"]),      (-nw, 0, lm["chin_z"]),
     ], mat_idx, 1)
 
 
@@ -256,7 +302,7 @@ def _outline_front(frame, lm, mat_idx):
 # ── Side-view fill helpers (X=0 plane, side camera at (6,0,z) looks at -X) ───
 
 def _fill_hair_side(frame, lm, mat_idx):
-    cy = lm["chin"] + HEAD_H * 0.3
+    cy = lm["chin_z"] + HEAD_H * 0.3
     _stroke(frame, _oval_side(-0.05, cy, 0.35, HEAD_H * 0.58, n=20), mat_idx, 1)
 
 
@@ -267,7 +313,7 @@ def _fill_head_side(frame, lm, mat_idx):
 def _fill_neck_side(frame, lm, mat_idx):
     _stroke(frame, [
         (0, -0.07, lm["neck_bot"]), (0, 0.07, lm["neck_bot"]),
-        (0, 0.07, lm["chin"]),      (0, -0.07, lm["chin"]),
+        (0, 0.07, lm["chin_z"]),      (0, -0.07, lm["chin_z"]),
     ], mat_idx, 1)
 
 
@@ -323,7 +369,7 @@ def _outline_side(frame, lm, mat_idx):
 # ── Quarter-view helpers (XZ plane, proportions adjusted for 45° camera) ─────
 
 def _fill_hair_quarter(frame, lm, mat_idx):
-    cy = lm["chin"] + HEAD_H * 0.38
+    cy = lm["chin_z"] + HEAD_H * 0.38
     _stroke(frame, _oval(0.04, cy, HEAD_W / 2 + 0.05, HEAD_H * 0.60, n=20), mat_idx, 1)
 
 
