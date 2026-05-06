@@ -41,9 +41,6 @@ def add_rect_stroke(frame, x0: float, y0: float, x1: float, y1: float,
     for i, co in enumerate(coords):
         stroke.points[i].position = co
         stroke.points[i].radius = radius
-    if fill_color is not None:
-        stroke.fill_color = fill_color
-        stroke.fill_opacity = 1.0
 
 
 def add_polyline_stroke(frame, points: list, mat_idx: int = 0,
@@ -58,9 +55,6 @@ def add_polyline_stroke(frame, points: list, mat_idx: int = 0,
     for i, co in enumerate(points):
         stroke.points[i].position = co
         stroke.points[i].radius = radius
-    if fill_color is not None and cyclic:
-        stroke.fill_color = fill_color
-        stroke.fill_opacity = 1.0
 
 
 def new_gp_layer(gp_data, name: str) -> object:
