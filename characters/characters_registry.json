@@ -3,96 +3,283 @@
     "archetype": "humanoid",
     "faction": "crew",
     "palette": "crew_cyan",
-    "colors": {
-      "suit": "#003366",
-      "undershirt": "#A2CFFE",
-      "glow": "#00FFFF"
-    },
     "gen": {
       "head_count": 6.8,
       "build": "athletic",
-      "hair": "none",
+      "face_scale": 1.15,
       "body_template": "humanoid_template",
-      "accessories": [],
+      "skin_tone": "#B89870",
+      "hair": {"style": "bob", "color": "#3D2B1A"},
       "silhouette": "clean_severe",
-      "skin_tone": "#7A5C3A",
-      "face_scale": 1.15
+      "accessories": [
+        {"type": "lapel_pin", "color": "#00FFFF", "attach": "chest_left"},
+        {"type": "tablet",    "color": "#1A1A2E", "attach": "hand_left"}
+      ],
+      "signature_fx": [
+        {"type": "lapel_glow", "color": "#00FFFF"}
+      ]
     },
     "costumes": {
       "office": {
         "frame": 1,
         "pieces": ["office_blazer", "office_shirt_detail", "office_trousers",
-                   "office_shoes", "office_lapel_pin", "office_tablet"]
+                   "office_shoes", "office_lapel_pin", "office_tablet"],
+        "colors": {
+          "blazer":     "#2A3447",
+          "undershirt": "#B8D0E4",
+          "trousers":   "#2A3447",
+          "boots":      "#1E2535"
+        }
       },
       "field": {
         "frame": 31,
         "pieces": ["field_shirt", "field_vest", "field_trousers",
-                   "field_shoes", "field_belt"]
+                   "field_shoes", "field_belt"],
+        "colors": {
+          "jacket":   "#2A3447",
+          "shirt":    "#B8D0E4",
+          "trousers": "#3A4A5A"
+        }
       }
     }
   },
   "trevor": {
-    "archetype": "humanoid", "faction": "crew", "palette": "crew_cyan",
-    "colors": {"jacket": "#1A1A1A", "terminal": "#39FF14", "boots": "#4B3621"},
+    "archetype": "humanoid",
+    "faction": "crew",
+    "palette": "crew_cyan",
     "gen": {
-      "head_count": 5.0, "build": "lean", "hair": "buzzcut",
-      "accessories": ["tool_belt"], "silhouette": "relaxed"
+      "head_count": 7.0,
+      "build": "broad_athletic",
+      "face_scale": 1.0,
+      "body_template": "humanoid_template",
+      "skin_tone": "#B8926A",
+      "hair": {"style": "tousled", "color": "#2A1A0A"},
+      "silhouette": "broad",
+      "accessories": [
+        {"type": "hip_pouch", "color": "#535C38", "attach": "belt_right"}
+      ],
+      "signature_fx": [
+        {"type": "screen_glow", "color": "#00FFFF"}
+      ]
+    },
+    "costumes": {
+      "default": {
+        "frame": 1,
+        "pieces": ["jacket", "shirt", "trousers", "boots"],
+        "colors": {
+          "jacket":   "#181C14",
+          "shirt":    "#747A6A",
+          "trousers": "#4A5575",
+          "boots":    "#2A2015"
+        }
+      }
     }
   },
   "neil": {
-    "archetype": "humanoid", "faction": "crew", "palette": "crew_cyan",
-    "colors": {"jumpsuit": "#BDB76B", "diagnostic": "#00FF41"},
+    "archetype": "humanoid",
+    "faction": "crew",
+    "palette": "crew_cyan",
     "gen": {
-      "head_count": 4.8, "build": "stocky", "hair": "buzzcut",
-      "accessories": ["tool_belt"], "silhouette": "compact"
+      "head_count": 6.5,
+      "build": "lean",
+      "face_scale": 1.0,
+      "body_template": "humanoid_template",
+      "skin_tone": "#C8A882",
+      "hair": {"style": "tousled", "color": "#2A1A0A"},
+      "silhouette": "lean_hunched",
+      "accessories": [
+        {"type": "glasses",    "color": "#1A1A1A", "attach": "face"},
+        {"type": "lanyard",    "color": "#C8A882", "attach": "neck"},
+        {"type": "laptop_bag", "color": "#3A3A3A", "attach": "shoulder_left"}
+      ],
+      "signature_fx": [
+        {"type": "screen_glow", "color": "#00FFFF"}
+      ]
+    },
+    "costumes": {
+      "default": {
+        "frame": 1,
+        "pieces": ["hoodie", "jeans", "sneakers"],
+        "colors": {
+          "hoodie":   "#454840",
+          "jeans":    "#1C2040",
+          "sneakers": "#F0EDE8"
+        }
+      }
     }
   },
   "lynx": {
-    "archetype": "humanoid", "faction": "crew", "palette": "crew_cyan",
-    "colors": {"hoodie": "#1A1A1A", "sneakers": "#D32F2F", "gloves": "#00FFFF"},
+    "archetype": "humanoid",
+    "faction": "crew",
+    "palette": "crew_cyan",
     "gen": {
-      "head_count": 5.0, "build": "lean", "hair": "hood",
-      "accessories": ["hoodie_overlay"], "silhouette": "relaxed"
+      "head_count": 6.7,
+      "build": "lean",
+      "face_scale": 1.0,
+      "body_template": "humanoid_template",
+      "skin_tone": "#C4A882",
+      "hair": {"style": "undercut", "color": "#4A4830"},
+      "silhouette": "relaxed",
+      "accessories": [
+        {"type": "wallet_chain", "color": "#9A9A9A", "attach": "belt_right"},
+        {"type": "coiled_cable", "color": "#1A1A1A", "attach": "cargo_right"}
+      ],
+      "signature_fx": [
+        {"type": "screen_glow", "color": "#00FFFF"}
+      ]
+    },
+    "costumes": {
+      "default": {
+        "frame": 1,
+        "pieces": ["hoodie", "trousers", "boots"],
+        "colors": {
+          "hoodie":   "#0D0D0D",
+          "trousers": "#3A3E36",
+          "boots":    "#151515"
+        }
+      }
     }
   },
   "steve": {
-    "archetype": "bot", "faction": "crew", "palette": "crew_cyan",
-    "colors": {"chassis": "#A0A0A0", "display": "#00FFFF"},
+    "archetype": "bot",
+    "faction": "crew",
+    "palette": "crew_cyan",
+    "colors": {
+      "head_casing":  "#C8B89A",
+      "torso_casing": "#606060",
+      "arm_casing":   "#C8B89A",
+      "display":      "#00FFFF",
+      "wheel":        "#2A2A2A"
+    },
     "gen": {
-      "display_type": "crt_boxy", "wheel_base": "gyro_single",
-      "antenna_style": "dual_bent", "detail_stickers": true
+      "bot_class":      "companion",
+      "display_type":   "crt_boxy",
+      "locomotion":     "gyro_single",
+      "antenna_style":  "dual_bent",
+      "detail_stickers": true,
+      "signature_fx": [
+        {"type": "screen_glow", "color": "#00FFFF"}
+      ]
     }
   },
   "enforcer": {
-    "archetype": "humanoid", "faction": "corp", "palette": "corp_grey",
-    "colors": {"chassis": "#1A1A1A", "visor": "#FF0000"},
+    "archetype": "humanoid",
+    "faction": "corp",
+    "palette": "corp_grey",
+    "colors": {
+      "chassis": "#0A0A0A",
+      "visor":   "#DC143C"
+    },
     "gen": {
-      "head_count": 5.5, "build": "heavy", "hair": "none",
-      "accessories": [], "silhouette": "imposing"
+      "head_count": 6.8,
+      "build": "heavy",
+      "face_scale": 1.0,
+      "body_template": "humanoid_template",
+      "skin_tone": "#0A0A0A",
+      "hair": {"style": "visor", "color": "#0A0A0A"},
+      "silhouette": "imposing",
+      "accessories": [
+        {"type": "armor_plating", "color": "#1A1A1A", "attach": "full_body"}
+      ],
+      "signature_fx": [
+        {"type": "scanning_line", "color": "#DC143C"}
+      ]
+    },
+    "costumes": {
+      "default": {
+        "frame": 1,
+        "pieces": ["armor"],
+        "colors": {
+          "jacket":    "#0A0A0A",
+          "secondary": "#1A1A1A"
+        }
+      }
     }
   },
   "cryptolocker": {
-    "archetype": "bot", "faction": "corp", "palette": "corp_grey",
-    "colors": {"chassis": "#2C2C2C", "cage": "#FF0080"},
+    "archetype": "bot",
+    "faction": "corp",
+    "palette": "corp_grey",
+    "colors": {
+      "chassis":   "#1A1A1A",
+      "secondary": "#3A3A3A",
+      "cage":      "#FF00FF"
+    },
     "gen": {
-      "display_type": "crt_boxy", "wheel_base": "tank_quad",
-      "antenna_style": "none", "detail_stickers": false
+      "bot_class":      "heavy_mech",
+      "display_type":   "industrial_lock",
+      "locomotion":     "tank_quad",
+      "antenna_style":  "none",
+      "detail_stickers": false,
+      "signature_fx": [
+        {"type": "cage",          "color": "#FF00FF"},
+        {"type": "terminal_data", "color": "#00FF00"}
+      ]
     }
   },
   "syndicate": {
-    "archetype": "humanoid", "faction": "corp", "palette": "corp_grey",
-    "colors": {"suit": "#1A1A1A", "accent": "#FF0080"},
+    "archetype": "humanoid",
+    "faction": "corp",
+    "palette": "corp_grey",
     "gen": {
-      "head_count": 5.5, "build": "lean", "hair": "none",
-      "accessories": [], "silhouette": "clean_severe"
+      "head_count": 6.7,
+      "build": "lean",
+      "face_scale": 1.0,
+      "body_template": "humanoid_template",
+      "skin_tone": "#C8956A",
+      "hair": {"style": "styled", "color": "#1A1A1A"},
+      "silhouette": "clean_severe",
+      "accessories": [
+        {"type": "pitch_device", "color": "#2A2A2A", "attach": "hand_right"}
+      ],
+      "signature_fx": [
+        {"type": "aura", "color": "#FF00FF"}
+      ]
+    },
+    "costumes": {
+      "default": {
+        "frame": 1,
+        "pieces": ["suit", "shirt", "tie"],
+        "colors": {
+          "suit":  "#2A2A2A",
+          "shirt": "#F0F0F0",
+          "tie":   "#DC143C"
+        }
+      }
     }
   },
   "auditor": {
-    "archetype": "humanoid", "faction": "corp", "palette": "corp_grey",
-    "colors": {"suit": "#6B6B6B"},
+    "archetype": "humanoid",
+    "faction": "corp",
+    "palette": "corp_grey",
     "gen": {
-      "head_count": 5.0, "build": "stocky", "hair": "none",
-      "accessories": [], "silhouette": "imposing"
+      "head_count": 6.6,
+      "build": "average",
+      "face_scale": 1.0,
+      "body_template": "humanoid_template",
+      "skin_tone": "#C8956A",
+      "hair": {"style": "none", "color": "#1A1A1A"},
+      "silhouette": "hunched",
+      "accessories": [
+        {"type": "glasses",           "color": "#1A1A1A", "attach": "face"},
+        {"type": "clipboard",         "color": "#D4D4D4", "attach": "hand_right"},
+        {"type": "compliance_shield", "color": "#FF00FF", "attach": "forearm_left"},
+        {"type": "id_badge",          "color": "#7A7A7A", "attach": "chest"}
+      ],
+      "signature_fx": [
+        {"type": "shield",       "color": "#FF00FF"},
+        {"type": "denied_stamp", "color": "#DC143C"}
+      ]
+    },
+    "costumes": {
+      "default": {
+        "frame": 1,
+        "pieces": ["suit"],
+        "colors": {
+          "suit":      "#7A7A7A",
+          "secondary": "#D4D4D4"
+        }
+      }
     }
   }
 }

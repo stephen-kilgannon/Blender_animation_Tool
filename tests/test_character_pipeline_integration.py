@@ -29,7 +29,7 @@ def test_all_characters_load_from_real_registry(name):
     assert "archetype" in config
     assert "faction" in config
     assert "palette" in config
-    assert "colors" in config
+    assert "colors" in config or "costumes" in config
 
 
 @pytest.mark.parametrize("name", ALL_CHARACTERS)
