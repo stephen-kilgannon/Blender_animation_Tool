@@ -7,13 +7,22 @@ from pipeline.gp_utils import make_gp_material, add_polyline_stroke, new_gp_laye
 
 HEAD_H = 1.0
 HEAD_W = 0.85
-NECK_H = 0.25
-TORSO_H = 1.8
 TORSO_HW_S = 0.55
 TORSO_HW_W = 0.45
 ARM_W = 0.22
 LEG_W = 0.28
-SHOE_H = 0.22
+
+# Segment fractions of body_h = head_count - HEAD_H
+# Derived from Sasha's 6.8-head reference; correct at any head_count.
+NECK_FRAC           = 0.078
+TORSO_H_FRAC        = 0.310
+TORSO_TO_WAIST_FRAC = 0.250
+WAIST_TO_HIP_FRAC   = 0.086
+HIP_TO_CROTCH_FRAC  = 0.052
+THIGH_FRAC          = 0.224
+SHIN_FRAC           = 0.241
+ARMPIT_DROP_FRAC    = 0.069
+SHOE_FRAC           = 0.038
 
 FRONT_FRAME = 1
 SIDE_FRAME = 10
@@ -64,44 +73,44 @@ def _stroke(frame, pts, mat_idx, lw, cyclic=True):
 
 def compute_landmarks(head_count: float = 5.0) -> dict:
     hw = HEAD_W / 2
+    body_h = head_count - HEAD_H
 
-    top        = float(head_count)
-    chin       = top - HEAD_H
-    neck_bot   = chin - 0.45
-    torso_bot  = neck_bot - TORSO_H
+    top       = float(head_count)
+    chin      = top - HEAD_H
+    neck_bot  = chin - body_h * NECK_FRAC
+    torso_bot = neck_bot - body_h * TORSO_H_FRAC
 
     shoulder_x = hw * 1.5
     shoulder_z = neck_bot
-    armpit_z   = shoulder_z - 0.40
+    armpit_z   = neck_bot - body_h * ARMPIT_DROP_FRAC
     waist_x    = hw * 0.85
-    waist_z    = neck_bot - 1.45
+    waist_z    = neck_bot - body_h * TORSO_TO_WAIST_FRAC
     hip_x      = hw * 1.10
-    hip_z      = waist_z - 0.50
+    hip_z      = waist_z - body_h * WAIST_TO_HIP_FRAC
     crotch_x   = 0.15
-    crotch_z   = hip_z - 0.30
+    crotch_z   = hip_z - body_h * HIP_TO_CROTCH_FRAC
     knee_x     = 0.27
-    knee_z     = crotch_z - 1.30
+    knee_z     = crotch_z - body_h * THIGH_FRAC
     ankle_x    = 0.22
-    ankle_z    = knee_z - 1.40
+    ankle_z    = knee_z - body_h * SHIN_FRAC
     wrist_x    = shoulder_x * 0.92
     wrist_z    = hip_z
     elbow_x    = shoulder_x + 0.12
     elbow_z    = (armpit_z + wrist_z) / 2
+    shoe_top   = body_h * SHOE_FRAC
 
     return {
-        # Scalar keys used internally by gen_humanoid_template drawing functions
-        "top":      top,
-        "chin_z":   chin,
-        "neck_bot": neck_bot,
+        "top":       top,
+        "chin_z":    chin,
+        "neck_bot":  neck_bot,
         "torso_bot": torso_bot,
-        "shoe_top": SHOE_H,
-        "floor":    0.0,
-        "head_cz":  chin + HEAD_H * 0.5,
-        "eye_z":    chin + HEAD_H * 0.38,
-        "brow_z":   chin + HEAD_H * 0.52,
-        "nose_z":   chin + HEAD_H * 0.22,
-        "mouth_z":  chin + HEAD_H * 0.12,
-        # (x, z) tuple keys expected by costume_pieces.py drawers
+        "shoe_top":  shoe_top,
+        "floor":     0.0,
+        "head_cz":   chin + HEAD_H * 0.5,
+        "eye_z":     chin + HEAD_H * 0.38,
+        "brow_z":    chin + HEAD_H * 0.52,
+        "nose_z":    chin + HEAD_H * 0.22,
+        "mouth_z":   chin + HEAD_H * 0.12,
         "head_top":       (0.0,         top),
         "chin":           (0.0,         chin),
         "neck_bottom":    (0.0,         neck_bot),

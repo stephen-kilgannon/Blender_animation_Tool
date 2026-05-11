@@ -1,0 +1,67 @@
+import pytest
+from pipeline.gen_humanoid_template import compute_landmarks
+
+
+def test_ankle_above_floor_at_5_heads():
+    lm = compute_landmarks(5.0)
+    _, az = lm["ankle_left"]
+    assert az > 0.0, f"ankle_z={az} is at or below floor"
+
+
+def test_knee_above_floor_at_5_heads():
+    lm = compute_landmarks(5.0)
+    _, kz = lm["knee_left"]
+    assert kz > 0.0, f"knee_z={kz} is at or below floor"
+
+
+def test_shoe_top_above_floor_at_5_heads():
+    lm = compute_landmarks(5.0)
+    assert lm["shoe_top"] > 0.0
+
+
+@pytest.mark.parametrize("hc", [4.8, 5.0, 6.0, 6.8, 7.0])
+def test_ankle_above_floor_parametric(hc):
+    lm = compute_landmarks(hc)
+    _, az = lm["ankle_left"]
+    assert az > 0.0, f"ankle_z={az} at head_count={hc}"
+
+
+def test_segments_scale_proportionally():
+    lm5 = compute_landmarks(5.0)
+    lm7 = compute_landmarks(7.0)
+    _, knee5 = lm5["knee_left"]
+    _, knee7 = lm7["knee_left"]
+    # Knee at 7 heads should be higher (further from floor) proportionally
+    assert knee7 > knee5
+
+
+def test_landmarks_at_6_8_match_original_values():
+    lm = compute_landmarks(6.8)
+    _, neck_bot = lm["neck_bottom"]
+    _, torso_bot_z = lm["waist_left"]  # waist is a stable reference point
+    assert neck_bot == pytest.approx(5.35, abs=0.02)
+    assert torso_bot_z == pytest.approx(3.90, abs=0.02)
+
+
+def test_total_height_equals_head_count():
+    for hc in (5.0, 6.8):
+        lm = compute_landmarks(hc)
+        assert lm["top"] == pytest.approx(hc)
+        assert lm["floor"] == 0.0
+
+
+def test_all_required_scalar_keys_present():
+    lm = compute_landmarks(5.0)
+    for key in ("top", "chin_z", "neck_bot", "torso_bot", "shoe_top", "floor",
+                "head_cz", "eye_z", "brow_z", "nose_z", "mouth_z"):
+        assert key in lm, f"Missing scalar key: {key}"
+
+
+def test_all_required_tuple_keys_present():
+    lm = compute_landmarks(5.0)
+    for key in ("head_top", "chin", "neck_bottom", "shoulder_left", "shoulder_right",
+                "armpit_left", "armpit_right", "waist_left", "waist_right",
+                "hip_left", "hip_right", "crotch_left", "crotch_right",
+                "knee_left", "knee_right", "ankle_left", "ankle_right",
+                "elbow_left", "elbow_right", "wrist_left", "wrist_right"):
+        assert key in lm, f"Missing tuple key: {key}"
