@@ -108,12 +108,13 @@ def test_apply_skin_tone_sets_gp_skin_fill():
 
 
 def test_apply_skin_tone_skips_non_skin_materials():
+    from pipeline.assemble_characters import apply_skin_tone
+
     mock_gp_data = MagicMock()
     suit_mat = MagicMock()
     suit_mat.name = "GP.Suit"
     mock_gp_data.materials = [suit_mat]
 
+    original_fill_color = suit_mat.grease_pencil.fill_color
     apply_skin_tone(mock_gp_data, "#7A5C3A")
-
-    # Verify that the non-skin material's fill_color was not set
-    suit_mat.grease_pencil.fill_color.assert_not_called()
+    assert suit_mat.grease_pencil.fill_color is original_fill_color
