@@ -320,7 +320,7 @@ def build_sasha_body(output_path: str, head_count: float = 6.8) -> None:
     gp_data = gp_obj.data
     gp_data.name = "HUM.GP"
 
-    while gp_data.materials:
+    while len(gp_data.materials) > 0:
         gp_data.materials.pop(index=0)
 
     mat_index = {}

@@ -56,7 +56,7 @@ $b = "C:\Program Files\Blender Foundation\Blender 5.0\blender.exe"
 & .venv\Scripts\python.exe pipeline/build_all.py
 
 # Individual steps — run from repo/worktree root:
-& $b --factory-startup --background --python pipeline/gen_sasha_body.py -- library/sasha_body.blend
+& $b --factory-startup --background --python pipeline/gen_humanoid_template.py -- library/humanoid_template.blend
 & $b --factory-startup --background --python pipeline/assemble_characters.py -- characters/characters_registry.json library characters
 & $b --factory-startup --background --python pipeline/render_batch.py -- --character sasha
 & $b --factory-startup --background --python pipeline/render_batch.py -- --all
@@ -65,7 +65,7 @@ $b = "C:\Program Files\Blender Foundation\Blender 5.0\blender.exe"
 **Fast rebuild — single character (copy-paste this):**
 ```powershell
 $b = "C:\Program Files\Blender Foundation\Blender 5.0\blender.exe"
-& $b --factory-startup --background --python pipeline/gen_sasha_body.py -- library/sasha_body.blend
+& $b --factory-startup --background --python pipeline/gen_humanoid_template.py -- library/humanoid_template.blend
 & $b --factory-startup --background --python pipeline/assemble_characters.py -- characters/characters_registry.json library characters --character sasha
 & $b --factory-startup --background --python pipeline/render_batch.py -- --character sasha
 ```
