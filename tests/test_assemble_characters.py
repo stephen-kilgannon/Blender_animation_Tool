@@ -5,6 +5,7 @@ from pipeline.assemble_characters import (
     get_output_path,
     apply_color_overrides,
     apply_skin_tone,
+    apply_face_scale,
 )
 
 
@@ -118,3 +119,49 @@ def test_apply_skin_tone_skips_non_skin_materials():
     original_fill_color = suit_mat.grease_pencil.fill_color
     apply_skin_tone(mock_gp_data, "#7A5C3A")
     assert suit_mat.grease_pencil.fill_color is original_fill_color
+
+
+def test_apply_face_scale_multiplies_x_coordinates():
+    mock_gp_data = MagicMock()
+
+    face_layer = MagicMock()
+    face_layer.info = "face"
+
+    mock_frame = MagicMock()
+    mock_stroke = MagicMock()
+
+    pt = MagicMock()
+    pt.position = (0.185, 0.0, 4.38)
+    mock_stroke.points = [pt]
+    mock_frame.drawing.strokes = [mock_stroke]
+    face_layer.frames = [mock_frame]
+
+    other_layer = MagicMock()
+    other_layer.info = "fill.skin"
+    other_layer.frames = []
+
+    mock_gp_data.layers = [other_layer, face_layer]
+
+    apply_face_scale(mock_gp_data, 2.0)
+
+    assert pt.position == pytest.approx((0.185 * 2.0, 0.0, 4.38), abs=1e-6)
+
+
+def test_apply_face_scale_1_is_noop():
+    mock_gp_data = MagicMock()
+
+    apply_face_scale(mock_gp_data, 1.0)
+
+    assert not mock_gp_data.layers.__iter__.called
+
+
+def test_apply_face_scale_does_not_touch_non_face_layers():
+    mock_gp_data = MagicMock()
+    skin_layer = MagicMock()
+    skin_layer.info = "fill.skin"
+    skin_layer.frames = [MagicMock()]
+    mock_gp_data.layers = [skin_layer]
+
+    apply_face_scale(mock_gp_data, 1.5)
+
+    assert skin_layer.frames[0].drawing.strokes.__iter__.call_count == 0

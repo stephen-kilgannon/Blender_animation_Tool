@@ -71,6 +71,19 @@ def apply_skin_tone(gp_data, skin_tone: str) -> None:
             break
 
 
+def apply_face_scale(gp_data, face_scale: float) -> None:
+    if face_scale == 1.0:
+        return
+    for layer in gp_data.layers:
+        if layer.info != "face":
+            continue
+        for frame in layer.frames:
+            for stroke in frame.drawing.strokes:
+                for pt in stroke.points:
+                    x, y, z = pt.position
+                    pt.position = (x * face_scale, y, z)
+
+
 _COSTUME_DRAWERS = {
     "office": draw_office_costume,
     "field":  draw_field_costume,
@@ -150,6 +163,8 @@ def assemble_character(name: str, cfg: dict, library_dir: str, output_dir: str) 
         skin_tone = gen.get("skin_tone")
         if skin_tone:
             apply_skin_tone(gp_obj.data, skin_tone)
+        face_scale = gen.get("face_scale", 1.0)
+        apply_face_scale(gp_obj.data, face_scale)
 
         costumes = cfg.get("costumes", {})
         if costumes and body_template == "humanoid_template":
