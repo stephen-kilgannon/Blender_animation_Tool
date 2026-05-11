@@ -41,20 +41,21 @@ def render_pass(scene, camera_name: str, filepath: str) -> None:
 def override_all_fills_black(gp_objects: list) -> list:
     saved = []
     for gp_obj in gp_objects:
-        for layer in gp_obj.data.layers:
-            for frame in layer.frames:
-                for stroke in frame.drawing.strokes:
-                    if stroke.cyclic:
-                        saved.append((stroke, tuple(stroke.fill_color), stroke.fill_opacity))
-                        stroke.fill_color = (0.0, 0.0, 0.0, 1.0)
-                        stroke.fill_opacity = 1.0
+        for mat_slot in gp_obj.material_slots:
+            mat = mat_slot.material
+            if mat is None:
+                continue
+            gp = getattr(mat, "grease_pencil", None)
+            if gp is None or not gp.show_fill:
+                continue
+            saved.append((gp, tuple(gp.fill_color)))
+            gp.fill_color = (0.0, 0.0, 0.0, 1.0)
     return saved
 
 
 def restore_fills(saved: list) -> None:
-    for stroke, colour, opacity in saved:
-        stroke.fill_color = colour
-        stroke.fill_opacity = opacity
+    for gp, colour in saved:
+        gp.fill_color = colour
 
 
 # Side and quarter frames are always base+9 and base+19 relative to the

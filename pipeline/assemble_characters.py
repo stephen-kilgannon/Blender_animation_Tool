@@ -139,7 +139,7 @@ def assemble_character(name: str, cfg: dict, library_dir: str, output_dir: str) 
     scene = bpy.context.scene
     scene.render.resolution_x = 512
     scene.render.resolution_y = 512
-    scene.frame_end = 25
+    scene.frame_end = 60
     _add_sprite_cameras(scene, name)
 
     bpy.ops.wm.save_as_mainfile(filepath=output_path)

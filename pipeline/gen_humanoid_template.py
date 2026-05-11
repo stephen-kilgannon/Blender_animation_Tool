@@ -18,6 +18,9 @@ SHOE_H = 0.22
 FRONT_FRAME = 1
 SIDE_FRAME = 10
 QUARTER_FRAME = 20
+FIELD_FRONT_FRAME = 31
+FIELD_SIDE_FRAME = 40
+FIELD_QUARTER_FRAME = 50
 
 MATERIALS = [
     ("GP.Outline", None,                       (0.0, 0.0, 0.0, 1.0)),
@@ -128,8 +131,9 @@ def compute_landmarks(head_count: float = 5.0) -> dict:
 # ── Front-view fill helpers ───────────────────────────────────────────────────
 
 def _fill_hair_bob(frame, lm, mat_idx):
-    cy = lm["chin_z"] + HEAD_H * 0.38
-    _stroke(frame, _oval(0, cy, HEAD_W / 2 + 0.07, HEAD_H * 0.60, n=20), mat_idx, 1)
+    # Bob centre sits above the head centre; lower extent stops at chin so face stays visible
+    cy = lm["chin_z"] + HEAD_H * 0.72
+    _stroke(frame, _oval(0, cy, HEAD_W / 2 + 0.06, HEAD_H * 0.42, n=20), mat_idx, 1)
 
 
 def _fill_head(frame, lm, mat_idx):
@@ -302,26 +306,27 @@ def _outline_front(frame, lm, mat_idx):
 # ── Side-view fill helpers (X=0 plane, side camera at (6,0,z) looks at -X) ───
 
 def _fill_hair_side(frame, lm, mat_idx):
-    cy = lm["chin_z"] + HEAD_H * 0.3
-    _stroke(frame, _oval_side(-0.05, cy, 0.35, HEAD_H * 0.58, n=20), mat_idx, 1)
+    cy = lm["chin_z"] + HEAD_H * 0.72
+    _stroke(frame, _oval_side(-0.08, cy, 0.42, HEAD_H * 0.42, n=20), mat_idx, 1)
 
 
 def _fill_head_side(frame, lm, mat_idx):
-    _stroke(frame, _oval_side(0.05, lm["head_cz"], 0.30, HEAD_H / 2, n=16), mat_idx, 1)
+    _stroke(frame, _oval_side(0.05, lm["head_cz"], 0.38, HEAD_H / 2, n=16), mat_idx, 1)
 
 
 def _fill_neck_side(frame, lm, mat_idx):
     _stroke(frame, [
-        (0, -0.07, lm["neck_bot"]), (0, 0.07, lm["neck_bot"]),
-        (0, 0.07, lm["chin_z"]),      (0, -0.07, lm["chin_z"]),
+        (0, -0.09, lm["neck_bot"]), (0, 0.09, lm["neck_bot"]),
+        (0, 0.09, lm["chin_z"]),    (0, -0.09, lm["chin_z"]),
     ], mat_idx, 1)
 
 
 def _fill_torso_side(frame, lm, mat_idx):
     top, bot = lm["neck_bot"], lm["torso_bot"]
+    # Body depth (Y): front at -0.22, back at +0.32 → 0.54 units wide
     _stroke(frame, [
-        (0, -0.15, top), (0,  0.25, top),
-        (0,  0.22, bot), (0, -0.12, bot),
+        (0, -0.22, top), (0,  0.32, top),
+        (0,  0.28, bot), (0, -0.18, bot),
     ], mat_idx, 1)
 
 
@@ -329,48 +334,48 @@ def _fill_arm_side(frame, lm, mat_idx):
     top = lm["neck_bot"] - 0.05
     bot = lm["torso_bot"] + 0.3
     _stroke(frame, [
-        (0, -0.20, top), (0, -0.04, top),
-        (0, -0.06, bot), (0, -0.22, bot),
+        (0, -0.28, top), (0, -0.08, top),
+        (0, -0.10, bot), (0, -0.30, bot),
     ], mat_idx, 1)
 
 
 def _fill_leg_side(frame, lm, mat_idx):
     top, bot = lm["torso_bot"], lm["shoe_top"]
     _stroke(frame, [
-        (0, -0.12, top), (0, 0.12, top),
-        (0, 0.10, bot),  (0, -0.10, bot),
+        (0, -0.16, top), (0, 0.16, top),
+        (0, 0.13, bot),  (0, -0.13, bot),
     ], mat_idx, 1)
 
 
 def _fill_shoe_side(frame, lm, mat_idx):
     _stroke(frame, [
-        (0, -0.12, lm["shoe_top"]), (0,  0.28, lm["shoe_top"]),
-        (0,  0.28, lm["floor"]),    (0, -0.12, lm["floor"]),
+        (0, -0.16, lm["shoe_top"]), (0,  0.35, lm["shoe_top"]),
+        (0,  0.35, lm["floor"]),    (0, -0.16, lm["floor"]),
     ], mat_idx, 1)
 
 
 def _outline_side(frame, lm, mat_idx):
-    _stroke(frame, _oval_side(0.05, lm["head_cz"], 0.30, HEAD_H / 2, n=16), mat_idx, 25)
+    _stroke(frame, _oval_side(0.05, lm["head_cz"], 0.38, HEAD_H / 2, n=16), mat_idx, 25)
     top, bot = lm["neck_bot"], lm["torso_bot"]
     _stroke(frame, [
-        (0, -0.15, top), (0,  0.25, top),
-        (0,  0.22, bot), (0, -0.12, bot),
+        (0, -0.22, top), (0,  0.32, top),
+        (0,  0.28, bot), (0, -0.18, bot),
     ], mat_idx, 25)
     _stroke(frame, [
-        (0, -0.12, bot), (0, 0.12, bot),
-        (0, 0.10, lm["shoe_top"]), (0, -0.10, lm["shoe_top"]),
+        (0, -0.16, bot), (0, 0.16, bot),
+        (0, 0.13, lm["shoe_top"]), (0, -0.13, lm["shoe_top"]),
     ], mat_idx, 25)
     _stroke(frame, [
-        (0, -0.12, lm["shoe_top"]), (0, 0.28, lm["shoe_top"]),
-        (0, 0.28, lm["floor"]),     (0, -0.12, lm["floor"]),
+        (0, -0.16, lm["shoe_top"]), (0, 0.35, lm["shoe_top"]),
+        (0, 0.35, lm["floor"]),     (0, -0.16, lm["floor"]),
     ], mat_idx, 25)
 
 
 # ── Quarter-view helpers (XZ plane, proportions adjusted for 45° camera) ─────
 
 def _fill_hair_quarter(frame, lm, mat_idx):
-    cy = lm["chin_z"] + HEAD_H * 0.38
-    _stroke(frame, _oval(0.04, cy, HEAD_W / 2 + 0.05, HEAD_H * 0.60, n=20), mat_idx, 1)
+    cy = lm["chin_z"] + HEAD_H * 0.72
+    _stroke(frame, _oval(0.04, cy, HEAD_W / 2 + 0.05, HEAD_H * 0.42, n=20), mat_idx, 1)
 
 
 def _fill_head_quarter(frame, lm, mat_idx):
@@ -420,8 +425,8 @@ def _outline_quarter(frame, lm, mat_idx):
 
 # ── Per-view draw calls ───────────────────────────────────────────────────────
 
-def _draw_front(layers, mi, lm):
-    suit_f = new_gp_frame(layers["fill.suit"], frame_number=FRONT_FRAME)
+def _draw_front(layers, mi, lm, frame_num=FRONT_FRAME):
+    suit_f = new_gp_frame(layers["fill.suit"], frame_number=frame_num)
     _fill_torso(suit_f, lm, mi["GP.Suit"])
     _fill_shirt_strip(suit_f, lm, mi["GP.Shirt"])
     for s in (1, -1):
@@ -429,50 +434,54 @@ def _draw_front(layers, mi, lm):
         _fill_leg(suit_f, lm, mi["GP.Suit"], s)
         _fill_shoe(suit_f, lm, mi["GP.Suit"], s)
 
-    skin_f = new_gp_frame(layers["fill.skin"], frame_number=FRONT_FRAME)
+    skin_f = new_gp_frame(layers["fill.skin"], frame_number=frame_num)
     _fill_head(skin_f, lm, mi["GP.Skin"])
     _fill_neck(skin_f, lm, mi["GP.Skin"])
 
-    hair_f = new_gp_frame(layers["fill.hair"], frame_number=FRONT_FRAME)
+    hair_f = new_gp_frame(layers["fill.hair"], frame_number=frame_num)
     _fill_hair_bob(hair_f, lm, mi["GP.Hair"])
 
-    new_gp_frame(layers["fill.accent"], frame_number=FRONT_FRAME)
-    new_gp_frame(layers["fill.glow"], frame_number=FRONT_FRAME)
-    new_gp_frame(layers["detail"], frame_number=FRONT_FRAME)
+    new_gp_frame(layers["fill.accent"], frame_number=frame_num)
+    new_gp_frame(layers["fill.glow"], frame_number=frame_num)
+    new_gp_frame(layers["detail"], frame_number=frame_num)
 
-    out_f = new_gp_frame(layers["outline"], frame_number=FRONT_FRAME)
+    out_f = new_gp_frame(layers["outline"], frame_number=frame_num)
     _outline_front(out_f, lm, mi["GP.Outline"])
 
-    for emo_idx, face_fn in enumerate(_EMOTION_FUNCS):
-        face_f = new_gp_frame(layers["face"], frame_number=FRONT_FRAME + emo_idx)
-        face_fn(face_f, lm, mi["GP.Outline"])
+    if frame_num == FRONT_FRAME:
+        for emo_idx, face_fn in enumerate(_EMOTION_FUNCS):
+            face_f = new_gp_frame(layers["face"], frame_number=FRONT_FRAME + emo_idx)
+            face_fn(face_f, lm, mi["GP.Outline"])
+    else:
+        face_f = new_gp_frame(layers["face"], frame_number=frame_num)
+        _face_neutral(face_f, lm, mi["GP.Outline"])
 
 
-def _draw_side(layers, mi, lm):
-    suit_f = new_gp_frame(layers["fill.suit"], frame_number=SIDE_FRAME)
+def _draw_side(layers, mi, lm, frame_num=SIDE_FRAME):
+    suit_f = new_gp_frame(layers["fill.suit"], frame_number=frame_num)
     _fill_torso_side(suit_f, lm, mi["GP.Suit"])
     _fill_arm_side(suit_f, lm, mi["GP.Suit"])
     _fill_leg_side(suit_f, lm, mi["GP.Suit"])
     _fill_shoe_side(suit_f, lm, mi["GP.Suit"])
 
-    skin_f = new_gp_frame(layers["fill.skin"], frame_number=SIDE_FRAME)
+    skin_f = new_gp_frame(layers["fill.skin"], frame_number=frame_num)
     _fill_head_side(skin_f, lm, mi["GP.Skin"])
     _fill_neck_side(skin_f, lm, mi["GP.Skin"])
 
-    hair_f = new_gp_frame(layers["fill.hair"], frame_number=SIDE_FRAME)
+    hair_f = new_gp_frame(layers["fill.hair"], frame_number=frame_num)
     _fill_hair_side(hair_f, lm, mi["GP.Hair"])
 
-    for name in ("fill.accent", "fill.glow", "detail"):
-        new_gp_frame(layers[name], frame_number=SIDE_FRAME)
+    for lname in ("fill.accent", "fill.glow", "detail"):
+        new_gp_frame(layers[lname], frame_number=frame_num)
 
-    out_f = new_gp_frame(layers["outline"], frame_number=SIDE_FRAME)
+    out_f = new_gp_frame(layers["outline"], frame_number=frame_num)
     _outline_side(out_f, lm, mi["GP.Outline"])
 
-    new_gp_frame(layers["face"], frame_number=SIDE_FRAME)
+    new_gp_frame(layers["face"], frame_number=frame_num)
 
 
-def _draw_quarter(layers, mi, lm):
-    suit_f = new_gp_frame(layers["fill.suit"], frame_number=QUARTER_FRAME)
+def _draw_quarter(layers, mi, lm, frame_num=QUARTER_FRAME):
+    suit_f = new_gp_frame(layers["fill.suit"], frame_number=frame_num)
     _fill_torso_quarter(suit_f, lm, mi["GP.Suit"])
     _fill_shirt_quarter(suit_f, lm, mi["GP.Shirt"])
     for s in (1, -1):
@@ -480,20 +489,20 @@ def _draw_quarter(layers, mi, lm):
         _fill_leg(suit_f, lm, mi["GP.Suit"], s)
         _fill_shoe(suit_f, lm, mi["GP.Suit"], s)
 
-    skin_f = new_gp_frame(layers["fill.skin"], frame_number=QUARTER_FRAME)
+    skin_f = new_gp_frame(layers["fill.skin"], frame_number=frame_num)
     _fill_head_quarter(skin_f, lm, mi["GP.Skin"])
     _fill_neck(skin_f, lm, mi["GP.Skin"])
 
-    hair_f = new_gp_frame(layers["fill.hair"], frame_number=QUARTER_FRAME)
+    hair_f = new_gp_frame(layers["fill.hair"], frame_number=frame_num)
     _fill_hair_quarter(hair_f, lm, mi["GP.Hair"])
 
-    for name in ("fill.accent", "fill.glow", "detail"):
-        new_gp_frame(layers[name], frame_number=QUARTER_FRAME)
+    for lname in ("fill.accent", "fill.glow", "detail"):
+        new_gp_frame(layers[lname], frame_number=frame_num)
 
-    out_f = new_gp_frame(layers["outline"], frame_number=QUARTER_FRAME)
+    out_f = new_gp_frame(layers["outline"], frame_number=frame_num)
     _outline_quarter(out_f, lm, mi["GP.Outline"])
 
-    face_f = new_gp_frame(layers["face"], frame_number=QUARTER_FRAME)
+    face_f = new_gp_frame(layers["face"], frame_number=frame_num)
     _face_neutral(face_f, lm, mi["GP.Outline"])
 
 
@@ -525,6 +534,9 @@ def build_humanoid_template(output_path: str, head_count: float = 5.0) -> None:
     _draw_front(layers, mi, lm)
     _draw_side(layers, mi, lm)
     _draw_quarter(layers, mi, lm)
+    _draw_front(layers, mi, lm, frame_num=FIELD_FRONT_FRAME)
+    _draw_side(layers, mi, lm, frame_num=FIELD_SIDE_FRAME)
+    _draw_quarter(layers, mi, lm, frame_num=FIELD_QUARTER_FRAME)
 
     bpy.ops.wm.save_as_mainfile(filepath=output_path)
     print(f"[gen_humanoid_template] Saved: {output_path}")
