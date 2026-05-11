@@ -22,14 +22,14 @@ def test_get_template_path_unknown_raises():
         get_template_path("alien", library_dir="library")
 
 
-def test_get_template_path_sasha_body():
-    path = get_template_path("humanoid", library_dir="library", body_template="sasha_body")
-    assert path == "library/sasha_body.blend"
-
-
 def test_get_template_path_unknown_raises_with_body_template():
     with pytest.raises(ValueError, match="Unknown template key: 'nonexistent'"):
         get_template_path("humanoid", library_dir="library", body_template="nonexistent")
+
+
+def test_get_template_path_sasha_body_not_supported():
+    with pytest.raises(ValueError, match="Unknown template key: 'sasha_body'"):
+        get_template_path("humanoid", library_dir="library", body_template="sasha_body")
 
 
 def test_get_output_path():
@@ -57,7 +57,7 @@ def test_apply_color_overrides_sets_fill_on_matching_material():
 
 def test_build_costume_variants_creates_office_layer():
     from pipeline.assemble_characters import build_costume_variants
-    from pipeline.gen_sasha_body import compute_landmarks
+    from pipeline.gen_humanoid_template import compute_landmarks
 
     mock_gp_obj = MagicMock()
     mock_gp_obj.data.materials = []
@@ -78,7 +78,7 @@ def test_build_costume_variants_creates_office_layer():
 
 def test_build_costume_variants_skips_unknown_variant():
     from pipeline.assemble_characters import build_costume_variants
-    from pipeline.gen_sasha_body import compute_landmarks
+    from pipeline.gen_humanoid_template import compute_landmarks
 
     mock_gp_obj = MagicMock()
     mock_gp_obj.data.materials = []

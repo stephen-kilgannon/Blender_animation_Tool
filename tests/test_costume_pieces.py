@@ -1,7 +1,7 @@
 # tests/test_costume_pieces.py
 import pytest
 from unittest.mock import MagicMock
-from pipeline.gen_sasha_body import compute_landmarks
+from pipeline.gen_humanoid_template import compute_landmarks
 
 
 def _mock_frame_with_stroke():

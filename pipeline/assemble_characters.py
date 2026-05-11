@@ -37,7 +37,6 @@ TEMPLATE_MAP = {
     "humanoid":          "humanoid_template.blend",
     "humanoid_template": "humanoid_template.blend",
     "bot":               "bot_template.blend",
-    "sasha_body":        "sasha_body.blend",
 }
 
 
