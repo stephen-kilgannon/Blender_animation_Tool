@@ -13,6 +13,7 @@ from pipeline.stroke_variants import (
 )
 from pipeline.emotion_frames import write_emotion_frames
 from pipeline.character_library import load_registry
+from pipeline.character_schema import validate_character
 
 HUMANOID_SLOT_MAP = {
     "suit":       "GP.Suit",
@@ -21,27 +22,42 @@ HUMANOID_SLOT_MAP = {
     "hoodie":     "GP.Suit",
     "chassis":    "GP.Suit",
     "undershirt": "GP.Shirt",
+    "shirt":      "GP.Shirt",
+    "blazer":     "GP.Suit",
+    "trousers":   "GP.Suit",
+    "jeans":      "GP.Suit",
+    "boots":      "GP.Suit",
+    "sneakers":   "GP.Accent",
     "glow":       "GP.Glow",
     "display":    "GP.Glow",
     "accent":     "GP.Accent",
     "visor":      "GP.Accent",
     "cage":       "GP.Accent",
     "terminal":   "GP.Glow",
-    "diagnostic": "GP.Glow",
-    "sneakers":   "GP.Accent",
-    "gloves":     "GP.Accent",
-    "boots":      "GP.Suit",
+    "secondary":  "GP.Accent",
 }
 
 TEMPLATE_MAP = {
     "humanoid":          "humanoid_template.blend",
     "humanoid_template": "humanoid_template.blend",
-    "bot":               "bot_template.blend",
+    "bot:companion":     "bot_template.blend",
+    "bot:heavy_mech":    "heavy_mech_template.blend",
 }
 
+_COSTUME_DRAWERS = {
+    "office": draw_office_costume,
+    "field":  draw_field_costume,
+}
 
-def get_template_path(archetype: str, library_dir: str, body_template: str = None) -> str:
-    key = body_template if body_template else archetype
+_ANGLE_OFFSETS = (0, 9, 19)
+
+
+def get_template_path(archetype: str, library_dir: str, body_template: str = None,
+                      bot_class: str = None) -> str:
+    if archetype == "bot":
+        key = f"bot:{bot_class}" if bot_class else "bot:companion"
+    else:
+        key = body_template if body_template else archetype
     if key not in TEMPLATE_MAP:
         raise ValueError(f"Unknown template key: {key!r}. Valid: {list(TEMPLATE_MAP)}")
     return f"{library_dir}/{TEMPLATE_MAP[key]}"
@@ -84,20 +100,26 @@ def apply_face_scale(gp_data, face_scale: float) -> None:
                     pt.position = (x * face_scale, y, z)
 
 
-_COSTUME_DRAWERS = {
-    "office": draw_office_costume,
-    "field":  draw_field_costume,
-}
-
-
-_ANGLE_OFFSETS = (0, 9, 19)
+def apply_signature_fx(gp_data, fx_list: list) -> None:
+    if not fx_list:
+        return
+    fx_layer = new_gp_layer(gp_data, "fx")
+    frame = new_gp_frame(fx_layer, 1)
+    for fx in fx_list:
+        fx_type = fx["type"]
+        color_hex = fx["color"]
+        rgba = hex_to_rgba(color_hex)
+        from pipeline.gp_utils import make_gp_material, add_rect_stroke
+        mat_name = f"GP.FX.{fx_type}"
+        mat = make_gp_material(mat_name, fill_color=rgba, stroke_color=rgba)
+        mat.grease_pencil.show_fill = False
+        gp_data.materials.append(mat)
+        mat_idx = len(gp_data.materials) - 1
+        add_rect_stroke(frame, -0.05, -0.05, 0.05, 0.05, mat_idx=mat_idx, line_width=5)
 
 
 def build_costume_variants(gp_obj, costumes: dict, lm: dict) -> None:
     gp_data = gp_obj.data
-    # Include every rendered frame (base + each angle offset) so that costume
-    # layers get explicit empty frames at side/quarter angles rather than
-    # falling back to the front-view geometry drawn at the base frame.
     all_frames: set[int] = set()
     for variant_cfg in costumes.values():
         base = variant_cfg["frame"]
@@ -116,12 +138,19 @@ def build_costume_variants(gp_obj, costumes: dict, lm: dict) -> None:
             if other_frame != frame_num:
                 new_gp_frame(layer, other_frame)
 
+        costume_colors = variant_cfg.get("colors", {})
+        if costume_colors:
+            apply_color_overrides(gp_data, costume_colors, HUMANOID_SLOT_MAP)
+
 
 def assemble_character(name: str, cfg: dict, library_dir: str, output_dir: str) -> None:
+    validate_character(name, cfg)
+
     archetype = cfg["archetype"]
     gen = cfg.get("gen", {})
     body_template = gen.get("body_template")
-    template_path = get_template_path(archetype, library_dir, body_template)
+    bot_class = gen.get("bot_class")
+    template_path = get_template_path(archetype, library_dir, body_template, bot_class)
     output_path = get_output_path(name, output_dir)
 
     os.makedirs(os.path.dirname(output_path), exist_ok=True)
@@ -143,10 +172,10 @@ def assemble_character(name: str, cfg: dict, library_dir: str, output_dir: str) 
             bpy.data.objects.remove(dup, do_unlink=True)
 
     if gp_obj and archetype == "humanoid":
-        head_count = gen.get("head_count", 5.0)
-        build = gen.get("build", "lean")
-        hair_style = gen.get("hair", "none")
-        accessories = gen.get("accessories", [])
+        head_count = gen["head_count"]
+        build = gen["build"]
+        hair_config = gen["hair"]
+        accessories = gen["accessories"]
         hair_lib = os.path.join(library_dir, "hair_library.blend")
         props_lib = os.path.join(library_dir, "props_library.blend")
 
@@ -154,23 +183,38 @@ def assemble_character(name: str, cfg: dict, library_dir: str, output_dir: str) 
             apply_scale_to_gp_object(gp_obj, head_count)
             apply_build_variant_to_gp_object(gp_obj, build)
 
-        attach_hair(bpy.context.scene, gp_obj, hair_style, hair_lib)
-        for acc_id in accessories:
-            attach_accessory(bpy.context.scene, gp_obj, acc_id, props_lib)
+        attach_hair(bpy.context.scene, gp_obj, hair_config, hair_lib)
+        for acc_config in accessories:
+            attach_accessory(bpy.context.scene, gp_obj, acc_config, props_lib)
+
         if body_template != "humanoid_template":
             write_emotion_frames(gp_obj)
-        apply_color_overrides(gp_obj.data, cfg.get("colors", {}), HUMANOID_SLOT_MAP)
-        skin_tone = gen.get("skin_tone")
-        if skin_tone:
-            apply_skin_tone(gp_obj.data, skin_tone)
-        face_scale = gen.get("face_scale", 1.0)
-        apply_face_scale(gp_obj.data, face_scale)
+
+        apply_skin_tone(gp_obj.data, gen["skin_tone"])
+        apply_face_scale(gp_obj.data, gen["face_scale"])
+        apply_signature_fx(gp_obj.data, gen.get("signature_fx", []))
 
         costumes = cfg.get("costumes", {})
+        for variant_cfg in costumes.values():
+            costume_colors = variant_cfg.get("colors", {})
+            if costume_colors:
+                apply_color_overrides(gp_obj.data, costume_colors, HUMANOID_SLOT_MAP)
         if costumes and body_template == "humanoid_template":
             from pipeline.gen_humanoid_template import compute_landmarks
-            lm = compute_landmarks(5.0)  # template is always built at 5.0 heads
+            lm = compute_landmarks(5.0)
             build_costume_variants(gp_obj, costumes, lm)
+
+    elif gp_obj and archetype == "bot":
+        bot_colors = cfg.get("colors", {})
+        apply_color_overrides(gp_obj.data, bot_colors, {
+            "head_casing": "GP.Chassis",
+            "torso_casing": "GP.Chassis",
+            "arm_casing":  "GP.Chassis",
+            "chassis":     "GP.Chassis",
+            "secondary":   "GP.Accent",
+            "display":     "GP.Screen",
+        })
+        apply_signature_fx(gp_obj.data, gen.get("signature_fx", []))
 
     scene = bpy.context.scene
     scene.render.resolution_x = 512
@@ -183,7 +227,6 @@ def assemble_character(name: str, cfg: dict, library_dir: str, output_dir: str) 
 
 
 def _add_sprite_cameras(scene, char_name: str) -> None:
-    # Character spans Z=[0,5], midpoint at 2.5; ortho_scale 7 gives full-body framing
     center_z = 2.5
     positions_rots = {
         "front":   ((0.0,   -6.0, center_z), (1.5708, 0.0, 0.0)),

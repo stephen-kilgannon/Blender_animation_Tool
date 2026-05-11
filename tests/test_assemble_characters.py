@@ -232,3 +232,83 @@ def test_attach_accessory_appends_and_overrides_color():
 
     expected = hex_to_rgba("#535C38")
     assert prop_mat.grease_pencil.fill_color == pytest.approx(expected, abs=1e-3)
+
+
+def test_assemble_reads_hair_as_dict():
+    """assemble_character must pass gen.hair dict to attach_hair, not a bare string."""
+    from pipeline.assemble_characters import assemble_character
+    cfg = {
+        "archetype": "humanoid", "faction": "crew", "palette": "crew_cyan",
+        "gen": {
+            "head_count": 6.8, "build": "athletic", "face_scale": 1.0,
+            "body_template": "humanoid_template", "skin_tone": "#B89870",
+            "hair": {"style": "bob", "color": "#3D2B1A"},
+            "silhouette": "clean_severe", "accessories": [], "signature_fx": [],
+        },
+        "costumes": {"office": {"frame": 1, "pieces": [], "colors": {"blazer": "#2A3447"}}},
+    }
+    with patch("pipeline.assemble_characters.bpy") as mock_bpy, \
+         patch("pipeline.assemble_characters.shutil"), \
+         patch("pipeline.assemble_characters.os.makedirs"), \
+         patch("pipeline.assemble_characters.attach_hair") as mock_attach_hair, \
+         patch("pipeline.assemble_characters.attach_accessory"), \
+         patch("pipeline.assemble_characters.apply_scale_to_gp_object"), \
+         patch("pipeline.assemble_characters.apply_build_variant_to_gp_object"), \
+         patch("pipeline.assemble_characters.write_emotion_frames"), \
+         patch("pipeline.assemble_characters.build_costume_variants"):
+        mock_bpy.data.objects.get.return_value = MagicMock()
+        assemble_character("sasha", cfg, "library", "characters")
+
+    mock_attach_hair.assert_called_once()
+    hair_arg = mock_attach_hair.call_args[0][2]
+    assert isinstance(hair_arg, dict)
+    assert hair_arg["style"] == "bob"
+    assert hair_arg["color"] == "#3D2B1A"
+
+
+def test_assemble_reads_costume_colors_from_costume_block():
+    """Colors must be read from costumes.<name>.colors, not top-level colors."""
+    from pipeline.assemble_characters import assemble_character
+    cfg = {
+        "archetype": "humanoid", "faction": "crew", "palette": "crew_cyan",
+        "gen": {
+            "head_count": 6.8, "build": "athletic", "face_scale": 1.0,
+            "body_template": "humanoid_template", "skin_tone": "#B89870",
+            "hair": {"style": "bob", "color": "#3D2B1A"},
+            "silhouette": "clean_severe", "accessories": [], "signature_fx": [],
+        },
+        "costumes": {"office": {"frame": 1, "pieces": [], "colors": {"blazer": "#2A3447"}}},
+    }
+    with patch("pipeline.assemble_characters.bpy") as mock_bpy, \
+         patch("pipeline.assemble_characters.shutil"), \
+         patch("pipeline.assemble_characters.os.makedirs"), \
+         patch("pipeline.assemble_characters.attach_hair"), \
+         patch("pipeline.assemble_characters.attach_accessory"), \
+         patch("pipeline.assemble_characters.apply_scale_to_gp_object"), \
+         patch("pipeline.assemble_characters.apply_build_variant_to_gp_object"), \
+         patch("pipeline.assemble_characters.write_emotion_frames"), \
+         patch("pipeline.assemble_characters.apply_color_overrides") as mock_colors, \
+         patch("pipeline.assemble_characters.build_costume_variants"):
+        mock_gp_obj = MagicMock()
+        mock_bpy.data.objects.get.return_value = mock_gp_obj
+        assemble_character("sasha", cfg, "library", "characters")
+
+    calls = mock_colors.call_args_list
+    assert any(
+        call_args[0][1] == {"blazer": "#2A3447"}
+        for call_args in calls
+    ), "Expected costume colors to be passed to apply_color_overrides"
+
+
+def test_assemble_validates_schema_on_entry():
+    from pipeline.assemble_characters import assemble_character
+    cfg = {
+        "archetype": "humanoid", "faction": "crew", "palette": "crew_cyan",
+        "gen": {"head_count": 6.8},  # many missing fields
+        "costumes": {},
+    }
+    with patch("pipeline.assemble_characters.bpy"), \
+         patch("pipeline.assemble_characters.shutil"), \
+         patch("pipeline.assemble_characters.os.makedirs"):
+        with pytest.raises(ValueError, match="missing required gen field"):
+            assemble_character("sasha", cfg, "library", "characters")
