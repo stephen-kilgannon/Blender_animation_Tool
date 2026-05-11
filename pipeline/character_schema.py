@@ -54,12 +54,20 @@ def _validate_humanoid(name: str, cfg: dict) -> None:
         raise ValueError(f"{name}: invalid hair style {hair['style']!r}")
     if gen["build"] not in VALID_BUILDS:
         raise ValueError(f"{name}: invalid build {gen['build']!r}")
+    if gen["silhouette"] not in VALID_SILHOUETTES:
+        raise ValueError(f"{name}: invalid silhouette {gen['silhouette']!r}")
     for acc in gen.get("accessories", []):
+        if "type" not in acc:
+            raise ValueError(f"{name}: accessory missing 'type' key")
         if acc["type"] not in VALID_ACCESSORY_TYPES:
             raise ValueError(f"{name}: invalid accessory type {acc['type']!r}")
+        if "attach" not in acc:
+            raise ValueError(f"{name}: accessory missing 'attach' key")
         if acc["attach"] not in VALID_ATTACH_POINTS:
             raise ValueError(f"{name}: invalid attach point {acc['attach']!r}")
     for fx in gen.get("signature_fx", []):
+        if "type" not in fx:
+            raise ValueError(f"{name}: signature_fx missing 'type' key")
         if fx["type"] not in VALID_FX_TYPES:
             raise ValueError(f"{name}: invalid fx type {fx['type']!r}")
 
@@ -73,6 +81,12 @@ def _validate_bot(name: str, cfg: dict) -> None:
         raise ValueError(f"{name}: invalid bot_class {gen['bot_class']!r}")
     if gen["locomotion"] not in VALID_LOCOMOTION:
         raise ValueError(f"{name}: invalid locomotion {gen['locomotion']!r}")
+    if gen["display_type"] not in VALID_DISPLAY_TYPES:
+        raise ValueError(f"{name}: invalid display_type {gen['display_type']!r}")
+    if gen["antenna_style"] not in VALID_ANTENNA_STYLES:
+        raise ValueError(f"{name}: invalid antenna_style {gen['antenna_style']!r}")
     for fx in gen.get("signature_fx", []):
+        if "type" not in fx:
+            raise ValueError(f"{name}: signature_fx missing 'type' key")
         if fx["type"] not in VALID_FX_TYPES:
             raise ValueError(f"{name}: invalid fx type {fx['type']!r}")
