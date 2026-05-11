@@ -88,8 +88,8 @@ def attach_hair(scene, gp_obj, hair_style: str, hair_library_path: str) -> None:
 
 
 def attach_accessory(scene, gp_obj, acc_id: str, props_library_path: str) -> None:
-    from pipeline.gen_params import get_accessory_bone
-    bone_name = get_accessory_bone(acc_id)
+    from pipeline.gen_params import get_attach_bone
+    bone_name = get_attach_bone(acc_id)
     bpy.ops.wm.append(
         filepath=props_library_path + "/Collection/" + acc_id,
         directory=props_library_path + "/Collection/",

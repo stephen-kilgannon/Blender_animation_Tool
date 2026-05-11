@@ -15,7 +15,7 @@ _ATTACH_TO_BONE = {
     "belt_right":    "spine",
     "belt_left":     "spine",
     "shoulder_left": "arm_upper.L",
-    "shoulder_right":"arm_upper.R",
+    "shoulder_right": "arm_upper.R",
     "neck":          "head",
     "face":          "head",
     "chest_left":    "chest",
