@@ -4,6 +4,7 @@ One-sentence summaries of significant commits.
 
 ## 2026-05-11
 
+**045df70** - Proportional template segments, retire gen_sasha_body, add skin_tone + face_scale params (Sasha pilot); fix layer.name in apply_face_scale.  
 **0be09e6** - Fix costume layer empty frames at side/quarter angles and re-centre cameras at Z=2.5 so the character fills the frame correctly.  
 **4064c5e** - Fix silhouette override to material level (was zeroing stroke fill_opacity, killing emotions and field fills); add fill frames at field costume positions 31/40/50.  
 **cbe9151** - Fix layer order (hair behind skin), costume landmarks at 5.0 heads, ortho_scale 7.0.  
