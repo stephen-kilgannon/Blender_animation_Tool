@@ -89,7 +89,7 @@ def attach_hair(scene, gp_obj, hair_config: dict, hair_library_path: str) -> Non
     for layer in gp_obj.data.layers:
         if layer.name == "fill.hair":
             for frame in layer.frames:
-                frame.drawing.strokes.clear()
+                frame.drawing.remove_strokes()
 
     bpy.ops.wm.append(
         filepath=hair_library_path + "/Collection/" + style,
