@@ -2,6 +2,17 @@
 
 One-sentence summaries of significant commits.
 
+## 2026-05-11 (character registry & pipeline overhaul)
+
+**91bfbac** - Correct all 9 character registry entries to new rich-object schema: hair dicts, accessories as dicts with attach points, signature_fx, costume colors moved into costume blocks, fixed head counts, bot locomotion field replacing wheel_base.  
+**85033b8** - Update assembler to consume new schema: validate on entry, read hair/accessories as dicts, apply costume colors from costume block, add apply_signature_fx, bot dispatch on bot_class.  
+**785580a** - Add gen_heavy_mech_template.py: safe-chassis body, industrial-lock head, tank treads — Cryptolocker bot template.  
+**1395541** - Update attach_hair and attach_accessory to accept rich config dicts ({style,color} and {type,color,attach}).  
+**c5a0402** - Add 13 new prop drawers to gen_props_library (hip_pouch, laptop_bag, lanyard, wallet_chain, lapel_pin, glasses, clipboard, compliance_shield, tablet, armor_plating, pitch_device, id_badge, coiled_cable).  
+**c5e49f6** - Add tousled, undercut, styled, bob hair drawers to gen_hair_library; rename power_bob→bob.  
+**4da24e0** - Extend gen_params: broad_athletic/average build variants, attach→bone map replacing old accessory bones, new hair styles, locomotion replacing wheel_base.  
+**b4f3ce4** - Add character schema validation module with VALID_* constants and validate_character() for humanoid and bot archetypes.  
+
 ## 2026-05-11
 
 **045df70** - Proportional template segments, retire gen_sasha_body, add skin_tone + face_scale params (Sasha pilot); fix layer.name in apply_face_scale.  
