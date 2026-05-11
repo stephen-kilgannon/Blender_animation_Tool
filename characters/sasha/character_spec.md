@@ -22,20 +22,22 @@
 - Sharp, symmetrical facial features with high cheekbones and dark arched eyebrows.
 - Neutral, professional expression as default.
 - Dark brown bob cut, chin-length, with slight volume. Slight inward curve toward the neck on side view.
-- Medium/olive complexion with hard-edged shadow under jaw and nose.
+- Warm olive complexion (#B89870) with hard-edged shadow under jaw and nose.
 - Modeling reference stance: neutral A-pose, arms slightly away from torso, hands open facing inward.
 
 ## Wardrobe
-- **Suit jacket**: Dark navy blue two-button tailored blazer (#003366) with notched lapels and flap hip pockets.
-- **Shirt**: Light cerulean blue button-down, tucked in, stiff collar.
-- **Trousers**: Matching dark navy slim-fit dress slacks with a vertical centre crease down each leg.
-- **Footwear**: Dark charcoal or black closed-toe high-heel pumps.
-- **Authority marker**: Small glowing cyan DevSecOps lapel pin — her only jewelry.
+- **Suit jacket**: Dark blue-grey tailored blazer (#2A3447) — two-button, notched lapels, flap hip pockets; reads as dark navy in most lighting but has a cooler grey-blue cast, not pure navy.
+- **Shirt**: Pale ice blue button-down (#B8D0E4), tucked in; collar worn open and relaxed — top button undone. Shirt cuffs visible at jacket sleeve hem.
+- **Trousers**: Matching dark blue-grey slim-fit dress slacks with a vertical centre crease down each leg.
+- **Footwear**: Dark navy closed-toe medium-heel pumps (#1E2535) — classic professional silhouette.
+- **Authority marker**: Small glowing cyan DevSecOps lapel pin — her only jewelry. Not visible in turnaround reference renders; present in close-up/expression contexts.
 
 ## Color Blocking
-- **Primary**: Dark navy (#003366)
-- **Secondary**: Cerulean blue shirt
+- **Primary**: Dark blue-grey suit (#2A3447) — reads as dark navy, cooler and greyer than pure navy
+- **Secondary**: Pale ice blue shirt (#B8D0E4)
+- **Skin**: Warm olive tan (#B89870)
 - **Accent**: Crew cyan (#00FFFF) on lapel pin and any UI/tech elements
+- **Shoes**: Dark navy (#1E2535)
 - No tertiary or field-only colours in this variant.
 
 ## Turnaround Technical Notes

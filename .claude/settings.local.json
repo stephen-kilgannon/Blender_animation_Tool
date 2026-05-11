@@ -13,7 +13,8 @@
       "Bash(.venv/Scripts/pytest tests/test_character_registry.py -v)",
       "Bash(.venv/Scripts/pytest tests/ -v)",
       "Bash(pytest *)",
-      "Bash(git *)"
+      "Bash(git *)",
+      "Bash(\".venv/Scripts/python.exe\" -m pytest tests/ -v --tb=short)"
     ]
   }
 }
