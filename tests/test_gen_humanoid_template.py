@@ -26,6 +26,13 @@ def test_ankle_above_floor_parametric(hc):
     assert az > 0.0, f"ankle_z={az} at head_count={hc}"
 
 
+@pytest.mark.parametrize("hc", [4.8, 5.0, 6.0, 6.8, 7.0])
+def test_ankle_above_shoe_top(hc):
+    lm = compute_landmarks(hc)
+    _, az = lm["ankle_left"]
+    assert az > lm["shoe_top"], f"ankle_z={az} <= shoe_top={lm['shoe_top']} at hc={hc}"
+
+
 def test_segments_scale_proportionally():
     lm5 = compute_landmarks(5.0)
     lm7 = compute_landmarks(7.0)
@@ -38,9 +45,9 @@ def test_segments_scale_proportionally():
 def test_landmarks_at_6_8_match_original_values():
     lm = compute_landmarks(6.8)
     _, neck_bot = lm["neck_bottom"]
-    _, torso_bot_z = lm["waist_left"]  # waist is a stable reference point
+    _, waist_z = lm["waist_left"]
     assert neck_bot == pytest.approx(5.35, abs=0.02)
-    assert torso_bot_z == pytest.approx(3.90, abs=0.02)
+    assert waist_z == pytest.approx(3.90, abs=0.02)
 
 
 def test_total_height_equals_head_count():
