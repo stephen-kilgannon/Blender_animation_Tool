@@ -1,5 +1,6 @@
 import bpy
-from pipeline.gen_params import get_build_params
+from pipeline.gen_params import get_build_params, get_attach_bone
+from pipeline.gp_utils import hex_to_rgba
 
 
 def compute_head_bounds(body_top: float, head_height: float) -> dict:
@@ -16,7 +17,7 @@ def scale_stroke_points_to_head_count(
     points: list, bounds: dict, target_head_count: float
 ) -> list:
     chin = bounds["chin"]
-    current_body_h = chin  # body goes from Z=0 to Z=chin
+    current_body_h = chin
     target_body_h = (target_head_count - 1.0) * bounds["head_height"]
     if current_body_h == 0:
         return points
@@ -24,14 +25,14 @@ def scale_stroke_points_to_head_count(
     result = []
     for x, y, z in points:
         if z >= chin:
-            result.append((x, y, z))  # head zone — unchanged
+            result.append((x, y, z))
         else:
-            result.append((x, y, z * scale))  # body zone — scaled
+            result.append((x, y, z * scale))
     return result
 
 
 def shoulder_x_for_build(build: str, base_x: float) -> float:
-    params = get_build_params(build)  # raises ValueError on unknown
+    params = get_build_params(build)
     return base_x * params["shoulder_scale"]
 
 
@@ -56,26 +57,46 @@ def apply_build_variant_to_gp_object(gp_obj, build: str) -> None:
             for stroke in frame.drawing.strokes:
                 for pt in stroke.points:
                     x, y, z = pt.position[0], pt.position[1], pt.position[2]
-                    # Torso zone matches template proportions (Z 1.5–3.3)
                     if 1.5 <= z <= 3.3:
                         pt.position = (x * scale, y, z)
 
 
 def _get_armature(gp_obj):
-    # GP object is parented to its armature by the template generator
     p = gp_obj.parent
     return p if (p and p.type == "ARMATURE") else None
 
 
-def attach_hair(scene, gp_obj, hair_style: str, hair_library_path: str) -> None:
-    if hair_style == "none":
+def _override_first_material_fill(gp_obj, color_hex: str) -> None:
+    rgba = hex_to_rgba(color_hex)
+    if gp_obj.data.materials:
+        gp_obj.data.materials[0].grease_pencil.fill_color = rgba
+
+
+def attach_hair(scene, gp_obj, hair_config: dict, hair_library_path: str) -> None:
+    style = hair_config["style"]
+    color = hair_config["color"]
+
+    if style == "none":
         return
+
+    if style == "bob":
+        rgba = hex_to_rgba(color)
+        for mat in gp_obj.data.materials:
+            if mat and mat.name == "GP.Hair":
+                mat.grease_pencil.fill_color = rgba
+        return
+
+    for layer in gp_obj.data.layers:
+        if layer.name == "fill.hair":
+            for frame in layer.frames:
+                frame.drawing.strokes.clear()
+
     bpy.ops.wm.append(
-        filepath=hair_library_path + "/Collection/" + hair_style,
+        filepath=hair_library_path + "/Collection/" + style,
         directory=hair_library_path + "/Collection/",
-        filename=hair_style,
+        filename=style,
     )
-    hair_name = f"hair.{hair_style}"
+    hair_name = f"hair.{style}"
     if hair_name in bpy.data.objects:
         hair_obj = bpy.data.objects[hair_name]
         arm_obj = _get_armature(gp_obj)
@@ -85,17 +106,21 @@ def attach_hair(scene, gp_obj, hair_style: str, hair_library_path: str) -> None:
             hair_obj.parent_bone = "head"
         else:
             hair_obj.parent = gp_obj
+        _override_first_material_fill(hair_obj, color)
 
 
-def attach_accessory(scene, gp_obj, acc_id: str, props_library_path: str) -> None:
-    from pipeline.gen_params import get_attach_bone
-    bone_name = get_attach_bone(acc_id)
+def attach_accessory(scene, gp_obj, acc_config: dict, props_library_path: str) -> None:
+    acc_type = acc_config["type"]
+    color = acc_config["color"]
+    attach = acc_config["attach"]
+    bone_name = get_attach_bone(attach)
+
     bpy.ops.wm.append(
-        filepath=props_library_path + "/Collection/" + acc_id,
+        filepath=props_library_path + "/Collection/" + acc_type,
         directory=props_library_path + "/Collection/",
-        filename=acc_id,
+        filename=acc_type,
     )
-    prop_name = f"prop.{acc_id}"
+    prop_name = f"prop.{acc_type}"
     if prop_name in bpy.data.objects:
         prop_obj = bpy.data.objects[prop_name]
         arm_obj = _get_armature(gp_obj)
@@ -105,3 +130,4 @@ def attach_accessory(scene, gp_obj, acc_id: str, props_library_path: str) -> Non
             prop_obj.parent_bone = bone_name
         else:
             prop_obj.parent = gp_obj
+        _override_first_material_fill(prop_obj, color)

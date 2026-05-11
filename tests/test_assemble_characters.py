@@ -165,3 +165,70 @@ def test_apply_face_scale_does_not_touch_non_face_layers():
     apply_face_scale(mock_gp_data, 1.5)
 
     assert skin_layer.frames[0].drawing.strokes.__iter__.call_count == 0
+
+
+def test_attach_hair_bob_overrides_gp_hair_material():
+    from pipeline.stroke_variants import attach_hair
+    from pipeline.gp_utils import hex_to_rgba
+
+    mock_scene = MagicMock()
+    mock_gp_obj = MagicMock()
+    hair_mat = MagicMock()
+    hair_mat.name = "GP.Hair"
+    mock_gp_obj.data.materials = [hair_mat]
+    mock_gp_obj.parent = None
+
+    with patch("pipeline.stroke_variants.bpy"):
+        attach_hair(mock_scene, mock_gp_obj, {"style": "bob", "color": "#3D2B1A"}, "library/hair.blend")
+
+    expected = hex_to_rgba("#3D2B1A")
+    assert hair_mat.grease_pencil.fill_color == pytest.approx(expected, abs=1e-3)
+
+
+def test_attach_hair_none_is_noop():
+    from pipeline.stroke_variants import attach_hair
+
+    mock_scene = MagicMock()
+    mock_gp_obj = MagicMock()
+    mock_gp_obj.data.materials = []
+
+    with patch("pipeline.stroke_variants.bpy") as mock_bpy:
+        attach_hair(mock_scene, mock_gp_obj, {"style": "none", "color": "#000000"}, "lib")
+        mock_bpy.ops.wm.append.assert_not_called()
+
+
+def test_attach_hair_tousled_appends_library_asset():
+    from pipeline.stroke_variants import attach_hair
+
+    mock_scene = MagicMock()
+    mock_gp_obj = MagicMock()
+    mock_gp_obj.parent = None
+    mock_gp_obj.data.materials = []
+
+    with patch("pipeline.stroke_variants.bpy") as mock_bpy:
+        mock_bpy.data.objects = {}
+        attach_hair(mock_scene, mock_gp_obj, {"style": "tousled", "color": "#2A1A0A"}, "lib/hair.blend")
+        mock_bpy.ops.wm.append.assert_called_once()
+
+
+def test_attach_accessory_appends_and_overrides_color():
+    from pipeline.stroke_variants import attach_accessory
+    from pipeline.gp_utils import hex_to_rgba
+
+    mock_scene = MagicMock()
+    mock_gp_obj = MagicMock()
+    mock_gp_obj.parent = None
+
+    prop_mat = MagicMock()
+    prop_obj = MagicMock()
+    prop_obj.data.materials = [prop_mat]
+
+    with patch("pipeline.stroke_variants.bpy") as mock_bpy:
+        mock_bpy.data.objects = {"prop.hip_pouch": prop_obj}
+        attach_accessory(mock_scene, mock_gp_obj,
+                         {"type": "hip_pouch", "color": "#535C38", "attach": "belt_right"},
+                         "lib/props.blend")
+        mock_bpy.ops.wm.append.assert_called_once()
+
+    expected = hex_to_rgba("#535C38")
+    assert prop_mat.grease_pencil.fill_color == pytest.approx(expected, abs=1e-3)
