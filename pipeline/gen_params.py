@@ -2,24 +2,39 @@
 # Pure Python — no bpy dependency.
 
 _BUILD_PARAMS = {
-    "athletic": {"shoulder_scale": 1.4, "hip_scale": 1.0, "waist_pinch": 0.85},
-    "lean":     {"shoulder_scale": 1.2, "hip_scale": 0.9, "waist_pinch": 0.90},
-    "stocky":   {"shoulder_scale": 1.5, "hip_scale": 1.3, "waist_pinch": 1.00},
-    "heavy":    {"shoulder_scale": 1.7, "hip_scale": 1.4, "waist_pinch": 1.10},
+    "athletic":       {"shoulder_scale": 1.4, "hip_scale": 1.0, "waist_pinch": 0.85},
+    "lean":           {"shoulder_scale": 1.2, "hip_scale": 0.9, "waist_pinch": 0.90},
+    "stocky":         {"shoulder_scale": 1.5, "hip_scale": 1.3, "waist_pinch": 1.00},
+    "heavy":          {"shoulder_scale": 1.7, "hip_scale": 1.4, "waist_pinch": 1.10},
+    "broad_athletic": {"shoulder_scale": 1.6, "hip_scale": 1.0, "waist_pinch": 0.85},
+    "average":        {"shoulder_scale": 1.2, "hip_scale": 1.0, "waist_pinch": 0.95},
 }
 
-_ACCESSORY_BONES = {
-    "executive_tablet": "prop.R",
-    "lapel_pin_cyan":   "chest",
-    "hoodie_overlay":   "chest",
-    "tool_belt":        "spine",
-    "usb_tail":         "torso",
-    "cup_holder":       "torso",
+# Maps registry attach point names → armature bone names
+_ATTACH_TO_BONE = {
+    "belt_right":    "spine",
+    "belt_left":     "spine",
+    "shoulder_left": "arm_upper.L",
+    "shoulder_right":"arm_upper.R",
+    "neck":          "head",
+    "face":          "head",
+    "chest_left":    "chest",
+    "chest":         "chest",
+    "forearm_left":  "arm_lower.L",
+    "hand_right":    "prop.R",
+    "hand_left":     "prop.L",
+    "full_body":     "torso",
+    "cargo_right":   "spine",
 }
 
-_VALID_HAIR = {"power_bob", "buzzcut", "braids", "hood", "none"}
+# Styles that return None are drawn inline (not loaded from the hair library)
+_VALID_HAIR = {
+    "bob", "tousled", "undercut", "buzzcut", "styled",
+    "braids", "hood", "visor", "none",
+}
+_INLINE_HAIR = {"visor", "none"}
 
-_BOT_WHEEL_OFFSETS = {
+_BOT_LOCOMOTION = {
     "gyro_single": {"count": 1, "y_offset": -2.0, "x_spacing": 0.0},
     "tank_quad":   {"count": 4, "y_offset": -1.8, "x_spacing": 0.6},
 }
@@ -31,19 +46,19 @@ def get_build_params(build: str) -> dict:
     return dict(_BUILD_PARAMS[build])
 
 
-def get_accessory_bone(acc_id: str) -> str:
-    if acc_id not in _ACCESSORY_BONES:
-        raise ValueError(f"Unknown accessory: {acc_id!r}. Valid: {list(_ACCESSORY_BONES)}")
-    return _ACCESSORY_BONES[acc_id]
+def get_attach_bone(attach: str) -> str:
+    if attach not in _ATTACH_TO_BONE:
+        raise ValueError(f"Unknown attach point: {attach!r}. Valid: {list(_ATTACH_TO_BONE)}")
+    return _ATTACH_TO_BONE[attach]
 
 
 def get_hair_library_name(style: str) -> str | None:
     if style not in _VALID_HAIR:
         raise ValueError(f"Unknown hair: {style!r}. Valid: {_VALID_HAIR}")
-    return None if style == "none" else style
+    return None if style in _INLINE_HAIR else style
 
 
-def get_bot_wheel_offsets(wheel_base: str) -> dict:
-    if wheel_base not in _BOT_WHEEL_OFFSETS:
-        raise ValueError(f"Unknown wheel_base: {wheel_base!r}. Valid: {list(_BOT_WHEEL_OFFSETS)}")
-    return dict(_BOT_WHEEL_OFFSETS[wheel_base])
+def get_bot_locomotion_offsets(locomotion: str) -> dict:
+    if locomotion not in _BOT_LOCOMOTION:
+        raise ValueError(f"Unknown locomotion: {locomotion!r}. Valid: {list(_BOT_LOCOMOTION)}")
+    return dict(_BOT_LOCOMOTION[locomotion])
