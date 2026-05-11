@@ -70,9 +70,20 @@ _COSTUME_DRAWERS = {
 }
 
 
+_ANGLE_OFFSETS = (0, 9, 19)
+
+
 def build_costume_variants(gp_obj, costumes: dict, lm: dict) -> None:
     gp_data = gp_obj.data
-    all_frames = {cfg["frame"] for cfg in costumes.values()}
+    # Include every rendered frame (base + each angle offset) so that costume
+    # layers get explicit empty frames at side/quarter angles rather than
+    # falling back to the front-view geometry drawn at the base frame.
+    all_frames: set[int] = set()
+    for variant_cfg in costumes.values():
+        base = variant_cfg["frame"]
+        for off in _ANGLE_OFFSETS:
+            all_frames.add(base + off)
+
     for variant_name, variant_cfg in costumes.items():
         drawer = _COSTUME_DRAWERS.get(variant_name)
         if drawer is None:
@@ -147,8 +158,8 @@ def assemble_character(name: str, cfg: dict, library_dir: str, output_dir: str) 
 
 
 def _add_sprite_cameras(scene, char_name: str) -> None:
-    # Character spans ~Z=[0,7], center at 3.5; ortho scale 9 gives full-body framing
-    center_z = 3.5
+    # Character spans Z=[0,5], midpoint at 2.5; ortho_scale 7 gives full-body framing
+    center_z = 2.5
     positions_rots = {
         "front":   ((0.0,   -6.0, center_z), (1.5708, 0.0, 0.0)),
         "side":    ((6.0,    0.0, center_z), (1.5708, 0.0, 1.5708)),
