@@ -75,7 +75,7 @@ def apply_face_scale(gp_data, face_scale: float) -> None:
     if face_scale == 1.0:
         return
     for layer in gp_data.layers:
-        if layer.info != "face":
+        if layer.name != "face":
             continue
         for frame in layer.frames:
             for stroke in frame.drawing.strokes:

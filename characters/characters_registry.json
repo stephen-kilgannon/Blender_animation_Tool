@@ -14,7 +14,9 @@
       "hair": "none",
       "body_template": "humanoid_template",
       "accessories": [],
-      "silhouette": "clean_severe"
+      "silhouette": "clean_severe",
+      "skin_tone": "#7A5C3A",
+      "face_scale": 1.15
     },
     "costumes": {
       "office": {
