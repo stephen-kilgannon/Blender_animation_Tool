@@ -4,6 +4,7 @@ from pipeline.assemble_characters import (
     get_template_path,
     get_output_path,
     apply_color_overrides,
+    apply_skin_tone,
 )
 
 
@@ -90,3 +91,29 @@ def test_build_costume_variants_skips_unknown_variant():
          patch("pipeline.assemble_characters.draw_office_costume"), \
          patch("pipeline.assemble_characters.draw_field_costume"):
         build_costume_variants(mock_gp_obj, costumes, lm)
+
+
+def test_apply_skin_tone_sets_gp_skin_fill():
+    mock_gp_data = MagicMock()
+    skin_mat = MagicMock()
+    skin_mat.name = "GP.Skin"
+    suit_mat = MagicMock()
+    suit_mat.name = "GP.Suit"
+    mock_gp_data.materials = [suit_mat, skin_mat]
+
+    apply_skin_tone(mock_gp_data, "#7A5C3A")
+
+    expected = (0x7A / 255, 0x5C / 255, 0x3A / 255, 1.0)
+    assert skin_mat.grease_pencil.fill_color == pytest.approx(expected, abs=1e-3)
+
+
+def test_apply_skin_tone_skips_non_skin_materials():
+    mock_gp_data = MagicMock()
+    suit_mat = MagicMock()
+    suit_mat.name = "GP.Suit"
+    mock_gp_data.materials = [suit_mat]
+
+    apply_skin_tone(mock_gp_data, "#7A5C3A")
+
+    # Verify that the non-skin material's fill_color was not set
+    suit_mat.grease_pencil.fill_color.assert_not_called()

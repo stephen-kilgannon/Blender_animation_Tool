@@ -63,6 +63,14 @@ def apply_color_overrides(gp_data, colors: dict, slot_map: dict) -> None:
                 break
 
 
+def apply_skin_tone(gp_data, skin_tone: str) -> None:
+    rgba = hex_to_rgba(skin_tone)
+    for mat in gp_data.materials:
+        if mat and mat.name == "GP.Skin":
+            mat.grease_pencil.fill_color = rgba
+            break
+
+
 _COSTUME_DRAWERS = {
     "office": draw_office_costume,
     "field":  draw_field_costume,
@@ -139,6 +147,9 @@ def assemble_character(name: str, cfg: dict, library_dir: str, output_dir: str) 
         if body_template != "humanoid_template":
             write_emotion_frames(gp_obj)
         apply_color_overrides(gp_obj.data, cfg.get("colors", {}), HUMANOID_SLOT_MAP)
+        skin_tone = gen.get("skin_tone")
+        if skin_tone:
+            apply_skin_tone(gp_obj.data, skin_tone)
 
         costumes = cfg.get("costumes", {})
         if costumes and body_template == "humanoid_template":
