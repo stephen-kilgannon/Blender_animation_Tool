@@ -125,7 +125,7 @@ def test_apply_face_scale_multiplies_x_coordinates():
     mock_gp_data = MagicMock()
 
     face_layer = MagicMock()
-    face_layer.info = "face"
+    face_layer.name = "face"
 
     mock_frame = MagicMock()
     mock_stroke = MagicMock()
@@ -137,7 +137,7 @@ def test_apply_face_scale_multiplies_x_coordinates():
     face_layer.frames = [mock_frame]
 
     other_layer = MagicMock()
-    other_layer.info = "fill.skin"
+    other_layer.name = "fill.skin"
     other_layer.frames = []
 
     mock_gp_data.layers = [other_layer, face_layer]
@@ -158,7 +158,7 @@ def test_apply_face_scale_1_is_noop():
 def test_apply_face_scale_does_not_touch_non_face_layers():
     mock_gp_data = MagicMock()
     skin_layer = MagicMock()
-    skin_layer.info = "fill.skin"
+    skin_layer.name = "fill.skin"
     skin_layer.frames = [MagicMock()]
     mock_gp_data.layers = [skin_layer]
 
