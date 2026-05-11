@@ -1,0 +1,43 @@
+import pytest
+from unittest.mock import MagicMock, patch
+
+
+def _make_mock_gp_data():
+    gp = MagicMock()
+    gp.materials = []
+    gp.layers = MagicMock()
+    return gp
+
+
+def test_hair_library_drawers_registered():
+    from pipeline.gen_hair_library import _DRAWERS
+    expected = {"bob", "tousled", "undercut", "styled", "braids", "buzzcut", "hood"}
+    assert expected.issubset(set(_DRAWERS.keys()))
+
+
+def test_visor_not_in_drawers():
+    # visor is drawn inline by the assembler, not stored in the hair library
+    from pipeline.gen_hair_library import _DRAWERS
+    assert "visor" not in _DRAWERS
+
+
+def test_bob_drawer_calls_add_rect_stroke():
+    from pipeline.gen_hair_library import _draw_bob
+    with patch("pipeline.gen_hair_library.add_rect_stroke") as mock_rect, \
+         patch("pipeline.gen_hair_library.new_gp_layer") as mock_layer, \
+         patch("pipeline.gen_hair_library.new_gp_frame") as mock_frame:
+        mock_layer.return_value = MagicMock()
+        mock_frame.return_value = MagicMock()
+        gp = MagicMock()
+        _draw_bob(gp, mat_idx=0)
+        assert mock_rect.call_count >= 1
+
+
+def test_tousled_drawer_registered():
+    from pipeline.gen_hair_library import _draw_tousled
+    assert callable(_draw_tousled)
+
+
+def test_undercut_drawer_registered():
+    from pipeline.gen_hair_library import _draw_undercut
+    assert callable(_draw_undercut)
