@@ -39,3 +39,19 @@ def test_setup_render_sets_png_format():
     with patch.object(rb.bpy.data.worlds, "new", return_value=world_mock):
         rb.setup_render(scene)
     assert scene.render.image_settings.file_format == "PNG"
+
+
+def test_setup_render_sets_resolution():
+    scene, world_mock, _, _, _ = _make_scene_and_bg()
+    with patch.object(rb.bpy.data.worlds, "new", return_value=world_mock):
+        rb.setup_render(scene)
+    assert scene.render.resolution_x == 512
+    assert scene.render.resolution_y == 512
+
+
+def test_setup_render_sets_standard_view_transform():
+    scene, world_mock, _, _, _ = _make_scene_and_bg()
+    with patch.object(rb.bpy.data.worlds, "new", return_value=world_mock):
+        rb.setup_render(scene)
+    assert scene.view_settings.view_transform == "Standard"
+    assert scene.view_settings.look == "None"
