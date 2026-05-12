@@ -96,9 +96,9 @@ Once it finishes, you will have a `characters/` folder with one subdirectory per
 
 Open any character's `.blend` file directly with Blender:
 
-**Windows:**
-```bat
-"C:\Program Files\Blender Foundation\Blender 5.0\blender.exe" characters\sasha\sasha.blend
+**Windows (PowerShell):**
+```powershell
+& "C:\Program Files\Blender Foundation\Blender 5.0\blender.exe" "characters\sasha\sasha.blend"
 ```
 
 **macOS:**

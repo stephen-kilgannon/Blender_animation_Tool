@@ -14,7 +14,14 @@
       "Bash(.venv/Scripts/pytest tests/ -v)",
       "Bash(pytest *)",
       "Bash(git *)",
-      "Bash(\".venv/Scripts/python.exe\" -m pytest tests/ -v --tb=short)"
+      "Bash(\".venv/Scripts/python.exe\" -m pytest tests/ -v --tb=short)",
+      "PowerShell(.venv\\\\Scripts\\\\python.exe -m pytest tests/test_character_schema.py -v)",
+      "PowerShell(.venv\\\\Scripts\\\\python.exe -m pytest tests/ -v)",
+      "PowerShell(tail *)",
+      "PowerShell(.venv\\\\Scripts\\\\python.exe -m pytest tests/ --tb=short -q)",
+      "Bash(.venv\\\\Scripts\\\\python.exe -m pytest tests/test_character_schema.py -v)",
+      "Bash(.venvScriptspython.exe -c ' *)",
+      "PowerShell(.venv\\\\Scripts\\\\python.exe -m pytest tests/ -v --tb=short)"
     ]
   }
 }
