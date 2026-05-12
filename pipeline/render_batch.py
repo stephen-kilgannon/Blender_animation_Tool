@@ -9,21 +9,19 @@ from pipeline.emotion_frames import EMOTION_FRAME_MAP
 RENDER_DIR = os.path.abspath("renders")
 
 
-def setup_workbench(scene) -> None:
-    scene.render.engine = "BLENDER_WORKBENCH"
+def setup_render(scene) -> None:
+    scene.render.engine = "BLENDER_EEVEE_NEXT"
     scene.render.image_settings.file_format = "PNG"
     scene.render.resolution_x = 512
     scene.render.resolution_y = 512
-    scene.display.shading.color_type = "MATERIAL"
-    scene.display.shading.light = "FLAT"
     scene.view_settings.view_transform = "Standard"
     scene.view_settings.look = "None"
     world = bpy.data.worlds.new("RenderWorld")
     world.use_nodes = True
     bg_node = world.node_tree.nodes.get("Background")
     if bg_node:
-        bg_node.inputs[0].default_value = (0.75, 0.75, 0.75, 1.0)
-        bg_node.inputs[1].default_value = 1.0
+        bg_node.inputs[0].default_value = (1.0, 1.0, 1.0, 1.0)
+        bg_node.inputs[1].default_value = 3.0
     scene.world = world
 
 
@@ -70,7 +68,7 @@ def _angle_frame(base: int, angle: str) -> int:
 def render_character(name: str, blend_path: str, cfg: dict = None) -> None:
     bpy.ops.wm.open_mainfile(filepath=blend_path)
     scene = bpy.context.scene
-    setup_workbench(scene)
+    setup_render(scene)
     out_dir = os.path.join(RENDER_DIR, name)
     os.makedirs(out_dir, exist_ok=True)
 

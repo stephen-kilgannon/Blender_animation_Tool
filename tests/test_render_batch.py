@@ -1,0 +1,41 @@
+from unittest.mock import MagicMock, patch
+import pipeline.render_batch as rb
+
+
+def _make_scene_and_bg():
+    input_0 = MagicMock()
+    input_1 = MagicMock()
+    bg_node = MagicMock()
+    bg_node.inputs.__getitem__.side_effect = lambda key: input_0 if key == 0 else input_1
+    world_mock = MagicMock()
+    world_mock.node_tree.nodes.get.return_value = bg_node
+    scene = MagicMock()
+    return scene, world_mock, bg_node, input_0, input_1
+
+
+def test_setup_render_uses_eevee_next():
+    scene, world_mock, _, _, _ = _make_scene_and_bg()
+    with patch.object(rb.bpy.data.worlds, "new", return_value=world_mock):
+        rb.setup_render(scene)
+    assert scene.render.engine == "BLENDER_EEVEE_NEXT"
+
+
+def test_setup_render_sets_world_strength_to_3():
+    scene, world_mock, _, _, input_1 = _make_scene_and_bg()
+    with patch.object(rb.bpy.data.worlds, "new", return_value=world_mock):
+        rb.setup_render(scene)
+    assert input_1.default_value == 3.0
+
+
+def test_setup_render_sets_white_world_colour():
+    scene, world_mock, _, input_0, _ = _make_scene_and_bg()
+    with patch.object(rb.bpy.data.worlds, "new", return_value=world_mock):
+        rb.setup_render(scene)
+    assert input_0.default_value == (1.0, 1.0, 1.0, 1.0)
+
+
+def test_setup_render_sets_png_format():
+    scene, world_mock, _, _, _ = _make_scene_and_bg()
+    with patch.object(rb.bpy.data.worlds, "new", return_value=world_mock):
+        rb.setup_render(scene)
+    assert scene.render.image_settings.file_format == "PNG"
