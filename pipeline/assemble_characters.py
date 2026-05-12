@@ -37,6 +37,16 @@ HUMANOID_SLOT_MAP = {
     "secondary":  "GP.Accent",
 }
 
+BOT_SLOT_MAP = {
+    "head_casing": "GP.Chassis",
+    "torso_casing": "GP.Chassis",
+    "arm_casing":   "GP.Chassis",
+    "chassis":      "GP.Chassis",
+    "secondary":    "GP.Accent",
+    "display":      "GP.Screen",
+    "cage":         "GP.Cage",
+}
+
 TEMPLATE_MAP = {
     "humanoid":          "humanoid_template.blend",
     "humanoid_template": "humanoid_template.blend",
@@ -206,14 +216,7 @@ def assemble_character(name: str, cfg: dict, library_dir: str, output_dir: str) 
 
     elif gp_obj and archetype == "bot":
         bot_colors = cfg.get("colors", {})
-        apply_color_overrides(gp_obj.data, bot_colors, {
-            "head_casing": "GP.Chassis",
-            "torso_casing": "GP.Chassis",
-            "arm_casing":  "GP.Chassis",
-            "chassis":     "GP.Chassis",
-            "secondary":   "GP.Accent",
-            "display":     "GP.Screen",
-        })
+        apply_color_overrides(gp_obj.data, bot_colors, BOT_SLOT_MAP)
         apply_signature_fx(gp_obj.data, gen.get("signature_fx", []))
 
     scene = bpy.context.scene

@@ -312,3 +312,13 @@ def test_assemble_validates_schema_on_entry():
          patch("pipeline.assemble_characters.os.makedirs"):
         with pytest.raises(ValueError, match="missing required gen field"):
             assemble_character("sasha", cfg, "library", "characters")
+
+
+def test_bot_slot_map_is_exported():
+    from pipeline.assemble_characters import BOT_SLOT_MAP
+    assert isinstance(BOT_SLOT_MAP, dict)
+
+
+def test_bot_slot_map_contains_cage():
+    from pipeline.assemble_characters import BOT_SLOT_MAP
+    assert BOT_SLOT_MAP.get("cage") == "GP.Cage"
