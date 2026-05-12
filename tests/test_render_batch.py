@@ -17,7 +17,7 @@ def test_setup_render_uses_eevee_next():
     scene, world_mock, _, _, _ = _make_scene_and_bg()
     with patch.object(rb.bpy.data.worlds, "new", return_value=world_mock):
         rb.setup_render(scene)
-    assert scene.render.engine == "BLENDER_EEVEE_NEXT"
+    assert scene.render.engine == "BLENDER_EEVEE"
 
 
 def test_setup_render_sets_world_strength_to_3():

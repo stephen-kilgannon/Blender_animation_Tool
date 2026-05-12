@@ -10,7 +10,7 @@ RENDER_DIR = os.path.abspath("renders")
 
 
 def setup_render(scene) -> None:
-    scene.render.engine = "BLENDER_EEVEE_NEXT"
+    scene.render.engine = "BLENDER_EEVEE"
     scene.render.image_settings.file_format = "PNG"
     scene.render.resolution_x = 512
     scene.render.resolution_y = 512
