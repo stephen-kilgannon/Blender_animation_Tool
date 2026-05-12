@@ -322,3 +322,37 @@ def test_bot_slot_map_is_exported():
 def test_bot_slot_map_contains_cage():
     from pipeline.assemble_characters import BOT_SLOT_MAP
     assert BOT_SLOT_MAP.get("cage") == "GP.Cage"
+
+
+def test_humanoid_slot_map_contains_chassis():
+    from pipeline.assemble_characters import HUMANOID_SLOT_MAP
+    assert "chassis" in HUMANOID_SLOT_MAP
+
+
+def test_apply_color_overrides_applies_visor_via_humanoid_slot_map():
+    from pipeline.assemble_characters import HUMANOID_SLOT_MAP, apply_color_overrides
+    mock_gp = MagicMock()
+    visor_mat = MagicMock()
+    visor_mat.name = "GP.Accent"
+    mock_gp.materials = [visor_mat]
+    apply_color_overrides(mock_gp, {"visor": "#DC143C"}, HUMANOID_SLOT_MAP)
+    assert visor_mat.grease_pencil.fill_color == pytest.approx(
+        (0xDC / 255, 0x14 / 255, 0x3C / 255, 1.0), abs=1e-3
+    )
+
+
+def test_humanoid_top_level_colors_applied_for_both_slots():
+    from pipeline.assemble_characters import HUMANOID_SLOT_MAP, apply_color_overrides
+    mock_gp = MagicMock()
+    visor_mat = MagicMock()
+    visor_mat.name = "GP.Accent"
+    chassis_mat = MagicMock()
+    chassis_mat.name = "GP.Suit"
+    mock_gp.materials = [visor_mat, chassis_mat]
+    apply_color_overrides(mock_gp, {"visor": "#DC143C", "chassis": "#0A0A0A"}, HUMANOID_SLOT_MAP)
+    assert visor_mat.grease_pencil.fill_color == pytest.approx(
+        (0xDC / 255, 0x14 / 255, 0x3C / 255, 1.0), abs=1e-3
+    )
+    assert chassis_mat.grease_pencil.fill_color == pytest.approx(
+        (0x0A / 255, 0x0A / 255, 0x0A / 255, 1.0), abs=1e-3
+    )

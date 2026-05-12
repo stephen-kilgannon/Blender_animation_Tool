@@ -204,6 +204,10 @@ def assemble_character(name: str, cfg: dict, library_dir: str, output_dir: str) 
         apply_face_scale(gp_obj.data, gen["face_scale"])
         apply_signature_fx(gp_obj.data, gen.get("signature_fx", []))
 
+        top_colors = cfg.get("colors", {})
+        if top_colors:
+            apply_color_overrides(gp_obj.data, top_colors, HUMANOID_SLOT_MAP)
+
         costumes = cfg.get("costumes", {})
         for variant_cfg in costumes.values():
             costume_colors = variant_cfg.get("colors", {})
