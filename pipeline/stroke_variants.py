@@ -124,10 +124,10 @@ def attach_accessory(scene, gp_obj, acc_config: dict, props_library_path: str) -
     if prop_name in bpy.data.objects:
         prop_obj = bpy.data.objects[prop_name]
         arm_obj = _get_armature(gp_obj)
-        if arm_obj:
+        if arm_obj and bone_name in arm_obj.data.bones:
             prop_obj.parent = arm_obj
             prop_obj.parent_type = "BONE"
             prop_obj.parent_bone = bone_name
+            _override_first_material_fill(prop_obj, color)
         else:
-            prop_obj.parent = gp_obj
-        _override_first_material_fill(prop_obj, color)
+            prop_obj.hide_render = True

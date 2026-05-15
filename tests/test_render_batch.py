@@ -58,7 +58,7 @@ def test_setup_render_sets_standard_view_transform():
 
 
 def test_bot_camera_params_companion():
-    assert rb._bot_camera_params("companion") == {"ortho_scale": 5.0, "center_z": 1.5}
+    assert rb._bot_camera_params("companion") == {"ortho_scale": 7.0, "center_z": 3.0}
 
 
 def test_bot_camera_params_heavy_mech():

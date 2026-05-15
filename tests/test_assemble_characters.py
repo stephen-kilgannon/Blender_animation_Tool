@@ -216,8 +216,11 @@ def test_attach_accessory_appends_and_overrides_color():
     from pipeline.gp_utils import hex_to_rgba
 
     mock_scene = MagicMock()
+    mock_arm_obj = MagicMock()
+    mock_arm_obj.type = "ARMATURE"
+    mock_arm_obj.data.bones = {"spine": MagicMock()}  # belt_right maps to spine
     mock_gp_obj = MagicMock()
-    mock_gp_obj.parent = None
+    mock_gp_obj.parent = mock_arm_obj
 
     prop_mat = MagicMock()
     prop_obj = MagicMock()
@@ -232,6 +235,25 @@ def test_attach_accessory_appends_and_overrides_color():
 
     expected = hex_to_rgba("#535C38")
     assert prop_mat.grease_pencil.fill_color == pytest.approx(expected, abs=1e-3)
+
+
+def test_attach_accessory_hides_when_no_armature():
+    from pipeline.stroke_variants import attach_accessory
+
+    mock_scene = MagicMock()
+    mock_gp_obj = MagicMock()
+    mock_gp_obj.parent = None
+
+    prop_obj = MagicMock()
+    prop_obj.data.materials = []
+
+    with patch("pipeline.stroke_variants.bpy") as mock_bpy:
+        mock_bpy.data.objects = {"prop.hip_pouch": prop_obj}
+        attach_accessory(mock_scene, mock_gp_obj,
+                         {"type": "hip_pouch", "color": "#535C38", "attach": "belt_right"},
+                         "lib/props.blend")
+
+    assert prop_obj.hide_render is True
 
 
 def test_assemble_reads_hair_as_dict():

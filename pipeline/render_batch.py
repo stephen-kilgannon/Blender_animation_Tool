@@ -62,7 +62,7 @@ _ANGLE_OFFSETS = {"front": 0, "side": 9, "quarter": 19}
 
 
 _BOT_CAMERA_PARAMS = {
-    "companion":  {"ortho_scale": 5.0,  "center_z": 1.5},
+    "companion":  {"ortho_scale": 7.0,  "center_z": 3.0},
     "heavy_mech": {"ortho_scale": 12.0, "center_z": 3.0},
 }
 
