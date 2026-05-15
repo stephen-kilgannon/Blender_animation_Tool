@@ -234,12 +234,13 @@ def _brows(frame, lm, mat_idx, inner_dz=0.0, outer_dz=0.0):
     bz = lm["brow_z"]
     for side in (-1, 1):
         ex = side * 0.185
+        mid_dz = (inner_dz + outer_dz) * 0.4
         pts = [
-            (ex - side * 0.07, 0, bz + outer_dz),
-            (ex,               0, bz + 0.01),
-            (ex + side * 0.07, 0, bz + inner_dz),
+            (ex - side * 0.09, 0, bz + outer_dz),
+            (ex,               0, bz + mid_dz),
+            (ex + side * 0.09, 0, bz + inner_dz),
         ]
-        add_polyline_stroke(frame, pts, mat_idx=mat_idx, line_width=15, cyclic=False)
+        add_polyline_stroke(frame, pts, mat_idx=mat_idx, line_width=18, cyclic=False)
 
 
 def _nose(frame, lm, mat_idx):
