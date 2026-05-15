@@ -527,12 +527,20 @@ def _draw_front(layers, mi, lm, frame_num=FRONT_FRAME):
     _outline_front(out_f, lm, mi["GP.Outline"])
 
     if frame_num == FRONT_FRAME:
-        for emo_idx, face_fn in enumerate(_EMOTION_FUNCS):
-            face_f = new_gp_frame(layers["face"], frame_number=FRONT_FRAME + emo_idx)
-            face_fn(face_f, lm, mi["GP.Outline"])
+        for emotion, emo_frame in EMOTION_FRAME_MAP.items():
+            spec = _EMOTION_SPECS[emotion]
+            _brows(new_gp_frame(layers["face.brows"], frame_number=emo_frame), lm, mi["GP.Outline"],
+                   inner_dz=spec["inner_dz"], outer_dz=spec["outer_dz"])
+            _eyes(new_gp_frame(layers["face.eyes"], frame_number=emo_frame), lm, mi["GP.Outline"],
+                  openness=spec["openness"])
+            _nose(new_gp_frame(layers["face.base"], frame_number=emo_frame), lm, mi["GP.Outline"])
+            _mouth(new_gp_frame(layers["face.mouth"], frame_number=emo_frame), lm, mi["GP.Outline"],
+                   shape=spec["mouth"])
     else:
-        face_f = new_gp_frame(layers["face"], frame_number=frame_num)
-        _face_neutral(face_f, lm, mi["GP.Outline"])
+        _brows(new_gp_frame(layers["face.brows"], frame_number=frame_num), lm, mi["GP.Outline"])
+        _eyes(new_gp_frame(layers["face.eyes"], frame_number=frame_num), lm, mi["GP.Outline"])
+        _nose(new_gp_frame(layers["face.base"], frame_number=frame_num), lm, mi["GP.Outline"])
+        _mouth(new_gp_frame(layers["face.mouth"], frame_number=frame_num), lm, mi["GP.Outline"])
 
 
 def _draw_side(layers, mi, lm, frame_num=SIDE_FRAME):
@@ -555,7 +563,8 @@ def _draw_side(layers, mi, lm, frame_num=SIDE_FRAME):
     out_f = new_gp_frame(layers["outline"], frame_number=frame_num)
     _outline_side(out_f, lm, mi["GP.Outline"])
 
-    new_gp_frame(layers["face"], frame_number=frame_num)
+    for lname in ("face.base", "face.brows", "face.eyes", "face.mouth"):
+        new_gp_frame(layers[lname], frame_number=frame_num)
 
 
 def _draw_quarter(layers, mi, lm, frame_num=QUARTER_FRAME):
@@ -580,8 +589,8 @@ def _draw_quarter(layers, mi, lm, frame_num=QUARTER_FRAME):
     out_f = new_gp_frame(layers["outline"], frame_number=frame_num)
     _outline_quarter(out_f, lm, mi["GP.Outline"])
 
-    face_f = new_gp_frame(layers["face"], frame_number=frame_num)
-    _face_neutral(face_f, lm, mi["GP.Outline"])
+    for lname in ("face.base", "face.brows", "face.eyes", "face.mouth"):
+        new_gp_frame(layers[lname], frame_number=frame_num)
 
 
 # ── Entry point ───────────────────────────────────────────────────────────────
