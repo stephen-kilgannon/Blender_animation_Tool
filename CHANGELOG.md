@@ -2,6 +2,11 @@
 
 One-sentence summaries of significant commits.
 
+## 2026-05-15 (Phase 2 close)
+
+**8b40a77** - docs: design spec for Phase 2 close — emotion reimagination, hair verification, diagnostic cleanup.  
+Deleted 20 `diag_*.py` exploration scripts (Phase 2 fill/lighting debugging). Emotion expression system redesigned: per-region face layers (face.base/brows/eyes/mouth), dramatically stronger offsets, open-mouth shapes. Hair library improved for non-bob styles. Phase 2 complete.
+
 ## 2026-05-11 (character registry & pipeline overhaul)
 
 **91bfbac** - Correct all 9 character registry entries to new rich-object schema: hair dicts, accessories as dicts with attach points, signature_fx, costume colors moved into costume blocks, fixed head counts, bot locomotion field replacing wheel_base.  
