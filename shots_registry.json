@@ -1,0 +1,11 @@
+{
+  "office_scene_01": {
+    "duration_frames": 120,
+    "fps": 24,
+    "characters": [
+      { "name": "sasha",  "clip": "sasha_idle",  "location": [ 0.0, 0.0, 0.0], "start_frame": 1 },
+      { "name": "trevor", "clip": "trevor_idle", "location": [ 2.5, 0.0, 0.0], "start_frame": 1 },
+      { "name": "neil",   "clip": "neil_idle",   "location": [-2.5, 0.0, 0.0], "start_frame": 1 }
+    ]
+  }
+}
