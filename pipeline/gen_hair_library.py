@@ -30,42 +30,60 @@ def _draw_bob(gp_data, mat_idx: int) -> None:
 
 
 def _draw_tousled(gp_data, mat_idx: int) -> None:
-    # Medium-length swept back; high volume at crown (wider at top)
     layer = new_gp_layer(gp_data, "outline")
     frame = new_gp_frame(layer, 1)
-    add_rect_stroke(frame, -0.48, 4.3, 0.48, 5.15, mat_idx=mat_idx, line_width=25)
-    # Swept volume at crown — asymmetric right-leaning peak
+    # Wide crown mass — taller than bob
+    add_rect_stroke(frame, -0.52, 4.20, 0.52, 5.20, mat_idx=mat_idx, line_width=25)
+    # Swept crown — asymmetric, peaks right
     add_polyline_stroke(frame,
-        [(-0.48, 0, 5.15), (0.0, 0, 5.3), (0.48, 0, 5.1)],
+        [(-0.52, 0, 5.20), (-0.15, 0, 5.38), (0.30, 0, 5.25), (0.52, 0, 5.05)],
         mat_idx=mat_idx, line_width=20, cyclic=False)
+    # Loose strand falling left
+    add_polyline_stroke(frame,
+        [(-0.28, 0, 5.10), (-0.35, 0, 4.80), (-0.30, 0, 4.50)],
+        mat_idx=mat_idx, line_width=12, cyclic=False)
     fill_layer = new_gp_layer(gp_data, "fill.hair")
     fill_frame = new_gp_frame(fill_layer, 1)
-    add_rect_stroke(fill_frame, -0.46, 4.32, 0.46, 5.13, mat_idx=mat_idx, line_width=1)
+    add_rect_stroke(fill_frame, -0.50, 4.22, 0.50, 5.18, mat_idx=mat_idx, line_width=1)
 
 
 def _draw_undercut(gp_data, mat_idx: int) -> None:
-    # Faded sides, long sweep on top falling to one side
     layer = new_gp_layer(gp_data, "outline")
     frame = new_gp_frame(layer, 1)
-    # Side fade — thin strip close to head
-    add_rect_stroke(frame, -0.43, 4.65, 0.43, 5.0, mat_idx=mat_idx, line_width=15)
-    # Top sweep — long single stroke falling rightward
+    # Faded sides — tight strip at temples only
+    add_rect_stroke(frame, -0.44, 4.70, 0.44, 5.00, mat_idx=mat_idx, line_width=12)
+    # Top section sweeps strongly right
     add_polyline_stroke(frame,
-        [(-0.3, 0, 5.0), (0.0, 0, 5.1), (0.4, 0, 4.85)],
-        mat_idx=mat_idx, line_width=20, cyclic=False)
+        [(-0.38, 0, 5.00), (-0.10, 0, 5.18), (0.25, 0, 5.12), (0.44, 0, 4.82)],
+        mat_idx=mat_idx, line_width=22, cyclic=False)
+    # Hard parting line — the defining undercut marker
+    add_polyline_stroke(frame,
+        [(-0.44, 0, 4.95), (0.44, 0, 4.95)],
+        mat_idx=mat_idx, line_width=8, cyclic=False)
     fill_layer = new_gp_layer(gp_data, "fill.hair")
     fill_frame = new_gp_frame(fill_layer, 1)
-    add_rect_stroke(fill_frame, -0.41, 4.67, 0.41, 4.98, mat_idx=mat_idx, line_width=1)
+    add_rect_stroke(fill_frame, -0.42, 4.72, 0.42, 4.98, mat_idx=mat_idx, line_width=1)
 
 
 def _draw_styled(gp_data, mat_idx: int) -> None:
-    # Professional controlled style — neat, symmetrical
     layer = new_gp_layer(gp_data, "outline")
     frame = new_gp_frame(layer, 1)
-    add_rect_stroke(frame, -0.42, 4.6, 0.42, 5.05, mat_idx=mat_idx, line_width=25)
+    # Neat symmetrical mass
+    add_rect_stroke(frame, -0.43, 4.60, 0.43, 5.08, mat_idx=mat_idx, line_width=25)
+    # Centre part
+    add_polyline_stroke(frame,
+        [(0.0, 0, 5.08), (0.0, 0, 4.80)],
+        mat_idx=mat_idx, line_width=8, cyclic=False)
+    # Symmetrical side combs
+    add_polyline_stroke(frame,
+        [(-0.10, 0, 4.95), (-0.30, 0, 4.85)],
+        mat_idx=mat_idx, line_width=10, cyclic=False)
+    add_polyline_stroke(frame,
+        [(0.10, 0, 4.95), (0.30, 0, 4.85)],
+        mat_idx=mat_idx, line_width=10, cyclic=False)
     fill_layer = new_gp_layer(gp_data, "fill.hair")
     fill_frame = new_gp_frame(fill_layer, 1)
-    add_rect_stroke(fill_frame, -0.40, 4.62, 0.40, 5.03, mat_idx=mat_idx, line_width=1)
+    add_rect_stroke(fill_frame, -0.41, 4.62, 0.41, 5.06, mat_idx=mat_idx, line_width=1)
 
 
 def _draw_buzzcut(gp_data, mat_idx: int) -> None:
@@ -80,15 +98,26 @@ def _draw_buzzcut(gp_data, mat_idx: int) -> None:
 def _draw_braids(gp_data, mat_idx: int) -> None:
     layer = new_gp_layer(gp_data, "outline")
     frame = new_gp_frame(layer, 1)
-    add_rect_stroke(frame, -0.43, 4.65, 0.43, 5.0, mat_idx=mat_idx, line_width=25)
+    # Crown band
+    add_rect_stroke(frame, -0.43, 4.65, 0.43, 5.00, mat_idx=mat_idx, line_width=25)
+    # Left braid — longer, hangs to shoulder level
     add_polyline_stroke(frame,
-                        [(-0.15, 0, 4.65), (-0.25, 0, 4.2), (-0.2, 0, 3.4), (-0.1, 0, 3.4),
-                         (-0.05, 0, 4.2), (-0.15, 0, 4.65)],
-                        mat_idx=mat_idx, line_width=25, cyclic=True)
+        [(-0.18, 0, 4.65), (-0.28, 0, 4.10), (-0.24, 0, 3.20),
+         (-0.12, 0, 3.20), (-0.08, 0, 4.10), (-0.18, 0, 4.65)],
+        mat_idx=mat_idx, line_width=28, cyclic=True)
+    for bz in (4.45, 4.20, 3.95, 3.70, 3.45):
+        add_polyline_stroke(frame,
+            [(-0.26, 0, bz), (-0.10, 0, bz)],
+            mat_idx=mat_idx, line_width=6, cyclic=False)
+    # Right braid
     add_polyline_stroke(frame,
-                        [(0.15, 0, 4.65), (0.25, 0, 4.2), (0.2, 0, 3.4), (0.1, 0, 3.4),
-                         (0.05, 0, 4.2), (0.15, 0, 4.65)],
-                        mat_idx=mat_idx, line_width=25, cyclic=True)
+        [(0.18, 0, 4.65), (0.28, 0, 4.10), (0.24, 0, 3.20),
+         (0.12, 0, 3.20), (0.08, 0, 4.10), (0.18, 0, 4.65)],
+        mat_idx=mat_idx, line_width=28, cyclic=True)
+    for bz in (4.45, 4.20, 3.95, 3.70, 3.45):
+        add_polyline_stroke(frame,
+            [(0.26, 0, bz), (0.10, 0, bz)],
+            mat_idx=mat_idx, line_width=6, cyclic=False)
 
 
 def _draw_hood(gp_data, mat_idx: int) -> None:
