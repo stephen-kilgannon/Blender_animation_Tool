@@ -46,6 +46,15 @@ LAYERS = [
     "fill.glow", "detail", "outline", "face",
 ]
 
+EMOTION_FRAME_MAP = {
+    "Neutral":  1,
+    "Angry":    2,
+    "Stressed": 3,
+    "Happy":    4,
+    "Focused":  5,
+    "Defeated": 6,
+}
+
 
 # ── Geometry helpers ──────────────────────────────────────────────────────────
 

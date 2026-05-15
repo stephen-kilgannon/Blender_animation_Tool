@@ -4,7 +4,7 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import bpy
 from pipeline.character_library import load_registry
-from pipeline.emotion_frames import EMOTION_FRAME_MAP
+from pipeline.gen_humanoid_template import EMOTION_FRAME_MAP
 
 RENDER_DIR = os.path.abspath("renders")
 

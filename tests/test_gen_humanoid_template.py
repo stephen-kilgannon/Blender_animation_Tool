@@ -72,3 +72,24 @@ def test_all_required_tuple_keys_present():
                 "knee_left", "knee_right", "ankle_left", "ankle_right",
                 "elbow_left", "elbow_right", "wrist_left", "wrist_right"):
         assert key in lm, f"Missing tuple key: {key}"
+
+
+def test_emotion_frame_map_present_in_template_module():
+    from pipeline.gen_humanoid_template import EMOTION_FRAME_MAP
+    assert isinstance(EMOTION_FRAME_MAP, dict)
+
+
+def test_emotion_frame_map_has_6_entries():
+    from pipeline.gen_humanoid_template import EMOTION_FRAME_MAP
+    assert len(EMOTION_FRAME_MAP) == 6
+
+
+def test_emotion_frame_map_neutral_is_frame_1():
+    from pipeline.gen_humanoid_template import EMOTION_FRAME_MAP
+    assert EMOTION_FRAME_MAP["Neutral"] == 1
+
+
+def test_emotion_frame_map_all_states_present():
+    from pipeline.gen_humanoid_template import EMOTION_FRAME_MAP
+    expected = {"Neutral", "Angry", "Stressed", "Happy", "Focused", "Defeated"}
+    assert set(EMOTION_FRAME_MAP.keys()) == expected
