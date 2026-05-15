@@ -4,8 +4,9 @@ One-sentence summaries of significant commits.
 
 ## 2026-05-15 (Phase 2 close)
 
-**8b40a77** - docs: design spec for Phase 2 close — emotion reimagination, hair verification, diagnostic cleanup.  
-Deleted 20 `diag_*.py` exploration scripts (Phase 2 fill/lighting debugging). Emotion expression system redesigned: per-region face layers (face.base/brows/eyes/mouth), dramatically stronger offsets, open-mouth shapes. Hair library improved for non-bob styles. Phase 2 complete.
+**d061ef9** - Phase 2 close complete: 20 diag scripts removed, emotion_frames.py deleted (dead code), hair library improved.  
+**b4089dc** - Emotion expression redesign: per-region face layers (face.base/brows/eyes/mouth), _EMOTION_SPECS data dict, rewritten _brows/_eyes/_mouth with dramatic offsets and distinct mouth shapes — all 6 emotions now clearly distinct at 512px.  
+**8b40a77** - docs: design spec for Phase 2 close — emotion reimagination, hair verification, diagnostic cleanup.
 
 ## 2026-05-11 (character registry & pipeline overhaul)
 
