@@ -144,6 +144,8 @@ def build_props_library(output_path: str) -> None:
         bpy.context.scene.collection.children.link(coll)
         bpy.ops.object.grease_pencil_add(type="EMPTY")
         gp_obj = bpy.context.active_object
+        while len(gp_obj.data.materials) > 0:
+            gp_obj.data.materials.pop(index=0)
         gp_obj.name = f"prop.{prop_id}"
         for c in gp_obj.users_collection:
             c.objects.unlink(gp_obj)

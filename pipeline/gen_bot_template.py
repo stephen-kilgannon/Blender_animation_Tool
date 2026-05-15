@@ -28,6 +28,9 @@ def build_template(output_path: str) -> None:
     gp_data = gp_obj.data
     gp_data.name = "BOT.GP"
 
+    while len(gp_data.materials) > 0:
+        gp_data.materials.pop(index=0)
+
     mat_index = {}
     for i, (name, fill, stroke) in enumerate(MATERIALS):
         mat = make_gp_material(name, fill_color=fill, stroke_color=stroke or (0, 0, 0, 1))

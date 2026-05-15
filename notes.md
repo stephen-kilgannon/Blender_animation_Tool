@@ -1,3 +1,5 @@
+claude --resume 44bdcb50-1447-4984-b378-19aa7521b891
+
 # Render Quality Fix Notes
 
 ---

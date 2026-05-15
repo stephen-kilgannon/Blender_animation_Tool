@@ -526,6 +526,9 @@ def build_humanoid_template(output_path: str, head_count: float = 5.0) -> None:
     gp_data = gp_obj.data
     gp_data.name = "HUM.GP"
 
+    while len(gp_data.materials) > 0:
+        gp_data.materials.pop(index=0)
+
     mi = {}
     for idx, (name, fill, stroke_col) in enumerate(MATERIALS):
         sc = stroke_col if stroke_col else (0.0, 0.0, 0.0, 1.0)
