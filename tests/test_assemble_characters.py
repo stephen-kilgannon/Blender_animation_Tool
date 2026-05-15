@@ -276,7 +276,6 @@ def test_assemble_reads_hair_as_dict():
          patch("pipeline.assemble_characters.attach_accessory"), \
          patch("pipeline.assemble_characters.apply_scale_to_gp_object"), \
          patch("pipeline.assemble_characters.apply_build_variant_to_gp_object"), \
-         patch("pipeline.assemble_characters.write_emotion_frames"), \
          patch("pipeline.assemble_characters.build_costume_variants"):
         mock_bpy.data.objects.get.return_value = MagicMock()
         assemble_character("sasha", cfg, "library", "characters")
@@ -308,7 +307,6 @@ def test_assemble_reads_costume_colors_from_costume_block():
          patch("pipeline.assemble_characters.attach_accessory"), \
          patch("pipeline.assemble_characters.apply_scale_to_gp_object"), \
          patch("pipeline.assemble_characters.apply_build_variant_to_gp_object"), \
-         patch("pipeline.assemble_characters.write_emotion_frames"), \
          patch("pipeline.assemble_characters.apply_color_overrides") as mock_colors, \
          patch("pipeline.assemble_characters.build_costume_variants"):
         mock_gp_obj = MagicMock()

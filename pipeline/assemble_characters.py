@@ -11,7 +11,6 @@ from pipeline.stroke_variants import (
     attach_hair,
     attach_accessory,
 )
-from pipeline.emotion_frames import write_emotion_frames
 from pipeline.character_library import load_registry
 from pipeline.character_schema import validate_character
 
@@ -196,9 +195,6 @@ def assemble_character(name: str, cfg: dict, library_dir: str, output_dir: str) 
         attach_hair(bpy.context.scene, gp_obj, hair_config, hair_lib)
         for acc_config in accessories:
             attach_accessory(bpy.context.scene, gp_obj, acc_config, props_lib)
-
-        if body_template != "humanoid_template":
-            write_emotion_frames(gp_obj)
 
         apply_skin_tone(gp_obj.data, gen["skin_tone"])
         apply_face_scale(gp_obj.data, gen["face_scale"])
