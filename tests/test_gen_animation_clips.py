@@ -1,4 +1,5 @@
 import pytest
+from unittest.mock import MagicMock, patch
 from pipeline.gen_animation_clips import build_keyframes, build_clip_keyframes, _parse_prop
 
 
@@ -73,3 +74,36 @@ def test_parse_prop_no_dot_returns_zero_index():
     data_path, index = _parse_prop("location")
     assert data_path == "location"
     assert index == 0
+
+
+def test_create_action_for_clip_calls_actions_new_with_clip_name():
+    from pipeline.gen_animation_clips import create_action_for_clip
+    mock_bpy = MagicMock()
+    keyframes_by_prop = {"location.z": [(0, 0.0), (12, 0.04), (24, 0.0)]}
+    with patch("pipeline.gen_animation_clips.bpy", mock_bpy):
+        create_action_for_clip("sasha_idle", keyframes_by_prop)
+    mock_bpy.data.actions.new.assert_called_once_with(name="sasha_idle")
+
+
+def test_generate_animations_library_saves_to_output_path():
+    from pipeline.gen_animation_clips import generate_animations_library
+    registry = {
+        "presets": {
+            "breathing": {"tracks": [{"prop": "location.z", "amplitude": 0.04, "frequency": 0.8}]}
+        },
+        "clips": {
+            "sasha_idle": {
+                "character": "sasha",
+                "preset": "breathing",
+                "amplitude_scale": 1.0,
+                "duration_frames": 48,
+            }
+        },
+    }
+    mock_bpy = MagicMock()
+    with patch("pipeline.gen_animation_clips.bpy", mock_bpy), \
+         patch("pipeline.gen_animation_clips.os.makedirs"):
+        generate_animations_library(registry, "library/animations_library.blend")
+    mock_bpy.ops.wm.save_as_mainfile.assert_called_once_with(
+        filepath="library/animations_library.blend"
+    )
