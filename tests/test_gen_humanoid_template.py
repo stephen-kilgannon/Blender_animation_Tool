@@ -130,3 +130,10 @@ def test_angry_eyes_narrow():
 def test_defeated_brows_droop():
     from pipeline.gen_humanoid_template import _EMOTION_SPECS
     assert _EMOTION_SPECS["Defeated"]["outer_dz"] < -0.10
+
+
+def test_emotion_specs_openness_values_in_range():
+    from pipeline.gen_humanoid_template import _EMOTION_SPECS
+    for name, spec in _EMOTION_SPECS.items():
+        assert 0.3 <= spec["openness"] <= 1.6, \
+            f"{name}: openness {spec['openness']} out of expected range"

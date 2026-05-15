@@ -223,11 +223,17 @@ def _fill_shoe(frame, lm, mat_idx, side: int):
 
 # ── Front-view face features ──────────────────────────────────────────────────
 
-def _eyes(frame, lm, mat_idx, squint=0.0):
+def _eyes(frame, lm, mat_idx, openness=1.0):
     ey = lm["eye_z"]
+    rx, rz = 0.065, 0.035
     for ex in (-0.185, 0.185):
-        rz = max(0.015, 0.032 - squint * 0.012)
-        _stroke(frame, _oval(ex, ey, 0.065, rz, n=12), mat_idx, 40)
+        _stroke(frame, _oval(ex, ey, rx, rz, n=12), mat_idx, 40)
+        lid_z = ey + rz * openness
+        _stroke(frame, [
+            (ex - rx, 0, lid_z - rz * 0.4),
+            (ex,      0, lid_z),
+            (ex + rx, 0, lid_z - rz * 0.4),
+        ], mat_idx, 20, cyclic=False)
 
 
 def _brows(frame, lm, mat_idx, inner_dz=0.0, outer_dz=0.0):
