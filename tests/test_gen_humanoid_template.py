@@ -93,3 +93,40 @@ def test_emotion_frame_map_all_states_present():
     from pipeline.gen_humanoid_template import EMOTION_FRAME_MAP
     expected = {"Neutral", "Angry", "Stressed", "Happy", "Focused", "Defeated"}
     assert set(EMOTION_FRAME_MAP.keys()) == expected
+
+
+def test_emotion_specs_has_all_emotions():
+    from pipeline.gen_humanoid_template import _EMOTION_SPECS, EMOTION_FRAME_MAP
+    assert set(_EMOTION_SPECS.keys()) == set(EMOTION_FRAME_MAP.keys())
+
+
+def test_emotion_specs_mouth_shapes_are_valid():
+    from pipeline.gen_humanoid_template import _EMOTION_SPECS
+    valid = {"closed", "parted", "open_o", "grimace", "smile", "frown"}
+    for name, spec in _EMOTION_SPECS.items():
+        assert spec["mouth"] in valid, f"{name}: invalid mouth {spec['mouth']!r}"
+
+
+def test_angry_brows_furrow_inward():
+    from pipeline.gen_humanoid_template import _EMOTION_SPECS
+    assert _EMOTION_SPECS["Angry"]["inner_dz"] < -0.10
+
+
+def test_happy_brows_lift():
+    from pipeline.gen_humanoid_template import _EMOTION_SPECS
+    assert _EMOTION_SPECS["Happy"]["outer_dz"] > 0.08
+
+
+def test_stressed_eyes_wide():
+    from pipeline.gen_humanoid_template import _EMOTION_SPECS
+    assert _EMOTION_SPECS["Stressed"]["openness"] > 1.2
+
+
+def test_angry_eyes_narrow():
+    from pipeline.gen_humanoid_template import _EMOTION_SPECS
+    assert _EMOTION_SPECS["Angry"]["openness"] < 0.7
+
+
+def test_defeated_brows_droop():
+    from pipeline.gen_humanoid_template import _EMOTION_SPECS
+    assert _EMOTION_SPECS["Defeated"]["outer_dz"] < -0.10

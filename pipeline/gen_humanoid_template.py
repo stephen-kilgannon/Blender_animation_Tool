@@ -43,7 +43,8 @@ MATERIALS = [
 
 LAYERS = [
     "fill.suit", "fill.hair", "fill.skin", "fill.accent",
-    "fill.glow", "detail", "outline", "face",
+    "fill.glow", "detail", "outline",
+    "face.base", "face.brows", "face.eyes", "face.mouth",
 ]
 
 EMOTION_FRAME_MAP = {
@@ -53,6 +54,15 @@ EMOTION_FRAME_MAP = {
     "Happy":    4,
     "Focused":  5,
     "Defeated": 6,
+}
+
+_EMOTION_SPECS = {
+    "Neutral":  {"inner_dz":  0.00, "outer_dz":  0.00, "openness": 1.0, "mouth": "parted"},
+    "Angry":    {"inner_dz": -0.18, "outer_dz":  0.10, "openness": 0.5, "mouth": "grimace"},
+    "Stressed": {"inner_dz":  0.15, "outer_dz": -0.08, "openness": 1.4, "mouth": "open_o"},
+    "Happy":    {"inner_dz":  0.06, "outer_dz":  0.12, "openness": 1.2, "mouth": "smile"},
+    "Focused":  {"inner_dz": -0.08, "outer_dz":  0.04, "openness": 0.7, "mouth": "closed"},
+    "Defeated": {"inner_dz": -0.04, "outer_dz": -0.14, "openness": 0.6, "mouth": "frown"},
 }
 
 
