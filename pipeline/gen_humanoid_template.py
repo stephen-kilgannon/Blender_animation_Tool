@@ -256,14 +256,57 @@ def _nose(frame, lm, mat_idx):
         mat_idx=mat_idx, line_width=10, cyclic=False)
 
 
-def _mouth(frame, lm, mat_idx, corner_dz=0.0):
+def _mouth(frame, lm, mat_idx, shape="parted"):
     mz = lm["mouth_z"]
-    hw = 0.07
-    add_polyline_stroke(frame, [
-        (-hw, 0, mz + corner_dz),
-        (0.0, 0, mz - abs(corner_dz) * 0.3),
-        (hw,  0, mz + corner_dz),
-    ], mat_idx=mat_idx, line_width=12, cyclic=False)
+    hw = 0.085
+
+    if shape == "closed":
+        _stroke(frame, [
+            (-hw, 0, mz), (0.0, 0, mz - 0.010), (hw, 0, mz),
+        ], mat_idx, 14, cyclic=False)
+
+    elif shape == "parted":
+        _stroke(frame, [
+            (-hw, 0, mz + 0.012), (0.0, 0, mz + 0.005), (hw, 0, mz + 0.012),
+        ], mat_idx, 14, cyclic=False)
+        _stroke(frame, [
+            (-hw * 0.8, 0, mz - 0.018), (0.0, 0, mz - 0.025), (hw * 0.8, 0, mz - 0.018),
+        ], mat_idx, 10, cyclic=False)
+
+    elif shape == "open_o":
+        _stroke(frame, _oval(0, mz - 0.015, 0.055, 0.040, n=12), mat_idx, 14)
+
+    elif shape == "grimace":
+        _stroke(frame, [
+            (-hw,        0, mz - 0.025),
+            (-hw * 0.5,  0, mz + 0.005),
+            ( 0.0,       0, mz + 0.005),
+            ( hw * 0.5,  0, mz + 0.005),
+            ( hw,        0, mz - 0.025),
+        ], mat_idx, 16, cyclic=False)
+
+    elif shape == "smile":
+        _stroke(frame, [
+            (-hw,       0, mz + 0.030),
+            (-hw * 0.4, 0, mz + 0.008),
+            ( 0.0,      0, mz),
+            ( hw * 0.4, 0, mz + 0.008),
+            ( hw,       0, mz + 0.030),
+        ], mat_idx, 14, cyclic=False)
+        _stroke(frame, [
+            (-hw * 0.6, 0, mz - 0.012),
+            ( 0.0,      0, mz - 0.022),
+            ( hw * 0.6, 0, mz - 0.012),
+        ], mat_idx, 10, cyclic=False)
+
+    elif shape == "frown":
+        _stroke(frame, [
+            (-hw,       0, mz + 0.010),
+            (-hw * 0.4, 0, mz),
+            ( 0.0,      0, mz - 0.022),
+            ( hw * 0.4, 0, mz),
+            ( hw,       0, mz + 0.010),
+        ], mat_idx, 14, cyclic=False)
 
 
 def _face_neutral(frame, lm, mi):
