@@ -309,46 +309,6 @@ def _mouth(frame, lm, mat_idx, shape="parted"):
         ], mat_idx, 14, cyclic=False)
 
 
-def _face_neutral(frame, lm, mi):
-    _eyes(frame, lm, mi);  _brows(frame, lm, mi)
-    _nose(frame, lm, mi);  _mouth(frame, lm, mi)
-
-
-def _face_angry(frame, lm, mi):
-    _eyes(frame, lm, mi, squint=0.5)
-    _brows(frame, lm, mi, inner_dz=-0.06, outer_dz=0.03)
-    _nose(frame, lm, mi);  _mouth(frame, lm, mi, corner_dz=-0.025)
-
-
-def _face_stressed(frame, lm, mi):
-    _eyes(frame, lm, mi, squint=0.3)
-    _brows(frame, lm, mi, inner_dz=0.05, outer_dz=-0.01)
-    _nose(frame, lm, mi);  _mouth(frame, lm, mi, corner_dz=-0.01)
-
-
-def _face_happy(frame, lm, mi):
-    _eyes(frame, lm, mi)
-    _brows(frame, lm, mi, inner_dz=0.02, outer_dz=0.04)
-    _nose(frame, lm, mi);  _mouth(frame, lm, mi, corner_dz=0.03)
-
-
-def _face_focused(frame, lm, mi):
-    _eyes(frame, lm, mi, squint=0.25)
-    _brows(frame, lm, mi, inner_dz=-0.02, outer_dz=0.01)
-    _nose(frame, lm, mi);  _mouth(frame, lm, mi)
-
-
-def _face_defeated(frame, lm, mi):
-    _eyes(frame, lm, mi, squint=0.4)
-    _brows(frame, lm, mi, inner_dz=-0.03, outer_dz=-0.05)
-    _nose(frame, lm, mi);  _mouth(frame, lm, mi, corner_dz=-0.03)
-
-
-_EMOTION_FUNCS = [
-    _face_neutral, _face_angry, _face_stressed,
-    _face_happy, _face_focused, _face_defeated,
-]
-
 
 # ── Front-view outline ────────────────────────────────────────────────────────
 
