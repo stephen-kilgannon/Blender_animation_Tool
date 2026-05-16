@@ -269,3 +269,14 @@ def test_outline_front_head_uses_at_least_20_points():
     assert any(c >= 20 for c in point_counts), (
         f"Head outline should use >=20 points for smooth oval; got counts={point_counts}"
     )
+
+
+def test_fill_hair_bob_smooth_has_14_or_more_points():
+    from pipeline.gen_humanoid_template import _fill_hair_bob, compute_landmarks
+    from unittest.mock import MagicMock, patch
+    lm = compute_landmarks(6.8)
+    captured = []
+    def capture(frame, pts, **kw): captured.extend(pts)
+    with patch("pipeline.gen_humanoid_template.add_polyline_stroke", side_effect=capture):
+        _fill_hair_bob(MagicMock(), lm, mat_idx=0)
+    assert len(captured) >= 14, f"Bob should have >=14 pts for smooth shape, got {len(captured)}"

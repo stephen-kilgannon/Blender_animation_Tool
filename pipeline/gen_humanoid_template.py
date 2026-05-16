@@ -158,19 +158,31 @@ def compute_landmarks(head_count: float = 5.0) -> dict:
 
 # ── Front-view fill helpers ───────────────────────────────────────────────────
 
-def _fill_hair_bob(frame, lm, mat_idx):
-    chin = lm["chin_z"]
-    pts = [
-        (-0.08, 0, chin + 1.12),   # crown left (asymmetric parting)
-        ( 0.22, 0, chin + 1.10),   # crown right — more volume
-        ( 0.60, 0, chin + 0.90),   # right cheek — wide bob frame
-        ( 0.58, 0, chin + 0.18),   # right lower
-        ( 0.32, 0, chin + 0.04),   # right chin — curves inward
-        (-0.32, 0, chin + 0.04),   # left chin
-        (-0.58, 0, chin + 0.18),   # left lower
-        (-0.60, 0, chin + 0.90),   # left cheek
+def _bob_pts(chin: float) -> list:
+    return [
+        (-0.06, 0, chin + 1.13),
+        ( 0.08, 0, chin + 1.15),
+        ( 0.24, 0, chin + 1.11),
+        ( 0.44, 0, chin + 1.00),
+        ( 0.60, 0, chin + 0.88),
+        ( 0.64, 0, chin + 0.65),
+        ( 0.62, 0, chin + 0.42),
+        ( 0.56, 0, chin + 0.20),
+        ( 0.40, 0, chin + 0.06),
+        ( 0.18, 0, chin + 0.01),
+        (-0.18, 0, chin + 0.01),
+        (-0.40, 0, chin + 0.06),
+        (-0.56, 0, chin + 0.20),
+        (-0.62, 0, chin + 0.42),
+        (-0.64, 0, chin + 0.65),
+        (-0.60, 0, chin + 0.88),
+        (-0.44, 0, chin + 1.00),
+        (-0.24, 0, chin + 1.09),
     ]
-    add_polyline_stroke(frame, pts, mat_idx=mat_idx, line_width=1, cyclic=True)
+
+
+def _fill_hair_bob(frame, lm, mat_idx):
+    add_polyline_stroke(frame, _bob_pts(lm["chin_z"]), mat_idx=mat_idx, line_width=1, cyclic=True)
 
 
 def _fill_head(frame, lm, mat_idx):
@@ -337,18 +349,7 @@ def _mouth(frame, lm, mat_idx, shape="parted"):
 # ── Front-view outline ────────────────────────────────────────────────────────
 
 def _outline_hair_bob_front(frame, lm, mat_idx):
-    chin = lm["chin_z"]
-    pts = [
-        (-0.08, 0, chin + 1.12),
-        ( 0.22, 0, chin + 1.10),
-        ( 0.60, 0, chin + 0.90),
-        ( 0.58, 0, chin + 0.18),
-        ( 0.32, 0, chin + 0.04),
-        (-0.32, 0, chin + 0.04),
-        (-0.58, 0, chin + 0.18),
-        (-0.60, 0, chin + 0.90),
-    ]
-    _stroke(frame, pts, mat_idx, 22, cyclic=True)
+    _stroke(frame, _bob_pts(lm["chin_z"]), mat_idx, 22, cyclic=True)
 
 
 def _outline_front(frame, lm, mat_idx):
