@@ -35,8 +35,6 @@ def test_render_scene_calls_animation_render(tmp_path):
     mock_bpy = MagicMock()
     mock_scene = MagicMock()
     mock_bpy.context.scene = mock_scene
-    mock_node = MagicMock()
-    mock_bpy.data.worlds.new.return_value.node_tree.nodes.get.return_value = mock_node
 
     with patch("pipeline.render_scenes.bpy", mock_bpy), \
          patch("pipeline.render_scenes.os.makedirs"):
@@ -44,3 +42,4 @@ def test_render_scene_calls_animation_render(tmp_path):
         render_scene("office_scene_01", "scenes/office_scene_01.blend", str(tmp_path))
 
     mock_bpy.ops.render.render.assert_called_once_with(animation=True)
+    mock_bpy.data.worlds.new.assert_not_called()

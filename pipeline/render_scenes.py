@@ -26,22 +26,6 @@ def frame_output_path(output_dir: str, shot_name: str) -> str:
 def render_scene(shot_name: str, blend_path: str, output_dir: str) -> None:
     bpy.ops.wm.open_mainfile(filepath=blend_path)
     scene = bpy.context.scene
-
-    scene.render.engine = "BLENDER_EEVEE"
-    scene.render.image_settings.file_format = "PNG"
-    scene.render.resolution_x = 512
-    scene.render.resolution_y = 512
-    scene.view_settings.view_transform = "Standard"
-    scene.view_settings.look = "None"
-
-    world = bpy.data.worlds.new("RenderWorld")
-    world.use_nodes = True
-    bg_node = world.node_tree.nodes.get("Background")
-    if bg_node:
-        bg_node.inputs[0].default_value = (1.0, 1.0, 1.0, 1.0)
-        bg_node.inputs[1].default_value = 3.0
-    scene.world = world
-
     out_dir = os.path.join(output_dir, shot_name)
     os.makedirs(out_dir, exist_ok=True)
     scene.render.filepath = frame_output_path(output_dir, shot_name)
@@ -78,8 +62,7 @@ def main() -> None:
         if not os.path.exists(path):
             print(f"[render_scenes] SKIP {path}: not found")
             continue
-        shot_name = shot_name_from_path(path)
-        render_scene(shot_name, path, output_dir)
+        render_scene(shot_name_from_path(path), path, output_dir)
 
 
 if __name__ == "__main__":
