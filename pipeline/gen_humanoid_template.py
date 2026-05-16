@@ -161,20 +161,24 @@ def compute_landmarks(head_count: float = 5.0) -> dict:
 def _fill_hair_bob(frame, lm, mat_idx):
     chin = lm["chin_z"]
     pts = [
-        (-0.10, 0, chin + 1.12),
-        ( 0.18, 0, chin + 1.10),
-        ( 0.42, 0, chin + 0.95),
-        ( 0.40, 0, chin + 0.18),
-        ( 0.22, 0, chin + 0.05),
-        (-0.22, 0, chin + 0.05),
-        (-0.40, 0, chin + 0.18),
-        (-0.42, 0, chin + 0.95),
+        (-0.08, 0, chin + 1.12),   # crown left (asymmetric parting)
+        ( 0.22, 0, chin + 1.10),   # crown right — more volume
+        ( 0.60, 0, chin + 0.90),   # right cheek — wide bob frame
+        ( 0.58, 0, chin + 0.18),   # right lower
+        ( 0.32, 0, chin + 0.04),   # right chin — curves inward
+        (-0.32, 0, chin + 0.04),   # left chin
+        (-0.58, 0, chin + 0.18),   # left lower
+        (-0.60, 0, chin + 0.90),   # left cheek
     ]
     add_polyline_stroke(frame, pts, mat_idx=mat_idx, line_width=1, cyclic=True)
 
 
 def _fill_head(frame, lm, mat_idx):
-    _stroke(frame, _oval(0, lm["head_cz"], HEAD_W / 2, HEAD_H / 2, n=16), mat_idx, 1)
+    chin = lm["chin_z"]
+    # Face fill stops at hairline (82% of head height) — hair bob covers the crown
+    face_rz = HEAD_H * 0.42
+    face_cz = chin + face_rz          # centre is 42% up from chin
+    _stroke(frame, _oval(0, face_cz, HEAD_W / 2, face_rz, n=20), mat_idx, 1)
 
 
 def _fill_neck(frame, lm, mat_idx):

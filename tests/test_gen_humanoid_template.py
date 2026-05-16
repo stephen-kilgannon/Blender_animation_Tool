@@ -194,3 +194,34 @@ def test_fill_hand_both_sides_called_in_draw_front():
         mock_frame.return_value = MagicMock()
         mod._draw_front(layers, mi, lm)
         assert mock_hand.call_count == 2  # left (side=-1) and right (side=1)
+
+
+def test_fill_head_stops_below_crown():
+    from pipeline.gen_humanoid_template import _fill_head, compute_landmarks, HEAD_H
+    from unittest.mock import MagicMock, patch
+    lm = compute_landmarks(6.8)
+    captured = []
+    def capture(frame, pts, **kw):
+        captured.extend(pts)
+    with patch("pipeline.gen_humanoid_template.add_polyline_stroke", side_effect=capture):
+        _fill_head(MagicMock(), lm, mat_idx=0)
+    max_z = max(p[2] for p in captured)
+    # Face oval must stop at or below hairline (chin + 0.90); should NOT reach crown (chin + 1.0)
+    assert max_z <= lm["chin_z"] + HEAD_H * 0.90, (
+        f"Head fill reaches z={max_z:.3f}, should stop at hairline (≤{lm['chin_z'] + HEAD_H * 0.90:.3f})"
+    )
+
+
+def test_fill_hair_bob_wider_than_head():
+    from pipeline.gen_humanoid_template import _fill_hair_bob, compute_landmarks, HEAD_W
+    from unittest.mock import MagicMock, patch
+    lm = compute_landmarks(6.8)
+    captured = []
+    def capture(frame, pts, **kw):
+        captured.extend(pts)
+    with patch("pipeline.gen_humanoid_template.add_polyline_stroke", side_effect=capture):
+        _fill_hair_bob(MagicMock(), lm, mat_idx=0)
+    max_x = max(abs(p[0]) for p in captured)
+    assert max_x > HEAD_W / 2 + 0.10, (
+        f"Bob max_x={max_x:.3f} must be > {HEAD_W/2 + 0.10:.3f} to visibly frame the face"
+    )
