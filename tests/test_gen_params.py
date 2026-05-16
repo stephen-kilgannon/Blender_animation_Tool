@@ -108,3 +108,10 @@ def test_get_attach_bone_hand_right():
 def test_get_attach_bone_unknown_raises():
     with pytest.raises(ValueError, match="Unknown attach"):
         get_attach_bone("jetpack_mount")
+
+
+def test_get_hair_defaults_returns_strand_count_and_highlight():
+    from pipeline.gen_params import get_hair_defaults
+    defaults = get_hair_defaults()
+    assert defaults["strand_count"] == 2
+    assert defaults["highlight_color"] is None

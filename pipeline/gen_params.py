@@ -62,3 +62,13 @@ def get_bot_locomotion_offsets(locomotion: str) -> dict:
     if locomotion not in _BOT_LOCOMOTION:
         raise ValueError(f"Unknown locomotion: {locomotion!r}. Valid: {list(_BOT_LOCOMOTION)}")
     return dict(_BOT_LOCOMOTION[locomotion])
+
+
+_HAIR_DEFAULTS = {
+    "strand_count":    2,
+    "highlight_color": None,
+}
+
+
+def get_hair_defaults() -> dict:
+    return dict(_HAIR_DEFAULTS)
