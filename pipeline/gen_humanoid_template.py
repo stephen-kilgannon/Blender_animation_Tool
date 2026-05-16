@@ -336,8 +336,23 @@ def _mouth(frame, lm, mat_idx, shape="parted"):
 
 # ── Front-view outline ────────────────────────────────────────────────────────
 
+def _outline_hair_bob_front(frame, lm, mat_idx):
+    chin = lm["chin_z"]
+    pts = [
+        (-0.08, 0, chin + 1.12),
+        ( 0.22, 0, chin + 1.10),
+        ( 0.60, 0, chin + 0.90),
+        ( 0.58, 0, chin + 0.18),
+        ( 0.32, 0, chin + 0.04),
+        (-0.32, 0, chin + 0.04),
+        (-0.58, 0, chin + 0.18),
+        (-0.60, 0, chin + 0.90),
+    ]
+    _stroke(frame, pts, mat_idx, 22, cyclic=True)
+
+
 def _outline_front(frame, lm, mat_idx):
-    _stroke(frame, _oval(0, lm["head_cz"], HEAD_W / 2, HEAD_H / 2, n=16), mat_idx, 25)
+    _stroke(frame, _oval(0, lm["head_cz"], HEAD_W / 2, HEAD_H / 2, n=24), mat_idx, 25)
     top, bot = lm["neck_bot"], lm["torso_bot"]
     _stroke(frame, [
         (-TORSO_HW_S, 0, top), (TORSO_HW_S, 0, top),
@@ -509,6 +524,7 @@ def _draw_front(layers, mi, lm, frame_num=FRONT_FRAME):
 
     out_f = new_gp_frame(layers["outline"], frame_number=frame_num)
     _outline_front(out_f, lm, mi["GP.Outline"])
+    _outline_hair_bob_front(out_f, lm, mi["GP.Outline"])
 
     if frame_num == FRONT_FRAME:
         for emotion, emo_frame in EMOTION_FRAME_MAP.items():

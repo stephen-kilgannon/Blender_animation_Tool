@@ -253,3 +253,19 @@ def test_outline_front_arm_reaches_wrist():
         _outline_front(MagicMock(), lm, mat_idx=0)
     min_z = min(p[2] for p in captured)
     assert min_z <= lm["wrist_right"][1] + 0.05
+
+
+def test_outline_front_head_uses_at_least_20_points():
+    from pipeline.gen_humanoid_template import _outline_front, compute_landmarks
+    from unittest.mock import MagicMock, patch
+    lm = compute_landmarks(6.8)
+    point_counts = []
+    def capture(frame, pts, **kw):
+        zs = [p[2] for p in pts]
+        if min(zs) > lm["chin_z"] - 0.05 and max(zs) < lm["top"] + 0.15:
+            point_counts.append(len(pts))
+    with patch("pipeline.gen_humanoid_template.add_polyline_stroke", side_effect=capture):
+        _outline_front(MagicMock(), lm, mat_idx=0)
+    assert any(c >= 20 for c in point_counts), (
+        f"Head outline should use >=20 points for smooth oval; got counts={point_counts}"
+    )
