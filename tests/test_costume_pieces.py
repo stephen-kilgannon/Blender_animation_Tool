@@ -112,3 +112,12 @@ def test_draw_office_costume_includes_collar_points():
     draw_office_costume(mock_frame, lm, mock_gp_data)
     # existing test expects >5; collar points add 2 more strokes, so >7 now
     assert mock_frame.drawing.add_strokes.call_count > 7
+
+
+def test_draw_office_hip_pockets_creates_four_strokes():
+    from pipeline.costume_pieces import draw_office_hip_pockets
+    mock_frame = MagicMock()
+    lm = compute_landmarks(6.8)
+    draw_office_hip_pockets(mock_frame, lm, suit_mat_idx=0, out_mat_idx=0)
+    # 2 slits + 2 flaps = 4 strokes
+    assert mock_frame.drawing.add_strokes.call_count == 4
