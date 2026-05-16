@@ -138,13 +138,21 @@ def draw_office_shirt_detail(frame, lm: dict, shirt_mat_idx: int, out_mat_idx: i
     add_polyline_stroke(frame, shirt_pts, mat_idx=shirt_mat_idx, line_width=25, cyclic=True,
                         fill_color=shirt_fill)
 
+    cuff_h = 0.08
+    # left cuff band
     add_polyline_stroke(frame,
-        [(wl_x + 0.02, -0.01, wl_z + 0.12), (wl_x + 0.14, -0.01, wl_z + 0.12)],
-        mat_idx=shirt_mat_idx, line_width=18)
-
+        [(wl_x + 0.02, -0.01, wl_z + cuff_h),
+         (wl_x + 0.16, -0.01, wl_z + cuff_h),
+         (wl_x + 0.16, -0.01, wl_z),
+         (wl_x + 0.02, -0.01, wl_z)],
+        mat_idx=shirt_mat_idx, line_width=12, cyclic=True, fill_color=shirt_fill)
+    # right cuff band
     add_polyline_stroke(frame,
-        [(wr_x - 0.14, -0.01, wr_z + 0.12), (wr_x - 0.02, -0.01, wr_z + 0.12)],
-        mat_idx=shirt_mat_idx, line_width=18)
+        [(wr_x - 0.16, -0.01, wr_z + cuff_h),
+         (wr_x - 0.02, -0.01, wr_z + cuff_h),
+         (wr_x - 0.02, -0.01, wr_z),
+         (wr_x - 0.16, -0.01, wr_z)],
+        mat_idx=shirt_mat_idx, line_width=12, cyclic=True, fill_color=shirt_fill)
 
     draw_office_shirt_buttons(frame, lm, out_mat_idx)
 

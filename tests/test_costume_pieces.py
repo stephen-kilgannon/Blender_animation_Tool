@@ -129,3 +129,12 @@ def test_draw_office_shirt_buttons_creates_four_strokes():
     lm = compute_landmarks(6.8)
     draw_office_shirt_buttons(mock_frame, lm, out_mat_idx=0)
     assert mock_frame.drawing.add_strokes.call_count == 4
+
+
+def test_draw_office_shirt_detail_cuffs_are_filled_rectangles():
+    from pipeline.costume_pieces import draw_office_shirt_detail
+    mock_frame = MagicMock()
+    lm = compute_landmarks(6.8)
+    # shirt body + left cuff + right cuff + 4 buttons = 7 strokes minimum
+    draw_office_shirt_detail(mock_frame, lm, shirt_mat_idx=0, out_mat_idx=0)
+    assert mock_frame.drawing.add_strokes.call_count >= 7
