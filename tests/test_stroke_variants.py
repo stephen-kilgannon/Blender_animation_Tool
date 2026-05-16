@@ -51,9 +51,11 @@ def test_attach_hair_bob_with_strands_draws_extra_strokes():
         "highlight_color": "#6B4A2A",
     }
     with patch("pipeline.stroke_variants.bpy"), \
+         patch("pipeline.stroke_variants.make_gp_material") as mock_make_mat, \
          patch("pipeline.stroke_variants.new_gp_layer") as mock_layer, \
          patch("pipeline.stroke_variants.new_gp_frame") as mock_frame_fn, \
          patch("pipeline.stroke_variants.add_polyline_stroke") as mock_poly:
+        mock_make_mat.return_value = MagicMock()
         mock_layer.return_value = MagicMock()
         mock_frame_fn.return_value = MagicMock()
         attach_hair(mock_scene, mock_gp_obj, hair_config, "dummy/path.blend")
