@@ -50,6 +50,11 @@ def render_scene(shot_name: str, blend_path: str, output_dir: str) -> None:
 
 
 def main() -> None:
+    _REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
+    def _resolve(path):
+        return path if os.path.isabs(path) else os.path.join(_REPO_ROOT, path)
+
     argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
     parser = argparse.ArgumentParser()
     parser.add_argument("--shot", default=None)
@@ -58,10 +63,13 @@ def main() -> None:
     parser.add_argument("--output-dir", default="output")
     args = parser.parse_args(argv)
 
+    scenes_dir = _resolve(args.scenes_dir)
+    output_dir = _resolve(args.output_dir)
+
     if args.all:
-        paths = list_scene_files(args.scenes_dir)
+        paths = list_scene_files(scenes_dir)
     elif args.shot:
-        paths = [os.path.join(args.scenes_dir, f"{args.shot}.blend")]
+        paths = [os.path.join(scenes_dir, f"{args.shot}.blend")]
     else:
         print("Specify --shot NAME or --all")
         sys.exit(1)
@@ -71,7 +79,7 @@ def main() -> None:
             print(f"[render_scenes] SKIP {path}: not found")
             continue
         shot_name = shot_name_from_path(path)
-        render_scene(shot_name, path, args.output_dir)
+        render_scene(shot_name, path, output_dir)
 
 
 if __name__ == "__main__":

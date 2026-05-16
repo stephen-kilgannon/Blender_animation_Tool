@@ -41,22 +41,21 @@ def build_scene(shot_name, resolved_shot, characters_dir, animations_library_pat
     scene.frame_start = 1
     scene.frame_end = resolved_shot["duration_frames"]
 
+    scene_collection = bpy.context.scene.collection
     for char_entry in resolved_shot["characters"]:
         char_path = get_character_path(char_entry["name"], characters_dir)
 
-        before = set(bpy.data.objects.keys())
-        with bpy.data.libraries.load(char_path, link=True) as (data_from, data_to):
+        with bpy.data.libraries.load(char_path, link=False) as (data_from, data_to):
             data_to.objects = [o for o in data_from.objects if o.endswith(".GP")]
-        after = set(bpy.data.objects.keys())
 
-        new_obj_names = after - before
-        for obj_name in new_obj_names:
-            obj = bpy.data.objects[obj_name]
-            bpy.context.collection.objects.link(obj)
+        for obj in data_to.objects:
+            if obj is None:
+                continue
+            scene_collection.objects.link(obj)
             obj.location = char_entry["location"]
 
-            with bpy.data.libraries.load(animations_library_path, link=True) as (data_from, data_to):
-                data_to.actions = [char_entry["action_name"]]
+            with bpy.data.libraries.load(animations_library_path, link=True) as (data_from, data_to_anim):
+                data_to_anim.actions = [char_entry["action_name"]]
             action = bpy.data.actions.get(char_entry["action_name"])
             if action is not None:
                 obj.animation_data_create()
@@ -70,6 +69,17 @@ def build_scene(shot_name, resolved_shot, characters_dir, animations_library_pat
                 if action.slots:
                     strip.action_slot = action.slots[0]
                 strip.repeat = resolved_shot["duration_frames"] / char_entry["duration_frames"]
+                strip.extrapolation = 'NOTHING'
+                strip.blend_type = 'ADD'
+
+    cam_data = bpy.data.cameras.new("SceneCamera")
+    cam_data.type = "ORTHO"
+    cam_data.ortho_scale = 8.0
+    cam_obj = bpy.data.objects.new("SceneCamera", cam_data)
+    scene_collection.objects.link(cam_obj)
+    cam_obj.location = (0.0, -10.0, 3.5)
+    cam_obj.rotation_euler = (1.5707963, 0.0, 0.0)  # 90° around X: look along +Y toward characters
+    scene.camera = cam_obj
 
     os.makedirs(output_dir, exist_ok=True)
     output_path = f"{output_dir}/{shot_name}.blend"
@@ -89,10 +99,15 @@ def main(shots_registry_path, animations_registry_path, characters_dir, animatio
 
 
 if __name__ == "__main__":
+    _REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
+    def _resolve(path):
+        return path if os.path.isabs(path) else os.path.join(_REPO_ROOT, path)
+
     args = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
-    shots_reg  = args[0] if len(args) > 0 else "shots_registry.json"
-    anim_reg   = args[1] if len(args) > 1 else "animations_registry.json"
-    chars_dir  = args[2] if len(args) > 2 else "characters"
-    anim_lib   = args[3] if len(args) > 3 else "library/animations_library.blend"
-    out_dir    = args[4] if len(args) > 4 else "scenes"
+    shots_reg  = _resolve(args[0] if len(args) > 0 else "shots_registry.json")
+    anim_reg   = _resolve(args[1] if len(args) > 1 else "animations_registry.json")
+    chars_dir  = _resolve(args[2] if len(args) > 2 else "characters")
+    anim_lib   = _resolve(args[3] if len(args) > 3 else "library/animations_library.blend")
+    out_dir    = _resolve(args[4] if len(args) > 4 else "scenes")
     main(shots_reg, anim_reg, chars_dir, anim_lib, out_dir)

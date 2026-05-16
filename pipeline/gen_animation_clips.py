@@ -42,6 +42,7 @@ def build_clip_keyframes(clip_cfg, presets):
 
 def create_action_for_clip(clip_name, keyframes_by_prop):
     action = bpy.data.actions.new(name=clip_name)
+    action.use_fake_user = True
     slot = action.slots.new(id_type='OBJECT', name=clip_name)
     layer = action.layers.new(name='Layer')
     strip = layer.strips.new(type='KEYFRAME')
@@ -74,7 +75,12 @@ def main(registry_path, output_path):
 
 
 if __name__ == "__main__":
+    _REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
+    def _resolve(path):
+        return path if os.path.isabs(path) else os.path.join(_REPO_ROOT, path)
+
     args = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
-    reg = args[0] if len(args) > 0 else "animations_registry.json"
-    out = args[1] if len(args) > 1 else "library/animations_library.blend"
+    reg = _resolve(args[0] if len(args) > 0 else "animations_registry.json")
+    out = _resolve(args[1] if len(args) > 1 else "library/animations_library.blend")
     main(reg, out)
