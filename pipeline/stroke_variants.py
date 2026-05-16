@@ -1,6 +1,6 @@
 import bpy
 from pipeline.gen_params import get_build_params, get_attach_bone
-from pipeline.gp_utils import hex_to_rgba
+from pipeline.gp_utils import hex_to_rgba, new_gp_layer, new_gp_frame, add_polyline_stroke
 
 
 def compute_head_bounds(body_top: float, head_height: float) -> dict:
@@ -84,6 +84,35 @@ def attach_hair(scene, gp_obj, hair_config: dict, hair_library_path: str) -> Non
         for mat in gp_obj.data.materials:
             if mat and mat.name == "GP.Hair":
                 mat.grease_pencil.fill_color = rgba
+
+        strand_count = hair_config.get("strand_count", 0)
+        highlight_hex = hair_config.get("highlight_color")
+
+        if strand_count or highlight_hex:
+            overlay_layer = new_gp_layer(gp_obj.data, "detail.hair")
+            overlay_frame = new_gp_frame(overlay_layer, 1)
+            hair_mat_idx = next(
+                (i for i, m in enumerate(gp_obj.data.materials) if m and m.name == "GP.Hair"),
+                0,
+            )
+            for i in range(strand_count):
+                t = (i + 1) / (strand_count + 1)
+                sx = -0.38 + t * 0.76
+                add_polyline_stroke(overlay_frame,
+                    [(sx, 0, 5.05 - abs(sx) * 0.05),
+                     (sx * 0.95, 0, 4.15)],
+                    mat_idx=hair_mat_idx, line_width=8, cyclic=False)
+            if highlight_hex:
+                h_rgba = hex_to_rgba(highlight_hex)
+                from pipeline.gp_utils import make_gp_material
+                hl_mat = make_gp_material("GP.Hair.Highlight",
+                                          fill_color=h_rgba, stroke_color=h_rgba)
+                hl_mat.grease_pencil.show_fill = False
+                gp_obj.data.materials.append(hl_mat)
+                hl_idx = len(gp_obj.data.materials) - 1
+                add_polyline_stroke(overlay_frame,
+                    [(-0.05, 0, 5.10), (0.18, 0, 5.08), (0.30, 0, 4.90)],
+                    mat_idx=hl_idx, line_width=10, cyclic=False)
         return
 
     for layer in gp_obj.data.layers:

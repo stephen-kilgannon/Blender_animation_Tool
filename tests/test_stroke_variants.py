@@ -33,3 +33,51 @@ def test_shoulder_x_for_build_unknown_raises():
     from pipeline.stroke_variants import shoulder_x_for_build
     with pytest.raises(ValueError):
         shoulder_x_for_build("invisible", base_x=0.55)
+
+
+def test_attach_hair_bob_with_strands_draws_extra_strokes():
+    from pipeline.stroke_variants import attach_hair
+    from unittest.mock import MagicMock, patch
+    mock_scene = MagicMock()
+    mock_gp_obj = MagicMock()
+    mock_mat = MagicMock()
+    mock_mat.name = "GP.Hair"
+    mock_gp_obj.data.materials = [mock_mat]
+    mock_gp_obj.data.layers = []
+
+    hair_config = {
+        "style": "bob",
+        "color": "#3D2B1A",
+        "strand_count": 2,
+        "highlight_color": "#6B4A2A",
+    }
+    with patch("pipeline.stroke_variants.bpy"), \
+         patch("pipeline.stroke_variants.new_gp_layer") as mock_layer, \
+         patch("pipeline.stroke_variants.new_gp_frame") as mock_frame_fn, \
+         patch("pipeline.stroke_variants.add_polyline_stroke") as mock_poly:
+        mock_layer.return_value = MagicMock()
+        mock_frame_fn.return_value = MagicMock()
+        attach_hair(mock_scene, mock_gp_obj, hair_config, "dummy/path.blend")
+        # strand_count=2 → 2 strand strokes + 1 highlight stroke = 3 overlay strokes
+        assert mock_poly.call_count == 3
+
+
+def test_attach_hair_bob_without_strands_skips_overlay():
+    from pipeline.stroke_variants import attach_hair
+    from unittest.mock import MagicMock, patch
+    mock_scene = MagicMock()
+    mock_gp_obj = MagicMock()
+    mock_mat = MagicMock()
+    mock_mat.name = "GP.Hair"
+    mock_gp_obj.data.materials = [mock_mat]
+    mock_gp_obj.data.layers = []
+
+    hair_config = {"style": "bob", "color": "#3D2B1A"}
+    with patch("pipeline.stroke_variants.bpy"), \
+         patch("pipeline.stroke_variants.new_gp_layer") as mock_layer, \
+         patch("pipeline.stroke_variants.new_gp_frame") as mock_frame_fn, \
+         patch("pipeline.stroke_variants.add_polyline_stroke") as mock_poly:
+        mock_layer.return_value = MagicMock()
+        mock_frame_fn.return_value = MagicMock()
+        attach_hair(mock_scene, mock_gp_obj, hair_config, "dummy/path.blend")
+        assert mock_poly.call_count == 0
