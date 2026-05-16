@@ -2,6 +2,10 @@
 
 One-sentence summaries of significant commits.
 
+## 2026-05-16 (Phase 3: Solidify)
+
+**<hash>** - Phase 3 complete: inspect_scenes and validate_animation Blender gates confirm idle animation plays end-to-end; channelbag mock test and slot-assignment warning harden the pipeline.
+
 ## 2026-05-16 (Phase 3: Animation validation tooling)
 
 **eaf6223** - feat: add `pipeline/validate_animation.py` — frame-diff animation checker that samples object positions at frames 0 and 24 and exits non-zero if all objects are static; 7 new tests (459 total passing).

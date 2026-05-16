@@ -66,15 +66,16 @@ The pipeline's job is to make the show producible by a small team (or a well-ins
 |-------|--------|-----------------|
 | Phase 1 | ✅ Complete | 9 procedural Grease Pencil characters, registry-driven, all tests passing |
 | Phase 2 | ✅ Complete | Full character renders — turnarounds, silhouettes, 6 emotions per character |
-| Phase 3 | ⏳ In progress | Scene assembly done; animation loops remaining (see below) |
+| Phase 3 | ✅ Complete | Config-driven scenes, idle animation loops, Blender-validated playback |
 
 **Phase 3 — done:**
 - Config-driven scene assembly (`scene_builder.py`) — camera, resolution, world baked into `.blend`
 - `shot_expander.py` — cartesian-product `vary` blocks expand shot templates into concrete scenes
 - 7 scenes rendering: `office_scene_01` + 6 `crew_solo` variants across storyboard/dramatic profiles
 
-**Phase 3 — remaining:**
-- `gen_animation_clips.py` — sinusoidal idle loops (breathing, weight shift) generated from `animations_registry.json` and baked into `library/animations_library.blend`; characters currently static in scenes
+**Phase 3 — complete:**
+- `gen_animation_clips.py` — sinusoidal idle loops (breathing, weight shift) baked into `library/animations_library.blend`
+- `inspect_scenes.py` + `validate_animation.py` — Blender validation gates confirm animation plays in assembled scenes; wired into `build_all.py`
 
 ---
 
