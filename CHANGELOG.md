@@ -4,7 +4,7 @@ One-sentence summaries of significant commits.
 
 ## 2026-05-16 (Phase 3: Solidify)
 
-**<hash>** - Phase 3 complete: inspect_scenes and validate_animation Blender gates confirm idle animation plays end-to-end; channelbag mock test and slot-assignment warning harden the pipeline.
+**d32b0ab** - Phase 3 complete: inspect_scenes and validate_animation Blender gates confirm idle animation plays end-to-end; channelbag mock test and slot-assignment warning harden the pipeline.
 
 ## 2026-05-16 (Phase 3: Animation validation tooling)
 
