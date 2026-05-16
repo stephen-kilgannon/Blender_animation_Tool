@@ -4,6 +4,7 @@ One-sentence summaries of significant commits.
 
 ## 2026-05-16 (Sasha visual quality)
 
+**f89b2dc** - feat: replace single cuff lines with filled rectangle cuff bands in `draw_office_shirt_detail`; cyclic 4-point rectangles with fill color instead of 2-point strokes.
 **49308e1** - feat: allow optional `highlight_color` (hex string) and `strand_count` (positive int) in hair schema; 3 new tests validate optional fields and reject invalid strand_count.
 
 ## 2026-05-16 (Phase 3: Solidify)
