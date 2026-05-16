@@ -2,6 +2,10 @@
 
 One-sentence summaries of significant commits.
 
+## 2026-05-16 (Phase 3: Config-driven scenes)
+
+**fe44e51** - Config-driven diverse scenes complete: four-layer JSON config system (layouts_registry, render_profiles, shots_registry, animations_registry) drives scene assembly; new `pipeline/shot_expander.py` expands shot templates with cartesian-product `vary` blocks; `scene_builder.py` bakes render profile (camera/resolution/world/engine) into .blend files; `render_scenes.py` simplified to open-and-render; 7 scenes generated (1 office_row + 6 crew_solo variants across storyboard/dramatic profiles), 445 tests passing.
+
 ## 2026-05-16 (Phase 3: Scene renderer)
 
 **56bc033** - Phase 3 scene renderer complete: new `pipeline/render_scenes.py` opens assembled scene .blend files and renders their full frame range as PNG sequences to `output/<shot_name>/`, wired into `build_all.py` as final render step, 5 new tests (439 total passing).
