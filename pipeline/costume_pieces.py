@@ -67,11 +67,12 @@ def draw_office_blazer(frame, lm: dict, suit_mat_idx: int, out_mat_idx: int,
          ( 0.16, -0.02, neck_z - 0.50)],
         mat_idx=out_mat_idx, line_width=18)
 
-    _, button_z1 = lm["waist_left"]
-    button_z2 = button_z1 + 0.25
-    add_polyline_stroke(frame, [(0.02, -0.01, button_z2), (0.02, -0.01, button_z2)],
+    _, waist_z = lm["waist_left"]
+    button_z_top = waist_z + 0.15
+    button_z_bot = waist_z - 0.05
+    add_polyline_stroke(frame, [(0.02, -0.01, button_z_top), (0.02, -0.01, button_z_top)],
                         mat_idx=out_mat_idx, line_width=20)
-    add_polyline_stroke(frame, [(0.02, -0.01, button_z2 - 0.18), (0.02, -0.01, button_z2 - 0.18)],
+    add_polyline_stroke(frame, [(0.02, -0.01, button_z_bot), (0.02, -0.01, button_z_bot)],
                         mat_idx=out_mat_idx, line_width=20)
 
 
@@ -110,6 +111,16 @@ def draw_office_hip_pockets(frame, lm: dict, suit_mat_idx: int, out_mat_idx: int
             mat_idx=out_mat_idx, line_width=8, cyclic=True)
 
 
+def draw_office_shirt_buttons(frame, lm: dict, out_mat_idx: int) -> None:
+    _, chin_z  = lm["chin"]
+    _, waist_z = lm["waist_left"]
+    n = 4
+    for i in range(n):
+        bz = chin_z - 0.10 - i * ((chin_z - 0.10 - waist_z) / (n - 1))
+        add_polyline_stroke(frame, [(0.0, -0.01, bz), (0.0, -0.01, bz)],
+                            mat_idx=out_mat_idx, line_width=14)
+
+
 def draw_office_shirt_detail(frame, lm: dict, shirt_mat_idx: int, out_mat_idx: int,
                               shirt_fill=None) -> None:
     _, neck_z   = lm["neck_bottom"]
@@ -134,6 +145,8 @@ def draw_office_shirt_detail(frame, lm: dict, shirt_mat_idx: int, out_mat_idx: i
     add_polyline_stroke(frame,
         [(wr_x - 0.14, -0.01, wr_z + 0.12), (wr_x - 0.02, -0.01, wr_z + 0.12)],
         mat_idx=shirt_mat_idx, line_width=18)
+
+    draw_office_shirt_buttons(frame, lm, out_mat_idx)
 
 
 def draw_office_trousers(frame, lm: dict, suit_mat_idx: int, out_mat_idx: int,
