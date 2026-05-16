@@ -159,9 +159,18 @@ def compute_landmarks(head_count: float = 5.0) -> dict:
 # ── Front-view fill helpers ───────────────────────────────────────────────────
 
 def _fill_hair_bob(frame, lm, mat_idx):
-    # Bob centre sits above the head centre; lower extent stops at chin so face stays visible
-    cy = lm["chin_z"] + HEAD_H * 0.72
-    _stroke(frame, _oval(0, cy, HEAD_W / 2 + 0.06, HEAD_H * 0.42, n=20), mat_idx, 1)
+    chin = lm["chin_z"]
+    pts = [
+        (-0.10, 0, chin + 1.12),
+        ( 0.18, 0, chin + 1.10),
+        ( 0.42, 0, chin + 0.95),
+        ( 0.40, 0, chin + 0.18),
+        ( 0.22, 0, chin + 0.05),
+        (-0.22, 0, chin + 0.05),
+        (-0.40, 0, chin + 0.18),
+        (-0.42, 0, chin + 0.95),
+    ]
+    add_polyline_stroke(frame, pts, mat_idx=mat_idx, line_width=1, cyclic=True)
 
 
 def _fill_head(frame, lm, mat_idx):

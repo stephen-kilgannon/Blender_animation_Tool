@@ -137,3 +137,15 @@ def test_emotion_specs_openness_values_in_range():
     for name, spec in _EMOTION_SPECS.items():
         assert 0.3 <= spec["openness"] <= 1.6, \
             f"{name}: openness {spec['openness']} out of expected range"
+
+
+def test_fill_hair_bob_uses_polyline_not_oval():
+    from pipeline.gen_humanoid_template import _fill_hair_bob, compute_landmarks
+    from unittest.mock import MagicMock, patch
+    lm = compute_landmarks(5.0)
+    frame = MagicMock()
+    with patch("pipeline.gen_humanoid_template.add_polyline_stroke") as mock_poly, \
+         patch("pipeline.gen_humanoid_template._oval") as mock_oval:
+        _fill_hair_bob(frame, lm, mat_idx=0)
+        assert mock_poly.call_count >= 1, "Expected at least one polyline stroke"
+        assert mock_oval.call_count == 0, "_oval (round shape) should not be used for bob"
