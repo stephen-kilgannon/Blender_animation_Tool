@@ -19,14 +19,43 @@ def _make_hair_mat(name: str):
     )
 
 
-def _draw_bob(gp_data, mat_idx: int) -> None:
-    # Chin-length bob; slight volume; inward curve simulated by wider fill
-    layer = new_gp_layer(gp_data, "outline")
-    frame = new_gp_frame(layer, 1)
-    add_rect_stroke(frame, -0.45, 4.1, 0.45, 5.0, mat_idx=mat_idx, line_width=25)
+def _draw_bob(gp_data, mat_idx: int, strand_count: int = 2) -> None:
+    outline_layer = new_gp_layer(gp_data, "outline")
+    outline_frame = new_gp_frame(outline_layer, 1)
     fill_layer = new_gp_layer(gp_data, "fill.hair")
     fill_frame = new_gp_frame(fill_layer, 1)
-    add_rect_stroke(fill_frame, -0.43, 4.12, 0.43, 4.98, mat_idx=mat_idx, line_width=1)
+
+    pts = [
+        (-0.10, 0, 5.12),
+        ( 0.18, 0, 5.10),
+        ( 0.42, 0, 4.95),
+        ( 0.40, 0, 4.18),
+        ( 0.22, 0, 4.05),
+        (-0.22, 0, 4.05),
+        (-0.40, 0, 4.18),
+        (-0.42, 0, 4.95),
+    ]
+    add_polyline_stroke(fill_frame, pts, mat_idx=mat_idx, line_width=1, cyclic=True)
+    add_polyline_stroke(outline_frame, pts, mat_idx=mat_idx, line_width=25, cyclic=True)
+
+    # left parting stroke
+    add_polyline_stroke(outline_frame,
+        [(-0.08, 0, 5.12), (-0.05, 0, 4.85)],
+        mat_idx=mat_idx, line_width=10, cyclic=False)
+
+    # volume (strand) lines
+    for i in range(strand_count):
+        t = (i + 1) / (strand_count + 1)
+        sx = -0.38 + t * 0.76
+        add_polyline_stroke(outline_frame,
+            [(sx, 0, 5.05 - abs(sx) * 0.05),
+             (sx * 0.95, 0, 4.15)],
+            mat_idx=mat_idx, line_width=8, cyclic=False)
+
+    # highlight stroke across crown
+    add_polyline_stroke(outline_frame,
+        [(-0.05, 0, 5.10), (0.18, 0, 5.08), (0.30, 0, 4.90)],
+        mat_idx=mat_idx, line_width=10, cyclic=False)
 
 
 def _draw_tousled(gp_data, mat_idx: int) -> None:
