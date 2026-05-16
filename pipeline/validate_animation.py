@@ -8,16 +8,21 @@ def sample_positions(scene, frame):
     result = {}
     for obj in scene.objects:
         if obj.animation_data and obj.animation_data.nla_tracks:
-            result[obj.name] = (tuple(obj.location), tuple(obj.scale))
+            result[obj.name] = (
+                tuple(obj.location),
+                tuple(obj.scale),
+                tuple(obj.rotation_euler),
+            )
     return result
 
 
 def positions_differ(pos_a, pos_b, threshold=1e-4):
-    loc_a, scale_a = pos_a
-    loc_b, scale_b = pos_b
+    loc_a, scale_a, rot_a = pos_a
+    loc_b, scale_b, rot_b = pos_b
     return (
         any(abs(a - b) > threshold for a, b in zip(loc_a, loc_b))
         or any(abs(a - b) > threshold for a, b in zip(scale_a, scale_b))
+        or any(abs(a - b) > threshold for a, b in zip(rot_a, rot_b))
     )
 
 

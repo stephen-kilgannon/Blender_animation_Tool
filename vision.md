@@ -112,4 +112,4 @@ The pieces that make the show watchable as a finished product.
 1. **Config-driven everything** — a new shot, layout, render profile, or character requires only a JSON edit; no Python changes
 2. **Short shots as atoms** — every shot is independently renderable and reviewable; episodes emerge from stitching
 3. **The pipeline serves the show** — every technical decision is justified by what the show needs to produce
-4. **Testable at every layer** — pure Python logic tested directly; bpy-dependent code patched in tests; 445 tests and growing
+4. **Testable at every layer** — pure Python logic tested directly; bpy-dependent code patched in tests; 461 tests and growing

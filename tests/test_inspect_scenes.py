@@ -43,6 +43,7 @@ def test_format_report_includes_scene_name():
     objects_data = [{"name": "sasha.GP", "has_animation_data": False, "nla_tracks": []}]
     report = format_report("office_scene_01.blend", objects_data)
     assert "office_scene_01.blend" in report
+    assert "[no animated objects]" in report
 
 
 def test_format_report_shows_action_info_when_animated():
