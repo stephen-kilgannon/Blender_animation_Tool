@@ -37,7 +37,6 @@ def test_shoulder_x_for_build_unknown_raises():
 
 def test_attach_hair_bob_with_strands_draws_extra_strokes():
     from pipeline.stroke_variants import attach_hair
-    from unittest.mock import MagicMock, patch
     mock_scene = MagicMock()
     mock_gp_obj = MagicMock()
     mock_mat = MagicMock()
@@ -64,7 +63,6 @@ def test_attach_hair_bob_with_strands_draws_extra_strokes():
 
 def test_attach_hair_bob_without_strands_skips_overlay():
     from pipeline.stroke_variants import attach_hair
-    from unittest.mock import MagicMock, patch
     mock_scene = MagicMock()
     mock_gp_obj = MagicMock()
     mock_mat = MagicMock()

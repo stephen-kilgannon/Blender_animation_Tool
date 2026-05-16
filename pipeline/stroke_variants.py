@@ -1,6 +1,6 @@
 import bpy
 from pipeline.gen_params import get_build_params, get_attach_bone
-from pipeline.gp_utils import hex_to_rgba, new_gp_layer, new_gp_frame, add_polyline_stroke
+from pipeline.gp_utils import hex_to_rgba, new_gp_layer, new_gp_frame, add_polyline_stroke, make_gp_material
 
 
 def compute_head_bounds(body_top: float, head_height: float) -> dict:
@@ -104,7 +104,6 @@ def attach_hair(scene, gp_obj, hair_config: dict, hair_library_path: str) -> Non
                     mat_idx=hair_mat_idx, line_width=8, cyclic=False)
             if highlight_hex:
                 h_rgba = hex_to_rgba(highlight_hex)
-                from pipeline.gp_utils import make_gp_material
                 hl_mat = make_gp_material("GP.Hair.Highlight",
                                           fill_color=h_rgba, stroke_color=h_rgba)
                 hl_mat.grease_pencil.show_fill = False
