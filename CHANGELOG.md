@@ -4,6 +4,7 @@ One-sentence summaries of significant commits.
 
 ## 2026-05-16 (Phase 3: Animation validation tooling)
 
+**eaf6223** - feat: add `pipeline/validate_animation.py` — frame-diff animation checker that samples object positions at frames 0 and 24 and exits non-zero if all objects are static; 7 new tests (459 total passing).
 **c7397bc** - feat: add `pipeline/inspect_scenes.py` — Blender NLA data reporter that walks .blend files and reports NLA tracks, strips, and fcurve counts per object; 7 new tests (452 total passing).
 
 ## 2026-05-16 (Phase 3: Config-driven scenes)
