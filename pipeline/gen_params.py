@@ -65,7 +65,7 @@ def get_bot_locomotion_offsets(locomotion: str) -> dict:
 
 
 _HAIR_DEFAULTS = {
-    "strand_count":    2,
+    "strand_count":    0,
     "highlight_color": None,
 }
 

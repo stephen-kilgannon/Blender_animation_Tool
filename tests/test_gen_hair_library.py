@@ -30,20 +30,7 @@ def test_bob_drawer_uses_polyline_stroke():
         mock_frame.return_value = MagicMock()
         gp = MagicMock()
         _draw_bob(gp, mat_idx=0)
-        assert mock_poly.call_count >= 3  # fill + outline + parting + strands
-
-
-def test_bob_drawer_strand_count_controls_strand_strokes():
-    from pipeline.gen_hair_library import _draw_bob
-    with patch("pipeline.gen_hair_library.add_polyline_stroke") as mock_poly, \
-         patch("pipeline.gen_hair_library.new_gp_layer") as mock_layer, \
-         patch("pipeline.gen_hair_library.new_gp_frame") as mock_frame:
-        mock_layer.return_value = MagicMock()
-        mock_frame.return_value = MagicMock()
-        gp = MagicMock()
-        _draw_bob(gp, mat_idx=0, strand_count=4)
-        # fill + outline + parting + 4 strands + highlight = 8
-        assert mock_poly.call_count >= 8
+        assert mock_poly.call_count >= 3  # fill + outline + parting
 
 
 def test_tousled_drawer_registered():

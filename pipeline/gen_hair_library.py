@@ -19,7 +19,7 @@ def _make_hair_mat(name: str):
     )
 
 
-def _draw_bob(gp_data, mat_idx: int, strand_count: int = 2) -> None:
+def _draw_bob(gp_data, mat_idx: int) -> None:
     outline_layer = new_gp_layer(gp_data, "outline")
     outline_frame = new_gp_frame(outline_layer, 1)
     fill_layer = new_gp_layer(gp_data, "fill.hair")
@@ -41,20 +41,6 @@ def _draw_bob(gp_data, mat_idx: int, strand_count: int = 2) -> None:
     # left parting stroke
     add_polyline_stroke(outline_frame,
         [(-0.08, 0, 5.12), (-0.05, 0, 4.85)],
-        mat_idx=mat_idx, line_width=10, cyclic=False)
-
-    # volume (strand) lines
-    for i in range(strand_count):
-        t = (i + 1) / (strand_count + 1)
-        sx = -0.38 + t * 0.76
-        add_polyline_stroke(outline_frame,
-            [(sx, 0, 5.05 - abs(sx) * 0.05),
-             (sx * 0.95, 0, 4.15)],
-            mat_idx=mat_idx, line_width=8, cyclic=False)
-
-    # highlight stroke across crown
-    add_polyline_stroke(outline_frame,
-        [(-0.05, 0, 5.10), (0.18, 0, 5.08), (0.30, 0, 4.90)],
         mat_idx=mat_idx, line_width=10, cyclic=False)
 
 

@@ -91,7 +91,7 @@ def draw_office_collar_points(frame, lm: dict, shirt_mat_idx: int) -> None:
         add_polyline_stroke(frame, pts, mat_idx=shirt_mat_idx, line_width=10, cyclic=True)
 
 
-def draw_office_hip_pockets(frame, lm: dict, suit_mat_idx: int, out_mat_idx: int) -> None:
+def draw_office_hip_pockets(frame, lm: dict, out_mat_idx: int) -> None:
     hl_x, hl_z = lm["hip_left"]
     hr_x, hr_z = lm["hip_right"]
     pocket_w = 0.14
@@ -253,7 +253,7 @@ def draw_office_costume(frame, lm: dict, gp_data) -> None:
     draw_office_blazer(frame, lm, suit_mat_idx=suit_idx, out_mat_idx=out_idx,
                        suit_fill=suit_fill)
     draw_office_collar_points(frame, lm, shirt_mat_idx=shirt_idx)
-    draw_office_hip_pockets(frame, lm, suit_mat_idx=suit_idx, out_mat_idx=out_idx)
+    draw_office_hip_pockets(frame, lm, out_mat_idx=out_idx)
     draw_office_shirt_detail(frame, lm, shirt_mat_idx=shirt_idx, out_mat_idx=out_idx,
                               shirt_fill=shirt_fill)
     draw_office_trousers(frame, lm, suit_mat_idx=suit_idx, out_mat_idx=out_idx,
