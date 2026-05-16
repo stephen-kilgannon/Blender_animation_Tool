@@ -2,6 +2,10 @@
 
 One-sentence summaries of significant commits.
 
+## 2026-05-16 (Phase 3: Animation validation tooling)
+
+**c7397bc** - feat: add `pipeline/inspect_scenes.py` — Blender NLA data reporter that walks .blend files and reports NLA tracks, strips, and fcurve counts per object; 7 new tests (452 total passing).
+
 ## 2026-05-16 (Phase 3: Config-driven scenes)
 
 **0ffde00** - docs: updated CHANGELOG, CLAUDE.md, README.md, ISSUES.md for Phase 3 completion; plan checkboxes marked done.
