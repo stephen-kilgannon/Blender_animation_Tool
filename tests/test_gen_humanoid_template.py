@@ -225,3 +225,31 @@ def test_fill_hair_bob_wider_than_head():
     assert max_x > HEAD_W / 2 + 0.10, (
         f"Bob max_x={max_x:.3f} must be > {HEAD_W/2 + 0.10:.3f} to visibly frame the face"
     )
+
+
+def test_fill_arm_reaches_wrist():
+    from pipeline.gen_humanoid_template import _fill_arm, compute_landmarks, HEAD_W
+    from unittest.mock import MagicMock, patch
+    lm = compute_landmarks(6.8)
+    captured = []
+    def capture(frame, pts, **kw): captured.extend(pts)
+    with patch("pipeline.gen_humanoid_template.add_polyline_stroke", side_effect=capture):
+        _fill_arm(MagicMock(), lm, mat_idx=0, side=1)
+    min_z = min(p[2] for p in captured)
+    assert min_z <= lm["wrist_right"][1] + 0.05
+
+
+def test_outline_front_arm_reaches_wrist():
+    from pipeline.gen_humanoid_template import _outline_front, compute_landmarks
+    from unittest.mock import MagicMock, patch
+    lm = compute_landmarks(6.8)
+    captured = []
+    def capture(frame, pts, **kw): captured.extend(pts)
+    with patch("pipeline.gen_humanoid_template.add_polyline_stroke", side_effect=capture), \
+         patch("pipeline.gen_humanoid_template.new_gp_layer") as ml, \
+         patch("pipeline.gen_humanoid_template.new_gp_frame") as mf:
+        ml.return_value = MagicMock()
+        mf.return_value = MagicMock()
+        _outline_front(MagicMock(), lm, mat_idx=0)
+    min_z = min(p[2] for p in captured)
+    assert min_z <= lm["wrist_right"][1] + 0.05

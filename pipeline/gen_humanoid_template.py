@@ -175,7 +175,7 @@ def _fill_hair_bob(frame, lm, mat_idx):
 
 def _fill_head(frame, lm, mat_idx):
     chin = lm["chin_z"]
-    # Face fill stops at hairline (82% of head height) — hair bob covers the crown
+    # Face fill stops at hairline (84% of head height) — hair bob covers the crown
     face_rz = HEAD_H * 0.42
     face_cz = chin + face_rz          # centre is 42% up from chin
     _stroke(frame, _oval(0, face_cz, HEAD_W / 2, face_rz, n=20), mat_idx, 1)
@@ -217,13 +217,13 @@ def _fill_shirt_strip(frame, lm, mat_idx):
 
 
 def _fill_arm(frame, lm, mat_idx, side: int):
-    top = lm["neck_bot"] - 0.05
-    bot = lm["torso_bot"] + 0.3
+    shoulder_z = lm["neck_bot"]
+    wrist_z = lm["wrist_left" if side == -1 else "wrist_right"][1]
     ix = side * (TORSO_HW_S + 0.01)
     ox = side * (TORSO_HW_S + ARM_W + 0.01)
     _stroke(frame, [
-        (ix, 0, top), (ox, 0, top),
-        (ox * 0.97, 0, bot), (ix * 0.97, 0, bot),
+        (ix, 0, shoulder_z), (ox, 0, shoulder_z),
+        (ox * 0.85, 0, wrist_z), (ix * 0.85, 0, wrist_z),
     ], mat_idx, 1)
 
 
@@ -344,13 +344,11 @@ def _outline_front(frame, lm, mat_idx):
         (TORSO_HW_W, 0, bot),  (-TORSO_HW_W, 0, bot),
     ], mat_idx, 25)
     for side in (1, -1):
+        wrist_z = lm["wrist_left" if side == -1 else "wrist_right"][1]
         ix = side * (TORSO_HW_S + 0.01)
         ox = side * (TORSO_HW_S + ARM_W + 0.01)
-        arm_bot = bot + 0.3
-        _stroke(frame, [
-            (ix, 0, top), (ox, 0, top),
-            (ox * 0.97, 0, arm_bot), (ix * 0.97, 0, arm_bot),
-        ], mat_idx, 25)
+        _stroke(frame, [(ix, 0, top), (ox, 0, top),
+            (ox * 0.85, 0, wrist_z), (ix * 0.85, 0, wrist_z)], mat_idx, 25)
         ix2, ox2 = side * 0.04, side * (0.04 + LEG_W)
         _stroke(frame, [
             (ix2, 0, bot), (ox2, 0, bot),
