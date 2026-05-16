@@ -1,5 +1,9 @@
 # Pipeline Issues — April 27, 2026
 
+> **Status as of 2026-05-16:** All critical issues below are resolved. Black renders were fixed in Phase 2 (world lighting baked via scene_builder). Color validation failures for Trevor/Lynx were resolved during Phase 2 character pipeline overhaul. This file is retained as historical reference.
+
+---
+
 ## Critical: Black Renders (Blocking Visual QA)
 
 **Severity:** Critical  

@@ -85,8 +85,10 @@ python pipeline/build_all.py
 | 6 | `assemble_characters.py` | `characters/<name>/<name>.blend` × 9 |
 | 7 | `render_batch.py` | `renders/<name>/` — PNG turnarounds |
 | 8 | `validate_blend_colors.py` | `validation_blend/<name>_report.json` |
+| 9 | `scene_builder.py` | `scenes/<shot_name>.blend` — assembled scenes |
+| 10 | `render_scenes.py` | `output/<shot_name>/frame_####.png` — rendered frames |
 
-The full build takes roughly **3–5 minutes** on a modern machine.
+The full build takes roughly **5–8 minutes** on a modern machine.
 
 Once it finishes, you will have a `characters/` folder with one subdirectory per character, each containing a ready-to-open `.blend` file.
 
@@ -248,7 +250,7 @@ The operators then appear in the **N-panel** (press **N** in the viewport) under
 # Install dev dependencies
 .venv\Scripts\python.exe -m pip install -r requirements-dev.txt
 
-# Run the full test suite (337 tests)
+# Run the full test suite (445 tests)
 .venv\Scripts\python.exe -m pytest tests/ -v
 ```
 

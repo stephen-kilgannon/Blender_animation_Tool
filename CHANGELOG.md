@@ -4,7 +4,14 @@ One-sentence summaries of significant commits.
 
 ## 2026-05-16 (Phase 3: Config-driven scenes)
 
-**fe44e51** - Config-driven diverse scenes complete: four-layer JSON config system (layouts_registry, render_profiles, shots_registry, animations_registry) drives scene assembly; new `pipeline/shot_expander.py` expands shot templates with cartesian-product `vary` blocks; `scene_builder.py` bakes render profile (camera/resolution/world/engine) into .blend files; `render_scenes.py` simplified to open-and-render; 7 scenes generated (1 office_row + 6 crew_solo variants across storyboard/dramatic profiles), 445 tests passing.
+**0ffde00** - docs: updated CHANGELOG, CLAUDE.md, README.md, ISSUES.md for Phase 3 completion; plan checkboxes marked done.
+**fe44e51** - fix: `scene.view_settings` is on scene not `scene.render` in Blender 5.0; fix `sys.path.insert` placement in scene_builder so `pipeline.shot_expander` imports correctly in Blender headless execution.
+**4b7a5c7** - feat: bake render engine (EEVEE), view transform (Standard), file format (PNG), and fps into scene .blend via scene_builder — restores settings removed from render_scenes.
+**79931e6** - feat: pass `layouts_registry.json` and `render_profiles.json` to scene_builder in build_all.py pipeline step.
+**57001d0** - feat: simplify render_scenes — all render settings now baked into scene .blend by scene_builder; render_scenes only opens and renders.
+**6228ea0** - feat: refactor scene_builder to consume concrete shot dicts with inlined render profiles; camera/resolution/world baked into .blend at assembly time.
+**dee7d40** - feat: add `pipeline/shot_expander.py` — pure Python cartesian-product vary expansion; 9 tests.
+**bcc18c7** - feat: add `layouts_registry.json`, `render_profiles.json`; migrate `shots_registry.json` to slot-based cast format with crew_solo vary template.
 
 ## 2026-05-16 (Phase 3: Scene renderer)
 

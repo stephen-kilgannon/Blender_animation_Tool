@@ -16,13 +16,20 @@ When working on character builds or visual assets:
 
 ## Architecture
 
-**Three layers:**
+**Layers:**
 - `pipeline/` — Blender operators + Python helpers
-- `characters/` — Registry JSON + generated .blend files  
+- `characters/` — Registry JSON + generated .blend files
 - `library/` — Generated template .blend files (gitignored)
+- `scenes/` — Assembled scene .blend files (gitignored)
+- `output/` — Rendered PNG frame sequences (gitignored)
 
 **Key files:**
 - `characters/characters_registry.json` — Single source of truth for all 9 characters
+- `layouts_registry.json` — Named stage layouts with character slot positions
+- `render_profiles.json` — Named render profiles (camera, resolution, world, engine)
+- `shots_registry.json` — Shot templates with slot-based cast + vary expansion blocks
+- `animations_registry.json` — Animation clip definitions
+- `pipeline/shot_expander.py` — Expands shot templates into concrete shot dicts (pure Python)
 - `pipeline/__init__.py` — Operator registration (follow `_classes` tuple pattern)
 - `tests/conftest.py` — bpy mock fixtures for testing
 
@@ -60,6 +67,10 @@ $b = "C:\Program Files\Blender Foundation\Blender 5.0\blender.exe"
 & $b --factory-startup --background --python pipeline/assemble_characters.py -- characters/characters_registry.json library characters
 & $b --factory-startup --background --python pipeline/render_batch.py -- --character sasha
 & $b --factory-startup --background --python pipeline/render_batch.py -- --all
+
+# Scene pipeline (Phase 3):
+& $b --factory-startup --background --python pipeline/scene_builder.py -- shots_registry.json layouts_registry.json render_profiles.json animations_registry.json characters library/animations_library.blend scenes
+& $b --factory-startup --background --python pipeline/render_scenes.py -- --all --scenes-dir scenes --output-dir output
 ```
 
 **Fast rebuild — single character (copy-paste this):**
@@ -70,7 +81,9 @@ $b = "C:\Program Files\Blender Foundation\Blender 5.0\blender.exe"
 & $b --factory-startup --background --python pipeline/render_batch.py -- --character sasha
 ```
 
-**Render output:** `renders/<name>/` — turnaround_office_front.png, silhouette_office_front.png, emotion_neutral.png, etc.
+**Character render output:** `renders/<name>/` — turnaround_office_front.png, silhouette_office_front.png, emotion_neutral.png, etc.
+
+**Scene render output:** `output/<shot_name>/` — frame_0001.png, frame_0002.png, etc.
 
 ## Testing
 
@@ -93,7 +106,13 @@ $b = "C:\Program Files\Blender Foundation\Blender 5.0\blender.exe"
 
 ## Git Workflow
 
-After significant commits, add one-sentence summary to CHANGELOG.md with commit hash and date.
+After every significant commit, add a one-sentence summary to `CHANGELOG.md` immediately — include the short commit hash, date, and what changed. This is mandatory, not optional. Format:
+
+```
+**<short-hash>** - <one sentence describing what changed and why it matters>
+```
+
+Group entries under `## YYYY-MM-DD (<topic>)` headers. Update the existing header if commits are on the same day/topic.
 
 ## Visual Analysis Checklist (use with view_image)
 
@@ -132,6 +151,7 @@ Third-party dependencies are bundled as `.whl` files in `wheels/` and declared i
 
 ## Phase Status
 
-- **Phase 1** ✅ — Python operators + registry (complete, all tests passing)
-- **Phase 2** ✅ — Procedural Grease Pencil character generation (complete, 295 tests passing)
-- **Phase 3** ⏳ — Scene files, animation loops, Kitsu integration (not started)
+- **Phase 1** ✅ — Python operators + registry (complete)
+- **Phase 2** ✅ — Procedural Grease Pencil character generation (complete)
+- **Phase 3** ✅ — Config-driven scene assembly + rendering (complete, 445 tests passing)
+- **Phase 4** ⏳ — Animation loops, Kitsu integration (not started)
