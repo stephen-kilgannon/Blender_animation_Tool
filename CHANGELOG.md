@@ -2,6 +2,10 @@
 
 One-sentence summaries of significant commits.
 
+## 2026-05-16 (Phase 3: Scene renderer)
+
+**56bc033** - Phase 3 scene renderer complete: new `pipeline/render_scenes.py` opens assembled scene .blend files and renders their full frame range as PNG sequences to `output/<shot_name>/`, wired into `build_all.py` as final render step, 5 new tests (439 total passing).
+
 ## 2026-05-15 (Phase 2 close)
 
 **d061ef9** - Phase 2 close complete: 20 diag scripts removed, emotion_frames.py deleted (dead code), hair library improved.  
