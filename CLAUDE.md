@@ -14,6 +14,10 @@ When working on character builds or visual assets:
 6. **Adjust registry parameters** — Use the parameter adjustment table in workflow doc
 7. **Verify in Blender GUI** — Open final .blend to confirm before reporting success
 
+## Vision
+
+See [vision.md](vision.md) for the full show premise, character backgrounds, and pipeline roadmap.
+
 ## Architecture
 
 **Layers:**
@@ -153,5 +157,5 @@ Third-party dependencies are bundled as `.whl` files in `wheels/` and declared i
 
 - **Phase 1** ✅ — Python operators + registry (complete)
 - **Phase 2** ✅ — Procedural Grease Pencil character generation (complete)
-- **Phase 3** ✅ — Config-driven scene assembly + rendering (complete, 445 tests passing)
-- **Phase 4** ⏳ — Animation loops, Kitsu integration (not started)
+- **Phase 3** ⏳ — Scene assembly + animation loops (scene assembly done; gen_animation_clips.py remaining)
+- **Phase 4** ⏳ — Production tooling: Kitsu, camera rigs, video export (not started)
