@@ -185,6 +185,17 @@ def _fill_neck(frame, lm, mat_idx):
     ], mat_idx, 1)
 
 
+def _fill_hand(frame, lm, mat_idx, side: int):
+    wx, wz = lm["wrist_left" if side == -1 else "wrist_right"]
+    hw_hand, hh_hand = 0.07, 0.12
+    n = 10
+    pts = []
+    for i in range(n):
+        a = 2 * math.pi * i / n
+        pts.append((wx + hw_hand * math.cos(a), 0, wz - 0.06 + hh_hand * math.sin(a)))
+    add_polyline_stroke(frame, pts, mat_idx=mat_idx, line_width=1, cyclic=True)
+
+
 def _fill_torso(frame, lm, mat_idx):
     top, bot = lm["neck_bot"], lm["torso_bot"]
     _stroke(frame, [
@@ -484,6 +495,8 @@ def _draw_front(layers, mi, lm, frame_num=FRONT_FRAME):
     skin_f = new_gp_frame(layers["fill.skin"], frame_number=frame_num)
     _fill_head(skin_f, lm, mi["GP.Skin"])
     _fill_neck(skin_f, lm, mi["GP.Skin"])
+    for s in (1, -1):
+        _fill_hand(skin_f, lm, mi["GP.Skin"], s)
 
     hair_f = new_gp_frame(layers["fill.hair"], frame_number=frame_num)
     _fill_hair_bob(hair_f, lm, mi["GP.Hair"])

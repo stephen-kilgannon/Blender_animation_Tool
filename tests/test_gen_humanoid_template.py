@@ -149,3 +149,48 @@ def test_fill_hair_bob_uses_polyline_not_oval():
         _fill_hair_bob(frame, lm, mat_idx=0)
         assert mock_poly.call_count >= 1, "Expected at least one polyline stroke"
         assert mock_oval.call_count == 0, "_oval (round shape) should not be used for bob"
+
+
+def test_fill_hand_creates_cyclic_oval():
+    from pipeline.gen_humanoid_template import _fill_hand, compute_landmarks
+    from unittest.mock import MagicMock, patch
+    lm = compute_landmarks(5.0)
+    frame = MagicMock()
+    with patch("pipeline.gen_humanoid_template.add_polyline_stroke") as mock_poly:
+        _fill_hand(frame, lm, mat_idx=0, side=1)
+        assert mock_poly.call_count == 1
+        call_kwargs = mock_poly.call_args[1]
+        assert call_kwargs.get("cyclic") is True
+
+
+def test_fill_hand_both_sides_called_in_draw_front():
+    from pipeline.gen_humanoid_template import compute_landmarks
+    from unittest.mock import MagicMock, patch, call
+    import pipeline.gen_humanoid_template as mod
+
+    lm = compute_landmarks(5.0)
+    layers = {name: MagicMock() for name in mod.LAYERS}
+    for layer in layers.values():
+        layer.frames = []
+    mi = {name: i for i, name in enumerate(
+        ["GP.Outline", "GP.Skin", "GP.Shirt", "GP.Suit", "GP.Hair", "GP.Accent", "GP.Glow"]
+    )}
+
+    with patch("pipeline.gen_humanoid_template.new_gp_frame") as mock_frame, \
+         patch("pipeline.gen_humanoid_template._fill_hand") as mock_hand, \
+         patch("pipeline.gen_humanoid_template._fill_head"), \
+         patch("pipeline.gen_humanoid_template._fill_neck"), \
+         patch("pipeline.gen_humanoid_template._fill_hair_bob"), \
+         patch("pipeline.gen_humanoid_template._outline_front"), \
+         patch("pipeline.gen_humanoid_template._fill_torso"), \
+         patch("pipeline.gen_humanoid_template._fill_shirt_strip"), \
+         patch("pipeline.gen_humanoid_template._fill_arm"), \
+         patch("pipeline.gen_humanoid_template._fill_leg"), \
+         patch("pipeline.gen_humanoid_template._fill_shoe"), \
+         patch("pipeline.gen_humanoid_template._brows"), \
+         patch("pipeline.gen_humanoid_template._eyes"), \
+         patch("pipeline.gen_humanoid_template._nose"), \
+         patch("pipeline.gen_humanoid_template._mouth"):
+        mock_frame.return_value = MagicMock()
+        mod._draw_front(layers, mi, lm)
+        assert mock_hand.call_count == 2  # left (side=-1) and right (side=1)
