@@ -29,3 +29,18 @@ def test_frame_output_path():
     from pipeline.render_scenes import frame_output_path
     result = frame_output_path("output", "office_scene_01")
     assert result == os.path.join("output", "office_scene_01", "frame_####.png")
+
+
+def test_render_scene_calls_animation_render(tmp_path):
+    mock_bpy = MagicMock()
+    mock_scene = MagicMock()
+    mock_bpy.context.scene = mock_scene
+    mock_node = MagicMock()
+    mock_bpy.data.worlds.new.return_value.node_tree.nodes.get.return_value = mock_node
+
+    with patch("pipeline.render_scenes.bpy", mock_bpy), \
+         patch("pipeline.render_scenes.os.makedirs"):
+        from pipeline.render_scenes import render_scene
+        render_scene("office_scene_01", "scenes/office_scene_01.blend", str(tmp_path))
+
+    mock_bpy.ops.render.render.assert_called_once_with(animation=True)
