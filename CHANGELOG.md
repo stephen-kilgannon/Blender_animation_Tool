@@ -4,6 +4,8 @@ One-sentence summaries of significant commits.
 
 ## 2026-05-16 (Sasha visual quality)
 
+**0a62dfc** - fix: extend `_fill_arm` and `_outline_front` arm loop to use the wrist landmark instead of `torso_bot + 0.3` so arms reach wrists (z ≈ 3.40) instead of stopping at waist height (z ≈ 3.85); 2 new tests (37 total in test_gen_humanoid_template.py).
+**ca7f5b2** - fix: narrow `_fill_head` to face-only oval (chin→hairline) and widen `_fill_hair_bob` to ±0.60 so the bob hair visibly frames the face instead of being buried under the skin fill; 2 new tests (35 total in test_gen_humanoid_template.py).
 **60cf1c8** - refactor: remove dead strand/highlight strokes from `_draw_bob` (bypassed at assembly), fix `strand_count` default from 2→0, drop unused `suit_mat_idx` param from `draw_office_hip_pockets`; 475 tests pass.
 **ec054d2** - build: fast rebuild of Sasha template + assemble + render completes cleanly; cuff bands, hand ovals, shirt buttons, and wider shirt panel are all visible in turnaround; 476 tests pass.
 **7e8f4d2** - fix: patch `pipeline.stroke_variants.make_gp_material` in test to prevent `gp_utils.bpy` pollution when full suite runs; restores 476 passing, 0 failures.
