@@ -107,3 +107,18 @@ def test_generate_animations_library_saves_to_output_path():
     mock_bpy.ops.wm.save_as_mainfile.assert_called_once_with(
         filepath="library/animations_library.blend"
     )
+
+
+def test_create_action_for_clip_creates_fcurve_with_correct_data_path():
+    from pipeline.gen_animation_clips import create_action_for_clip
+    mock_bpy = MagicMock()
+    keyframes_by_prop = {"location.z": [(0, 0.0), (12, 0.04), (24, 0.0)]}
+    with patch("pipeline.gen_animation_clips.bpy", mock_bpy):
+        create_action_for_clip("sasha_idle", keyframes_by_prop)
+    channelbag = (
+        mock_bpy.data.actions.new.return_value
+        .layers.new.return_value
+        .strips.new.return_value
+        .channelbags.new.return_value
+    )
+    channelbag.fcurves.new.assert_called_once_with(data_path="location", index=2)
