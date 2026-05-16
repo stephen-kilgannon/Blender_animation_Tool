@@ -2,6 +2,10 @@
 
 One-sentence summaries of significant commits.
 
+## 2026-05-16 (Sasha visual quality)
+
+**49308e1** - feat: allow optional `highlight_color` (hex string) and `strand_count` (positive int) in hair schema; 3 new tests validate optional fields and reject invalid strand_count.
+
 ## 2026-05-16 (Phase 3: Solidify)
 
 **e393599** - fix: add `rotation_euler` to `validate_animation.py` sample/diff logic so rotation-only animation clips are detected correctly; strengthen `inspect_scenes` test with `[no animated objects]` assertion; update test count in `vision.md` to 461.
