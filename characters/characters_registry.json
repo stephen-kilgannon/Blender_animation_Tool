@@ -9,7 +9,7 @@
       "face_scale": 1.15,
       "body_template": "humanoid_template",
       "skin_tone": "#B89870",
-      "hair": {"style": "bob", "color": "#3D2B1A"},
+      "hair": {"style": "bob", "color": "#3D2B1A", "highlight_color": "#6B4A2A", "strand_count": 3},
       "silhouette": "clean_severe",
       "accessories": [
         {"type": "lapel_pin", "color": "#00FFFF", "attach": "chest_left"},

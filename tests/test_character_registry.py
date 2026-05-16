@@ -130,7 +130,7 @@ def test_sasha_correct_skin_tone():
 
 def test_sasha_correct_hair():
     data = _load()
-    assert data["sasha"]["gen"]["hair"] == {"style": "bob", "color": "#3D2B1A"}
+    assert data["sasha"]["gen"]["hair"] == {"style": "bob", "color": "#3D2B1A", "highlight_color": "#6B4A2A", "strand_count": 3}
 
 
 def test_trevor_head_count_is_7():
