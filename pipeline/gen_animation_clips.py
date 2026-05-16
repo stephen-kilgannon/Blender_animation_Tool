@@ -42,9 +42,13 @@ def build_clip_keyframes(clip_cfg, presets):
 
 def create_action_for_clip(clip_name, keyframes_by_prop):
     action = bpy.data.actions.new(name=clip_name)
+    slot = action.slots.new(id_type='OBJECT', name=clip_name)
+    layer = action.layers.new(name='Layer')
+    strip = layer.strips.new(type='KEYFRAME')
+    channelbag = strip.channelbags.new(slot=slot)
     for prop, kfs in keyframes_by_prop.items():
         data_path, array_index = _parse_prop(prop)
-        fcurve = action.fcurves.new(data_path=data_path, index=array_index)
+        fcurve = channelbag.fcurves.new(data_path=data_path, index=array_index)
         for frame, value in kfs:
             kp = fcurve.keyframe_points.insert(frame, value)
             kp.interpolation = "BEZIER"

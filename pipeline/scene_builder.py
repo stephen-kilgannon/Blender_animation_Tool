@@ -67,6 +67,8 @@ def build_scene(shot_name, resolved_shot, characters_dir, animations_library_pat
                     char_entry["start_frame"],
                     action,
                 )
+                if action.slots:
+                    strip.action_slot = action.slots[0]
                 strip.repeat = resolved_shot["duration_frames"] / char_entry["duration_frames"]
 
     os.makedirs(output_dir, exist_ok=True)
