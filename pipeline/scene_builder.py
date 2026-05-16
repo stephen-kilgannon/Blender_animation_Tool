@@ -61,6 +61,8 @@ def build_scene(concrete_shot, characters_dir, animations_library_path, output_d
                 )
                 if action.slots:
                     strip.action_slot = action.slots[0]
+                else:
+                    print(f"[scene_builder] WARNING: no slots on action {action.name!r}")
                 strip.repeat = concrete_shot["duration_frames"] / char_entry["duration_frames"]
                 strip.extrapolation = 'NOTHING'
                 strip.blend_type = 'ADD'
