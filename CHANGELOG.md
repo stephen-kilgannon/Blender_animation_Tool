@@ -4,6 +4,7 @@ One-sentence summaries of significant commits.
 
 ## 2026-05-16 (Sasha visual quality)
 
+**cac9e81** - feat: add `_fill_hand` to `gen_humanoid_template.py` drawing 10-point cyclic oval at each wrist; called from `_draw_front` for both sides so skin-tone hand shapes appear below sleeve cuffs; 2 new tests (33 total in test_gen_humanoid_template.py).
 **365db50** - feat: extend `attach_hair` bob branch to draw per-strand volume lines and a highlight stroke into a new `detail.hair` layer; 2 new tests (6 total in test_stroke_variants.py).
 **fab3cac** - feat: replace oval bob hair fill with 8-point asymmetric curved polyline in `_fill_hair_bob`; eliminates `_oval` call so the bob silhouette better matches the reference illustration.
 **f89b2dc** - feat: replace single cuff lines with filled rectangle cuff bands in `draw_office_shirt_detail`; cyclic 4-point rectangles with fill color instead of 2-point strokes.
