@@ -93,3 +93,22 @@ def test_draw_field_costume_calls_all_pieces():
     lm = compute_landmarks(6.8)
     draw_field_costume(mock_frame, lm, mock_gp_data)
     assert mock_frame.drawing.add_strokes.call_count > 8
+
+
+def test_draw_office_collar_points_creates_two_strokes():
+    from pipeline.costume_pieces import draw_office_collar_points
+    mock_frame = MagicMock()
+    lm = compute_landmarks(6.8)
+    draw_office_collar_points(mock_frame, lm, shirt_mat_idx=0)
+    assert mock_frame.drawing.add_strokes.call_count == 2
+
+
+def test_draw_office_costume_includes_collar_points():
+    from pipeline.costume_pieces import draw_office_costume
+    mock_frame = MagicMock()
+    mock_gp_data = MagicMock()
+    mock_gp_data.materials = []
+    lm = compute_landmarks(6.8)
+    draw_office_costume(mock_frame, lm, mock_gp_data)
+    # existing test expects >5; collar points add 2 more strokes, so >7 now
+    assert mock_frame.drawing.add_strokes.call_count > 7

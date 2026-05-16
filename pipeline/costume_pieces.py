@@ -33,7 +33,7 @@ def draw_office_blazer(frame, lm: dict, suit_mat_idx: int, out_mat_idx: int,
     hr_x, hr_z = lm["hip_right"]
 
     neck_in = 0.22
-    gap = 0.28
+    gap = 0.40
 
     # Right panel — leaves center gap open so shirt layer shows through
     add_polyline_stroke(frame, [
@@ -73,6 +73,21 @@ def draw_office_blazer(frame, lm: dict, suit_mat_idx: int, out_mat_idx: int,
                         mat_idx=out_mat_idx, line_width=20)
     add_polyline_stroke(frame, [(0.02, -0.01, button_z2 - 0.18), (0.02, -0.01, button_z2 - 0.18)],
                         mat_idx=out_mat_idx, line_width=20)
+
+
+def draw_office_collar_points(frame, lm: dict, shirt_mat_idx: int) -> None:
+    _, neck_z = lm["neck_bottom"]
+    gap = 0.40
+    tip_dz = 0.12
+    w = 0.07
+    for side in (-1, 1):
+        cx = side * (gap - 0.04)
+        pts = [
+            (cx - side * w, 0, neck_z),
+            (cx,            0, neck_z - tip_dz),
+            (cx + side * w, 0, neck_z),
+        ]
+        add_polyline_stroke(frame, pts, mat_idx=shirt_mat_idx, line_width=10, cyclic=True)
 
 
 def draw_office_shirt_detail(frame, lm: dict, shirt_mat_idx: int, out_mat_idx: int,
@@ -196,6 +211,7 @@ def draw_office_costume(frame, lm: dict, gp_data) -> None:
 
     draw_office_blazer(frame, lm, suit_mat_idx=suit_idx, out_mat_idx=out_idx,
                        suit_fill=suit_fill)
+    draw_office_collar_points(frame, lm, shirt_mat_idx=shirt_idx)
     draw_office_shirt_detail(frame, lm, shirt_mat_idx=shirt_idx, out_mat_idx=out_idx,
                               shirt_fill=shirt_fill)
     draw_office_trousers(frame, lm, suit_mat_idx=suit_idx, out_mat_idx=out_idx,
