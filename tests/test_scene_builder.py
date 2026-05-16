@@ -1,4 +1,5 @@
 import pytest
+from unittest.mock import MagicMock, patch
 from pipeline.scene_builder import get_character_path, get_clip_action_name, resolve_shot_config
 
 
@@ -68,3 +69,29 @@ def test_resolve_shot_config_passes_through_duration_and_fps():
     result = resolve_shot_config(shot_cfg, _CLIPS)
     assert result["duration_frames"] == 96
     assert result["fps"] == 24
+
+
+def test_build_scene_sets_frame_end_to_duration():
+    from pipeline.scene_builder import build_scene
+    resolved = {
+        "duration_frames": 120,
+        "characters": [],
+    }
+    mock_bpy = MagicMock()
+    with patch("pipeline.scene_builder.bpy", mock_bpy), \
+         patch("pipeline.scene_builder.os.makedirs"):
+        build_scene("test_shot", resolved, "characters", "library/animations_library.blend", "scenes")
+    assert mock_bpy.context.scene.frame_end == 120
+
+
+def test_build_scene_saves_to_correct_output_path():
+    from pipeline.scene_builder import build_scene
+    resolved = {
+        "duration_frames": 120,
+        "characters": [],
+    }
+    mock_bpy = MagicMock()
+    with patch("pipeline.scene_builder.bpy", mock_bpy), \
+         patch("pipeline.scene_builder.os.makedirs"):
+        build_scene("office_scene_01", resolved, "characters", "library/animations_library.blend", "scenes")
+    mock_bpy.ops.wm.save_as_mainfile.assert_called_once_with(filepath="scenes/office_scene_01.blend")
