@@ -1,7 +1,9 @@
 import json
 import os
 import sys
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import bpy
+from pipeline.shot_expander import expand_shots
 
 
 def get_character_path(name, characters_dir):
@@ -12,37 +14,27 @@ def get_clip_action_name(clip_name):
     return clip_name
 
 
-def resolve_shot_config(shot_cfg, clips_cfg):
-    result = {
-        "duration_frames": shot_cfg["duration_frames"],
-        "fps": shot_cfg.get("fps", 24),
-        "characters": [],
-    }
-    for char_entry in shot_cfg["characters"]:
-        clip_name = char_entry["clip"]
-        if clip_name not in clips_cfg:
-            raise KeyError(f"Unknown clip: {clip_name!r}")
-        clip = clips_cfg[clip_name]
-        result["characters"].append({
-            "name": char_entry["name"],
-            "clip": clip_name,
-            "action_name": get_clip_action_name(clip_name),
-            "character": clip["character"],
-            "duration_frames": clip["duration_frames"],
-            "location": char_entry["location"],
-            "start_frame": char_entry.get("start_frame", 1),
-        })
-    return result
-
-
-def build_scene(shot_name, resolved_shot, characters_dir, animations_library_path, output_dir):
+def build_scene(concrete_shot, characters_dir, animations_library_path, output_dir):
+    shot_name = concrete_shot["name"]
     bpy.ops.wm.read_factory_settings(use_empty=True)
     scene = bpy.context.scene
     scene.frame_start = 1
-    scene.frame_end = resolved_shot["duration_frames"]
+    scene.frame_end = concrete_shot["duration_frames"]
+
+    rp = concrete_shot["render_profile"]
+    scene.render.resolution_x = rp["resolution"][0]
+    scene.render.resolution_y = rp["resolution"][1]
+
+    world = bpy.data.worlds.new("SceneWorld")
+    world.use_nodes = True
+    bg_node = world.node_tree.nodes.get("Background")
+    if bg_node:
+        bg_node.inputs[0].default_value = rp["world"]["background_color"]
+        bg_node.inputs[1].default_value = rp["world"]["strength"]
+    scene.world = world
 
     scene_collection = bpy.context.scene.collection
-    for char_entry in resolved_shot["characters"]:
+    for char_entry in concrete_shot["characters"]:
         char_path = get_character_path(char_entry["name"], characters_dir)
 
         with bpy.data.libraries.load(char_path, link=False) as (data_from, data_to):
@@ -68,34 +60,40 @@ def build_scene(shot_name, resolved_shot, characters_dir, animations_library_pat
                 )
                 if action.slots:
                     strip.action_slot = action.slots[0]
-                strip.repeat = resolved_shot["duration_frames"] / char_entry["duration_frames"]
+                strip.repeat = concrete_shot["duration_frames"] / char_entry["duration_frames"]
                 strip.extrapolation = 'NOTHING'
                 strip.blend_type = 'ADD'
 
+    cam_cfg = rp["camera"]
     cam_data = bpy.data.cameras.new("SceneCamera")
-    cam_data.type = "ORTHO"
-    cam_data.ortho_scale = 8.0
+    cam_data.type = cam_cfg["type"]
+    if cam_cfg["type"] == "ORTHO":
+        cam_data.ortho_scale = cam_cfg["ortho_scale"]
     cam_obj = bpy.data.objects.new("SceneCamera", cam_data)
     scene_collection.objects.link(cam_obj)
-    cam_obj.location = (0.0, -10.0, 3.5)
-    cam_obj.rotation_euler = (1.5707963, 0.0, 0.0)  # 90° around X: look along +Y toward characters
+    cam_obj.location = cam_cfg["location"]
+    cam_obj.rotation_euler = cam_cfg["rotation_euler"]
     scene.camera = cam_obj
 
     os.makedirs(output_dir, exist_ok=True)
-    output_path = f"{output_dir}/{shot_name}.blend"
-    bpy.ops.wm.save_as_mainfile(filepath=output_path)
+    bpy.ops.wm.save_as_mainfile(filepath=f"{output_dir}/{shot_name}.blend")
 
 
-def main(shots_registry_path, animations_registry_path, characters_dir, animations_library_path, output_dir):
+def main(shots_registry_path, layouts_registry_path, render_profiles_path,
+         animations_registry_path, characters_dir, animations_library_path, output_dir):
     with open(shots_registry_path) as f:
         shots = json.load(f)
+    with open(layouts_registry_path) as f:
+        layouts = json.load(f)
+    with open(render_profiles_path) as f:
+        render_profiles_cfg = json.load(f)
     with open(animations_registry_path) as f:
         animations = json.load(f)
     clips = animations["clips"]
-    for shot_name, shot_cfg in shots.items():
-        resolved = resolve_shot_config(shot_cfg, clips)
-        build_scene(shot_name, resolved, characters_dir, animations_library_path, output_dir)
-        print(f"[scene_builder] {shot_name} → {output_dir}/{shot_name}.blend")
+    concrete_shots = expand_shots(shots, layouts, render_profiles_cfg, clips)
+    for concrete_shot in concrete_shots:
+        build_scene(concrete_shot, characters_dir, animations_library_path, output_dir)
+        print(f"[scene_builder] {concrete_shot['name']} → {output_dir}/{concrete_shot['name']}.blend")
 
 
 if __name__ == "__main__":
@@ -105,9 +103,11 @@ if __name__ == "__main__":
         return path if os.path.isabs(path) else os.path.join(_REPO_ROOT, path)
 
     args = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
-    shots_reg  = _resolve(args[0] if len(args) > 0 else "shots_registry.json")
-    anim_reg   = _resolve(args[1] if len(args) > 1 else "animations_registry.json")
-    chars_dir  = _resolve(args[2] if len(args) > 2 else "characters")
-    anim_lib   = _resolve(args[3] if len(args) > 3 else "library/animations_library.blend")
-    out_dir    = _resolve(args[4] if len(args) > 4 else "scenes")
-    main(shots_reg, anim_reg, chars_dir, anim_lib, out_dir)
+    shots_reg    = _resolve(args[0] if len(args) > 0 else "shots_registry.json")
+    layouts_reg  = _resolve(args[1] if len(args) > 1 else "layouts_registry.json")
+    profiles_reg = _resolve(args[2] if len(args) > 2 else "render_profiles.json")
+    anim_reg     = _resolve(args[3] if len(args) > 3 else "animations_registry.json")
+    chars_dir    = _resolve(args[4] if len(args) > 4 else "characters")
+    anim_lib     = _resolve(args[5] if len(args) > 5 else "library/animations_library.blend")
+    out_dir      = _resolve(args[6] if len(args) > 6 else "scenes")
+    main(shots_reg, layouts_reg, profiles_reg, anim_reg, chars_dir, anim_lib, out_dir)
