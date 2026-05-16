@@ -2,10 +2,25 @@
   "office_scene_01": {
     "duration_frames": 120,
     "fps": 24,
-    "characters": [
-      { "name": "sasha",  "clip": "sasha_idle",  "location": [ 0.0, 0.0, 0.0], "start_frame": 1 },
-      { "name": "trevor", "clip": "trevor_idle", "location": [ 2.5, 0.0, 0.0], "start_frame": 1 },
-      { "name": "neil",   "clip": "neil_idle",   "location": [-2.5, 0.0, 0.0], "start_frame": 1 }
+    "layout": "office_row",
+    "render_profile": "storyboard",
+    "cast": [
+      {"slot": "left",   "character": "neil",   "clip": "neil_idle"},
+      {"slot": "center", "character": "sasha",  "clip": "sasha_idle"},
+      {"slot": "right",  "character": "trevor", "clip": "trevor_idle"}
     ]
+  },
+  "crew_solo": {
+    "duration_frames": 72,
+    "fps": 24,
+    "layout": "solo_spotlight",
+    "vary": {
+      "render_profile": ["storyboard", "dramatic"],
+      "cast": [
+        [{"slot": "subject", "character": "sasha",  "clip": "sasha_idle"}],
+        [{"slot": "subject", "character": "trevor", "clip": "trevor_idle"}],
+        [{"slot": "subject", "character": "neil",   "clip": "neil_idle"}]
+      ]
+    }
   }
 }

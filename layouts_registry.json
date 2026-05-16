@@ -1,0 +1,22 @@
+{
+  "office_row": {
+    "slots": [
+      {"id": "left",   "location": [-2.5, 0.0, 0.0]},
+      {"id": "center", "location": [0.0,  0.0, 0.0]},
+      {"id": "right",  "location": [2.5,  0.0, 0.0]}
+    ]
+  },
+  "confrontation": {
+    "slots": [
+      {"id": "crew_l", "location": [-3.0, 0.0, 0.0]},
+      {"id": "crew_r", "location": [-1.0, 0.0, 0.0]},
+      {"id": "corp_l", "location": [1.0,  0.0, 0.0]},
+      {"id": "corp_r", "location": [3.0,  0.0, 0.0]}
+    ]
+  },
+  "solo_spotlight": {
+    "slots": [
+      {"id": "subject", "location": [0.0, 0.0, 0.0]}
+    ]
+  }
+}
