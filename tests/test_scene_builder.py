@@ -1,6 +1,6 @@
 import pytest
 from unittest.mock import MagicMock, patch
-from pipeline.scene_builder import get_character_path, get_clip_action_name
+from pipeline.scene_builder import get_character_path
 
 
 _RENDER_PROFILE = {
@@ -30,10 +30,6 @@ def _make_concrete_shot(name="test_shot", duration_frames=120, characters=None):
 
 def test_get_character_path_returns_correct_path():
     assert get_character_path("sasha", "characters") == "characters/sasha/sasha.blend"
-
-
-def test_get_clip_action_name_returns_clip_name():
-    assert get_clip_action_name("sasha_idle") == "sasha_idle"
 
 
 def test_build_scene_sets_frame_end_to_duration():

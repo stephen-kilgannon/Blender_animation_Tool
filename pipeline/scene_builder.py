@@ -1,17 +1,12 @@
 import json
 import os
 import sys
-sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import bpy
 from pipeline.shot_expander import expand_shots
 
 
 def get_character_path(name, characters_dir):
     return f"{characters_dir}/{name}/{name}.blend"
-
-
-def get_clip_action_name(clip_name):
-    return clip_name
 
 
 def build_scene(concrete_shot, characters_dir, animations_library_path, output_dir):
@@ -97,6 +92,7 @@ def main(shots_registry_path, layouts_registry_path, render_profiles_path,
 
 
 if __name__ == "__main__":
+    sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
     _REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
     def _resolve(path):
