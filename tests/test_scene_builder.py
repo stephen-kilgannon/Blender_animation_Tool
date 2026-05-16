@@ -68,3 +68,12 @@ def test_build_scene_sets_camera_ortho_scale_from_render_profile():
         build_scene(_make_concrete_shot(), "characters", "library/animations_library.blend", "scenes")
     cam_data = mock_bpy.data.cameras.new.return_value
     assert cam_data.ortho_scale == 8.0
+
+
+def test_build_scene_sets_render_engine():
+    from pipeline.scene_builder import build_scene
+    mock_bpy = MagicMock()
+    with patch("pipeline.scene_builder.bpy", mock_bpy), \
+         patch("pipeline.scene_builder.os.makedirs"):
+        build_scene(_make_concrete_shot(), "characters", "library/animations_library.blend", "scenes")
+    assert mock_bpy.context.scene.render.engine == "BLENDER_EEVEE"

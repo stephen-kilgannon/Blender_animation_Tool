@@ -16,6 +16,11 @@ def build_scene(concrete_shot, characters_dir, animations_library_path, output_d
     scene = bpy.context.scene
     scene.frame_start = 1
     scene.frame_end = concrete_shot["duration_frames"]
+    scene.render.engine = "BLENDER_EEVEE"
+    scene.render.image_settings.file_format = "PNG"
+    scene.render.view_settings.view_transform = "Standard"
+    scene.render.view_settings.look = "None"
+    scene.render.fps = concrete_shot["fps"]
 
     rp = concrete_shot["render_profile"]
     scene.render.resolution_x = rp["resolution"][0]
