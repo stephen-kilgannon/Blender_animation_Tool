@@ -103,3 +103,46 @@ def test_humanoid_missing_costumes_raises():
     }
     with pytest.raises(ValueError, match="sasha.*costumes"):
         validate_character("sasha", cfg)
+
+
+def test_hair_with_highlight_color_passes():
+    cfg = {
+        "archetype": "humanoid", "faction": "crew", "palette": "crew_cyan",
+        "gen": {
+            "head_count": 6.8, "build": "athletic", "face_scale": 1.0,
+            "body_template": "humanoid_template", "skin_tone": "#B89870",
+            "hair": {"style": "bob", "color": "#3D2B1A", "highlight_color": "#6B4A2A"},
+            "silhouette": "clean_severe", "accessories": [], "signature_fx": [],
+        },
+        "costumes": {"default": {"frame": 1, "pieces": [], "colors": {}}},
+    }
+    validate_character("sasha", cfg)  # must not raise
+
+
+def test_hair_with_strand_count_passes():
+    cfg = {
+        "archetype": "humanoid", "faction": "crew", "palette": "crew_cyan",
+        "gen": {
+            "head_count": 6.8, "build": "athletic", "face_scale": 1.0,
+            "body_template": "humanoid_template", "skin_tone": "#B89870",
+            "hair": {"style": "bob", "color": "#3D2B1A", "strand_count": 3},
+            "silhouette": "clean_severe", "accessories": [], "signature_fx": [],
+        },
+        "costumes": {"default": {"frame": 1, "pieces": [], "colors": {}}},
+    }
+    validate_character("sasha", cfg)  # must not raise
+
+
+def test_hair_invalid_strand_count_raises():
+    cfg = {
+        "archetype": "humanoid", "faction": "crew", "palette": "crew_cyan",
+        "gen": {
+            "head_count": 6.8, "build": "athletic", "face_scale": 1.0,
+            "body_template": "humanoid_template", "skin_tone": "#B89870",
+            "hair": {"style": "bob", "color": "#3D2B1A", "strand_count": -1},
+            "silhouette": "clean_severe", "accessories": [], "signature_fx": [],
+        },
+        "costumes": {"default": {"frame": 1, "pieces": [], "colors": {}}},
+    }
+    with pytest.raises(ValueError, match="sasha.*strand_count"):
+        validate_character("sasha", cfg)

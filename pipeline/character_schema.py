@@ -52,6 +52,12 @@ def _validate_humanoid(name: str, cfg: dict) -> None:
         raise ValueError(f"{name}: hair must be {{style, color}} dict")
     if hair["style"] not in VALID_HAIR_STYLES:
         raise ValueError(f"{name}: invalid hair style {hair['style']!r}")
+    strand_count = hair.get("strand_count")
+    if strand_count is not None and (not isinstance(strand_count, int) or strand_count < 1):
+        raise ValueError(f"{name}: hair.strand_count must be a positive int")
+    highlight_color = hair.get("highlight_color")
+    if highlight_color is not None and not isinstance(highlight_color, str):
+        raise ValueError(f"{name}: hair.highlight_color must be a hex string or null")
     if gen["build"] not in VALID_BUILDS:
         raise ValueError(f"{name}: invalid build {gen['build']!r}")
     if gen["silhouette"] not in VALID_SILHOUETTES:
