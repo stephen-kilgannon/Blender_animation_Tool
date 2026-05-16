@@ -4,6 +4,7 @@ One-sentence summaries of significant commits.
 
 ## 2026-05-16 (Sasha visual quality)
 
+**60cf1c8** - refactor: remove dead strand/highlight strokes from `_draw_bob` (bypassed at assembly), fix `strand_count` default from 2→0, drop unused `suit_mat_idx` param from `draw_office_hip_pockets`; 475 tests pass.
 **ec054d2** - build: fast rebuild of Sasha template + assemble + render completes cleanly; cuff bands, hand ovals, shirt buttons, and wider shirt panel are all visible in turnaround; 476 tests pass.
 **7e8f4d2** - fix: patch `pipeline.stroke_variants.make_gp_material` in test to prevent `gp_utils.bpy` pollution when full suite runs; restores 476 passing, 0 failures.
 **cac9e81** - feat: add `_fill_hand` to `gen_humanoid_template.py` drawing 10-point cyclic oval at each wrist; called from `_draw_front` for both sides so skin-tone hand shapes appear below sleeve cuffs; 2 new tests (33 total in test_gen_humanoid_template.py).
