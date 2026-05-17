@@ -1,11 +1,17 @@
 import bpy
 
 
+def _srgb_to_linear(v: float) -> float:
+    if v <= 0.04045:
+        return v / 12.92
+    return ((v + 0.055) / 1.055) ** 2.4
+
+
 def hex_to_rgba(hex_str: str) -> tuple:
     h = hex_str.lstrip("#")
-    r = int(h[0:2], 16) / 255.0
-    g = int(h[2:4], 16) / 255.0
-    b = int(h[4:6], 16) / 255.0
+    r = _srgb_to_linear(int(h[0:2], 16) / 255.0)
+    g = _srgb_to_linear(int(h[2:4], 16) / 255.0)
+    b = _srgb_to_linear(int(h[4:6], 16) / 255.0)
     return (r, g, b, 1.0)
 
 

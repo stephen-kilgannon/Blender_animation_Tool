@@ -23,9 +23,18 @@ def test_hex_to_rgba_cyan():
 
 def test_hex_to_rgba_charcoal():
     r, g, b, a = hex_to_rgba("#2C2C2C")
-    assert r == pytest.approx(0x2C / 255)
-    assert g == pytest.approx(0x2C / 255)
-    assert b == pytest.approx(0x2C / 255)
+    # #2C = 0.173 sRGB → ≈0.025 linear
+    assert r == pytest.approx(0.025, abs=0.003)
+    assert g == pytest.approx(0.025, abs=0.003)
+    assert b == pytest.approx(0.025, abs=0.003)
+
+
+def test_hex_to_rgba_midgray_applies_gamma():
+    r, g, b, a = hex_to_rgba("#808080")
+    # #80 = 0.502 sRGB → ≈0.216 linear (standard sRGB linearisation)
+    assert r == pytest.approx(0.216, abs=0.005)
+    assert g == pytest.approx(0.216, abs=0.005)
+    assert b == pytest.approx(0.216, abs=0.005)
 
 
 def test_hex_to_rgba_no_hash():

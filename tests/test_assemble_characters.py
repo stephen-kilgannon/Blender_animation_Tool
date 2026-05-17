@@ -52,8 +52,9 @@ def test_apply_color_overrides_sets_fill_on_matching_material():
             colors={"suit": "#2C2C2C"},
             slot_map={"suit": "GP.Suit"},
         )
+        from pipeline.gp_utils import hex_to_rgba
         assert mock_mat.grease_pencil.fill_color == pytest.approx(
-            (0x2C/255, 0x2C/255, 0x2C/255, 1.0), abs=1e-3
+            hex_to_rgba("#2C2C2C"), abs=1e-3
         )
 
 
@@ -104,8 +105,8 @@ def test_apply_skin_tone_sets_gp_skin_fill():
 
     apply_skin_tone(mock_gp_data, "#7A5C3A")
 
-    expected = (0x7A / 255, 0x5C / 255, 0x3A / 255, 1.0)
-    assert skin_mat.grease_pencil.fill_color == pytest.approx(expected, abs=1e-3)
+    from pipeline.gp_utils import hex_to_rgba
+    assert skin_mat.grease_pencil.fill_color == pytest.approx(hex_to_rgba("#7A5C3A"), abs=1e-3)
 
 
 def test_apply_skin_tone_skips_non_skin_materials():
@@ -356,8 +357,9 @@ def test_apply_color_overrides_applies_visor_via_humanoid_slot_map():
     visor_mat.name = "GP.Accent"
     mock_gp.materials = [visor_mat]
     apply_color_overrides(mock_gp, {"visor": "#DC143C"}, HUMANOID_SLOT_MAP)
+    from pipeline.gp_utils import hex_to_rgba
     assert visor_mat.grease_pencil.fill_color == pytest.approx(
-        (0xDC / 255, 0x14 / 255, 0x3C / 255, 1.0), abs=1e-3
+        hex_to_rgba("#DC143C"), abs=1e-3
     )
 
 
@@ -370,9 +372,6 @@ def test_humanoid_top_level_colors_applied_for_both_slots():
     chassis_mat.name = "GP.Suit"
     mock_gp.materials = [visor_mat, chassis_mat]
     apply_color_overrides(mock_gp, {"visor": "#DC143C", "chassis": "#0A0A0A"}, HUMANOID_SLOT_MAP)
-    assert visor_mat.grease_pencil.fill_color == pytest.approx(
-        (0xDC / 255, 0x14 / 255, 0x3C / 255, 1.0), abs=1e-3
-    )
-    assert chassis_mat.grease_pencil.fill_color == pytest.approx(
-        (0x0A / 255, 0x0A / 255, 0x0A / 255, 1.0), abs=1e-3
-    )
+    from pipeline.gp_utils import hex_to_rgba
+    assert visor_mat.grease_pencil.fill_color == pytest.approx(hex_to_rgba("#DC143C"), abs=1e-3)
+    assert chassis_mat.grease_pencil.fill_color == pytest.approx(hex_to_rgba("#0A0A0A"), abs=1e-3)
