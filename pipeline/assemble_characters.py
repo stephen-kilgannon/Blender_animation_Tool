@@ -225,6 +225,14 @@ def assemble_character(name: str, cfg: dict, library_dir: str, output_dir: str) 
     scene.frame_end = 60
     _add_sprite_cameras(scene, name)
 
+    # Grey background matching reference (#737373)
+    world = bpy.context.scene.world
+    if world is None:
+        world = bpy.data.worlds.new("World")
+        bpy.context.scene.world = world
+    world.use_nodes = False
+    world.color = (0.200, 0.200, 0.200)  # linear ~#737373
+
     bpy.ops.wm.save_as_mainfile(filepath=output_path)
     print(f"[assemble] {name} → {output_path}")
 
@@ -241,7 +249,7 @@ def _add_sprite_cameras(scene, char_name: str) -> None:
         cam = bpy.context.active_object
         cam.name = f"{char_name}_{angle_name}_cam"
         cam.data.type = "ORTHO"
-        cam.data.ortho_scale = 7.0
+        cam.data.ortho_scale = 4.5   # was 7.0 — fills frame better
 
 
 def main(registry_path: str, library_dir: str, output_dir: str) -> None:
