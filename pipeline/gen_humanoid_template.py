@@ -10,6 +10,7 @@ HEAD_W = 0.85
 TORSO_HW_S = 0.55
 TORSO_HW_W = 0.45
 ARM_W = 0.22
+JACKET_WAIST_HW = 0.42
 LEG_W = 0.28
 
 # Segment fractions of body_h = head_count - HEAD_H
@@ -214,9 +215,11 @@ def _fill_hand(frame, lm, mat_idx, side: int):
 
 def _fill_torso(frame, lm, mat_idx):
     top, bot = lm["neck_bot"], lm["torso_bot"]
+    waist_z = lm["waist_left"][1]
     _stroke(frame, [
-        (-TORSO_HW_S, 0, top), (TORSO_HW_S, 0, top),
-        (TORSO_HW_W, 0, bot),  (-TORSO_HW_W, 0, bot),
+        (-TORSO_HW_S, 0, top),          (TORSO_HW_S, 0, top),
+        ( JACKET_WAIST_HW, 0, waist_z), ( TORSO_HW_W, 0, bot),
+        (-TORSO_HW_W, 0, bot),          (-JACKET_WAIST_HW, 0, waist_z),
     ], mat_idx, 1)
 
 
@@ -363,8 +366,9 @@ def _outline_front(frame, lm, mat_idx):
     top, bot = lm["neck_bot"], lm["torso_bot"]
     waist_z = lm["waist_left"][1]
     _stroke(frame, [
-        (-TORSO_HW_S, 0, top), (TORSO_HW_S, 0, top),
-        (TORSO_HW_W, 0, bot),  (-TORSO_HW_W, 0, bot),
+        (-TORSO_HW_S, 0, top),          (TORSO_HW_S, 0, top),
+        ( JACKET_WAIST_HW, 0, waist_z), ( TORSO_HW_W, 0, bot),
+        (-TORSO_HW_W, 0, bot),          (-JACKET_WAIST_HW, 0, waist_z),
     ], mat_idx, 25)
     for side in (1, -1):
         wrist_z = lm["wrist_left" if side == -1 else "wrist_right"][1]

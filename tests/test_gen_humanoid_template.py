@@ -282,6 +282,23 @@ def test_fill_hair_bob_smooth_has_14_or_more_points():
     assert len(captured) >= 14, f"Bob should have >=14 pts for smooth shape, got {len(captured)}"
 
 
+def test_fill_torso_nips_at_waist():
+    from pipeline.gen_humanoid_template import _fill_torso, compute_landmarks, TORSO_HW_S
+    from unittest.mock import MagicMock, patch
+    lm = compute_landmarks(6.8)
+    waist_z = lm["waist_left"][1]
+    captured = []
+    def capture(frame, pts, **kw): captured.extend(pts)
+    with patch("pipeline.gen_humanoid_template.add_polyline_stroke", side_effect=capture):
+        _fill_torso(MagicMock(), lm, mat_idx=0)
+    waist_pts = [p for p in captured if abs(p[2] - waist_z) < 0.10]
+    assert waist_pts, "No points at waist level — torso must have a waist nip vertex"
+    max_waist_x = max(abs(p[0]) for p in waist_pts)
+    assert max_waist_x < TORSO_HW_S, (
+        f"Waist half-width {max_waist_x:.3f} must be narrower than shoulder {TORSO_HW_S}"
+    )
+
+
 def test_fill_shirt_front_v_width_exceeds_collar():
     from pipeline.gen_humanoid_template import _fill_shirt_front, compute_landmarks
     from unittest.mock import MagicMock, patch
