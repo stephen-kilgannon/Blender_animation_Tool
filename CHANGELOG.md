@@ -2,6 +2,10 @@
 
 One-sentence summaries of significant commits.
 
+## 2026-05-16 (Sasha visual geometry)
+
+**8e052a1** - build: geometry fixes verified — hair now frames face (narrow head fill + wide bob ±0.60); arms extend to wrist; smoother head oval (n=24) with bob silhouette outline; 481 tests pass.
+
 ## 2026-05-16 (Sasha visual quality)
 
 **e0b3dbf** - fix: increase head outline oval from n=16 to n=24 for smoother silhouette, and add `_outline_hair_bob_front` helper that draws a matching outline stroke over the bob hair fill; 1 new test (38 total in test_gen_humanoid_template.py), 480 tests pass.
