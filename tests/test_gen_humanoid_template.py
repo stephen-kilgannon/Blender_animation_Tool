@@ -183,7 +183,7 @@ def test_fill_hand_both_sides_called_in_draw_front():
          patch("pipeline.gen_humanoid_template._fill_hair_bob"), \
          patch("pipeline.gen_humanoid_template._outline_front"), \
          patch("pipeline.gen_humanoid_template._fill_torso"), \
-         patch("pipeline.gen_humanoid_template._fill_shirt_strip"), \
+         patch("pipeline.gen_humanoid_template._fill_shirt_front"), \
          patch("pipeline.gen_humanoid_template._fill_arm"), \
          patch("pipeline.gen_humanoid_template._fill_leg"), \
          patch("pipeline.gen_humanoid_template._fill_shoe"), \
@@ -280,3 +280,28 @@ def test_fill_hair_bob_smooth_has_14_or_more_points():
     with patch("pipeline.gen_humanoid_template.add_polyline_stroke", side_effect=capture):
         _fill_hair_bob(MagicMock(), lm, mat_idx=0)
     assert len(captured) >= 14, f"Bob should have >=14 pts for smooth shape, got {len(captured)}"
+
+
+def test_fill_shirt_front_v_width_exceeds_collar():
+    from pipeline.gen_humanoid_template import _fill_shirt_front, compute_landmarks
+    from unittest.mock import MagicMock, patch
+    lm = compute_landmarks(6.8)
+    captured = []
+    def capture(frame, pts, **kw): captured.extend(pts)
+    with patch("pipeline.gen_humanoid_template.add_polyline_stroke", side_effect=capture):
+        _fill_shirt_front(MagicMock(), lm, mat_idx=0)
+    max_x = max(abs(p[0]) for p in captured)
+    assert max_x > 0.20, f"Shirt V max_x={max_x:.3f} must exceed 0.20 for visible lapels"
+
+
+def test_outline_front_has_lapel_fold_lines():
+    from pipeline.gen_humanoid_template import _outline_front, compute_landmarks
+    from unittest.mock import MagicMock, patch
+    lm = compute_landmarks(6.8)
+    open_count = [0]
+    def capture(frame, pts, **kw):
+        if not kw.get("cyclic", True):
+            open_count[0] += 1
+    with patch("pipeline.gen_humanoid_template.add_polyline_stroke", side_effect=capture):
+        _outline_front(MagicMock(), lm, mat_idx=0)
+    assert open_count[0] >= 2, f"Expected >=2 lapel fold lines (non-cyclic), got {open_count[0]}"

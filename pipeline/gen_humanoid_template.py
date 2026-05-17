@@ -220,11 +220,17 @@ def _fill_torso(frame, lm, mat_idx):
     ], mat_idx, 1)
 
 
-def _fill_shirt_strip(frame, lm, mat_idx):
-    top, bot = lm["neck_bot"], lm["torso_bot"]
+def _fill_shirt_front(frame, lm, mat_idx):
+    neck = lm["neck_bot"]
+    bot = lm["torso_bot"]
+    waist_z = lm["waist_left"][1]
     _stroke(frame, [
-        (-0.12, 0, top), (0.12, 0, top),
-        (0.07, 0, bot),  (-0.07, 0, bot),
+        (-0.08, 0, neck),
+        ( 0.08, 0, neck),
+        ( 0.26, 0, waist_z + 0.10),
+        ( 0.14, 0, bot),
+        (-0.14, 0, bot),
+        (-0.26, 0, waist_z + 0.10),
     ], mat_idx, 1)
 
 
@@ -355,6 +361,7 @@ def _outline_hair_bob_front(frame, lm, mat_idx):
 def _outline_front(frame, lm, mat_idx):
     _stroke(frame, _oval(0, lm["head_cz"], HEAD_W / 2, HEAD_H / 2, n=24), mat_idx, 25)
     top, bot = lm["neck_bot"], lm["torso_bot"]
+    waist_z = lm["waist_left"][1]
     _stroke(frame, [
         (-TORSO_HW_S, 0, top), (TORSO_HW_S, 0, top),
         (TORSO_HW_W, 0, bot),  (-TORSO_HW_W, 0, bot),
@@ -377,6 +384,11 @@ def _outline_front(frame, lm, mat_idx):
             (heel, 0, lm["shoe_top"]), (toe, 0, lm["shoe_top"]),
             (toe + side * 0.01, 0, lm["floor"]), (heel, 0, lm["floor"]),
         ], mat_idx, 25)
+    for side in (1, -1):
+        _stroke(frame, [
+            (side * 0.08, 0, top),
+            (side * 0.26, 0, waist_z + 0.10),
+        ], mat_idx, 18, cyclic=False)
 
 
 # ── Side-view fill helpers (X=0 plane, side camera at (6,0,z) looks at -X) ───
@@ -504,7 +516,7 @@ def _outline_quarter(frame, lm, mat_idx):
 def _draw_front(layers, mi, lm, frame_num=FRONT_FRAME):
     suit_f = new_gp_frame(layers["fill.suit"], frame_number=frame_num)
     _fill_torso(suit_f, lm, mi["GP.Suit"])
-    _fill_shirt_strip(suit_f, lm, mi["GP.Shirt"])
+    _fill_shirt_front(suit_f, lm, mi["GP.Shirt"])
     for s in (1, -1):
         _fill_arm(suit_f, lm, mi["GP.Suit"], s)
         _fill_leg(suit_f, lm, mi["GP.Suit"], s)
