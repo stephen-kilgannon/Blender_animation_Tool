@@ -2,6 +2,10 @@
 
 One-sentence summaries of significant commits.
 
+## 2026-05-17 (Sasha visual quality round 3 — bob + emotions + side detail)
+
+**e893605** - feat: face-framing bob (straight curtain sides ±0.72), 70% skin oval reveals hair, taller eye rz compensates face_scale X-stretch, side view shirt collar + suit shadow + hair hang outline, quarter bob polygon, more expressive emotion brow deltas; all quality thresholds met (≥7.0).
+
 ## 2026-05-17 (Sasha visual quality round 2)
 
 **32f6bb7** - fix: sRGB-to-linear gamma correction in `hex_to_rgba` — suit now renders dark navy (#2A3447) instead of medium steel-blue; all 9 characters benefit; 485 tests pass.
@@ -100,3 +104,4 @@ One-sentence summaries of significant commits.
 **5352ce3** - Add comprehensive environment and character profiles for DEVSECOPS  
 **9ba8a12** - Add visual quality feedback system and character references
 
+**b640b4a** - Add Sasha visual quality implementation plan — 9-task plan covering organic body geometry, jacket lapel architecture, cel shadows, hair volume, face features, and hard quality-gate iteration loop
