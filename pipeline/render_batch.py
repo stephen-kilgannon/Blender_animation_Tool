@@ -20,8 +20,8 @@ def setup_render(scene) -> None:
     world.use_nodes = True
     bg_node = world.node_tree.nodes.get("Background")
     if bg_node:
-        bg_node.inputs[0].default_value = (1.0, 1.0, 1.0, 1.0)
-        bg_node.inputs[1].default_value = 3.0
+        bg_node.inputs[0].default_value = (0.200, 0.200, 0.200, 1.0)  # linear ~#737373
+        bg_node.inputs[1].default_value = 1.0
     scene.world = world
 
 

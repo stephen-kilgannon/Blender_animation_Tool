@@ -100,7 +100,7 @@ def apply_face_scale(gp_data, face_scale: float) -> None:
     if face_scale == 1.0:
         return
     for layer in gp_data.layers:
-        if layer.name != "face":
+        if layer.name != "face" and not layer.name.startswith("face."):
             continue
         for frame in layer.frames:
             for stroke in frame.drawing.strokes:
@@ -211,7 +211,7 @@ def assemble_character(name: str, cfg: dict, library_dir: str, output_dir: str) 
                 apply_color_overrides(gp_obj.data, costume_colors, HUMANOID_SLOT_MAP)
         if costumes and body_template == "humanoid_template":
             from pipeline.gen_humanoid_template import compute_landmarks
-            lm = compute_landmarks(5.0)
+            lm = compute_landmarks(gen.get("head_count", 5.0))
             build_costume_variants(gp_obj, costumes, lm)
 
     elif gp_obj and archetype == "bot":
@@ -223,7 +223,8 @@ def assemble_character(name: str, cfg: dict, library_dir: str, output_dir: str) 
     scene.render.resolution_x = 512
     scene.render.resolution_y = 512
     scene.frame_end = 60
-    _add_sprite_cameras(scene, name)
+    head_count = gen.get("head_count", 5.0) if archetype == "humanoid" else 5.0
+    _add_sprite_cameras(scene, name, head_count)
 
     # Grey background matching reference (#737373)
     world = bpy.context.scene.world
@@ -237,8 +238,9 @@ def assemble_character(name: str, cfg: dict, library_dir: str, output_dir: str) 
     print(f"[assemble] {name} → {output_path}")
 
 
-def _add_sprite_cameras(scene, char_name: str) -> None:
-    center_z = 2.5
+def _add_sprite_cameras(scene, char_name: str, head_count: float = 5.0) -> None:
+    center_z = head_count / 2.0
+    ortho_scale = head_count * 1.1
     positions_rots = {
         "front":   ((0.0,   -6.0, center_z), (1.5708, 0.0, 0.0)),
         "side":    ((6.0,    0.0, center_z), (1.5708, 0.0, 1.5708)),
@@ -249,7 +251,7 @@ def _add_sprite_cameras(scene, char_name: str) -> None:
         cam = bpy.context.active_object
         cam.name = f"{char_name}_{angle_name}_cam"
         cam.data.type = "ORTHO"
-        cam.data.ortho_scale = 4.5   # was 7.0 — fills frame better
+        cam.data.ortho_scale = ortho_scale
 
 
 def main(registry_path: str, library_dir: str, output_dir: str) -> None:

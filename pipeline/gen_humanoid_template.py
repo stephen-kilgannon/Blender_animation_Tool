@@ -12,6 +12,7 @@ TORSO_HW_W = 0.45
 ARM_W = 0.22
 JACKET_WAIST_HW = 0.42
 LEG_W = 0.28
+HIP_HW = 0.47
 
 # Segment fractions of body_h = head_count - HEAD_H
 # Derived from Sasha's 6.8-head reference; correct at any head_count.
@@ -33,18 +34,25 @@ FIELD_SIDE_FRAME = 40
 FIELD_QUARTER_FRAME = 50
 
 MATERIALS = [
-    ("GP.Outline", None,                       (0.0, 0.0, 0.0, 1.0)),
-    ("GP.Skin",    (0.769, 0.604, 0.424, 1.0), (0.0, 0.0, 0.0, 1.0)),
-    ("GP.Shirt",   (0.635, 0.812, 0.996, 1.0), (0.0, 0.0, 0.0, 1.0)),
-    ("GP.Suit",    (0.102, 0.204, 0.400, 1.0), (0.0, 0.0, 0.0, 1.0)),
-    ("GP.Hair",    (0.239, 0.137, 0.078, 1.0), (0.0, 0.0, 0.0, 1.0)),
-    ("GP.Accent",  (0.0,   1.0,   1.0,   1.0), (0.0, 0.0, 0.0, 1.0)),
-    ("GP.Glow",    (0.0,   1.0,   1.0,   1.0), None),
+    ("GP.Outline",      None,                       (0.0,  0.0,  0.0,  1.0)),
+    ("GP.Skin",         (0.769, 0.604, 0.424, 1.0), (0.0,  0.0,  0.0,  1.0)),
+    ("GP.Skin.Shadow",  (0.490, 0.353, 0.216, 1.0), (0.0,  0.0,  0.0,  1.0)),
+    ("GP.Shirt",        (0.635, 0.812, 0.996, 1.0), (0.0,  0.0,  0.0,  1.0)),
+    ("GP.Suit",         (0.102, 0.204, 0.400, 1.0), (0.0,  0.0,  0.0,  1.0)),
+    ("GP.Suit.Shadow",  (0.055, 0.110, 0.216, 1.0), (0.0,  0.0,  0.0,  1.0)),
+    ("GP.Hair",         (0.239, 0.137, 0.078, 1.0), (0.0,  0.0,  0.0,  1.0)),
+    ("GP.Hair.Shadow",  (0.102, 0.055, 0.024, 1.0), (0.0,  0.0,  0.0,  1.0)),
+    ("GP.Hair.Hi",      (0.260, 0.149, 0.071, 1.0), (0.0,  0.0,  0.0,  1.0)),
+    ("GP.Accent",       (0.0,   1.0,   1.0,   1.0), (0.0,  0.0,  0.0,  1.0)),
+    ("GP.Glow",         (0.0,   1.0,   1.0,   1.0), None),
 ]
 
 LAYERS = [
-    "fill.suit", "fill.hair", "fill.skin", "fill.accent",
-    "fill.glow", "detail", "outline",
+    "fill.suit", "fill.suit.shadow",
+    "fill.hair", "fill.hair.shadow", "fill.hair.hi",
+    "fill.skin", "fill.skin.shadow",
+    "fill.shirt", "fill.accent", "fill.glow",
+    "detail", "outline",
     "face.base", "face.brows", "face.eyes", "face.mouth",
 ]
 
@@ -58,12 +66,12 @@ EMOTION_FRAME_MAP = {
 }
 
 _EMOTION_SPECS = {
-    "Neutral":  {"inner_dz":  0.00, "outer_dz":  0.00, "openness": 1.0, "mouth": "parted"},
-    "Angry":    {"inner_dz": -0.18, "outer_dz":  0.10, "openness": 0.5, "mouth": "grimace"},
-    "Stressed": {"inner_dz":  0.15, "outer_dz": -0.08, "openness": 1.4, "mouth": "open_o"},
-    "Happy":    {"inner_dz":  0.06, "outer_dz":  0.12, "openness": 1.2, "mouth": "smile"},
-    "Focused":  {"inner_dz": -0.08, "outer_dz":  0.04, "openness": 0.7, "mouth": "closed"},
-    "Defeated": {"inner_dz": -0.04, "outer_dz": -0.14, "openness": 0.6, "mouth": "frown"},
+    "Neutral":  {"inner_dz":  0.00, "outer_dz":  0.00, "openness": 1.3, "mouth": "parted"},
+    "Angry":    {"inner_dz": -0.22, "outer_dz":  0.14, "openness": 0.4, "mouth": "grimace"},
+    "Stressed": {"inner_dz":  0.18, "outer_dz": -0.12, "openness": 1.6, "mouth": "open_o"},
+    "Happy":    {"inner_dz":  0.08, "outer_dz":  0.16, "openness": 1.2, "mouth": "smile"},
+    "Focused":  {"inner_dz": -0.10, "outer_dz":  0.06, "openness": 0.7, "mouth": "closed"},
+    "Defeated": {"inner_dz": -0.06, "outer_dz": -0.18, "openness": 0.5, "mouth": "frown"},
 }
 
 
@@ -160,25 +168,25 @@ def compute_landmarks(head_count: float = 5.0) -> dict:
 # ── Front-view fill helpers ───────────────────────────────────────────────────
 
 def _bob_pts(chin: float) -> list:
+    # Wide face-framing bob with straight curtain sides
     return [
-        (-0.06, 0, chin + 1.13),
-        ( 0.08, 0, chin + 1.15),
-        ( 0.24, 0, chin + 1.11),
-        ( 0.44, 0, chin + 1.00),
-        ( 0.60, 0, chin + 0.88),
-        ( 0.64, 0, chin + 0.65),
-        ( 0.62, 0, chin + 0.42),
-        ( 0.56, 0, chin + 0.20),
-        ( 0.40, 0, chin + 0.06),
-        ( 0.18, 0, chin + 0.01),
-        (-0.18, 0, chin + 0.01),
-        (-0.40, 0, chin + 0.06),
-        (-0.56, 0, chin + 0.20),
-        (-0.62, 0, chin + 0.42),
-        (-0.64, 0, chin + 0.65),
-        (-0.60, 0, chin + 0.88),
-        (-0.44, 0, chin + 1.00),
-        (-0.24, 0, chin + 1.09),
+        (-0.04, 0, chin + 1.14),
+        ( 0.14, 0, chin + 1.17),
+        ( 0.40, 0, chin + 1.12),
+        ( 0.65, 0, chin + 0.94),
+        ( 0.72, 0, chin + 0.70),
+        ( 0.72, 0, chin + 0.42),
+        ( 0.65, 0, chin + 0.20),
+        ( 0.46, 0, chin + 0.08),
+        ( 0.18, 0, chin + 0.02),
+        (-0.18, 0, chin + 0.02),
+        (-0.46, 0, chin + 0.08),
+        (-0.65, 0, chin + 0.20),
+        (-0.72, 0, chin + 0.42),
+        (-0.72, 0, chin + 0.70),
+        (-0.65, 0, chin + 0.94),
+        (-0.40, 0, chin + 1.12),
+        (-0.14, 0, chin + 1.15),
     ]
 
 
@@ -188,10 +196,10 @@ def _fill_hair_bob(frame, lm, mat_idx):
 
 def _fill_head(frame, lm, mat_idx):
     chin = lm["chin_z"]
-    # Face fill stops at hairline (84% of head height) — hair bob covers the crown
     face_rz = HEAD_H * 0.42
-    face_cz = chin + face_rz          # centre is 42% up from chin
-    _stroke(frame, _oval(0, face_cz, HEAD_W / 2, face_rz, n=20), mat_idx, 1)
+    face_cz = chin + face_rz
+    # 70% of head width — reveals hair framing on both sides
+    _stroke(frame, _oval(0, face_cz, HEAD_W / 2 * 0.70, face_rz, n=20), mat_idx, 1)
 
 
 def _fill_neck(frame, lm, mat_idx):
@@ -213,72 +221,231 @@ def _fill_hand(frame, lm, mat_idx, side: int):
     add_polyline_stroke(frame, pts, mat_idx=mat_idx, line_width=1, cyclic=True)
 
 
-def _fill_torso(frame, lm, mat_idx):
-    top, bot = lm["neck_bot"], lm["torso_bot"]
-    waist_z = lm["waist_left"][1]
+def _fill_suit_shadow_side(frame, lm, mat_idx):
+    top = lm["neck_bot"]
+    bot = lm["torso_bot"]
+    # Back-half darker panel adds side-view depth
     _stroke(frame, [
-        (-TORSO_HW_S, 0, top),          (TORSO_HW_S, 0, top),
-        ( JACKET_WAIST_HW, 0, waist_z), ( TORSO_HW_W, 0, bot),
-        (-TORSO_HW_W, 0, bot),          (-JACKET_WAIST_HW, 0, waist_z),
+        (0, -0.50, top),
+        (0, -0.08, top),
+        (0, -0.06, bot),
+        (0, -0.50, bot),
+    ], mat_idx, 1)
+
+
+def _fill_suit_shadow(frame, lm, mat_idx):
+    top = lm["neck_bot"]
+    waist_z = lm["waist_left"][1]
+    hip_z = lm["hip_left"][1]
+    armpit_z = top - (top - waist_z) * 0.18
+
+    _stroke(frame, [
+        ( 0.0,               0, top),
+        ( TORSO_HW_S + 0.04, 0, armpit_z),
+        ( JACKET_WAIST_HW,   0, waist_z + 0.08),
+        ( HIP_HW,            0, hip_z),
+        ( 0.0,               0, hip_z),
+    ], mat_idx, 1)
+
+    ex, ez = lm["elbow_right"]
+    wx, wz = lm["wrist_right"]
+    eo = TORSO_HW_S + ARM_W + 0.01
+    mid_o = eo * 0.92
+    _stroke(frame, [
+        (mid_o,      0, top),
+        (eo,         0, top),
+        (ex + 0.09,  0, ez),
+        (wx + 0.07,  0, wz + 0.05),
+        (wx,         0, wz + 0.05),
+        (ex + 0.02,  0, ez),
+    ], mat_idx, 1)
+
+
+def _fill_skin_shadow(frame, lm, mat_idx):
+    chin = lm["chin_z"]
+    brow_z = lm["brow_z"]
+
+    _stroke(frame, [
+        (-0.22, 0, chin + 0.08),
+        ( 0.0,  0, chin + 0.02),
+        ( 0.22, 0, chin + 0.08),
+        ( 0.18, 0, chin + 0.15),
+        ( 0.0,  0, chin + 0.11),
+        (-0.18, 0, chin + 0.15),
+    ], mat_idx, 1)
+
+    _stroke(frame, [
+        ( 0.28, 0, brow_z - 0.10),
+        ( 0.42, 0, brow_z - 0.20),
+        ( 0.38, 0, brow_z - 0.50),
+        ( 0.22, 0, brow_z - 0.45),
+    ], mat_idx, 1)
+
+
+def _fill_hair_shadow(frame, lm, mat_idx):
+    chin = lm["chin_z"]
+    _stroke(frame, [
+        (-0.62, 0, chin + 0.16),
+        (-0.44, 0, chin + 0.04),
+        ( 0.0,  0, chin + 0.02),
+        ( 0.44, 0, chin + 0.04),
+        ( 0.62, 0, chin + 0.16),
+        ( 0.68, 0, chin + 0.42),
+        ( 0.62, 0, chin + 0.68),
+        (-0.62, 0, chin + 0.68),
+        (-0.68, 0, chin + 0.42),
+    ], mat_idx, 1)
+
+
+def _fill_hair_highlight(frame, lm, mat_idx):
+    chin = lm["chin_z"]
+    _stroke(frame, [
+        (-0.10, 0, chin + 1.12),
+        ( 0.12, 0, chin + 1.14),
+        ( 0.38, 0, chin + 1.04),
+        ( 0.54, 0, chin + 0.88),
+        ( 0.50, 0, chin + 0.72),
+        ( 0.10, 0, chin + 0.80),
+        (-0.10, 0, chin + 0.80),
+    ], mat_idx, 1)
+
+
+def _fill_torso(frame, lm, mat_idx):
+    top = lm["neck_bot"]
+    waist_z = lm["waist_left"][1]
+    hip_z = lm["hip_left"][1]
+    armpit_z = top - (top - waist_z) * 0.18
+
+    _stroke(frame, [
+        (-TORSO_HW_S,        0, top),
+        (-TORSO_HW_S - 0.05, 0, top - 0.10),
+        (-TORSO_HW_S - 0.04, 0, armpit_z),
+        (-JACKET_WAIST_HW,   0, waist_z + 0.08),
+        (-HIP_HW,            0, hip_z),
+        ( HIP_HW,            0, hip_z),
+        ( JACKET_WAIST_HW,   0, waist_z + 0.08),
+        ( TORSO_HW_S + 0.04, 0, armpit_z),
+        ( TORSO_HW_S + 0.05, 0, top - 0.10),
+        ( TORSO_HW_S,        0, top),
     ], mat_idx, 1)
 
 
 def _fill_shirt_front(frame, lm, mat_idx):
     neck = lm["neck_bot"]
-    bot = lm["torso_bot"]
     waist_z = lm["waist_left"][1]
+
     _stroke(frame, [
-        (-0.08, 0, neck),
-        ( 0.08, 0, neck),
-        ( 0.26, 0, waist_z + 0.10),
-        ( 0.14, 0, bot),
-        (-0.14, 0, bot),
-        (-0.26, 0, waist_z + 0.10),
+        (-0.07, 0, neck),
+        ( 0.07, 0, neck),
+        ( 0.29, 0, waist_z + 0.14),
+        ( 0.0,  0, waist_z - 0.08),
+        (-0.29, 0, waist_z + 0.14),
     ], mat_idx, 1)
 
 
 def _fill_arm(frame, lm, mat_idx, side: int):
-    shoulder_z = lm["neck_bot"]
-    wrist_z = lm["wrist_left" if side == -1 else "wrist_right"][1]
-    ix = side * (TORSO_HW_S + 0.01)
-    ox = side * (TORSO_HW_S + ARM_W + 0.01)
+    top = lm["neck_bot"]
+    ex, ez = lm["elbow_left" if side == -1 else "elbow_right"]
+    wx, wz = lm["wrist_left" if side == -1 else "wrist_right"]
+
+    si = side * (TORSO_HW_S + 0.01)
+    so = side * (TORSO_HW_S + ARM_W + 0.01)
+    ei = side * (abs(ex) - 0.03)
+    eo = side * (abs(ex) + 0.09)
+    wi = side * (abs(wx) - 0.02)
+    wo = side * (abs(wx) + 0.07)
+
     _stroke(frame, [
-        (ix, 0, shoulder_z), (ox, 0, shoulder_z),
-        (ox * 0.85, 0, wrist_z), (ix * 0.85, 0, wrist_z),
+        (si, 0, top),
+        (so, 0, top),
+        (eo, 0, ez),
+        (wo, 0, wz + 0.05),
+        (wi, 0, wz + 0.05),
+        (ei, 0, ez),
     ], mat_idx, 1)
 
 
 def _fill_leg(frame, lm, mat_idx, side: int):
-    top, bot = lm["torso_bot"], lm["shoe_top"]
-    ix, ox = side * 0.04, side * (0.04 + LEG_W)
+    hip_z = lm["hip_left"][1]
+    kx, kz = lm["knee_left" if side == -1 else "knee_right"]
+    ax, az = lm["ankle_left" if side == -1 else "ankle_right"]
+
+    hi = side * 0.05
+    ho = side * (0.05 + LEG_W)
+    ki = side * (abs(kx) - 0.04)
+    ko = side * (abs(kx) + 0.12)
+    ai = side * (abs(ax) - 0.03)
+    ao = side * (abs(ax) + 0.09)
+
     _stroke(frame, [
-        (ix, 0, top), (ox, 0, top),
-        (ox - side * 0.03, 0, bot), (ix + side * 0.03, 0, bot),
+        (hi, 0, hip_z),
+        (ho, 0, hip_z),
+        (ko, 0, kz),
+        (ao, 0, az),
+        (ai, 0, az),
+        (ki, 0, kz),
     ], mat_idx, 1)
 
 
 def _fill_shoe(frame, lm, mat_idx, side: int):
-    toe  = side * (0.04 + LEG_W + 0.07)
-    heel = side * (0.04 - 0.04)
+    ax, az = lm["ankle_left" if side == -1 else "ankle_right"]
+    floor = lm["floor"]
+
+    toe_x  = side * (abs(ax) + 0.13)
+    heel_x = side * (abs(ax) - 0.12)
+
     _stroke(frame, [
-        (heel, 0, lm["shoe_top"]), (toe, 0, lm["shoe_top"]),
-        (toe + side * 0.01, 0, lm["floor"]), (heel, 0, lm["floor"]),
+        (heel_x, 0, az),
+        (heel_x, 0, floor + 0.03),
+        (heel_x + side * 0.02, 0, floor),
+        (toe_x - side * 0.02, 0, floor),
+        (toe_x,  0, floor + 0.04),
+        (toe_x,  0, az - 0.02),
+    ], mat_idx, 1)
+
+    heel_block_x = heel_x + side * 0.01
+    _stroke(frame, [
+        (heel_block_x,               0, az - 0.06),
+        (heel_block_x + side * 0.03, 0, az - 0.06),
+        (heel_block_x + side * 0.03, 0, floor),
+        (heel_block_x,               0, floor),
     ], mat_idx, 1)
 
 
 # ── Front-view face features ──────────────────────────────────────────────────
 
-def _eyes(frame, lm, mat_idx, openness=1.0):
+def _almond_pts(cx, cz, rx, rz):
+    """Almond/eye shape with pointed corners — reads clearer than oval at small sizes."""
+    return [
+        (cx - rx,        0, cz),               # left corner
+        (cx - rx * 0.55, 0, cz + rz * 0.80),  # upper left
+        (cx,             0, cz + rz),           # top
+        (cx + rx * 0.55, 0, cz + rz * 0.80),  # upper right
+        (cx + rx,        0, cz),               # right corner
+        (cx + rx * 0.45, 0, cz - rz * 0.55),  # lower right
+        (cx,             0, cz - rz * 0.65),   # bottom
+        (cx - rx * 0.45, 0, cz - rz * 0.55),  # lower left
+    ]
+
+
+def _eyes(frame, lm, mi, openness=1.0):
     ey = lm["eye_z"]
-    rx, rz = 0.065, 0.035
+    rx_sclera, rz_sclera = 0.130, 0.140   # outer eye white — taller rz compensates face_scale X-only stretch
+    rx_iris,   rz_iris   = 0.085, 0.098   # dark iris — smaller so white shows
+    mat_fill = mi["GP.Hair.Shadow"]
+    mat_skin = mi["GP.Skin"]
+    mat_out  = mi["GP.Outline"]
     for ex in (-0.185, 0.185):
-        _stroke(frame, _oval(ex, ey, rx, rz, n=12), mat_idx, 40)
-        lid_z = ey + rz * openness
+        _stroke(frame, _almond_pts(ex, ey, rx_sclera, rz_sclera), mat_skin, 1)
+        _stroke(frame, _almond_pts(ex, ey, rx_iris,   rz_iris),   mat_fill, 1)
+        h = rz_iris * openness
         _stroke(frame, [
-            (ex - rx, 0, lid_z - rz * 0.4),
-            (ex,      0, lid_z),
-            (ex + rx, 0, lid_z - rz * 0.4),
-        ], mat_idx, 20, cyclic=False)
+            (ex - rx_sclera,        0, ey),
+            (ex - rx_sclera * 0.28, 0, ey + h * 1.1),
+            (ex,                    0, ey + h * 1.2),
+            (ex + rx_sclera * 0.28, 0, ey + h * 1.1),
+            (ex + rx_sclera,        0, ey),
+        ], mat_out, 25, cyclic=False)
 
 
 def _brows(frame, lm, mat_idx, inner_dz=0.0, outer_dz=0.0):
@@ -287,107 +454,160 @@ def _brows(frame, lm, mat_idx, inner_dz=0.0, outer_dz=0.0):
         ex = side * 0.185
         mid_dz = (inner_dz + outer_dz) * 0.4
         pts = [
-            (ex - side * 0.09, 0, bz + outer_dz),
+            (ex - side * 0.12, 0, bz + outer_dz),
+            (ex - side * 0.02, 0, bz + mid_dz * 0.6),
             (ex,               0, bz + mid_dz),
-            (ex + side * 0.09, 0, bz + inner_dz),
+            (ex + side * 0.11, 0, bz + inner_dz),
         ]
-        add_polyline_stroke(frame, pts, mat_idx=mat_idx, line_width=18, cyclic=False)
+        add_polyline_stroke(frame, pts, mat_idx=mat_idx, line_width=30, cyclic=False)
 
 
 def _nose(frame, lm, mat_idx):
     nz = lm["nose_z"]
     add_polyline_stroke(frame,
-        [(-0.03, 0, nz + 0.06), (0.0, 0, nz), (0.03, 0, nz + 0.06)],
-        mat_idx=mat_idx, line_width=10, cyclic=False)
+        [(0.0, 0, nz + 0.12), (0.0, 0, nz + 0.02)],
+        mat_idx=mat_idx, line_width=15, cyclic=False)
+    add_polyline_stroke(frame,
+        [(-0.07, 0, nz + 0.05), (-0.03, 0, nz), (0.03, 0, nz), (0.07, 0, nz + 0.05)],
+        mat_idx=mat_idx, line_width=15, cyclic=False)
 
 
 def _mouth(frame, lm, mat_idx, shape="parted"):
     mz = lm["mouth_z"]
-    hw = 0.085
+    hw = 0.145
 
     if shape == "closed":
         _stroke(frame, [
-            (-hw, 0, mz), (0.0, 0, mz - 0.010), (hw, 0, mz),
-        ], mat_idx, 14, cyclic=False)
+            (-hw, 0, mz), (0.0, 0, mz - 0.015), (hw, 0, mz),
+        ], mat_idx, 22, cyclic=False)
 
     elif shape == "parted":
         _stroke(frame, [
-            (-hw, 0, mz + 0.012), (0.0, 0, mz + 0.005), (hw, 0, mz + 0.012),
-        ], mat_idx, 14, cyclic=False)
+            (-hw, 0, mz + 0.015), (0.0, 0, mz + 0.005), (hw, 0, mz + 0.015),
+        ], mat_idx, 22, cyclic=False)
         _stroke(frame, [
-            (-hw * 0.8, 0, mz - 0.018), (0.0, 0, mz - 0.025), (hw * 0.8, 0, mz - 0.018),
-        ], mat_idx, 10, cyclic=False)
+            (-hw * 0.8, 0, mz - 0.022), (0.0, 0, mz - 0.032), (hw * 0.8, 0, mz - 0.022),
+        ], mat_idx, 18, cyclic=False)
 
     elif shape == "open_o":
-        _stroke(frame, _oval(0, mz - 0.015, 0.055, 0.040, n=12), mat_idx, 14)
+        _stroke(frame, _oval(0, mz - 0.018, 0.070, 0.055, n=12), mat_idx, 10)
 
     elif shape == "grimace":
         _stroke(frame, [
-            (-hw,        0, mz - 0.025),
-            (-hw * 0.5,  0, mz + 0.005),
-            ( 0.0,       0, mz + 0.005),
-            ( hw * 0.5,  0, mz + 0.005),
-            ( hw,        0, mz - 0.025),
-        ], mat_idx, 16, cyclic=False)
+            (-hw,        0, mz - 0.032),
+            (-hw * 0.5,  0, mz + 0.008),
+            ( 0.0,       0, mz + 0.008),
+            ( hw * 0.5,  0, mz + 0.008),
+            ( hw,        0, mz - 0.032),
+        ], mat_idx, 22, cyclic=False)
 
     elif shape == "smile":
         _stroke(frame, [
-            (-hw,       0, mz + 0.030),
-            (-hw * 0.4, 0, mz + 0.008),
+            (-hw,       0, mz + 0.040),
+            (-hw * 0.4, 0, mz + 0.010),
             ( 0.0,      0, mz),
-            ( hw * 0.4, 0, mz + 0.008),
-            ( hw,       0, mz + 0.030),
-        ], mat_idx, 14, cyclic=False)
+            ( hw * 0.4, 0, mz + 0.010),
+            ( hw,       0, mz + 0.040),
+        ], mat_idx, 22, cyclic=False)
         _stroke(frame, [
-            (-hw * 0.6, 0, mz - 0.012),
-            ( 0.0,      0, mz - 0.022),
-            ( hw * 0.6, 0, mz - 0.012),
-        ], mat_idx, 10, cyclic=False)
+            (-hw * 0.6, 0, mz - 0.015),
+            ( 0.0,      0, mz - 0.028),
+            ( hw * 0.6, 0, mz - 0.015),
+        ], mat_idx, 18, cyclic=False)
 
     elif shape == "frown":
         _stroke(frame, [
-            (-hw,       0, mz + 0.010),
+            (-hw,       0, mz + 0.012),
             (-hw * 0.4, 0, mz),
-            ( 0.0,      0, mz - 0.022),
+            ( 0.0,      0, mz - 0.030),
             ( hw * 0.4, 0, mz),
-            ( hw,       0, mz + 0.010),
-        ], mat_idx, 14, cyclic=False)
+            ( hw,       0, mz + 0.012),
+        ], mat_idx, 22, cyclic=False)
 
 
 
 # ── Front-view outline ────────────────────────────────────────────────────────
 
 def _outline_hair_bob_front(frame, lm, mat_idx):
-    _stroke(frame, _bob_pts(lm["chin_z"]), mat_idx, 22, cyclic=True)
+    _stroke(frame, _bob_pts(lm["chin_z"]), mat_idx, 30, cyclic=True)
 
 
 def _outline_front(frame, lm, mat_idx):
     _stroke(frame, _oval(0, lm["head_cz"], HEAD_W / 2, HEAD_H / 2, n=24), mat_idx, 25)
-    top, bot = lm["neck_bot"], lm["torso_bot"]
+
+    top = lm["neck_bot"]
     waist_z = lm["waist_left"][1]
+    hip_z = lm["hip_left"][1]
+    floor = lm["floor"]
+    armpit_z = top - (top - waist_z) * 0.18
+
+    arm_o = TORSO_HW_S + ARM_W + 0.01   # = 0.78, matches costume jacket
     _stroke(frame, [
-        (-TORSO_HW_S, 0, top),          (TORSO_HW_S, 0, top),
-        ( JACKET_WAIST_HW, 0, waist_z), ( TORSO_HW_W, 0, bot),
-        (-TORSO_HW_W, 0, bot),          (-JACKET_WAIST_HW, 0, waist_z),
-    ], mat_idx, 25)
+        (-arm_o,             0, top),
+        (-arm_o,             0, top - 0.10),
+        (-TORSO_HW_S - 0.04, 0, top - 0.30),
+        (-TORSO_HW_S - 0.03, 0, armpit_z),
+        (-JACKET_WAIST_HW,   0, waist_z + 0.08),
+        (-HIP_HW,            0, hip_z),
+        ( HIP_HW,            0, hip_z),
+        ( JACKET_WAIST_HW,   0, waist_z + 0.08),
+        ( TORSO_HW_S + 0.03, 0, armpit_z),
+        ( TORSO_HW_S + 0.04, 0, top - 0.30),
+        ( arm_o,             0, top - 0.10),
+        ( arm_o,             0, top),
+    ], mat_idx, 30)
+
+    # Arms — organic 6-point (updated to match Task 3 _fill_arm)
     for side in (1, -1):
-        wrist_z = lm["wrist_left" if side == -1 else "wrist_right"][1]
-        ix = side * (TORSO_HW_S + 0.01)
-        ox = side * (TORSO_HW_S + ARM_W + 0.01)
-        _stroke(frame, [(ix, 0, top), (ox, 0, top),
-            (ox * 0.85, 0, wrist_z), (ix * 0.85, 0, wrist_z)], mat_idx, 25)
-        ix2, ox2 = side * 0.04, side * (0.04 + LEG_W)
+        ex, ez = lm["elbow_left" if side == -1 else "elbow_right"]
+        wx, wz = lm["wrist_left" if side == -1 else "wrist_right"]
+        si = side * (TORSO_HW_S + 0.01)
+        so = side * (TORSO_HW_S + ARM_W + 0.01)
+        ei = side * (abs(ex) - 0.03)
+        eo = side * (abs(ex) + 0.09)
+        wi = side * (abs(wx) - 0.02)
+        wo = side * (abs(wx) + 0.07)
         _stroke(frame, [
-            (ix2, 0, bot), (ox2, 0, bot),
-            (ox2 - side * 0.03, 0, lm["shoe_top"]),
-            (ix2 + side * 0.03, 0, lm["shoe_top"]),
-        ], mat_idx, 25)
-        toe  = side * (0.04 + LEG_W + 0.07)
-        heel = side * 0.0
+            (si, 0, top), (so, 0, top),
+            (eo, 0, ez), (wo, 0, wz + 0.05),
+            (wi, 0, wz + 0.05), (ei, 0, ez),
+        ], mat_idx, 28)
+
+    # Legs — organic 6-point
+    for side in (1, -1):
+        kx, kz = lm["knee_left" if side == -1 else "knee_right"]
+        ax, az = lm["ankle_left" if side == -1 else "ankle_right"]
+        hi = side * 0.05
+        ho = side * (0.05 + LEG_W)
+        ki = side * (abs(kx) - 0.04)
+        ko = side * (abs(kx) + 0.12)
+        ai = side * (abs(ax) - 0.03)
+        ao = side * (abs(ax) + 0.09)
         _stroke(frame, [
-            (heel, 0, lm["shoe_top"]), (toe, 0, lm["shoe_top"]),
-            (toe + side * 0.01, 0, lm["floor"]), (heel, 0, lm["floor"]),
-        ], mat_idx, 25)
+            (hi, 0, hip_z), (ho, 0, hip_z),
+            (ko, 0, kz), (ao, 0, az),
+            (ai, 0, az), (ki, 0, kz),
+        ], mat_idx, 28)
+
+    # Shoes — pump with heel block
+    for side in (1, -1):
+        ax, az = lm["ankle_left" if side == -1 else "ankle_right"]
+        toe_x  = side * (abs(ax) + 0.13)
+        heel_x = side * (abs(ax) - 0.12)
+        heel_block_x = heel_x + side * 0.01
+        _stroke(frame, [
+            (heel_x, 0, az), (heel_x, 0, floor + 0.03),
+            (heel_x + side * 0.02, 0, floor),
+            (toe_x - side * 0.02, 0, floor),
+            (toe_x, 0, floor + 0.04), (toe_x, 0, az - 0.02),
+        ], mat_idx, 28)
+        _stroke(frame, [
+            (heel_block_x, 0, az - 0.06),
+            (heel_block_x + side * 0.03, 0, az - 0.06),
+            (heel_block_x + side * 0.03, 0, floor),
+            (heel_block_x, 0, floor),
+        ], mat_idx, 22)
+
     for side in (1, -1):
         _stroke(frame, [
             (side * 0.08, 0, top),
@@ -398,8 +618,42 @@ def _outline_front(frame, lm, mat_idx):
 # ── Side-view fill helpers (X=0 plane, side camera at (6,0,z) looks at -X) ───
 
 def _fill_hair_side(frame, lm, mat_idx):
-    cy = lm["chin_z"] + HEAD_H * 0.72
-    _stroke(frame, _oval_side(-0.08, cy, 0.42, HEAD_H * 0.42, n=20), mat_idx, 1)
+    chin = lm["chin_z"]
+    # C-curve bob: crown sweeps forward, back hangs below chin
+    _stroke(frame, [
+        (0, -0.16, chin + HEAD_H * 0.98),
+        (0,  0.10, chin + HEAD_H * 1.00),
+        (0,  0.44, chin + HEAD_H * 0.88),
+        (0,  0.52, chin + HEAD_H * 0.65),
+        (0,  0.46, chin + HEAD_H * 0.42),
+        (0,  0.26, chin + HEAD_H * 0.18),
+        (0,  0.04, chin + HEAD_H * 0.02),
+        (0, -0.18, chin - 0.04),
+        (0, -0.56, chin + 0.10),
+        (0, -0.58, chin + 0.42),
+        (0, -0.52, chin + HEAD_H * 0.72),
+        (0, -0.40, chin + HEAD_H * 0.90),
+    ], mat_idx, 1)
+
+
+def _outline_hair_side(frame, lm, mat_idx):
+    chin = lm["chin_z"]
+    # Crown arc — visible above/alongside head oval
+    _stroke(frame, [
+        (0, -0.40, chin + HEAD_H * 0.90),
+        (0, -0.16, chin + HEAD_H * 0.98),
+        (0,  0.10, chin + HEAD_H * 1.00),
+        (0,  0.44, chin + HEAD_H * 0.88),
+        (0,  0.52, chin + HEAD_H * 0.65),
+    ], mat_idx, 22, cyclic=False)
+    # Back-hang — visible below head oval
+    _stroke(frame, [
+        (0,  0.04, chin + HEAD_H * 0.02),
+        (0, -0.18, chin - 0.04),
+        (0, -0.56, chin + 0.10),
+        (0, -0.58, chin + 0.42),
+        (0, -0.52, chin + HEAD_H * 0.72),
+    ], mat_idx, 22, cyclic=False)
 
 
 def _fill_head_side(frame, lm, mat_idx):
@@ -408,26 +662,44 @@ def _fill_head_side(frame, lm, mat_idx):
 
 def _fill_neck_side(frame, lm, mat_idx):
     _stroke(frame, [
-        (0, -0.09, lm["neck_bot"]), (0, 0.09, lm["neck_bot"]),
-        (0, 0.09, lm["chin_z"]),    (0, -0.09, lm["chin_z"]),
+        (0, -0.12, lm["neck_bot"]), (0, 0.12, lm["neck_bot"]),
+        (0, 0.12, lm["chin_z"]),    (0, -0.12, lm["chin_z"]),
+    ], mat_idx, 1)
+
+
+def _fill_shirt_collar_side(frame, lm, mat_idx):
+    chin = lm["chin_z"]
+    neck_bot = lm["neck_bot"]
+    # Shirt collar sliver visible at front-of-neck from side angle
+    _stroke(frame, [
+        (0, 0.06, chin),
+        (0, 0.38, chin - 0.04),
+        (0, 0.40, neck_bot + 0.10),
+        (0, 0.06, neck_bot + 0.10),
     ], mat_idx, 1)
 
 
 def _fill_torso_side(frame, lm, mat_idx):
-    top, bot = lm["neck_bot"], lm["torso_bot"]
-    # Body depth (Y): front at -0.22, back at +0.32 → 0.54 units wide
+    top = lm["neck_bot"]
+    waist_z = lm["waist_left"][1]
+    bot = lm["torso_bot"]
     _stroke(frame, [
-        (0, -0.22, top), (0,  0.32, top),
-        (0,  0.28, bot), (0, -0.18, bot),
+        (0, -0.50, top),
+        (0,  0.42, top),
+        (0,  0.38, waist_z + 0.12),
+        (0,  0.40, bot),
+        (0, -0.22, bot),
+        (0, -0.28, waist_z + 0.12),
+        (0, -0.52, top - 0.10),
     ], mat_idx, 1)
 
 
 def _fill_arm_side(frame, lm, mat_idx):
     top = lm["neck_bot"] - 0.05
-    bot = lm["torso_bot"] + 0.3
+    bot = lm["wrist_left"][1] + 0.05
     _stroke(frame, [
-        (0, -0.28, top), (0, -0.08, top),
-        (0, -0.10, bot), (0, -0.30, bot),
+        (0, -0.50, top), (0, -0.30, top),
+        (0, -0.28, bot), (0, -0.50, bot),
     ], mat_idx, 1)
 
 
@@ -440,38 +712,108 @@ def _fill_leg_side(frame, lm, mat_idx):
 
 
 def _fill_shoe_side(frame, lm, mat_idx):
+    floor = lm["floor"]
+    top = lm["shoe_top"]
+    # Heeled pump silhouette: toe extends forward (neg Y), stiletto heel at back (pos Y)
     _stroke(frame, [
-        (0, -0.16, lm["shoe_top"]), (0,  0.35, lm["shoe_top"]),
-        (0,  0.35, lm["floor"]),    (0, -0.16, lm["floor"]),
+        (0, -0.20, top),
+        (0,  0.18, top),
+        (0,  0.18, floor + 0.14),   # heel column top
+        (0,  0.22, floor + 0.12),
+        (0,  0.22, floor),          # heel tip
+        (0,  0.08, floor),          # sole back edge
+        (0, -0.30, floor + 0.02),   # toe tip bottom
+        (0, -0.32, floor + 0.07),   # toe tip
+        (0, -0.22, top - 0.03),
     ], mat_idx, 1)
 
 
 def _outline_side(frame, lm, mat_idx):
     _stroke(frame, _oval_side(0.05, lm["head_cz"], 0.38, HEAD_H / 2, n=16), mat_idx, 25)
-    top, bot = lm["neck_bot"], lm["torso_bot"]
+    # Neck
     _stroke(frame, [
-        (0, -0.22, top), (0,  0.32, top),
-        (0,  0.28, bot), (0, -0.18, bot),
+        (0, -0.12, lm["neck_bot"]), (0, 0.12, lm["neck_bot"]),
+        (0, 0.12, lm["chin_z"]),    (0, -0.12, lm["chin_z"]),
+    ], mat_idx, 18)
+    top = lm["neck_bot"]
+    waist_z = lm["waist_left"][1]
+    bot = lm["torso_bot"]
+    floor = lm["floor"]
+    shoe_top = lm["shoe_top"]
+    _stroke(frame, [
+        (0, -0.50, top),
+        (0,  0.42, top),
+        (0,  0.38, waist_z + 0.12),
+        (0,  0.40, bot),
+        (0, -0.22, bot),
+        (0, -0.28, waist_z + 0.12),
+        (0, -0.52, top - 0.10),
     ], mat_idx, 25)
+    # Legs
     _stroke(frame, [
         (0, -0.16, bot), (0, 0.16, bot),
-        (0, 0.13, lm["shoe_top"]), (0, -0.13, lm["shoe_top"]),
+        (0, 0.13, shoe_top), (0, -0.13, shoe_top),
     ], mat_idx, 25)
+    # Shoe — heeled pump
     _stroke(frame, [
-        (0, -0.16, lm["shoe_top"]), (0, 0.35, lm["shoe_top"]),
-        (0, 0.35, lm["floor"]),     (0, -0.16, lm["floor"]),
+        (0, -0.20, shoe_top),
+        (0,  0.18, shoe_top),
+        (0,  0.18, floor + 0.14),
+        (0,  0.22, floor + 0.12),
+        (0,  0.22, floor),
+        (0,  0.08, floor),
+        (0, -0.30, floor + 0.02),
+        (0, -0.32, floor + 0.07),
+        (0, -0.22, shoe_top - 0.03),
     ], mat_idx, 25)
+    # Arm — back-side strip outline
+    arm_top = lm["neck_bot"] - 0.05
+    arm_bot = lm["wrist_left"][1] + 0.05
+    _stroke(frame, [
+        (0, -0.50, arm_top), (0, -0.30, arm_top),
+        (0, -0.28, arm_bot), (0, -0.50, arm_bot),
+    ], mat_idx, 22)
 
 
 # ── Quarter-view helpers (XZ plane, proportions adjusted for 45° camera) ─────
 
 def _fill_hair_quarter(frame, lm, mat_idx):
-    cy = lm["chin_z"] + HEAD_H * 0.72
-    _stroke(frame, _oval(0.04, cy, HEAD_W / 2 + 0.05, HEAD_H * 0.42, n=20), mat_idx, 1)
+    chin = lm["chin_z"]
+    # 3/4-view bob — wider on the camera-facing right side
+    _stroke(frame, [
+        ( 0.04, 0, chin + HEAD_H * 1.16),
+        ( 0.38, 0, chin + HEAD_H * 1.10),
+        ( 0.62, 0, chin + HEAD_H * 0.90),
+        ( 0.64, 0, chin + HEAD_H * 0.65),
+        ( 0.60, 0, chin + HEAD_H * 0.40),
+        ( 0.44, 0, chin + HEAD_H * 0.16),
+        ( 0.18, 0, chin + HEAD_H * 0.04),
+        (-0.18, 0, chin + HEAD_H * 0.04),
+        (-0.44, 0, chin + HEAD_H * 0.50),
+        (-0.40, 0, chin + HEAD_H * 0.88),
+        (-0.18, 0, chin + HEAD_H * 1.12),
+    ], mat_idx, 1)
+
+
+def _outline_hair_quarter(frame, lm, mat_idx):
+    chin = lm["chin_z"]
+    _stroke(frame, [
+        ( 0.04, 0, chin + HEAD_H * 1.16),
+        ( 0.38, 0, chin + HEAD_H * 1.10),
+        ( 0.62, 0, chin + HEAD_H * 0.90),
+        ( 0.64, 0, chin + HEAD_H * 0.65),
+        ( 0.60, 0, chin + HEAD_H * 0.40),
+        ( 0.44, 0, chin + HEAD_H * 0.16),
+        ( 0.18, 0, chin + HEAD_H * 0.04),
+        (-0.18, 0, chin + HEAD_H * 0.04),
+        (-0.44, 0, chin + HEAD_H * 0.50),
+        (-0.40, 0, chin + HEAD_H * 0.88),
+        (-0.18, 0, chin + HEAD_H * 1.12),
+    ], mat_idx, 25, cyclic=True)
 
 
 def _fill_head_quarter(frame, lm, mat_idx):
-    _stroke(frame, _oval(0.04, lm["head_cz"], HEAD_W / 2 * 0.88, HEAD_H / 2, n=16), mat_idx, 1)
+    _stroke(frame, _oval(0.04, lm["head_cz"], HEAD_W / 2 * 0.70, HEAD_H / 2, n=16), mat_idx, 1)
 
 
 def _fill_torso_quarter(frame, lm, mat_idx):
@@ -526,15 +868,28 @@ def _draw_front(layers, mi, lm, frame_num=FRONT_FRAME):
         _fill_leg(suit_f, lm, mi["GP.Suit"], s)
         _fill_shoe(suit_f, lm, mi["GP.Suit"], s)
 
+    suit_sh_f = new_gp_frame(layers["fill.suit.shadow"], frame_number=frame_num)
+    _fill_suit_shadow(suit_sh_f, lm, mi["GP.Suit.Shadow"])
+
+    hair_f = new_gp_frame(layers["fill.hair"], frame_number=frame_num)
+    _fill_hair_bob(hair_f, lm, mi["GP.Hair"])
+
+    hair_sh_f = new_gp_frame(layers["fill.hair.shadow"], frame_number=frame_num)
+    _fill_hair_shadow(hair_sh_f, lm, mi["GP.Hair.Shadow"])
+
+    hair_hi_f = new_gp_frame(layers["fill.hair.hi"], frame_number=frame_num)
+    _fill_hair_highlight(hair_hi_f, lm, mi["GP.Hair.Hi"])
+
     skin_f = new_gp_frame(layers["fill.skin"], frame_number=frame_num)
     _fill_head(skin_f, lm, mi["GP.Skin"])
     _fill_neck(skin_f, lm, mi["GP.Skin"])
     for s in (1, -1):
         _fill_hand(skin_f, lm, mi["GP.Skin"], s)
 
-    hair_f = new_gp_frame(layers["fill.hair"], frame_number=frame_num)
-    _fill_hair_bob(hair_f, lm, mi["GP.Hair"])
+    skin_sh_f = new_gp_frame(layers["fill.skin.shadow"], frame_number=frame_num)
+    _fill_skin_shadow(skin_sh_f, lm, mi["GP.Skin.Shadow"])
 
+    new_gp_frame(layers["fill.shirt"], frame_number=frame_num)
     new_gp_frame(layers["fill.accent"], frame_number=frame_num)
     new_gp_frame(layers["fill.glow"], frame_number=frame_num)
     new_gp_frame(layers["detail"], frame_number=frame_num)
@@ -548,14 +903,14 @@ def _draw_front(layers, mi, lm, frame_num=FRONT_FRAME):
             spec = _EMOTION_SPECS[emotion]
             _brows(new_gp_frame(layers["face.brows"], frame_number=emo_frame), lm, mi["GP.Outline"],
                    inner_dz=spec["inner_dz"], outer_dz=spec["outer_dz"])
-            _eyes(new_gp_frame(layers["face.eyes"], frame_number=emo_frame), lm, mi["GP.Outline"],
+            _eyes(new_gp_frame(layers["face.eyes"], frame_number=emo_frame), lm, mi,
                   openness=spec["openness"])
             _nose(new_gp_frame(layers["face.base"], frame_number=emo_frame), lm, mi["GP.Outline"])
             _mouth(new_gp_frame(layers["face.mouth"], frame_number=emo_frame), lm, mi["GP.Outline"],
                    shape=spec["mouth"])
     else:
         _brows(new_gp_frame(layers["face.brows"], frame_number=frame_num), lm, mi["GP.Outline"])
-        _eyes(new_gp_frame(layers["face.eyes"], frame_number=frame_num), lm, mi["GP.Outline"])
+        _eyes(new_gp_frame(layers["face.eyes"], frame_number=frame_num), lm, mi)
         _nose(new_gp_frame(layers["face.base"], frame_number=frame_num), lm, mi["GP.Outline"])
         _mouth(new_gp_frame(layers["face.mouth"], frame_number=frame_num), lm, mi["GP.Outline"])
 
@@ -574,11 +929,19 @@ def _draw_side(layers, mi, lm, frame_num=SIDE_FRAME):
     hair_f = new_gp_frame(layers["fill.hair"], frame_number=frame_num)
     _fill_hair_side(hair_f, lm, mi["GP.Hair"])
 
-    for lname in ("fill.accent", "fill.glow", "detail"):
+    suit_sh_f = new_gp_frame(layers["fill.suit.shadow"], frame_number=frame_num)
+    _fill_suit_shadow_side(suit_sh_f, lm, mi["GP.Suit.Shadow"])
+
+    for lname in ("fill.hair.shadow", "fill.hair.hi", "fill.skin.shadow",
+                  "fill.accent", "fill.glow", "detail"):
         new_gp_frame(layers[lname], frame_number=frame_num)
+
+    shirt_f = new_gp_frame(layers["fill.shirt"], frame_number=frame_num)
+    _fill_shirt_collar_side(shirt_f, lm, mi["GP.Shirt"])
 
     out_f = new_gp_frame(layers["outline"], frame_number=frame_num)
     _outline_side(out_f, lm, mi["GP.Outline"])
+    _outline_hair_side(out_f, lm, mi["GP.Outline"])
 
     for lname in ("face.base", "face.brows", "face.eyes", "face.mouth"):
         new_gp_frame(layers[lname], frame_number=frame_num)
@@ -600,11 +963,13 @@ def _draw_quarter(layers, mi, lm, frame_num=QUARTER_FRAME):
     hair_f = new_gp_frame(layers["fill.hair"], frame_number=frame_num)
     _fill_hair_quarter(hair_f, lm, mi["GP.Hair"])
 
-    for lname in ("fill.accent", "fill.glow", "detail"):
+    for lname in ("fill.suit.shadow", "fill.hair.shadow", "fill.hair.hi",
+                  "fill.skin.shadow", "fill.shirt", "fill.accent", "fill.glow", "detail"):
         new_gp_frame(layers[lname], frame_number=frame_num)
 
     out_f = new_gp_frame(layers["outline"], frame_number=frame_num)
     _outline_quarter(out_f, lm, mi["GP.Outline"])
+    _outline_hair_quarter(out_f, lm, mi["GP.Outline"])
 
     for lname in ("face.base", "face.brows", "face.eyes", "face.mouth"):
         new_gp_frame(layers[lname], frame_number=frame_num)
