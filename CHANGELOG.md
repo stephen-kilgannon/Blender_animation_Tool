@@ -2,6 +2,12 @@
 
 One-sentence summaries of significant commits.
 
+## 2026-05-17 (Sasha visual quality round 2)
+
+**32f6bb7** - fix: sRGB-to-linear gamma correction in `hex_to_rgba` — suit now renders dark navy (#2A3447) instead of medium steel-blue; all 9 characters benefit; 485 tests pass.
+**baf6cee** - fix: jacket waist nip — 6-point torso polygon (shoulder 0.55 → waist 0.42 → hip 0.45) replaces 4-point trapezoid; 1 new test.
+**f289886** - feat: jacket lapels — rename `_fill_shirt_strip` → `_fill_shirt_front` with V-shape (±0.26 at waist); diagonal fold lines in `_outline_front`; 2 new tests.
+
 ## 2026-05-16 (Sasha visual geometry)
 
 **8e052a1** - build: geometry fixes verified — hair now frames face (narrow head fill + wide bob ±0.60); arms extend to wrist; smoother head oval (n=24) with bob silhouette outline; 481 tests pass.
