@@ -21,12 +21,12 @@ The current character generation pipeline has three compounding failures:
 
 This refactor is Phase 1 of the data-driven engine described in `notes.md`. That vision has two applications of the same pattern:
 
-| Phase | System | Registry | Pure Function Output |
-|---|---|---|---|
-| BUILD (this spec) | Character assembly | `DRAW_REGISTRY` | GP strokes written to frame |
-| ANIMATION (Phase 3) | Clip generation | `ANIMATION_REGISTRY` | `{channel, property, delta}` dict |
+| Phase | System | Registry | Pure Function Output | Adapter |
+|---|---|---|---|---|
+| BUILD (this spec) | Character assembly | `DRAW_REGISTRY` | `list[StrokeSpec]` | `GpAdapter.apply()` → writes to frame |
+| ANIMATION (Phase 3) | Clip generation | `ANIMATION_REGISTRY` | `{channel, property, delta}` dict | `KeyframeAdapter.apply()` → writes to rig |
 
-The architecture is identical: cascade-resolve params → registry lookup → pure function → output. Building it correctly here means the animation system slots in without a rewrite.
+The architecture is identical: cascade-resolve params → registry lookup → **pure function returns output block** → adapter writes to target. The key constraint is that registered functions are pure — they never mutate Blender state directly. One adapter owns all Blender writes. This is an explicit adaptation of the `notes.md` architecture (see `notes.md:119`) rather than a literal port — BUILD has no time dimension or channel blending — but the execution contract (pure function → output block → adapter) is preserved faithfully.
 
 ---
 
@@ -127,6 +127,62 @@ CSS-style: child wins on explicit keys, inherits everything else. The resolved d
 
 ---
 
+## Execution Contract
+
+This is the single most important architectural decision. It aligns the BUILD system with `notes.md:119`:
+
+> "Primitives shouldn't write directly to the final rig. They return a localized transformation delta block."
+
+For BUILD the equivalent is: **draw primitives never touch `gp_data` or `frame` directly. They return a `list[StrokeSpec]`. One adapter owns all Blender writes.**
+
+### `StrokeSpec` — the BUILD equivalent of an animation delta block
+
+```python
+@dataclass(frozen=True)
+class StrokeSpec:
+    points:     list[tuple[float, float, float]]
+    material:   str        # e.g. "GP.Suit" — resolved to mat_idx by adapter
+    line_width: int  = 25
+    cyclic:     bool = True
+    fill_color: tuple | None = None  # override material fill if set
+```
+
+### Pure draw primitive signature
+
+Every registered draw function must match this contract:
+
+```python
+def draw_blazer(lm: dict, params: BlazerParams) -> list[StrokeSpec]:
+    ...
+    return [
+        StrokeSpec(points=[...], material="GP.Suit",    line_width=25, cyclic=True),
+        StrokeSpec(points=[...], material="GP.Outline", line_width=28, cyclic=False),
+    ]
+```
+
+- No `gp_data` argument. No `frame` argument.
+- Same inputs → same outputs, always.
+- Fully unit-testable without Blender by comparing returned `StrokeSpec` lists.
+
+### `GpAdapter` — the single Blender write boundary
+
+```python
+class GpAdapter:
+    def apply(self, frame, specs: list[StrokeSpec], gp_data) -> None:
+        for spec in specs:
+            mat_idx = self._get_mat_idx(gp_data, spec.material)
+            fill = spec.fill_color or self._get_fill_color(gp_data, spec.material)
+            add_polyline_stroke(frame, spec.points,
+                                mat_idx=mat_idx,
+                                line_width=spec.line_width,
+                                cyclic=spec.cyclic,
+                                fill_color=fill)
+```
+
+This mirrors the `notes.md` Adapter Pattern (Phase 4 in the animation roadmap) — one boundary between pure data and the target system.
+
+---
+
 ## New Python Files
 
 ### `pipeline/anatomy_profiles.py`
@@ -200,21 +256,47 @@ def draw_piece(frame, lm: dict, anatomy: dict, colors: dict, gp_data) -> None
 | `chest_display` | Glowing chest screen (Steve) |
 | `stickers` | Decorative sticker pack (Steve) |
 
-**Dispatch:**
+### Per-piece parameter overrides (child specialization)
+
+The `pieces` array supports both plain strings and inline override objects, matching the `notes.md` node structure:
+
+```json
+"look": {
+  "pieces": [
+    "blazer",
+    { "type": "lapels", "params": { "notch_angle": 0.65, "peak_lapel": true } },
+    "trousers_slim"
+  ],
+  "colors": { "blazer": "#2A3447" }
+}
+```
+
+A plain string is shorthand for `{"type": "piece_name", "params": {}}`. This is structurally equivalent to the animation tree's `node_id + parameters` pattern and enables per-character piece specialization from JSON alone — no Python changes needed.
+
+### Dispatch
+
 ```python
 def draw_look(frame, lm: dict, anatomy: dict, look: dict, gp_data) -> None:
-    colors = look.get("colors", {})
-    for piece_name in look.get("pieces", []):
-        fn = DRAW_REGISTRY.get(piece_name)
-        if fn is None:
+    adapter = GpAdapter()
+    colors  = look.get("colors", {})
+
+    for entry in look.get("pieces", []):
+        piece_name   = entry if isinstance(entry, str) else entry["type"]
+        piece_params = {} if isinstance(entry, str) else entry.get("params", {})
+
+        if piece_name not in DRAW_REGISTRY:
             print(f"[draw_registry] Unknown piece: {piece_name!r} — skipped")
             continue
-        fn(frame, lm, anatomy, colors, gp_data)
+
+        param_class, draw_fn = DRAW_REGISTRY[piece_name]
+        resolved = param_class.resolve(anatomy, colors, piece_params)  # piece_params override last
+        specs    = draw_fn(lm, resolved)                               # pure — returns StrokeSpec list
+        adapter.apply(frame, specs, gp_data)                           # single Blender write boundary
 ```
 
 ### Parameter Dataclasses (honouring the notes.md pattern)
 
-Each piece primitive has a frozen dataclass gatekeeper that strips unknown keys and injects defaults before the function runs. This matches the `notes.md` architecture exactly and enables unit testing without Blender:
+Each piece primitive has a frozen dataclass gatekeeper. Resolves in three layers: anatomy defaults → color hex → per-piece param overrides. Strips unknown keys. Enables unit testing with no Blender dependency.
 
 ```python
 @dataclass(frozen=True)
@@ -224,12 +306,12 @@ class BlazerParams:
     waist_pinch:  float = 0.85
 
     @classmethod
-    def resolve(cls, anatomy: dict, colors: dict) -> "BlazerParams":
-        hex_to_rgba = ...  # from gp_utils
+    def resolve(cls, anatomy: dict, colors: dict, overrides: dict = {}) -> "BlazerParams":
+        from pipeline.gp_utils import hex_to_rgba
         return cls(
             suit_color=hex_to_rgba(colors.get("blazer", "#1A3366")),
             shadow_color=hex_to_rgba(colors.get("blazer_shadow", "#0D1A33")),
-            waist_pinch=anatomy.get("waist_pinch", 0.85),
+            waist_pinch=overrides.get("waist_pinch", anatomy.get("waist_pinch", 0.85)),
         )
 ```
 
@@ -284,7 +366,7 @@ for each character:
       draw_face(frame, lm, anatomy, emotion_spec, gp_data)  ← refactored face layer drawing
 ```
 
-The anatomy dict flows through every function. No module-level constants imported across files. No global state.
+The anatomy dict flows through every pure function. `GpAdapter` is the only place Blender state is written. No module-level constants imported across files. No global state in draw functions.
 
 ---
 
@@ -322,4 +404,5 @@ After implementation, a full render of all 9 characters must show:
 2. **Visually distinct faces** — each character's face shape reads correctly at the head-crop scale used in expressions renders
 3. **Piece selection working** — adding or removing a piece name from the `pieces` array in the registry produces a visible change in the next render, no Python changes required
 4. **Clean render of Steve** — bot pieces render via the same dispatch loop, not a separate code path
-5. **Unit-testable primitives** — at least the 5 most complex piece draw functions have passing tests with no bpy dependency
+5. **Pure function contract enforced** — every registered draw function takes `(lm, params)` and returns `list[StrokeSpec]`. No function in `DRAW_REGISTRY` imports or touches `bpy` directly. `GpAdapter` is the only file allowed to call `add_polyline_stroke`.
+6. **Unit-testable primitives** — at least the 5 most complex piece draw functions have passing tests that call the function directly with a dict and assert on the returned `StrokeSpec` list — no Blender, no mocking.
