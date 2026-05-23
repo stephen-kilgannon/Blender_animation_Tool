@@ -1,8 +1,27 @@
 from pipeline.stroke_spec import StrokeSpec, GpAdapter
+from pipeline.costume_pieces import (
+    BlazerParams,        draw_blazer,
+    ShirtVParams,        draw_shirt_v,
+    LapelParams,         draw_lapels,
+    CollarPointsParams,  draw_collar_points,
+    TrousersSlimParams,  draw_trousers_slim,
+    ShoesHeeledParams,   draw_shoes_heeled,
+    CuffsParams,         draw_cuffs,
+    ShirtButtonsParams,  draw_shirt_buttons,
+    LapelPinParams,      draw_lapel_pin,
+)
 
-# Populated by later tasks as pieces are implemented.
-# Each entry: "piece_name": (ParamClass, draw_fn)
-DRAW_REGISTRY: dict = {}
+DRAW_REGISTRY: dict = {
+    "blazer":        (BlazerParams,       draw_blazer),
+    "shirt_v":       (ShirtVParams,       draw_shirt_v),
+    "lapels":        (LapelParams,        draw_lapels),
+    "collar_points": (CollarPointsParams, draw_collar_points),
+    "trousers_slim": (TrousersSlimParams, draw_trousers_slim),
+    "shoes_heeled":  (ShoesHeeledParams,  draw_shoes_heeled),
+    "cuffs":         (CuffsParams,        draw_cuffs),
+    "shirt_buttons": (ShirtButtonsParams, draw_shirt_buttons),
+    "lapel_pin":     (LapelPinParams,     draw_lapel_pin),
+}
 
 
 def draw_look(frame, lm: dict, anatomy: dict, look: dict, gp_data) -> None:

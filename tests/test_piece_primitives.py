@@ -1,0 +1,101 @@
+import pytest
+from pipeline.anatomy_profiles import resolve_anatomy
+from pipeline.gen_humanoid_template import compute_landmarks
+from pipeline.stroke_spec import StrokeSpec
+
+
+def _base_lm():
+    return compute_landmarks(resolve_anatomy({"head_count": 5.5, "gender": "female"}))
+
+
+def test_draw_blazer_returns_two_panels():
+    from pipeline.costume_pieces import draw_blazer, BlazerParams
+    lm = _base_lm()
+    params = BlazerParams.resolve(resolve_anatomy({"gender": "female"}), {"blazer": "#2A3447"})
+    specs = draw_blazer(lm, params)
+    assert len(specs) == 2
+    assert all(isinstance(s, StrokeSpec) for s in specs)
+    assert all(s.material == "GP.Suit" for s in specs)
+    assert all(s.cyclic for s in specs)
+
+
+def test_draw_blazer_no_bpy_import():
+    import pipeline.costume_pieces as m
+    import inspect
+    src = inspect.getsource(m.draw_blazer)
+    assert "bpy" not in src
+
+
+def test_draw_shirt_v_returns_stroke_spec():
+    from pipeline.costume_pieces import draw_shirt_v, ShirtVParams
+    lm = _base_lm()
+    params = ShirtVParams.resolve(resolve_anatomy({}), {"shirt": "#B8D0E4"})
+    specs = draw_shirt_v(lm, params)
+    assert len(specs) >= 1
+    assert all(isinstance(s, StrokeSpec) for s in specs)
+
+
+def test_draw_lapels_returns_two_specs():
+    from pipeline.costume_pieces import draw_lapels, LapelParams
+    lm = _base_lm()
+    params = LapelParams.resolve(resolve_anatomy({"gender": "female"}), {"blazer": "#2A3447"})
+    specs = draw_lapels(lm, params)
+    assert len(specs) == 2
+
+
+def test_draw_trousers_slim_returns_two_legs():
+    from pipeline.costume_pieces import draw_trousers_slim, TrousersSlimParams
+    lm = _base_lm()
+    params = TrousersSlimParams.resolve(resolve_anatomy({"gender": "female"}), {"trousers": "#2A3447"})
+    specs = draw_trousers_slim(lm, params)
+    assert len(specs) == 2
+
+
+def test_draw_shoes_heeled_returns_two_shoes():
+    from pipeline.costume_pieces import draw_shoes_heeled, ShoesHeeledParams
+    lm = _base_lm()
+    params = ShoesHeeledParams.resolve(resolve_anatomy({}), {"shoes": "#1E2535"})
+    specs = draw_shoes_heeled(lm, params)
+    assert len(specs) == 2
+
+
+def test_draw_collar_points_returns_two_specs():
+    from pipeline.costume_pieces import draw_collar_points, CollarPointsParams
+    lm = _base_lm()
+    params = CollarPointsParams.resolve({}, {"shirt": "#B8D0E4"})
+    specs = draw_collar_points(lm, params)
+    assert len(specs) == 2
+
+
+def test_draw_cuffs_returns_two_specs():
+    from pipeline.costume_pieces import draw_cuffs, CuffsParams
+    lm = _base_lm()
+    params = CuffsParams.resolve({}, {"shirt": "#B8D0E4"})
+    specs = draw_cuffs(lm, params)
+    assert len(specs) == 2
+    assert all(isinstance(s, StrokeSpec) for s in specs)
+
+
+def test_draw_shirt_buttons_returns_four_specs():
+    from pipeline.costume_pieces import draw_shirt_buttons, ShirtButtonsParams
+    lm = _base_lm()
+    params = ShirtButtonsParams.resolve({}, {})
+    specs = draw_shirt_buttons(lm, params)
+    assert len(specs) == 4
+    assert all(isinstance(s, StrokeSpec) for s in specs)
+
+
+def test_draw_lapel_pin_returns_one_spec():
+    from pipeline.costume_pieces import draw_lapel_pin, LapelPinParams
+    lm = _base_lm()
+    params = LapelPinParams.resolve({}, {"accent": "#00FFFF"})
+    specs = draw_lapel_pin(lm, params)
+    assert len(specs) == 1
+    assert specs[0].material == "GP.Glow"
+
+
+def test_all_office_pieces_registered():
+    from pipeline.draw_registry import DRAW_REGISTRY
+    for key in ("blazer", "shirt_v", "lapels", "collar_points",
+                "trousers_slim", "shoes_heeled", "cuffs", "shirt_buttons", "lapel_pin"):
+        assert key in DRAW_REGISTRY, f"Missing registry entry: {key!r}"
