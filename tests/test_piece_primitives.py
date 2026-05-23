@@ -99,3 +99,58 @@ def test_all_office_pieces_registered():
     for key in ("blazer", "shirt_v", "lapels", "collar_points",
                 "trousers_slim", "shoes_heeled", "cuffs", "shirt_buttons", "lapel_pin"):
         assert key in DRAW_REGISTRY, f"Missing registry entry: {key!r}"
+
+
+# ── Trevor pieces ─────────────────────────────────────────────────────────────
+
+def _trevor_lm():
+    return compute_landmarks(resolve_anatomy({"head_count": 7.0, "gender": "male",
+                                               "face_shape": "square_jaw"}))
+
+
+def test_draw_leather_jacket_returns_specs():
+    from pipeline.costume_pieces import draw_leather_jacket, LeatherJacketParams
+    lm = _trevor_lm()
+    params = LeatherJacketParams.resolve(resolve_anatomy({"gender": "male"}), {"jacket": "#181C14"})
+    specs = draw_leather_jacket(lm, params)
+    assert len(specs) >= 3
+    assert all(isinstance(s, StrokeSpec) for s in specs)
+
+
+def test_draw_tshirt_returns_spec():
+    from pipeline.costume_pieces import draw_tshirt, TshirtParams
+    lm = _trevor_lm()
+    params = TshirtParams.resolve(resolve_anatomy({"gender": "male"}), {"shirt": "#747A6A"})
+    specs = draw_tshirt(lm, params)
+    assert len(specs) == 1
+    assert isinstance(specs[0], StrokeSpec)
+
+
+def test_draw_jeans_ripped_returns_legs_and_rips():
+    from pipeline.costume_pieces import draw_jeans_ripped, JeansRippedParams
+    lm = _trevor_lm()
+    params = JeansRippedParams.resolve(resolve_anatomy({"gender": "male"}), {"jeans": "#4A5575"})
+    specs = draw_jeans_ripped(lm, params)
+    assert len(specs) >= 2
+
+
+def test_draw_boots_combat_returns_two_boots():
+    from pipeline.costume_pieces import draw_boots_combat, BootsCombatParams
+    lm = _trevor_lm()
+    params = BootsCombatParams.resolve(resolve_anatomy({}), {"boots": "#2A2015"})
+    specs = draw_boots_combat(lm, params)
+    assert len(specs) == 2
+
+
+def test_draw_belt_holster_returns_belt_and_holster():
+    from pipeline.costume_pieces import draw_belt_holster, BeltHolsterParams
+    lm = _trevor_lm()
+    params = BeltHolsterParams.resolve(resolve_anatomy({}), {})
+    specs = draw_belt_holster(lm, params)
+    assert len(specs) == 2
+
+
+def test_all_trevor_pieces_registered():
+    from pipeline.draw_registry import DRAW_REGISTRY
+    for key in ("leather_jacket", "tshirt", "jeans_ripped", "boots_combat", "belt_holster"):
+        assert key in DRAW_REGISTRY, f"Missing registry entry: {key!r}"

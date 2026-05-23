@@ -9,18 +9,28 @@ from pipeline.costume_pieces import (
     CuffsParams,         draw_cuffs,
     ShirtButtonsParams,  draw_shirt_buttons,
     LapelPinParams,      draw_lapel_pin,
+    LeatherJacketParams, draw_leather_jacket,
+    TshirtParams,        draw_tshirt,
+    JeansRippedParams,   draw_jeans_ripped,
+    BootsCombatParams,   draw_boots_combat,
+    BeltHolsterParams,   draw_belt_holster,
 )
 
 DRAW_REGISTRY: dict = {
-    "blazer":        (BlazerParams,       draw_blazer),
-    "shirt_v":       (ShirtVParams,       draw_shirt_v),
-    "lapels":        (LapelParams,        draw_lapels),
-    "collar_points": (CollarPointsParams, draw_collar_points),
-    "trousers_slim": (TrousersSlimParams, draw_trousers_slim),
-    "shoes_heeled":  (ShoesHeeledParams,  draw_shoes_heeled),
-    "cuffs":         (CuffsParams,        draw_cuffs),
-    "shirt_buttons": (ShirtButtonsParams, draw_shirt_buttons),
-    "lapel_pin":     (LapelPinParams,     draw_lapel_pin),
+    "blazer":         (BlazerParams,        draw_blazer),
+    "shirt_v":        (ShirtVParams,        draw_shirt_v),
+    "lapels":         (LapelParams,         draw_lapels),
+    "collar_points":  (CollarPointsParams,  draw_collar_points),
+    "trousers_slim":  (TrousersSlimParams,  draw_trousers_slim),
+    "shoes_heeled":   (ShoesHeeledParams,   draw_shoes_heeled),
+    "cuffs":          (CuffsParams,         draw_cuffs),
+    "shirt_buttons":  (ShirtButtonsParams,  draw_shirt_buttons),
+    "lapel_pin":      (LapelPinParams,      draw_lapel_pin),
+    "leather_jacket": (LeatherJacketParams, draw_leather_jacket),
+    "tshirt":         (TshirtParams,        draw_tshirt),
+    "jeans_ripped":   (JeansRippedParams,   draw_jeans_ripped),
+    "boots_combat":   (BootsCombatParams,   draw_boots_combat),
+    "belt_holster":   (BeltHolsterParams,   draw_belt_holster),
 }
 
 
