@@ -9,7 +9,7 @@
       "face_scale": 1.15,
       "body_template": "humanoid_template",
       "skin_tone": "#B89870",
-      "hair": {"style": "bob", "color": "#3D2B1A", "highlight_color": "#6B4A2A", "strand_count": 3},
+      "hair": {"style": "bob", "color": "#3D2B1A"},
       "silhouette": "clean_severe",
       "accessories": [
         {"type": "lapel_pin", "color": "#00FFFF", "attach": "chest_left"},
@@ -17,29 +17,20 @@
       ],
       "signature_fx": [
         {"type": "lapel_glow", "color": "#00FFFF"}
-      ]
+      ],
+      "gender": "female",
+      "face_shape": "oval_sharp"
     },
-    "costumes": {
+    "looks": {
       "office": {
-        "frame": 1,
-        "pieces": ["office_blazer", "office_shirt_detail", "office_trousers",
-                   "office_shoes", "office_lapel_pin", "office_tablet"],
-        "colors": {
-          "blazer":     "#2A3447",
-          "undershirt": "#B8D0E4",
-          "trousers":   "#2A3447",
-          "boots":      "#1E2535"
-        }
+        "pieces": ["blazer", "shirt_v", "lapels", "collar_points",
+                   "trousers_slim", "shoes_heeled", "cuffs", "shirt_buttons", "lapel_pin"],
+        "colors": {"blazer": "#2A3447", "shirt": "#B8D0E4", "trousers": "#2A3447",
+                   "shoes": "#1E2535", "accent": "#00FFFF"}
       },
       "field": {
-        "frame": 31,
-        "pieces": ["field_shirt", "field_vest", "field_trousers",
-                   "field_shoes", "field_belt"],
-        "colors": {
-          "jacket":   "#2A3447",
-          "shirt":    "#B8D0E4",
-          "trousers": "#3A4A5A"
-        }
+        "pieces": ["field_vest", "shirt_collar", "cargo_trousers", "boots_tactical", "belt_glow"],
+        "colors": {"vest": "#2A3447", "shirt": "#B8D0E4", "trousers": "#3A4A5A"}
       }
     }
   },
@@ -60,19 +51,13 @@
       ],
       "signature_fx": [
         {"type": "screen_glow", "color": "#00FFFF"}
-      ]
+      ],
+      "gender": "male",
+      "face_shape": "square_jaw"
     },
-    "costumes": {
-      "default": {
-        "frame": 1,
-        "pieces": ["jacket", "shirt", "trousers", "boots"],
-        "colors": {
-          "jacket":   "#181C14",
-          "shirt":    "#747A6A",
-          "trousers": "#4A5575",
-          "boots":    "#2A2015"
-        }
-      }
+    "look": {
+      "pieces": ["leather_jacket", "tshirt", "jeans_ripped", "boots_combat", "belt_holster"],
+      "colors": {"jacket": "#181C14", "shirt": "#747A6A", "jeans": "#4A5575", "boots": "#2A2015"}
     }
   },
   "neil": {
@@ -94,18 +79,13 @@
       ],
       "signature_fx": [
         {"type": "screen_glow", "color": "#00FFFF"}
-      ]
+      ],
+      "gender": "male",
+      "face_shape": "round_soft"
     },
-    "costumes": {
-      "default": {
-        "frame": 1,
-        "pieces": ["hoodie", "jeans", "sneakers"],
-        "colors": {
-          "hoodie":   "#454840",
-          "jeans":    "#1C2040",
-          "sneakers": "#F0EDE8"
-        }
-      }
+    "look": {
+      "pieces": ["hoodie", "jeans_slim", "shoes_canvas", "glasses_thick"],
+      "colors": {"hoodie": "#454840", "jeans": "#1C2040", "shoes": "#F0EDE8"}
     }
   },
   "lynx": {
@@ -126,18 +106,13 @@
       ],
       "signature_fx": [
         {"type": "screen_glow", "color": "#00FFFF"}
-      ]
+      ],
+      "gender": "male",
+      "face_shape": "angular_lean"
     },
-    "costumes": {
-      "default": {
-        "frame": 1,
-        "pieces": ["hoodie", "trousers", "boots"],
-        "colors": {
-          "hoodie":   "#0D0D0D",
-          "trousers": "#3A3E36",
-          "boots":    "#151515"
-        }
-      }
+    "look": {
+      "pieces": ["hoodie", "cargo_trousers", "boots_tactical"],
+      "colors": {"hoodie": "#0A0A0A", "trousers": "#2A2E2A", "boots": "#1A1A1A"}
     }
   },
   "steve": {
@@ -160,6 +135,10 @@
       "signature_fx": [
         {"type": "screen_glow", "color": "#00FFFF"}
       ]
+    },
+    "look": {
+      "pieces": ["crt_head", "box_torso", "claw_arms", "wheel_base", "antenna", "chest_display", "stickers"],
+      "colors": {"chassis": "#8B8B7A", "display": "#00FFFF", "accent": "#00FFFF"}
     }
   },
   "enforcer": {
@@ -183,17 +162,13 @@
       ],
       "signature_fx": [
         {"type": "scanning_line", "color": "#DC143C"}
-      ]
+      ],
+      "gender": "neutral",
+      "face_shape": "blank_visor"
     },
-    "costumes": {
-      "default": {
-        "frame": 1,
-        "pieces": ["armor"],
-        "colors": {
-          "jacket":    "#0A0A0A",
-          "secondary": "#1A1A1A"
-        }
-      }
+    "look": {
+      "pieces": ["bodysuit_seamless", "visor_head"],
+      "colors": {"bodysuit": "#DC143C", "visor": "#1A1A1A", "scan_line": "#DC143C"}
     }
   },
   "cryptolocker": {
@@ -215,6 +190,10 @@
         {"type": "cage",          "color": "#FF00FF"},
         {"type": "terminal_data", "color": "#00FF00"}
       ]
+    },
+    "look": {
+      "pieces": ["box_torso", "wheel_base", "chest_display"],
+      "colors": {"chassis": "#1A0A2A", "display": "#FF00FF", "accent": "#FF00FF"}
     }
   },
   "syndicate": {
@@ -234,18 +213,13 @@
       ],
       "signature_fx": [
         {"type": "aura", "color": "#FF00FF"}
-      ]
+      ],
+      "gender": "female",
+      "face_shape": "oval_sharp"
     },
-    "costumes": {
-      "default": {
-        "frame": 1,
-        "pieces": ["suit", "shirt", "tie"],
-        "colors": {
-          "suit":  "#2A2A2A",
-          "shirt": "#F0F0F0",
-          "tie":   "#DC143C"
-        }
-      }
+    "look": {
+      "pieces": ["blazer", "shirt_v", "lapels", "trousers_slim", "shoes_heeled"],
+      "colors": {"blazer": "#111111", "shirt": "#222222", "trousers": "#111111", "shoes": "#0A0A0A"}
     }
   },
   "auditor": {
@@ -269,17 +243,13 @@
       "signature_fx": [
         {"type": "shield",       "color": "#FF00FF"},
         {"type": "denied_stamp", "color": "#DC143C"}
-      ]
+      ],
+      "gender": "male",
+      "face_shape": "narrow_aged"
     },
-    "costumes": {
-      "default": {
-        "frame": 1,
-        "pieces": ["suit"],
-        "colors": {
-          "suit":      "#7A7A7A",
-          "secondary": "#D4D4D4"
-        }
-      }
+    "look": {
+      "pieces": ["dress_shirt", "tie", "trousers_wide", "shoes_dress", "glasses_wire"],
+      "colors": {"shirt": "#8A8A7A", "tie": "#444444", "trousers": "#3A3A3A", "shoes": "#1A1A1A"}
     }
   }
 }
