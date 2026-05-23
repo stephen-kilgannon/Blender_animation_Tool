@@ -188,8 +188,8 @@ def assemble_character(name: str, cfg: dict, library_dir: str, output_dir: str) 
         hair_lib = os.path.join(library_dir, "hair_library.blend")
         props_lib = os.path.join(library_dir, "props_library.blend")
 
+        apply_scale_to_gp_object(gp_obj, head_count)
         if not body_template:
-            apply_scale_to_gp_object(gp_obj, head_count)
             apply_build_variant_to_gp_object(gp_obj, build)
 
         attach_hair(bpy.context.scene, gp_obj, hair_config, hair_lib)
@@ -211,7 +211,9 @@ def assemble_character(name: str, cfg: dict, library_dir: str, output_dir: str) 
                 apply_color_overrides(gp_obj.data, costume_colors, HUMANOID_SLOT_MAP)
         if costumes and body_template == "humanoid_template":
             from pipeline.gen_humanoid_template import compute_landmarks
-            lm = compute_landmarks(gen.get("head_count", 5.0))
+            from pipeline.anatomy_profiles import resolve_anatomy
+            anatomy = resolve_anatomy(gen)
+            lm = compute_landmarks(anatomy)
             build_costume_variants(gp_obj, costumes, lm)
 
     elif gp_obj and archetype == "bot":
@@ -240,7 +242,7 @@ def assemble_character(name: str, cfg: dict, library_dir: str, output_dir: str) 
 
 def _add_sprite_cameras(scene, char_name: str, head_count: float = 5.0) -> None:
     center_z = head_count / 2.0
-    ortho_scale = head_count * 1.1
+    ortho_scale = head_count * 1.2
     positions_rots = {
         "front":   ((0.0,   -6.0, center_z), (1.5708, 0.0, 0.0)),
         "side":    ((6.0,    0.0, center_z), (1.5708, 0.0, 1.5708)),

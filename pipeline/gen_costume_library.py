@@ -14,7 +14,7 @@ ALL_PIECES = {
 
 def build_costume_library(output_path: str) -> None:
     bpy.ops.wm.read_factory_settings(use_empty=True)
-    lm = compute_landmarks(6.8)
+    lm = compute_landmarks({"head_count": 6.8})
 
     for variant_name, drawer in ALL_PIECES.items():
         coll = bpy.data.collections.new(f"costume.{variant_name}")

@@ -1,41 +1,41 @@
-import pytest
+﻿import pytest
 from pipeline.gen_humanoid_template import compute_landmarks
 
 
 def test_ankle_above_floor_at_5_heads():
-    lm = compute_landmarks(5.0)
+    lm = compute_landmarks({"head_count": 5.0})
     _, az = lm["ankle_left"]
     assert az > 0.0, f"ankle_z={az} is at or below floor"
 
 
 def test_knee_above_floor_at_5_heads():
-    lm = compute_landmarks(5.0)
+    lm = compute_landmarks({"head_count": 5.0})
     _, kz = lm["knee_left"]
     assert kz > 0.0, f"knee_z={kz} is at or below floor"
 
 
 def test_shoe_top_above_floor_at_5_heads():
-    lm = compute_landmarks(5.0)
+    lm = compute_landmarks({"head_count": 5.0})
     assert lm["shoe_top"] > 0.0
 
 
 @pytest.mark.parametrize("hc", [4.8, 5.0, 6.0, 6.8, 7.0])
 def test_ankle_above_floor_parametric(hc):
-    lm = compute_landmarks(hc)
+    lm = compute_landmarks({"head_count": hc})
     _, az = lm["ankle_left"]
     assert az > 0.0, f"ankle_z={az} at head_count={hc}"
 
 
 @pytest.mark.parametrize("hc", [4.8, 5.0, 6.0, 6.8, 7.0])
 def test_ankle_above_shoe_top(hc):
-    lm = compute_landmarks(hc)
+    lm = compute_landmarks({"head_count": hc})
     _, az = lm["ankle_left"]
     assert az > lm["shoe_top"], f"ankle_z={az} <= shoe_top={lm['shoe_top']} at hc={hc}"
 
 
 def test_segments_scale_proportionally():
-    lm5 = compute_landmarks(5.0)
-    lm7 = compute_landmarks(7.0)
+    lm5 = compute_landmarks({"head_count": 5.0})
+    lm7 = compute_landmarks({"head_count": 7.0})
     _, knee5 = lm5["knee_left"]
     _, knee7 = lm7["knee_left"]
     # Knee at 7 heads should be higher (further from floor) proportionally
@@ -43,29 +43,29 @@ def test_segments_scale_proportionally():
 
 
 def test_landmarks_at_6_8_match_original_values():
-    lm = compute_landmarks(6.8)
+    lm = compute_landmarks({"head_count": 6.8})
     _, neck_bot = lm["neck_bottom"]
     _, waist_z = lm["waist_left"]
-    assert neck_bot == pytest.approx(5.35, abs=0.02)
-    assert waist_z == pytest.approx(3.90, abs=0.02)
+    assert neck_bot == pytest.approx(5.42, abs=0.02)
+    assert waist_z == pytest.approx(4.21, abs=0.02)
 
 
 def test_total_height_equals_head_count():
     for hc in (5.0, 6.8):
-        lm = compute_landmarks(hc)
+        lm = compute_landmarks({"head_count": hc})
         assert lm["top"] == pytest.approx(hc)
         assert lm["floor"] == 0.0
 
 
 def test_all_required_scalar_keys_present():
-    lm = compute_landmarks(5.0)
+    lm = compute_landmarks({"head_count": 5.0})
     for key in ("top", "chin_z", "neck_bot", "torso_bot", "shoe_top", "floor",
                 "head_cz", "eye_z", "brow_z", "nose_z", "mouth_z"):
         assert key in lm, f"Missing scalar key: {key}"
 
 
 def test_all_required_tuple_keys_present():
-    lm = compute_landmarks(5.0)
+    lm = compute_landmarks({"head_count": 5.0})
     for key in ("head_top", "chin", "neck_bottom", "shoulder_left", "shoulder_right",
                 "armpit_left", "armpit_right", "waist_left", "waist_right",
                 "hip_left", "hip_right", "crotch_left", "crotch_right",
@@ -142,7 +142,7 @@ def test_emotion_specs_openness_values_in_range():
 def test_fill_hair_bob_uses_polyline_not_oval():
     from pipeline.gen_humanoid_template import _fill_hair_bob, compute_landmarks
     from unittest.mock import MagicMock, patch
-    lm = compute_landmarks(5.0)
+    lm = compute_landmarks({"head_count": 5.0})
     frame = MagicMock()
     with patch("pipeline.gen_humanoid_template.add_polyline_stroke") as mock_poly, \
          patch("pipeline.gen_humanoid_template._oval") as mock_oval:
@@ -154,7 +154,7 @@ def test_fill_hair_bob_uses_polyline_not_oval():
 def test_fill_hand_creates_cyclic_oval():
     from pipeline.gen_humanoid_template import _fill_hand, compute_landmarks
     from unittest.mock import MagicMock, patch
-    lm = compute_landmarks(5.0)
+    lm = compute_landmarks({"head_count": 5.0})
     frame = MagicMock()
     with patch("pipeline.gen_humanoid_template.add_polyline_stroke") as mock_poly:
         _fill_hand(frame, lm, mat_idx=0, side=1)
@@ -168,19 +168,25 @@ def test_fill_hand_both_sides_called_in_draw_front():
     from unittest.mock import MagicMock, patch, call
     import pipeline.gen_humanoid_template as mod
 
-    lm = compute_landmarks(5.0)
+    lm = compute_landmarks({"head_count": 5.0})
     layers = {name: MagicMock() for name in mod.LAYERS}
     for layer in layers.values():
         layer.frames = []
-    mi = {name: i for i, name in enumerate(
-        ["GP.Outline", "GP.Skin", "GP.Shirt", "GP.Suit", "GP.Hair", "GP.Accent", "GP.Glow"]
-    )}
+    all_mats = [
+        "GP.Outline", "GP.Skin", "GP.Skin.Shadow", "GP.Shirt",
+        "GP.Suit", "GP.Suit.Shadow", "GP.Hair", "GP.Hair.Shadow",
+        "GP.Hair.Hi", "GP.Accent", "GP.Glow",
+    ]
+    mi = {name: i for i, name in enumerate(all_mats)}
 
     with patch("pipeline.gen_humanoid_template.new_gp_frame") as mock_frame, \
          patch("pipeline.gen_humanoid_template._fill_hand") as mock_hand, \
          patch("pipeline.gen_humanoid_template._fill_head"), \
          patch("pipeline.gen_humanoid_template._fill_neck"), \
          patch("pipeline.gen_humanoid_template._fill_hair_bob"), \
+         patch("pipeline.gen_humanoid_template._fill_suit_shadow"), \
+         patch("pipeline.gen_humanoid_template._fill_hair_shadow"), \
+         patch("pipeline.gen_humanoid_template._fill_skin_shadow"), \
          patch("pipeline.gen_humanoid_template._outline_front"), \
          patch("pipeline.gen_humanoid_template._fill_torso"), \
          patch("pipeline.gen_humanoid_template._fill_shirt_front"), \
@@ -199,7 +205,7 @@ def test_fill_hand_both_sides_called_in_draw_front():
 def test_fill_head_stops_below_crown():
     from pipeline.gen_humanoid_template import _fill_head, compute_landmarks, HEAD_H
     from unittest.mock import MagicMock, patch
-    lm = compute_landmarks(6.8)
+    lm = compute_landmarks({"head_count": 6.8})
     captured = []
     def capture(frame, pts, **kw):
         captured.extend(pts)
@@ -208,14 +214,14 @@ def test_fill_head_stops_below_crown():
     max_z = max(p[2] for p in captured)
     # Face oval must stop at or below hairline (chin + 0.90); should NOT reach crown (chin + 1.0)
     assert max_z <= lm["chin_z"] + HEAD_H * 0.90, (
-        f"Head fill reaches z={max_z:.3f}, should stop at hairline (≤{lm['chin_z'] + HEAD_H * 0.90:.3f})"
+        f"Head fill reaches z={max_z:.3f}, should stop at hairline (â‰¤{lm['chin_z'] + HEAD_H * 0.90:.3f})"
     )
 
 
 def test_fill_hair_bob_wider_than_head():
     from pipeline.gen_humanoid_template import _fill_hair_bob, compute_landmarks, HEAD_W
     from unittest.mock import MagicMock, patch
-    lm = compute_landmarks(6.8)
+    lm = compute_landmarks({"head_count": 6.8})
     captured = []
     def capture(frame, pts, **kw):
         captured.extend(pts)
@@ -230,7 +236,7 @@ def test_fill_hair_bob_wider_than_head():
 def test_fill_arm_reaches_wrist():
     from pipeline.gen_humanoid_template import _fill_arm, compute_landmarks, HEAD_W
     from unittest.mock import MagicMock, patch
-    lm = compute_landmarks(6.8)
+    lm = compute_landmarks({"head_count": 6.8})
     captured = []
     def capture(frame, pts, **kw): captured.extend(pts)
     with patch("pipeline.gen_humanoid_template.add_polyline_stroke", side_effect=capture):
@@ -242,7 +248,7 @@ def test_fill_arm_reaches_wrist():
 def test_outline_front_arm_reaches_wrist():
     from pipeline.gen_humanoid_template import _outline_front, compute_landmarks
     from unittest.mock import MagicMock, patch
-    lm = compute_landmarks(6.8)
+    lm = compute_landmarks({"head_count": 6.8})
     captured = []
     def capture(frame, pts, **kw): captured.extend(pts)
     with patch("pipeline.gen_humanoid_template.add_polyline_stroke", side_effect=capture), \
@@ -258,7 +264,7 @@ def test_outline_front_arm_reaches_wrist():
 def test_outline_front_head_uses_at_least_20_points():
     from pipeline.gen_humanoid_template import _outline_front, compute_landmarks
     from unittest.mock import MagicMock, patch
-    lm = compute_landmarks(6.8)
+    lm = compute_landmarks({"head_count": 6.8})
     point_counts = []
     def capture(frame, pts, **kw):
         zs = [p[2] for p in pts]
@@ -274,7 +280,7 @@ def test_outline_front_head_uses_at_least_20_points():
 def test_fill_hair_bob_smooth_has_14_or_more_points():
     from pipeline.gen_humanoid_template import _fill_hair_bob, compute_landmarks
     from unittest.mock import MagicMock, patch
-    lm = compute_landmarks(6.8)
+    lm = compute_landmarks({"head_count": 6.8})
     captured = []
     def capture(frame, pts, **kw): captured.extend(pts)
     with patch("pipeline.gen_humanoid_template.add_polyline_stroke", side_effect=capture):
@@ -285,14 +291,14 @@ def test_fill_hair_bob_smooth_has_14_or_more_points():
 def test_fill_torso_nips_at_waist():
     from pipeline.gen_humanoid_template import _fill_torso, compute_landmarks, TORSO_HW_S
     from unittest.mock import MagicMock, patch
-    lm = compute_landmarks(6.8)
+    lm = compute_landmarks({"head_count": 6.8})
     waist_z = lm["waist_left"][1]
     captured = []
     def capture(frame, pts, **kw): captured.extend(pts)
     with patch("pipeline.gen_humanoid_template.add_polyline_stroke", side_effect=capture):
         _fill_torso(MagicMock(), lm, mat_idx=0)
     waist_pts = [p for p in captured if abs(p[2] - waist_z) < 0.10]
-    assert waist_pts, "No points at waist level — torso must have a waist nip vertex"
+    assert waist_pts, "No points at waist level â€” torso must have a waist nip vertex"
     max_waist_x = max(abs(p[0]) for p in waist_pts)
     assert max_waist_x < TORSO_HW_S, (
         f"Waist half-width {max_waist_x:.3f} must be narrower than shoulder {TORSO_HW_S}"
@@ -302,7 +308,7 @@ def test_fill_torso_nips_at_waist():
 def test_fill_shirt_front_v_width_exceeds_collar():
     from pipeline.gen_humanoid_template import _fill_shirt_front, compute_landmarks
     from unittest.mock import MagicMock, patch
-    lm = compute_landmarks(6.8)
+    lm = compute_landmarks({"head_count": 6.8})
     captured = []
     def capture(frame, pts, **kw): captured.extend(pts)
     with patch("pipeline.gen_humanoid_template.add_polyline_stroke", side_effect=capture):
@@ -314,7 +320,7 @@ def test_fill_shirt_front_v_width_exceeds_collar():
 def test_outline_front_has_lapel_fold_lines():
     from pipeline.gen_humanoid_template import _outline_front, compute_landmarks
     from unittest.mock import MagicMock, patch
-    lm = compute_landmarks(6.8)
+    lm = compute_landmarks({"head_count": 6.8})
     open_count = [0]
     def capture(frame, pts, **kw):
         if not kw.get("cyclic", True):
@@ -322,3 +328,4 @@ def test_outline_front_has_lapel_fold_lines():
     with patch("pipeline.gen_humanoid_template.add_polyline_stroke", side_effect=capture):
         _outline_front(MagicMock(), lm, mat_idx=0)
     assert open_count[0] >= 2, f"Expected >=2 lapel fold lines (non-cyclic), got {open_count[0]}"
+

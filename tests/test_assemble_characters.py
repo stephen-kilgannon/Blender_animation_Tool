@@ -1,4 +1,4 @@
-import pytest
+﻿import pytest
 from unittest.mock import patch, MagicMock, call
 from pipeline.assemble_characters import (
     get_template_path,
@@ -64,7 +64,7 @@ def test_build_costume_variants_creates_office_layer():
 
     mock_gp_obj = MagicMock()
     mock_gp_obj.data.materials = []
-    lm = compute_landmarks(6.8)
+    lm = compute_landmarks({"head_count": 6.8})
     costumes = {
         "office": {"frame": 1, "pieces": ["office_blazer"]},
     }
@@ -85,7 +85,7 @@ def test_build_costume_variants_skips_unknown_variant():
 
     mock_gp_obj = MagicMock()
     mock_gp_obj.data.materials = []
-    lm = compute_landmarks(6.8)
+    lm = compute_landmarks({"head_count": 6.8})
     costumes = {"unknown_variant": {"frame": 99, "pieces": []}}
 
     with patch("pipeline.assemble_characters.new_gp_layer"), \
@@ -375,3 +375,4 @@ def test_humanoid_top_level_colors_applied_for_both_slots():
     from pipeline.gp_utils import hex_to_rgba
     assert visor_mat.grease_pencil.fill_color == pytest.approx(hex_to_rgba("#DC143C"), abs=1e-3)
     assert chassis_mat.grease_pencil.fill_color == pytest.approx(hex_to_rgba("#0A0A0A"), abs=1e-3)
+
