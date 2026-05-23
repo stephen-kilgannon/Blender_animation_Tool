@@ -58,42 +58,6 @@ def test_apply_color_overrides_sets_fill_on_matching_material():
         )
 
 
-def test_build_costume_variants_creates_office_layer():
-    from pipeline.assemble_characters import build_costume_variants
-    from pipeline.gen_humanoid_template import compute_landmarks
-
-    mock_gp_obj = MagicMock()
-    mock_gp_obj.data.materials = []
-    lm = compute_landmarks({"head_count": 6.8})
-    costumes = {
-        "office": {"frame": 1, "pieces": ["office_blazer"]},
-    }
-
-    with patch("pipeline.assemble_characters.new_gp_layer") as mock_layer, \
-         patch("pipeline.assemble_characters.new_gp_frame") as mock_frame, \
-         patch("pipeline.assemble_characters.draw_office_costume"), \
-         patch("pipeline.assemble_characters.draw_field_costume"):
-        build_costume_variants(mock_gp_obj, costumes, lm)
-
-    layer_names = [c[0][1] for c in mock_layer.call_args_list]
-    assert "costume.office" in layer_names
-
-
-def test_build_costume_variants_skips_unknown_variant():
-    from pipeline.assemble_characters import build_costume_variants
-    from pipeline.gen_humanoid_template import compute_landmarks
-
-    mock_gp_obj = MagicMock()
-    mock_gp_obj.data.materials = []
-    lm = compute_landmarks({"head_count": 6.8})
-    costumes = {"unknown_variant": {"frame": 99, "pieces": []}}
-
-    with patch("pipeline.assemble_characters.new_gp_layer"), \
-         patch("pipeline.assemble_characters.new_gp_frame"), \
-         patch("pipeline.assemble_characters.draw_office_costume"), \
-         patch("pipeline.assemble_characters.draw_field_costume"):
-        build_costume_variants(mock_gp_obj, costumes, lm)
-
 
 def test_apply_skin_tone_sets_gp_skin_fill():
     mock_gp_data = MagicMock()
@@ -277,7 +241,7 @@ def test_assemble_reads_hair_as_dict():
          patch("pipeline.assemble_characters.attach_accessory"), \
          patch("pipeline.assemble_characters.apply_scale_to_gp_object"), \
          patch("pipeline.assemble_characters.apply_build_variant_to_gp_object"), \
-         patch("pipeline.assemble_characters.build_costume_variants"):
+         patch("pipeline.draw_registry.draw_look"):
         mock_bpy.data.objects.get.return_value = MagicMock()
         assemble_character("sasha", cfg, "library", "characters")
 
@@ -289,7 +253,7 @@ def test_assemble_reads_hair_as_dict():
 
 
 def test_assemble_reads_costume_colors_from_costume_block():
-    """Colors must be read from costumes.<name>.colors, not top-level colors."""
+    """Colors must be passed to draw_look as look['colors'], sourced from costumes.<name>.colors."""
     from pipeline.assemble_characters import assemble_character
     cfg = {
         "archetype": "humanoid", "faction": "crew", "palette": "crew_cyan",
@@ -308,17 +272,15 @@ def test_assemble_reads_costume_colors_from_costume_block():
          patch("pipeline.assemble_characters.attach_accessory"), \
          patch("pipeline.assemble_characters.apply_scale_to_gp_object"), \
          patch("pipeline.assemble_characters.apply_build_variant_to_gp_object"), \
-         patch("pipeline.assemble_characters.apply_color_overrides") as mock_colors, \
-         patch("pipeline.assemble_characters.build_costume_variants"):
+         patch("pipeline.draw_registry.draw_look") as mock_draw_look:
         mock_gp_obj = MagicMock()
         mock_bpy.data.objects.get.return_value = mock_gp_obj
         assemble_character("sasha", cfg, "library", "characters")
 
-    calls = mock_colors.call_args_list
     assert any(
-        call_args[0][1] == {"blazer": "#2A3447"}
-        for call_args in calls
-    ), "Expected costume colors to be passed to apply_color_overrides"
+        call_args[0][3].get("colors") == {"blazer": "#2A3447"}
+        for call_args in mock_draw_look.call_args_list
+    ), "Expected costume colors to be passed to draw_look via look['colors']"
 
 
 def test_assemble_validates_schema_on_entry():

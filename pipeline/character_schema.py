@@ -45,7 +45,8 @@ def _validate_humanoid(name: str, cfg: dict) -> None:
     for field in _HUMANOID_REQUIRED_GEN:
         if field not in gen:
             raise ValueError(f"{name}: missing required gen field: {field}")
-    if "costumes" not in cfg or not cfg["costumes"]:
+    has_look = cfg.get("looks") or cfg.get("look") or cfg.get("costumes")
+    if not has_look:
         raise ValueError(f"{name}: costumes block missing or empty")
     hair = gen["hair"]
     if not isinstance(hair, dict) or "style" not in hair or "color" not in hair:

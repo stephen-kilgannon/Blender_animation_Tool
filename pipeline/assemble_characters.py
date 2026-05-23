@@ -4,7 +4,6 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import bpy
 from pipeline.gp_utils import hex_to_rgba, new_gp_layer, new_gp_frame
-from pipeline.costume_pieces import draw_office_costume, draw_field_costume
 from pipeline.stroke_variants import (
     apply_scale_to_gp_object,
     apply_build_variant_to_gp_object,
@@ -53,12 +52,10 @@ TEMPLATE_MAP = {
     "bot:heavy_mech":    "heavy_mech_template.blend",
 }
 
-_COSTUME_DRAWERS = {
-    "office": draw_office_costume,
-    "field":  draw_field_costume,
-}
-
 _ANGLE_OFFSETS = (0, 9, 19)
+
+_LOOK_FRAME_OFFSET = {"default": 0, "office": 0, "field": 30}
+_VIEW_FRAMES = {"front": 1, "side": 10, "quarter": 20}
 
 
 def get_template_path(archetype: str, library_dir: str, body_template: str = None,
@@ -127,30 +124,6 @@ def apply_signature_fx(gp_data, fx_list: list) -> None:
         add_rect_stroke(frame, -0.05, -0.05, 0.05, 0.05, mat_idx=mat_idx, line_width=5)
 
 
-def build_costume_variants(gp_obj, costumes: dict, lm: dict) -> None:
-    gp_data = gp_obj.data
-    all_frames: set[int] = set()
-    for variant_cfg in costumes.values():
-        base = variant_cfg["frame"]
-        for off in _ANGLE_OFFSETS:
-            all_frames.add(base + off)
-
-    for variant_name, variant_cfg in costumes.items():
-        drawer = _COSTUME_DRAWERS.get(variant_name)
-        if drawer is None:
-            continue
-        frame_num = variant_cfg["frame"]
-        layer = new_gp_layer(gp_data, f"costume.{variant_name}")
-        frame = new_gp_frame(layer, frame_num)
-        drawer(frame, lm, gp_data)
-        for other_frame in sorted(all_frames):
-            if other_frame != frame_num:
-                new_gp_frame(layer, other_frame)
-
-        costume_colors = variant_cfg.get("colors", {})
-        if costume_colors:
-            apply_color_overrides(gp_data, costume_colors, HUMANOID_SLOT_MAP)
-
 
 def assemble_character(name: str, cfg: dict, library_dir: str, output_dir: str) -> None:
     validate_character(name, cfg)
@@ -204,17 +177,31 @@ def assemble_character(name: str, cfg: dict, library_dir: str, output_dir: str) 
         if top_colors:
             apply_color_overrides(gp_obj.data, top_colors, HUMANOID_SLOT_MAP)
 
-        costumes = cfg.get("costumes", {})
-        for variant_cfg in costumes.values():
-            costume_colors = variant_cfg.get("colors", {})
-            if costume_colors:
-                apply_color_overrides(gp_obj.data, costume_colors, HUMANOID_SLOT_MAP)
-        if costumes and body_template == "humanoid_template":
-            from pipeline.gen_humanoid_template import compute_landmarks
-            from pipeline.anatomy_profiles import resolve_anatomy
-            anatomy = resolve_anatomy(gen)
-            lm = compute_landmarks(anatomy)
-            build_costume_variants(gp_obj, costumes, lm)
+        from pipeline.gen_humanoid_template import compute_landmarks
+        from pipeline.anatomy_profiles import resolve_anatomy
+        from pipeline.draw_registry import draw_look as _draw_look
+        anatomy = resolve_anatomy(gen)
+        lm = compute_landmarks(anatomy)
+
+        if "looks" in cfg:
+            looks = cfg["looks"]
+        elif "look" in cfg:
+            looks = {"default": cfg["look"]}
+        elif "costumes" in cfg:
+            looks = {k: {"pieces": v.get("pieces", []), "colors": v.get("colors", {})}
+                     for k, v in cfg["costumes"].items()}
+        else:
+            looks = {}
+
+        for look_name, look in looks.items():
+            offset = _LOOK_FRAME_OFFSET.get(look_name, 0)
+            for view, base_frame in _VIEW_FRAMES.items():
+                frame_num = base_frame + offset
+                gp_frame = new_gp_frame(
+                    new_gp_layer(gp_obj.data, f"costume.{look_name}.{view}"),
+                    frame_num,
+                )
+                _draw_look(gp_frame, lm, anatomy, look, gp_obj.data)
 
     elif gp_obj and archetype == "bot":
         bot_colors = cfg.get("colors", {})
