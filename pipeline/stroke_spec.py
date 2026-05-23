@@ -30,6 +30,7 @@ class GpAdapter:
         for i, mat in enumerate(gp_data.materials):
             if mat and mat.name == name:
                 return i
+        print(f"[GpAdapter] material {name!r} not found, using index 0")
         return 0
 
     def _get_fill_color(self, gp_data, name: str) -> Optional[tuple]:

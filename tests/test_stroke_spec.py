@@ -1,3 +1,5 @@
+import dataclasses
+import pytest
 from pipeline.stroke_spec import StrokeSpec, GpAdapter
 from unittest.mock import MagicMock, patch, call
 
@@ -9,8 +11,7 @@ def test_stroke_spec_defaults():
 
 def test_stroke_spec_is_immutable():
     spec = StrokeSpec(points=[], material="GP.Suit")
-    import pytest
-    with pytest.raises(Exception):
+    with pytest.raises(dataclasses.FrozenInstanceError):
         spec.line_width = 10
 
 def test_gp_adapter_calls_add_polyline_stroke():
@@ -19,6 +20,7 @@ def test_gp_adapter_calls_add_polyline_stroke():
     mock_gp_data = MagicMock()
     mock_mat = MagicMock()
     mock_mat.name = "GP.Suit"
+    mock_mat.grease_pencil.show_fill = False
     mock_gp_data.materials = [mock_mat]
 
     with patch("pipeline.stroke_spec.add_polyline_stroke") as mock_add:
@@ -29,6 +31,7 @@ def test_gp_adapter_calls_add_polyline_stroke():
         assert kwargs["mat_idx"] == 0
         assert kwargs["line_width"] == 30
         assert kwargs["cyclic"] == False
+        assert kwargs["fill_color"] is None
 
 def test_gp_adapter_uses_fill_color_override():
     spec = StrokeSpec(points=[(0,0,0)], material="GP.Suit", fill_color=(1.0, 0.0, 0.0, 1.0))
