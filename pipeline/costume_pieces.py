@@ -941,3 +941,407 @@ def draw_belt_holster(lm: dict, params: BeltHolsterParams) -> list[StrokeSpec]:
             (hol_x - 0.12, 0.03, belt_z - 0.20),
         ], material="GP.Outline", line_width=10, cyclic=True),
     ]
+
+
+# ── Neil / Lynx / Auditor pieces ─────────────────────────────────────────────
+
+@dataclass(frozen=True)
+class HoodieParams:
+    hoodie_color: tuple = (0.18, 0.18, 0.16, 1.0)
+    torso_hw_s:   float = _TORSO_HW_S
+    hip_hw:       float = _HIP_HW
+
+    @classmethod
+    def resolve(cls, anatomy: dict, colors: dict, overrides: dict = {}) -> "HoodieParams":
+        return cls(
+            hoodie_color=hex_to_rgba(colors.get("hoodie", "#2E2E2A")),
+            torso_hw_s=anatomy.get("torso_hw_s", _TORSO_HW_S),
+            hip_hw=anatomy.get("hip_hw", _HIP_HW),
+        )
+
+
+def draw_hoodie(lm: dict, params: HoodieParams) -> list[StrokeSpec]:
+    neck_z   = lm["neck_bot"]
+    armpit_z = lm["armpit_left"][1]
+    waist_z  = lm["waist_left"][1]
+    hip_z    = lm["hip_left"][1]
+    arm_o    = params.torso_hw_s + _ARM_W + 0.04
+
+    body_pts = [
+        (-arm_o * 0.82, 0.01, neck_z),
+        (-arm_o,        0.01, neck_z - 0.15),
+        (-arm_o,        0.01, armpit_z),
+        (-params.hip_hw, 0.01, hip_z),
+        ( params.hip_hw, 0.01, hip_z),
+        ( arm_o,         0.01, armpit_z),
+        ( arm_o,         0.01, neck_z - 0.15),
+        ( arm_o * 0.82,  0.01, neck_z),
+    ]
+    pocket_pts = [
+        (-0.22, 0.02, waist_z + 0.04),
+        ( 0.22, 0.02, waist_z + 0.04),
+        ( 0.22, 0.02, waist_z - 0.14),
+        (-0.22, 0.02, waist_z - 0.14),
+    ]
+    cord_l = [(-0.06, 0.02, neck_z - 0.02), (-0.10, 0.02, waist_z + 0.06)]
+    cord_r = [( 0.06, 0.02, neck_z - 0.02), ( 0.10, 0.02, waist_z + 0.06)]
+    return [
+        StrokeSpec(points=body_pts,   material="GP.Suit", line_width=1,  cyclic=True,
+                   fill_color=params.hoodie_color),
+        StrokeSpec(points=pocket_pts, material="GP.Suit", line_width=10, cyclic=True,
+                   fill_color=params.hoodie_color),
+        StrokeSpec(points=cord_l, material="GP.Outline", line_width=8, cyclic=False),
+        StrokeSpec(points=cord_r, material="GP.Outline", line_width=8, cyclic=False),
+    ]
+
+
+@dataclass(frozen=True)
+class JeansSlimParams:
+    jeans_color: tuple = (0.05, 0.06, 0.16, 1.0)
+
+    @classmethod
+    def resolve(cls, anatomy: dict, colors: dict, overrides: dict = {}) -> "JeansSlimParams":
+        return cls(jeans_color=hex_to_rgba(colors.get("jeans", "#1C2040")))
+
+
+def draw_jeans_slim(lm: dict, params: JeansSlimParams) -> list[StrokeSpec]:
+    hl_x, hl_z = lm["hip_left"]
+    hr_x, hr_z = lm["hip_right"]
+    kl_x, kl_z = lm["knee_left"]
+    kr_x, kr_z = lm["knee_right"]
+    al_x, al_z = lm["ankle_left"]
+    ar_x, ar_z = lm["ankle_right"]
+    cl_x, cl_z = lm["crotch_left"]
+    cr_x, cr_z = lm["crotch_right"]
+    narrow = -0.03  # narrower than office trousers
+
+    left_pts = [
+        (cl_x,                   0.02, cl_z),
+        (cl_x + 0.06,            0.02, kl_z),
+        (cl_x + 0.04,            0.02, al_z),
+        (al_x - 0.11 + narrow,   0.02, al_z),
+        (kl_x - 0.13 + narrow,   0.02, kl_z),
+        (hl_x + narrow,          0.02, hl_z),
+    ]
+    right_pts = [
+        (cr_x,                   0.02, cr_z),
+        (cr_x - 0.06,            0.02, kr_z),
+        (cr_x - 0.04,            0.02, ar_z),
+        (ar_x + 0.11 - narrow,   0.02, ar_z),
+        (kr_x + 0.13 - narrow,   0.02, kr_z),
+        (hr_x - narrow,          0.02, hr_z),
+    ]
+    return [
+        StrokeSpec(points=left_pts,  material="GP.Suit", line_width=25, cyclic=True,
+                   fill_color=params.jeans_color),
+        StrokeSpec(points=right_pts, material="GP.Suit", line_width=25, cyclic=True,
+                   fill_color=params.jeans_color),
+    ]
+
+
+@dataclass(frozen=True)
+class ShoesCanvasParams:
+    shoe_color: tuple = (0.94, 0.93, 0.91, 1.0)
+
+    @classmethod
+    def resolve(cls, anatomy: dict, colors: dict, overrides: dict = {}) -> "ShoesCanvasParams":
+        return cls(shoe_color=hex_to_rgba(colors.get("shoes", "#F0EDE8")))
+
+
+def draw_shoes_canvas(lm: dict, params: ShoesCanvasParams) -> list[StrokeSpec]:
+    al_x, al_z = lm["ankle_left"]
+    ar_x, ar_z = lm["ankle_right"]
+    return [
+        StrokeSpec(points=[
+            (al_x - 0.16, 0.02, al_z + 0.04),
+            (al_x - 0.16, 0.02, al_z - 0.10),
+            (al_x - 0.10, 0.02, al_z - 0.14),
+            (al_x + 0.10, 0.02, al_z - 0.14),
+            (al_x + 0.10, 0.02, al_z + 0.04),
+        ], material="GP.Suit", line_width=18, cyclic=True, fill_color=params.shoe_color),
+        StrokeSpec(points=[
+            (ar_x + 0.16, 0.02, ar_z + 0.04),
+            (ar_x + 0.16, 0.02, ar_z - 0.10),
+            (ar_x + 0.10, 0.02, ar_z - 0.14),
+            (ar_x - 0.10, 0.02, ar_z - 0.14),
+            (ar_x - 0.10, 0.02, ar_z + 0.04),
+        ], material="GP.Suit", line_width=18, cyclic=True, fill_color=params.shoe_color),
+    ]
+
+
+@dataclass(frozen=True)
+class GlassesThickParams:
+    frame_color: tuple = (0.02, 0.02, 0.02, 1.0)
+
+    @classmethod
+    def resolve(cls, anatomy: dict, colors: dict, overrides: dict = {}) -> "GlassesThickParams":
+        return cls(frame_color=hex_to_rgba(colors.get("glasses", "#1A1A1A")))
+
+
+def draw_glasses_thick(lm: dict, params: GlassesThickParams) -> list[StrokeSpec]:
+    ey = lm["eye_z"]
+    rw, rh = 0.16, 0.10
+    specs = []
+    for ex in (-0.195, 0.195):
+        pts = [
+            (ex - rw, 0.0, ey - rh), (ex + rw, 0.0, ey - rh),
+            (ex + rw, 0.0, ey + rh), (ex - rw, 0.0, ey + rh),
+        ]
+        specs.append(StrokeSpec(points=pts, material="GP.Outline", line_width=20,
+                                cyclic=True, fill_color=params.frame_color))
+    return specs
+
+
+@dataclass(frozen=True)
+class CargoTrousersParams:
+    trouser_color: tuple = (0.06, 0.07, 0.06, 1.0)
+
+    @classmethod
+    def resolve(cls, anatomy: dict, colors: dict, overrides: dict = {}) -> "CargoTrousersParams":
+        return cls(trouser_color=hex_to_rgba(colors.get("trousers", "#1A1E1A")))
+
+
+def draw_cargo_trousers(lm: dict, params: CargoTrousersParams) -> list[StrokeSpec]:
+    hl_x, hl_z = lm["hip_left"]
+    hr_x, hr_z = lm["hip_right"]
+    kl_x, kl_z = lm["knee_left"]
+    kr_x, kr_z = lm["knee_right"]
+    al_x, al_z = lm["ankle_left"]
+    ar_x, ar_z = lm["ankle_right"]
+    cl_x, cl_z = lm["crotch_left"]
+    cr_x, cr_z = lm["crotch_right"]
+    extra = 0.08  # wider for cargo
+
+    left_pts = [
+        (cl_x,                  0.02, cl_z),
+        (cl_x + 0.06,           0.02, kl_z),
+        (cl_x + 0.04,           0.02, al_z),
+        (al_x - 0.11 - extra,   0.02, al_z),
+        (kl_x - 0.13 - extra,   0.02, kl_z),
+        (hl_x - extra,          0.02, hl_z),
+    ]
+    right_pts = [
+        (cr_x,                  0.02, cr_z),
+        (cr_x - 0.06,           0.02, kr_z),
+        (cr_x - 0.04,           0.02, ar_z),
+        (ar_x + 0.11 + extra,   0.02, ar_z),
+        (kr_x + 0.13 + extra,   0.02, kr_z),
+        (hr_x + extra,          0.02, hr_z),
+    ]
+    # Cargo pockets at thigh level
+    pocket_z = (kl_z + hl_z) / 2
+    cargo_l = [
+        (hl_x - extra,          0.03, pocket_z + 0.06),
+        (hl_x - extra + 0.14,   0.03, pocket_z + 0.06),
+        (hl_x - extra + 0.14,   0.03, pocket_z - 0.10),
+        (hl_x - extra,          0.03, pocket_z - 0.10),
+    ]
+    cargo_r = [
+        (hr_x + extra - 0.14,   0.03, pocket_z + 0.06),
+        (hr_x + extra,          0.03, pocket_z + 0.06),
+        (hr_x + extra,          0.03, pocket_z - 0.10),
+        (hr_x + extra - 0.14,   0.03, pocket_z - 0.10),
+    ]
+    return [
+        StrokeSpec(points=left_pts,  material="GP.Suit", line_width=25, cyclic=True,
+                   fill_color=params.trouser_color),
+        StrokeSpec(points=right_pts, material="GP.Suit", line_width=25, cyclic=True,
+                   fill_color=params.trouser_color),
+        StrokeSpec(points=cargo_l, material="GP.Outline", line_width=8, cyclic=True),
+        StrokeSpec(points=cargo_r, material="GP.Outline", line_width=8, cyclic=True),
+    ]
+
+
+@dataclass(frozen=True)
+class BootsTacticalParams:
+    boot_color: tuple = (0.04, 0.04, 0.04, 1.0)
+
+    @classmethod
+    def resolve(cls, anatomy: dict, colors: dict, overrides: dict = {}) -> "BootsTacticalParams":
+        return cls(boot_color=hex_to_rgba(colors.get("boots", "#1A1A1A")))
+
+
+def draw_boots_tactical(lm: dict, params: BootsTacticalParams) -> list[StrokeSpec]:
+    al_x, al_z = lm["ankle_left"]
+    ar_x, ar_z = lm["ankle_right"]
+    boot_h = 0.14  # lower than combat
+    return [
+        StrokeSpec(points=[
+            (al_x - 0.15, 0.02, al_z + boot_h),
+            (al_x - 0.15, 0.02, al_z - 0.14),
+            (al_x - 0.10, 0.02, al_z - 0.18),
+            (al_x + 0.09, 0.02, al_z - 0.18),
+            (al_x + 0.09, 0.02, al_z + boot_h),
+        ], material="GP.Suit", line_width=20, cyclic=True, fill_color=params.boot_color),
+        StrokeSpec(points=[
+            (ar_x + 0.15, 0.02, ar_z + boot_h),
+            (ar_x + 0.15, 0.02, ar_z - 0.14),
+            (ar_x + 0.10, 0.02, ar_z - 0.18),
+            (ar_x - 0.09, 0.02, ar_z - 0.18),
+            (ar_x - 0.09, 0.02, ar_z + boot_h),
+        ], material="GP.Suit", line_width=20, cyclic=True, fill_color=params.boot_color),
+    ]
+
+
+@dataclass(frozen=True)
+class GlassesWireParams:
+    frame_color: tuple = (0.40, 0.40, 0.40, 1.0)
+
+    @classmethod
+    def resolve(cls, anatomy: dict, colors: dict, overrides: dict = {}) -> "GlassesWireParams":
+        return cls(frame_color=hex_to_rgba(colors.get("glasses", "#888888")))
+
+
+def draw_glasses_wire(lm: dict, params: GlassesWireParams) -> list[StrokeSpec]:
+    ey = lm["eye_z"]
+    rw, rh = 0.16, 0.10
+    specs = []
+    for ex in (-0.195, 0.195):
+        pts = [
+            (ex - rw, 0.0, ey - rh), (ex + rw, 0.0, ey - rh),
+            (ex + rw, 0.0, ey + rh), (ex - rw, 0.0, ey + rh),
+        ]
+        specs.append(StrokeSpec(points=pts, material="GP.Outline", line_width=10,
+                                cyclic=True, fill_color=params.frame_color))
+    return specs
+
+
+@dataclass(frozen=True)
+class TieParams:
+    tie_color: tuple = (0.15, 0.15, 0.15, 1.0)
+
+    @classmethod
+    def resolve(cls, anatomy: dict, colors: dict, overrides: dict = {}) -> "TieParams":
+        return cls(tie_color=hex_to_rgba(colors.get("tie", "#222222")))
+
+
+def draw_tie(lm: dict, params: TieParams) -> list[StrokeSpec]:
+    neck_z  = lm["neck_bot"]
+    waist_z = lm["waist_left"][1]
+    knot  = [(-0.04, 0.02, neck_z - 0.02), (0.04, 0.02, neck_z - 0.02),
+              (0.03, 0.02, neck_z - 0.12), (-0.03, 0.02, neck_z - 0.12)]
+    blade = [(-0.03, 0.02, neck_z - 0.12), (0.03, 0.02, neck_z - 0.12),
+              (0.05, 0.02, waist_z + 0.10), (0.0,  0.02, waist_z - 0.04),
+              (-0.05, 0.02, waist_z + 0.10)]
+    return [
+        StrokeSpec(points=knot,  material="GP.Suit", line_width=1, cyclic=True,
+                   fill_color=params.tie_color),
+        StrokeSpec(points=blade, material="GP.Suit", line_width=1, cyclic=True,
+                   fill_color=params.tie_color),
+    ]
+
+
+@dataclass(frozen=True)
+class DressShirtParams:
+    shirt_color: tuple = (0.40, 0.40, 0.36, 1.0)
+
+    @classmethod
+    def resolve(cls, anatomy: dict, colors: dict, overrides: dict = {}) -> "DressShirtParams":
+        return cls(shirt_color=hex_to_rgba(colors.get("shirt", "#8A8A7A")))
+
+
+def draw_dress_shirt(lm: dict, params: DressShirtParams) -> list[StrokeSpec]:
+    neck_z   = lm["neck_bot"]
+    armpit_z = lm["armpit_left"][1]
+    hip_z    = lm["hip_left"][1]
+    arm_o    = _TORSO_HW_S + 0.04
+    sh_neck  = (_TORSO_HW_S + _ARM_W) * 0.82
+
+    body_pts = [
+        ( 0.0,        0.0, neck_z),
+        ( sh_neck,    0.0, neck_z),
+        ( arm_o,      0.0, neck_z - 0.18),
+        ( arm_o,      0.0, armpit_z),
+        ( _HIP_HW,    0.0, hip_z),
+        (-_HIP_HW,    0.0, hip_z),
+        (-arm_o,      0.0, armpit_z),
+        (-arm_o,      0.0, neck_z - 0.18),
+        (-sh_neck,    0.0, neck_z),
+    ]
+    # Chest pocket on left breast
+    sl_x = lm["shoulder_left"][0]
+    px   = sl_x * 0.42
+    pz   = neck_z - 0.32
+    pocket = [
+        (px - 0.06, 0.01, pz + 0.04), (px + 0.06, 0.01, pz + 0.04),
+        (px + 0.06, 0.01, pz - 0.06), (px - 0.06, 0.01, pz - 0.06),
+    ]
+    return [
+        StrokeSpec(points=body_pts, material="GP.Shirt", line_width=1, cyclic=True,
+                   fill_color=params.shirt_color),
+        StrokeSpec(points=pocket,   material="GP.Outline", line_width=8, cyclic=True),
+    ]
+
+
+@dataclass(frozen=True)
+class TrousersWideParams:
+    trouser_color: tuple = (0.14, 0.14, 0.14, 1.0)
+
+    @classmethod
+    def resolve(cls, anatomy: dict, colors: dict, overrides: dict = {}) -> "TrousersWideParams":
+        return cls(trouser_color=hex_to_rgba(colors.get("trousers", "#3A3A3A")))
+
+
+def draw_trousers_wide(lm: dict, params: TrousersWideParams) -> list[StrokeSpec]:
+    hl_x, hl_z = lm["hip_left"]
+    hr_x, hr_z = lm["hip_right"]
+    kl_x, kl_z = lm["knee_left"]
+    kr_x, kr_z = lm["knee_right"]
+    al_x, al_z = lm["ankle_left"]
+    ar_x, ar_z = lm["ankle_right"]
+    cl_x, cl_z = lm["crotch_left"]
+    cr_x, cr_z = lm["crotch_right"]
+    extra = 0.06
+
+    left_pts = [
+        (cl_x,                  0.02, cl_z),
+        (cl_x + 0.06,           0.02, kl_z),
+        (cl_x + 0.05,           0.02, al_z),
+        (al_x - 0.11 - extra,   0.02, al_z),
+        (kl_x - 0.13 - extra,   0.02, kl_z),
+        (hl_x - extra,          0.02, hl_z),
+    ]
+    right_pts = [
+        (cr_x,                  0.02, cr_z),
+        (cr_x - 0.06,           0.02, kr_z),
+        (cr_x - 0.05,           0.02, ar_z),
+        (ar_x + 0.11 + extra,   0.02, ar_z),
+        (kr_x + 0.13 + extra,   0.02, kr_z),
+        (hr_x + extra,          0.02, hr_z),
+    ]
+    return [
+        StrokeSpec(points=left_pts,  material="GP.Suit", line_width=25, cyclic=True,
+                   fill_color=params.trouser_color),
+        StrokeSpec(points=right_pts, material="GP.Suit", line_width=25, cyclic=True,
+                   fill_color=params.trouser_color),
+    ]
+
+
+@dataclass(frozen=True)
+class ShoesDressParams:
+    shoe_color: tuple = (0.04, 0.04, 0.04, 1.0)
+
+    @classmethod
+    def resolve(cls, anatomy: dict, colors: dict, overrides: dict = {}) -> "ShoesDressParams":
+        return cls(shoe_color=hex_to_rgba(colors.get("shoes", "#1A1A1A")))
+
+
+def draw_shoes_dress(lm: dict, params: ShoesDressParams) -> list[StrokeSpec]:
+    al_x, al_z = lm["ankle_left"]
+    ar_x, ar_z = lm["ankle_right"]
+    return [
+        StrokeSpec(points=[
+            (al_x - 0.15, 0.02, al_z),
+            (al_x - 0.15, 0.02, al_z - 0.10),
+            (al_x - 0.10, 0.02, al_z - 0.14),
+            (al_x + 0.08, 0.02, al_z - 0.14),
+            (al_x + 0.08, 0.02, al_z),
+        ], material="GP.Suit", line_width=18, cyclic=True, fill_color=params.shoe_color),
+        StrokeSpec(points=[
+            (ar_x + 0.15, 0.02, ar_z),
+            (ar_x + 0.15, 0.02, ar_z - 0.10),
+            (ar_x + 0.10, 0.02, ar_z - 0.14),
+            (ar_x - 0.08, 0.02, ar_z - 0.14),
+            (ar_x - 0.08, 0.02, ar_z),
+        ], material="GP.Suit", line_width=18, cyclic=True, fill_color=params.shoe_color),
+    ]

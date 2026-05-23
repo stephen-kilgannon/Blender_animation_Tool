@@ -154,3 +154,59 @@ def test_all_trevor_pieces_registered():
     from pipeline.draw_registry import DRAW_REGISTRY
     for key in ("leather_jacket", "tshirt", "jeans_ripped", "boots_combat", "belt_holster"):
         assert key in DRAW_REGISTRY, f"Missing registry entry: {key!r}"
+
+
+# ── Neil / Lynx / Auditor pieces ─────────────────────────────────────────────
+
+def _neil_lm():
+    return compute_landmarks(resolve_anatomy({"head_count": 6.5, "gender": "male",
+                                               "face_shape": "round_soft"}))
+
+
+def test_draw_hoodie_returns_at_least_three_specs():
+    from pipeline.costume_pieces import draw_hoodie, HoodieParams
+    lm = _neil_lm()
+    params = HoodieParams.resolve(resolve_anatomy({"gender": "male"}), {"hoodie": "#454840"})
+    specs = draw_hoodie(lm, params)
+    assert len(specs) >= 3
+    assert all(isinstance(s, StrokeSpec) for s in specs)
+
+
+def test_draw_glasses_thick_returns_two_lenses():
+    from pipeline.costume_pieces import draw_glasses_thick, GlassesThickParams
+    lm = _neil_lm()
+    params = GlassesThickParams.resolve({}, {})
+    specs = draw_glasses_thick(lm, params)
+    assert len(specs) == 2
+
+
+def test_draw_glasses_wire_thinner_than_thick():
+    from pipeline.costume_pieces import draw_glasses_thick, GlassesThickParams, draw_glasses_wire, GlassesWireParams
+    lm = _neil_lm()
+    thick_specs = draw_glasses_thick(lm, GlassesThickParams.resolve({}, {}))
+    wire_specs  = draw_glasses_wire(lm,  GlassesWireParams.resolve({}, {}))
+    assert wire_specs[0].line_width < thick_specs[0].line_width
+
+
+def test_draw_tie_returns_specs():
+    from pipeline.costume_pieces import draw_tie, TieParams
+    lm = compute_landmarks(resolve_anatomy({"head_count": 6.0, "gender": "male"}))
+    params = TieParams.resolve({}, {"tie": "#444444"})
+    specs = draw_tie(lm, params)
+    assert len(specs) >= 1
+
+
+def test_draw_cargo_trousers_has_pocket_specs():
+    from pipeline.costume_pieces import draw_cargo_trousers, CargoTrousersParams
+    lm = _neil_lm()
+    params = CargoTrousersParams.resolve({}, {})
+    specs = draw_cargo_trousers(lm, params)
+    assert len(specs) >= 4  # 2 legs + 2 pockets
+
+
+def test_all_neil_pieces_registered():
+    from pipeline.draw_registry import DRAW_REGISTRY
+    for key in ("hoodie", "jeans_slim", "shoes_canvas", "glasses_thick",
+                "cargo_trousers", "boots_tactical", "glasses_wire",
+                "tie", "dress_shirt", "trousers_wide", "shoes_dress"):
+        assert key in DRAW_REGISTRY, f"Missing registry entry: {key!r}"
