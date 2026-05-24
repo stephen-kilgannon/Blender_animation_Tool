@@ -210,9 +210,12 @@ def assemble_character(name: str, cfg: dict, library_dir: str, output_dir: str) 
                 face_idx = gp_obj.data.layers.find("face.base")
                 if face_idx >= 0:
                     cur_idx = gp_obj.data.layers.find(layer.name)
-                    while cur_idx != -1 and cur_idx < face_idx:
+                    max_moves = len(gp_obj.data.layers)
+                    moves = 0
+                    while cur_idx != -1 and cur_idx < face_idx and moves < max_moves:
                         gp_obj.data.layers.move(layer, 'DOWN')
                         cur_idx = gp_obj.data.layers.find(layer.name)
+                        moves += 1
 
                 gp_frame = new_gp_frame(layer, frame_num)
                 _draw_look(gp_frame, lm, anatomy, look, gp_obj.data)
