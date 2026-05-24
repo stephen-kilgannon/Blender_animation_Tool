@@ -86,29 +86,36 @@ for look_name, look in looks.items():
 
 ---
 
-### Fix 2 — World Lighting (`render_batch.py`, `setup_render()`)
+### Fix 2 — Flat Lighting (`assemble_characters.py` + `render_batch.py`)
 
-**Root cause:** `setup_render()` creates a node-based world with background strength=1.0. In EEVEE this is active ambient light.
+**Root cause:** Blender GP has a `use_lights` property at both the **object level** and per-layer. The community standard for flat vector/anime rendering is to disable it at the object level. Our code already sets `layer.use_lights = False` per layer inside `new_gp_layer()`, but never sets the object-level flag — which may override the layer setting in GP v3.
 
-**Fix:** Replace node-based world with a flat `world.color` assignment, contributing zero ambient:
+**Primary fix — object-level lighting disable (`assemble_characters.py`):**
+
+After retrieving the GP object, set `use_lights = False` directly on it:
 
 ```python
-def setup_render(scene) -> None:
-    scene.render.engine = "BLENDER_EEVEE"
-    scene.render.image_settings.file_format = "PNG"
-    scene.render.resolution_x = 512
-    scene.render.resolution_y = 512
-    scene.view_settings.view_transform = "Standard"
-    scene.view_settings.look = "None"
-    world = bpy.data.worlds.new("RenderWorld")
-    world.use_nodes = False
-    world.color = (0.200, 0.200, 0.200)  # background grey, no ambient emission
-    scene.world = world
+gp_obj = bpy.data.objects.get(gp_name)
+if gp_obj:
+    gp_obj.use_lights = False   # GP v3 object-level: flat, unlit fills
 ```
 
-`use_nodes = False` with `world.color` preserves the grey canvas background while contributing zero ambient light to scene objects.
+This is the Blender-standard approach used by the 2D animation community for flat vector rendering. It guarantees no scene light (point, sun, or world ambient) affects GP fills, regardless of world settings.
 
-**Implementation note — this fix may be a visual no-op:** Blender GP fills are designed to render as flat/unlit by default. In Blender 5.0 GP v3, world lighting may already have no effect on GP materials regardless of world strength. If the re-render looks identical before and after this change, that is expected — the change is still correct as a defensive guarantee and should be kept. Do not revert it if there is no visual difference.
+**Secondary fix — world background (`render_batch.py`, `setup_render()`):**
+
+Replace the node-based world (strength=1.0) with a flat `world.color` to keep the grey canvas background while eliminating any residual ambient contribution:
+
+```python
+world = bpy.data.worlds.new("RenderWorld")
+world.use_nodes = False
+world.color = (0.200, 0.200, 0.200)  # background grey, no ambient emission
+scene.world = world
+```
+
+**Implementation note — secondary fix may be a visual no-op:** With `gp_obj.use_lights = False` set, the world strength no longer matters for GP fills. The `use_nodes = False` world change is still kept as a defensive guarantee and to simplify the setup. Do not revert it if there is no visual difference.
+
+**What's already correct:** `new_gp_layer()` in `gp_utils.py` already sets `layer.use_lights = False` on every new layer — this is the right per-layer setting and does not need to change.
 
 ---
 
@@ -230,7 +237,12 @@ def build_humanoid_template(output_path, head_count=5.0, anatomy=None):
 
 `move(layer, 'UP')` moves the layer one position toward the bottom of the draw order. The while loop repeats until the costume layer index is less than `face.base`'s index, placing it immediately below. All four face layers remain on top.
 
-**Implementation note:** `layers.find()` and `layers.move()` must be verified against the Blender 5.0 GP v3 Python API before use — neither call exists elsewhere in this codebase. If `move` takes `(from_index, to_index)` rather than `(layer, direction)`, rewrite the loop accordingly. Use `probe_gp_api.py` as the verification script. If `layers.find()` returns -1 (layer not found), skip the reorder silently — do not raise.
+**Implementation note — verify API before use:** Research confirms `GreasePencilv3Layers.move()` takes `(layer, type)` where `type` is an enum — but the valid enum strings (e.g. `'UP'`, `'DOWN'`, `'TOP'`, `'BOTTOM'`) are not confirmed from search results and differ from GP v2. Neither `layers.find()` nor `layers.move()` exists elsewhere in this codebase. Before implementing the reorder loop:
+
+1. Run `probe_gp_api.py` inside Blender to print `dir(gp_data.layers)` and confirm both methods exist and their signatures.
+2. Verify the `type` enum values by trying `gp_data.layers.move(layer, 'UP')` — if it raises, check `bpy.types.GreasePencilv3Layers.move.keywords` for valid values.
+3. If `layers.find()` is absent, use `next((i for i, l in enumerate(gp_data.layers) if l.name == name), -1)` as a fallback.
+4. If `layers.find()` returns -1 (layer not found), skip the reorder silently — do not raise.
 
 ---
 
@@ -259,7 +271,7 @@ This is a general improvement for any character using `strand_count > 0` or `hig
 | File | Change |
 |---|---|
 | `pipeline/humanoid_materials.json` | **New file** — material definitions extracted from Python; single source of truth for all GP material slots |
-| `pipeline/assemble_characters.py` | Extend `HUMANOID_SLOT_MAP`; call `apply_color_overrides` before each look draw; insert costume layers below face layers |
+| `pipeline/assemble_characters.py` | Extend `HUMANOID_SLOT_MAP`; set `gp_obj.use_lights = False`; call `apply_color_overrides` before each look draw; insert costume layers below face layers |
 | `pipeline/render_batch.py` | Replace node-based world with `use_nodes=False` + `world.color` |
 | `pipeline/gp_utils.py` | Add `show_stroke` param to `make_gp_material` |
 | `pipeline/gen_humanoid_template.py` | Remove hardcoded `MATERIALS` list; load from `humanoid_materials.json` via `_load_materials()` |
