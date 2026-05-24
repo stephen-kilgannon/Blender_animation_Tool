@@ -19,6 +19,7 @@ def make_gp_material(
     name: str,
     fill_color=None,
     stroke_color=(0.0, 0.0, 0.0, 1.0),
+    show_stroke: bool = True,
 ) -> object:
     mat = bpy.data.materials.new(name=name)
     bpy.data.materials.create_gpencil_data(mat)
@@ -28,7 +29,7 @@ def make_gp_material(
         gp.fill_color = fill_color
     else:
         gp.show_fill = False
-    gp.show_stroke = True
+    gp.show_stroke = show_stroke
     gp.color = stroke_color
     return mat
 

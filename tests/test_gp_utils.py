@@ -75,6 +75,28 @@ def test_make_gp_material_no_fill_disables_fill():
         assert mock_mat.grease_pencil.show_fill is False
 
 
+def test_make_gp_material_show_stroke_false_disables_stroke():
+    with patch("pipeline.gp_utils.bpy") as mock_bpy:
+        mock_mat = MagicMock()
+        mock_bpy.data.materials.new.return_value = mock_mat
+
+        from pipeline.gp_utils import make_gp_material
+        make_gp_material("GP.Skin.Shadow", fill_color=(0.5, 0.3, 0.2, 1.0), show_stroke=False)
+
+        assert mock_mat.grease_pencil.show_stroke is False
+
+
+def test_make_gp_material_show_stroke_defaults_true():
+    with patch("pipeline.gp_utils.bpy") as mock_bpy:
+        mock_mat = MagicMock()
+        mock_bpy.data.materials.new.return_value = mock_mat
+
+        from pipeline.gp_utils import make_gp_material
+        make_gp_material("GP.Suit", fill_color=(0.1, 0.2, 0.4, 1.0))
+
+        assert mock_mat.grease_pencil.show_stroke is True
+
+
 # ── add_rect_stroke (bpy-dependent) ───────────────────────────────────────────
 
 def test_add_rect_stroke_creates_4_cyclic_points():
