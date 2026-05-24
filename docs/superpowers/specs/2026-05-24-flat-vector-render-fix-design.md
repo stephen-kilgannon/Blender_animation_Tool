@@ -88,11 +88,37 @@ def setup_render(scene) -> None:
 
 ---
 
-### Fix 3 — Shadow Fill Stroke Suppression (`gp_utils.py`, `make_gp_material()`)
+### Fix 3 — Material Definitions → JSON Config + Shadow Stroke Suppression
 
-**Root cause:** Shadow materials (`GP.Suit.Shadow`, `GP.Skin.Shadow`, `GP.Hair.Shadow`) default to `show_stroke = True`, rendering a black outline around each shadow shape.
+**Root cause (shadow):** Shadow materials (`GP.Suit.Shadow`, `GP.Skin.Shadow`, `GP.Hair.Shadow`) default to `show_stroke = True`, rendering a black outline around each shadow shape.
 
-**Fix:** Add `show_stroke` parameter to `make_gp_material`, defaulting `True`:
+**Root cause (config):** The `MATERIALS` list in `gen_humanoid_template.py` hardcodes fill colors, stroke colors, and stroke visibility flags directly in Python. This violates the "config-driven everything" guiding principle — changing a shadow tone or adding a material slot requires a Python edit.
+
+**Fix — new config file `pipeline/humanoid_materials.json`:**
+
+Extract all material definitions to JSON. Colors use the same sRGB hex notation as `characters_registry.json` (converted to linear via the existing `hex_to_rgba` utility at build time):
+
+```json
+[
+  { "name": "GP.Outline",     "fill": null,      "stroke": "#000000", "show_stroke": true,  "show_fill": false },
+  { "name": "GP.Skin",        "fill": "#C49D6C", "stroke": "#000000", "show_stroke": true,  "show_fill": true  },
+  { "name": "GP.Skin.Shadow", "fill": "#7D5A37", "stroke": "#000000", "show_stroke": false, "show_fill": true  },
+  { "name": "GP.Shirt",       "fill": "#A2CFFE", "stroke": "#000000", "show_stroke": true,  "show_fill": true  },
+  { "name": "GP.Suit",        "fill": "#1A3466", "stroke": "#000000", "show_stroke": true,  "show_fill": true  },
+  { "name": "GP.Suit.Shadow", "fill": "#0E1C37", "stroke": "#000000", "show_stroke": false, "show_fill": true  },
+  { "name": "GP.Hair",        "fill": "#3D2B13", "stroke": "#000000", "show_stroke": true,  "show_fill": true  },
+  { "name": "GP.Hair.Shadow", "fill": "#1A0E06", "stroke": "#000000", "show_stroke": false, "show_fill": true  },
+  { "name": "GP.Hair.Hi",     "fill": "#423026", "stroke": "#000000", "show_stroke": true,  "show_fill": true  },
+  { "name": "GP.Accent",      "fill": "#00FFFF", "stroke": "#000000", "show_stroke": true,  "show_fill": true  },
+  { "name": "GP.Glow",        "fill": "#00FFFF", "stroke": null,      "show_stroke": false, "show_fill": true  }
+]
+```
+
+**Note on hex values:** The hex values above are the sRGB equivalents of the current linear RGBA values. The implementer must verify each by running `linear_to_srgb` on the existing tuple values — do not guess. Use `validate_colors.py` or a one-off script if needed.
+
+**Fix — `gp_utils.py`, `make_gp_material()`:**
+
+Add `show_stroke` parameter (defaulting `True`) so the loader can pass it through:
 
 ```python
 def make_gp_material(
@@ -114,31 +140,34 @@ def make_gp_material(
     return mat
 ```
 
-In `gen_humanoid_template.py`, shadow materials are created with `show_stroke=False`:
+**Fix — `gen_humanoid_template.py`:**
+
+Remove the `MATERIALS` list. Load from JSON instead:
 
 ```python
-MATERIALS = [
-    ("GP.Outline",      None,                       (0.0, 0.0, 0.0, 1.0), True),
-    ("GP.Skin",         (0.769, 0.604, 0.424, 1.0), (0.0, 0.0, 0.0, 1.0), True),
-    ("GP.Skin.Shadow",  (0.490, 0.353, 0.216, 1.0), (0.0, 0.0, 0.0, 1.0), False),
-    ("GP.Shirt",        (0.635, 0.812, 0.996, 1.0), (0.0, 0.0, 0.0, 1.0), True),
-    ("GP.Suit",         (0.102, 0.204, 0.400, 1.0), (0.0, 0.0, 0.0, 1.0), True),
-    ("GP.Suit.Shadow",  (0.055, 0.110, 0.216, 1.0), (0.0, 0.0, 0.0, 1.0), False),
-    ("GP.Hair",         (0.239, 0.137, 0.078, 1.0), (0.0, 0.0, 0.0, 1.0), True),
-    ("GP.Hair.Shadow",  (0.102, 0.055, 0.024, 1.0), (0.0, 0.0, 0.0, 1.0), False),
-    ("GP.Hair.Hi",      (0.260, 0.149, 0.071, 1.0), (0.0, 0.0, 0.0, 1.0), True),
-    ("GP.Accent",       (0.0,   1.0,   1.0,   1.0), (0.0, 0.0, 0.0, 1.0), True),
-    ("GP.Glow",         (0.0,   1.0,   1.0,   1.0), None,                  False),
-]
+import json, os
+
+def _load_materials():
+    path = os.path.join(os.path.dirname(__file__), "humanoid_materials.json")
+    with open(path) as f:
+        return json.load(f)
+
+def build_humanoid_template(output_path, head_count=5.0, anatomy=None):
+    ...
+    for entry in _load_materials():
+        fill = hex_to_rgba(entry["fill"]) if entry["fill"] else None
+        stroke = hex_to_rgba(entry["stroke"]) if entry["stroke"] else (0.0, 0.0, 0.0, 1.0)
+        mat = make_gp_material(
+            entry["name"],
+            fill_color=fill,
+            stroke_color=stroke,
+            show_stroke=entry["show_stroke"],
+        )
+        gp_data.materials.append(mat)
+        mi[entry["name"]] = idx
 ```
 
-The `build_humanoid_template` loop unpacks the fourth element and passes it to `make_gp_material(show_stroke=...)`:
-
-```python
-for idx, (name, fill, stroke_col, show_stroke) in enumerate(MATERIALS):
-    sc = stroke_col if stroke_col else (0.0, 0.0, 0.0, 1.0)
-    mat = make_gp_material(name, fill_color=fill, stroke_color=sc, show_stroke=show_stroke)
-```
+**Result:** Adding a new material slot, tweaking a shadow tone, or toggling stroke visibility on any material is now a JSON edit — no Python change required.
 
 ---
 
@@ -187,10 +216,11 @@ This is a general improvement for any character using `strand_count > 0` or `hig
 
 | File | Change |
 |---|---|
+| `pipeline/humanoid_materials.json` | **New file** — material definitions extracted from Python; single source of truth for all GP material slots |
 | `pipeline/assemble_characters.py` | Extend `HUMANOID_SLOT_MAP`; call `apply_color_overrides` before each look draw; insert costume layers below face layers |
 | `pipeline/render_batch.py` | Replace node-based world with `use_nodes=False` + `world.color` |
 | `pipeline/gp_utils.py` | Add `show_stroke` param to `make_gp_material` |
-| `pipeline/gen_humanoid_template.py` | Add `show_stroke` column to `MATERIALS` tuple; unpack in `build_humanoid_template` loop |
+| `pipeline/gen_humanoid_template.py` | Remove hardcoded `MATERIALS` list; load from `humanoid_materials.json` via `_load_materials()` |
 | `pipeline/stroke_variants.py` | Raise hair overlay stroke widths from 8/10 → 15 |
 
 ---
