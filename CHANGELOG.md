@@ -2,6 +2,16 @@
 
 One-sentence summaries of significant commits.
 
+## 2026-05-24 (character-build refactor — corp/field/bot pieces)
+
+**1abb2b5** - feat: Task 10 complete — corp pieces (bodysuit_seamless, visor_head, field_vest, shirt_collar, belt_glow), bot pieces (crt_head, box_torso, claw_arms, wheel_base, antenna, chest_display, stickers) implemented in bot_pieces.py and registered in DRAW_REGISTRY; Enforcer + Steve smoke renders clean; 531 tests pass.
+
+## 2026-05-23 (character-build refactor — look dispatch + anatomy cascade)
+
+**a45dc2b** - feat: office costume pieces refactored to StrokeSpec pattern (draw_blazer, draw_shirt_v, draw_lapels, draw_collar_points, draw_trousers_slim, draw_shoes_heeled, draw_cuffs, draw_shirt_buttons×4, draw_lapel_pin); all registered in DRAW_REGISTRY; 511 tests pass.
+
+**68cab30** - refactor: `assemble_characters` now dispatches looks via `draw_registry.draw_look`; `character_schema` and tests accept `look`/`looks`/`costumes` equally; eliminates `build_costume_variants`.
+
 ## 2026-05-17 (Sasha visual quality round 3 — bob + emotions + side detail)
 
 **e893605** - feat: face-framing bob (straight curtain sides ±0.72), 70% skin oval reveals hair, taller eye rz compensates face_scale X-stretch, side view shirt collar + suit shadow + hair hang outline, quarter bob polygon, more expressive emotion brow deltas; all quality thresholds met (≥7.0).
