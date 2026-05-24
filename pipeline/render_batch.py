@@ -17,11 +17,8 @@ def setup_render(scene) -> None:
     scene.view_settings.view_transform = "Standard"
     scene.view_settings.look = "None"
     world = bpy.data.worlds.new("RenderWorld")
-    world.use_nodes = True
-    bg_node = world.node_tree.nodes.get("Background")
-    if bg_node:
-        bg_node.inputs[0].default_value = (0.200, 0.200, 0.200, 1.0)  # linear ~#737373
-        bg_node.inputs[1].default_value = 1.0
+    world.use_nodes = False
+    world.color = (0.200, 0.200, 0.200)
     scene.world = world
 
 
@@ -44,16 +41,23 @@ def override_all_fills_black(gp_objects: list) -> list:
             if mat is None:
                 continue
             gp = getattr(mat, "grease_pencil", None)
-            if gp is None or not gp.show_fill:
+            if gp is None:
                 continue
-            saved.append((gp, tuple(gp.fill_color)))
-            gp.fill_color = (0.0, 0.0, 0.0, 1.0)
+            if gp.show_fill:
+                saved.append((gp, "fill", tuple(gp.fill_color)))
+                gp.fill_color = (0.0, 0.0, 0.0, 1.0)
+            if gp.show_stroke:
+                saved.append((gp, "stroke", tuple(gp.color)))
+                gp.color = (0.0, 0.0, 0.0, 1.0)
     return saved
 
 
 def restore_fills(saved: list) -> None:
-    for gp, colour in saved:
-        gp.fill_color = colour
+    for gp, kind, colour in saved:
+        if kind == "fill":
+            gp.fill_color = colour
+        else:
+            gp.color = colour
 
 
 # Side and quarter frames are always base+9 and base+19 relative to the
