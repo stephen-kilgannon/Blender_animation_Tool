@@ -242,7 +242,9 @@ def test_assemble_reads_hair_as_dict():
          patch("pipeline.assemble_characters.apply_scale_to_gp_object"), \
          patch("pipeline.assemble_characters.apply_build_variant_to_gp_object"), \
          patch("pipeline.draw_registry.draw_look"):
-        mock_bpy.data.objects.get.return_value = MagicMock()
+        mock_gp_obj = MagicMock()
+        mock_gp_obj.data.layers.find.return_value = -1
+        mock_bpy.data.objects.get.return_value = mock_gp_obj
         assemble_character("sasha", cfg, "library", "characters")
 
     mock_attach_hair.assert_called_once()
@@ -274,6 +276,7 @@ def test_assemble_reads_costume_colors_from_costume_block():
          patch("pipeline.assemble_characters.apply_build_variant_to_gp_object"), \
          patch("pipeline.draw_registry.draw_look") as mock_draw_look:
         mock_gp_obj = MagicMock()
+        mock_gp_obj.data.layers.find.return_value = -1
         mock_bpy.data.objects.get.return_value = mock_gp_obj
         assemble_character("sasha", cfg, "library", "characters")
 
@@ -337,4 +340,84 @@ def test_humanoid_top_level_colors_applied_for_both_slots():
     from pipeline.gp_utils import hex_to_rgba
     assert visor_mat.grease_pencil.fill_color == pytest.approx(hex_to_rgba("#DC143C"), abs=1e-3)
     assert chassis_mat.grease_pencil.fill_color == pytest.approx(hex_to_rgba("#0A0A0A"), abs=1e-3)
+
+
+def test_humanoid_slot_map_contains_look_color_keys():
+    from pipeline.assemble_characters import HUMANOID_SLOT_MAP
+    for key in ("blazer", "trousers", "shoes", "vest", "tie"):
+        assert key in HUMANOID_SLOT_MAP, f"Missing look color key: {key!r}"
+
+
+def test_apply_color_overrides_blazer_maps_to_gp_suit():
+    from pipeline.assemble_characters import HUMANOID_SLOT_MAP, apply_color_overrides
+    mock_gp = MagicMock()
+    suit_mat = MagicMock()
+    suit_mat.name = "GP.Suit"
+    mock_gp.materials = [suit_mat]
+    apply_color_overrides(mock_gp, {"blazer": "#2A3447"}, HUMANOID_SLOT_MAP)
+    from pipeline.gp_utils import hex_to_rgba
+    assert suit_mat.grease_pencil.fill_color == pytest.approx(hex_to_rgba("#2A3447"), abs=1e-3)
+
+
+def test_assemble_calls_apply_color_overrides_per_look():
+    from pipeline.assemble_characters import assemble_character
+    cfg = {
+        "archetype": "humanoid", "faction": "crew", "palette": "crew_cyan",
+        "gen": {
+            "head_count": 6.8, "build": "athletic", "face_scale": 1.0,
+            "body_template": "humanoid_template", "skin_tone": "#B89870",
+            "hair": {"style": "bob", "color": "#3D2B1A"},
+            "silhouette": "clean_severe", "accessories": [], "signature_fx": [],
+        },
+        "looks": {
+            "office": {"pieces": [], "colors": {"blazer": "#2A3447", "shirt": "#B8D0E4"}},
+        },
+    }
+    with patch("pipeline.assemble_characters.bpy") as mock_bpy, \
+         patch("pipeline.assemble_characters.shutil"), \
+         patch("pipeline.assemble_characters.os.makedirs"), \
+         patch("pipeline.assemble_characters.attach_hair"), \
+         patch("pipeline.assemble_characters.attach_accessory"), \
+         patch("pipeline.assemble_characters.apply_scale_to_gp_object"), \
+         patch("pipeline.assemble_characters.apply_build_variant_to_gp_object"), \
+         patch("pipeline.assemble_characters.apply_color_overrides") as mock_override, \
+         patch("pipeline.draw_registry.draw_look"):
+        mock_gp_obj = MagicMock()
+        mock_gp_obj.data.layers.find.return_value = -1
+        mock_bpy.data.objects.get.return_value = mock_gp_obj
+        assemble_character("sasha", cfg, "library", "characters")
+
+    look_color_calls = [
+        c for c in mock_override.call_args_list
+        if c[0][1] == {"blazer": "#2A3447", "shirt": "#B8D0E4"}
+    ]
+    assert len(look_color_calls) > 0, "apply_color_overrides not called with look colors"
+
+
+def test_assemble_sets_gp_obj_use_lights_false():
+    from pipeline.assemble_characters import assemble_character
+    cfg = {
+        "archetype": "humanoid", "faction": "crew", "palette": "crew_cyan",
+        "gen": {
+            "head_count": 6.8, "build": "athletic", "face_scale": 1.0,
+            "body_template": "humanoid_template", "skin_tone": "#B89870",
+            "hair": {"style": "bob", "color": "#3D2B1A"},
+            "silhouette": "clean_severe", "accessories": [], "signature_fx": [],
+        },
+        "looks": {"office": {"pieces": [], "colors": {}}},
+    }
+    with patch("pipeline.assemble_characters.bpy") as mock_bpy, \
+         patch("pipeline.assemble_characters.shutil"), \
+         patch("pipeline.assemble_characters.os.makedirs"), \
+         patch("pipeline.assemble_characters.attach_hair"), \
+         patch("pipeline.assemble_characters.attach_accessory"), \
+         patch("pipeline.assemble_characters.apply_scale_to_gp_object"), \
+         patch("pipeline.assemble_characters.apply_build_variant_to_gp_object"), \
+         patch("pipeline.draw_registry.draw_look"):
+        mock_gp_obj = MagicMock()
+        mock_gp_obj.data.layers.find.return_value = -1
+        mock_bpy.data.objects.get.return_value = mock_gp_obj
+        assemble_character("sasha", cfg, "library", "characters")
+
+    assert mock_gp_obj.use_lights is False
 

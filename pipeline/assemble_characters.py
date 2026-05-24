@@ -25,6 +25,9 @@ HUMANOID_SLOT_MAP = {
     "trousers":   "GP.Suit",
     "jeans":      "GP.Suit",
     "boots":      "GP.Suit",
+    "shoes":      "GP.Suit",
+    "vest":       "GP.Suit",
+    "tie":        "GP.Accent",
     "sneakers":   "GP.Accent",
     "glow":       "GP.Glow",
     "display":    "GP.Glow",
@@ -153,6 +156,9 @@ def assemble_character(name: str, cfg: dict, library_dir: str, output_dir: str) 
         if dup:
             bpy.data.objects.remove(dup, do_unlink=True)
 
+    if gp_obj:
+        gp_obj.use_lights = False
+
     if gp_obj and archetype == "humanoid":
         head_count = gen["head_count"]
         build = gen["build"]
@@ -194,13 +200,21 @@ def assemble_character(name: str, cfg: dict, library_dir: str, output_dir: str) 
             looks = {}
 
         for look_name, look in looks.items():
+            apply_color_overrides(gp_obj.data, look.get("colors", {}), HUMANOID_SLOT_MAP)
+
             offset = _LOOK_FRAME_OFFSET.get(look_name, 0)
             for view, base_frame in _VIEW_FRAMES.items():
                 frame_num = base_frame + offset
-                gp_frame = new_gp_frame(
-                    new_gp_layer(gp_obj.data, f"costume.{look_name}.{view}"),
-                    frame_num,
-                )
+                layer = new_gp_layer(gp_obj.data, f"costume.{look_name}.{view}")
+
+                face_idx = gp_obj.data.layers.find("face.base")
+                if face_idx >= 0:
+                    cur_idx = gp_obj.data.layers.find(layer.name)
+                    while cur_idx != -1 and cur_idx < face_idx:
+                        gp_obj.data.layers.move(layer, 'DOWN')
+                        cur_idx = gp_obj.data.layers.find(layer.name)
+
+                gp_frame = new_gp_frame(layer, frame_num)
                 _draw_look(gp_frame, lm, anatomy, look, gp_obj.data)
 
     elif gp_obj and archetype == "bot":
