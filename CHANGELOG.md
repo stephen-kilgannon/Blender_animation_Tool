@@ -4,6 +4,8 @@ One-sentence summaries of significant commits.
 
 ## 2026-05-24 (character-build refactor — face anatomy + corp/field/bot pieces)
 
+**ed1d923** - fix: Task 8 complete — full Sasha rebuild + render; material colors render from registry (Fix 1 ✓), shadow strokes suppressed (Fix 3 ✓), face layers above costume in draw order (Fix 4 ✓), flat unlit fills (Fix 2 ✓); front-view face occlusion by collar geometry is a follow-up geometry item.
+
 **963d3d1** - fix: Task 7 complete — raise hair overlay strand/highlight stroke widths from 8/10 to 15 in attach_hair(); near-invisible at 512px render resolution; 1 new test; 545 tests pass.
 
 **31d1c53** - fix: Task 6 complete — extend HUMANOID_SLOT_MAP with shoes/vest/tie, call apply_color_overrides per look in the looks loop, set gp_obj.use_lights=False unconditionally, and reorder costume layers below face.base via DOWN moves; 544 tests pass.
