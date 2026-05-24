@@ -102,7 +102,7 @@ def _stroke(frame, pts, mat_idx, lw, cyclic=True):
 def compute_landmarks(anatomy: dict) -> dict:
     head_count          = anatomy.get("head_count",          5.0)
     HEAD_H_             = anatomy.get("head_h",              1.0)
-    HEAD_W_             = anatomy.get("head_w",              0.80)
+    HEAD_W_             = anatomy.get("face_width", anatomy.get("head_w", 0.80))
     NECK_FRAC_          = anatomy.get("neck_frac",           0.066)
     TORSO_H_FRAC_       = anatomy.get("torso_h_frac",        0.310)
     TORSO_TO_WAIST_FRAC_= anatomy.get("torso_to_waist_frac", 0.208)
@@ -449,10 +449,9 @@ def _almond_pts(cx, cz, rx, rz):
     ]
 
 
-def _eyes(frame, lm, mi, openness=1.0):
+def _eyes(frame, lm, mi, openness=1.0, rx_sclera=0.155, rz_sclera=0.090):
     ey = lm["eye_z"]
-    rx_sclera, rz_sclera = 0.155, 0.090   # almond sclera
-    rx_iris,   rz_iris   = 0.098, 0.068   # dark iris — prominent but not sci-fi
+    rx_iris,   rz_iris   = rx_sclera * 0.632, rz_sclera * 0.756
     mat_fill  = mi["GP.Hair"]             # dark brown iris
     mat_white = mi["GP.Shirt"]            # light sclera
     mat_out   = mi["GP.Outline"]
@@ -469,7 +468,7 @@ def _eyes(frame, lm, mi, openness=1.0):
         ], mat_out, 22, cyclic=False)
 
 
-def _brows(frame, lm, mat_idx, inner_dz=0.0, outer_dz=0.0):
+def _brows(frame, lm, mat_idx, inner_dz=0.0, outer_dz=0.0, line_width=30):
     bz = lm["brow_z"]
     for side in (-1, 1):
         ex = side * 0.185
@@ -480,7 +479,7 @@ def _brows(frame, lm, mat_idx, inner_dz=0.0, outer_dz=0.0):
             (ex,               0, bz + mid_dz),
             (ex + side * 0.11, 0, bz + inner_dz),
         ]
-        add_polyline_stroke(frame, pts, mat_idx=mat_idx, line_width=30, cyclic=False)
+        add_polyline_stroke(frame, pts, mat_idx=mat_idx, line_width=line_width, cyclic=False)
 
 
 def _nose(frame, lm, mat_idx):
@@ -965,7 +964,7 @@ def _outline_quarter(frame, lm, mat_idx):
 
 # ── Per-view draw calls ───────────────────────────────────────────────────────
 
-def _draw_front(layers, mi, lm, frame_num=FRONT_FRAME):
+def _draw_front(layers, mi, lm, frame_num=FRONT_FRAME, anatomy=None):
     suit_f = new_gp_frame(layers["fill.suit"], frame_number=frame_num)
     _fill_torso(suit_f, lm, mi["GP.Suit"])
     _fill_shirt_front(suit_f, lm, mi["GP.Shirt"])
@@ -1004,19 +1003,26 @@ def _draw_front(layers, mi, lm, frame_num=FRONT_FRAME):
     _outline_front(out_f, lm, mi["GP.Outline"])
     _outline_hair_bob_front(out_f, lm, mi["GP.Outline"])
 
+    _ana = anatomy or {}
+    _brow_w  = _ana.get("brow_weight", 30)
+    _eye_rx  = _ana.get("eye_rx",      0.155)
+    _eye_rz  = _ana.get("eye_rz",      0.090)
+
     if frame_num == FRONT_FRAME:
         for emotion, emo_frame in EMOTION_FRAME_MAP.items():
             spec = _EMOTION_SPECS[emotion]
             _brows(new_gp_frame(layers["face.brows"], frame_number=emo_frame), lm, mi["GP.Outline"],
-                   inner_dz=spec["inner_dz"], outer_dz=spec["outer_dz"])
+                   inner_dz=spec["inner_dz"], outer_dz=spec["outer_dz"], line_width=_brow_w)
             _eyes(new_gp_frame(layers["face.eyes"], frame_number=emo_frame), lm, mi,
-                  openness=spec["openness"])
+                  openness=spec["openness"], rx_sclera=_eye_rx, rz_sclera=_eye_rz)
             _nose(new_gp_frame(layers["face.base"], frame_number=emo_frame), lm, mi["GP.Outline"])
             _mouth(new_gp_frame(layers["face.mouth"], frame_number=emo_frame), lm, mi["GP.Outline"],
                    shape=spec["mouth"])
     else:
-        _brows(new_gp_frame(layers["face.brows"], frame_number=frame_num), lm, mi["GP.Outline"])
-        _eyes(new_gp_frame(layers["face.eyes"], frame_number=frame_num), lm, mi)
+        _brows(new_gp_frame(layers["face.brows"], frame_number=frame_num), lm, mi["GP.Outline"],
+               line_width=_brow_w)
+        _eyes(new_gp_frame(layers["face.eyes"], frame_number=frame_num), lm, mi,
+              rx_sclera=_eye_rx, rz_sclera=_eye_rz)
         _nose(new_gp_frame(layers["face.base"], frame_number=frame_num), lm, mi["GP.Outline"])
         _mouth(new_gp_frame(layers["face.mouth"], frame_number=frame_num), lm, mi["GP.Outline"])
 
@@ -1055,7 +1061,7 @@ def _draw_side(layers, mi, lm, frame_num=SIDE_FRAME):
         new_gp_frame(layers[lname], frame_number=frame_num)
 
 
-def _draw_quarter(layers, mi, lm, frame_num=QUARTER_FRAME):
+def _draw_quarter(layers, mi, lm, frame_num=QUARTER_FRAME, anatomy=None):
     suit_f = new_gp_frame(layers["fill.suit"], frame_number=frame_num)
     _fill_torso_quarter(suit_f, lm, mi["GP.Suit"])
     _fill_shirt_quarter(suit_f, lm, mi["GP.Shirt"])
@@ -1079,15 +1085,24 @@ def _draw_quarter(layers, mi, lm, frame_num=QUARTER_FRAME):
     _outline_quarter(out_f, lm, mi["GP.Outline"])
     _outline_hair_quarter(out_f, lm, mi["GP.Outline"])
 
-    _brows(new_gp_frame(layers["face.brows"], frame_number=frame_num), lm, mi["GP.Outline"])
-    _eyes(new_gp_frame(layers["face.eyes"], frame_number=frame_num), lm, mi)
+    _ana = anatomy or {}
+    _brows(new_gp_frame(layers["face.brows"], frame_number=frame_num), lm, mi["GP.Outline"],
+           line_width=_ana.get("brow_weight", 30))
+    _eyes(new_gp_frame(layers["face.eyes"], frame_number=frame_num), lm, mi,
+          rx_sclera=_ana.get("eye_rx", 0.155), rz_sclera=_ana.get("eye_rz", 0.090))
     _nose(new_gp_frame(layers["face.base"], frame_number=frame_num), lm, mi["GP.Outline"])
     _mouth(new_gp_frame(layers["face.mouth"], frame_number=frame_num), lm, mi["GP.Outline"])
 
 
 # ── Entry point ───────────────────────────────────────────────────────────────
 
-def build_humanoid_template(output_path: str, head_count: float = 5.0) -> None:
+def build_humanoid_template(output_path: str, head_count: float = 5.0,
+                             anatomy: dict = None) -> None:
+    from pipeline.anatomy_profiles import resolve_anatomy, BASE_HUMANOID
+    if anatomy is None:
+        anatomy = BASE_HUMANOID.copy()
+        anatomy["head_count"] = head_count
+
     bpy.ops.wm.read_factory_settings(use_empty=True)
 
     bpy.ops.object.grease_pencil_add(type="EMPTY")
@@ -1111,15 +1126,14 @@ def build_humanoid_template(output_path: str, head_count: float = 5.0) -> None:
         mi[name] = idx
 
     layers = {name: new_gp_layer(gp_data, name) for name in LAYERS}
-    anatomy = {"head_count": head_count}
     lm = compute_landmarks(anatomy)
 
-    _draw_front(layers, mi, lm)
+    _draw_front(layers, mi, lm, anatomy=anatomy)
     _draw_side(layers, mi, lm)
-    _draw_quarter(layers, mi, lm)
-    _draw_front(layers, mi, lm, frame_num=FIELD_FRONT_FRAME)
+    _draw_quarter(layers, mi, lm, anatomy=anatomy)
+    _draw_front(layers, mi, lm, frame_num=FIELD_FRONT_FRAME, anatomy=anatomy)
     _draw_side(layers, mi, lm, frame_num=FIELD_SIDE_FRAME)
-    _draw_quarter(layers, mi, lm, frame_num=FIELD_QUARTER_FRAME)
+    _draw_quarter(layers, mi, lm, frame_num=FIELD_QUARTER_FRAME, anatomy=anatomy)
 
     bpy.ops.wm.save_as_mainfile(filepath=output_path)
     print(f"[gen_humanoid_template] Saved: {output_path}")

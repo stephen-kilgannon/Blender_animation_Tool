@@ -24,7 +24,19 @@ def test_compute_landmarks_taller_character_has_higher_top():
     assert lm_tall["top"] > lm_short["top"]
 
 
-def test_compute_landmarks_head_rx_uses_anatomy_head_w():
-    lm_narrow = compute_landmarks(resolve_anatomy({"anatomy": {"head_w": 0.70}}))
-    lm_wide   = compute_landmarks(resolve_anatomy({"anatomy": {"head_w": 0.90}}))
+def test_compute_landmarks_head_rx_uses_anatomy_face_width():
+    lm_narrow = compute_landmarks(resolve_anatomy({"anatomy": {"face_width": 0.70}}))
+    lm_wide   = compute_landmarks(resolve_anatomy({"anatomy": {"face_width": 0.90}}))
     assert lm_wide["head_rx"] > lm_narrow["head_rx"]
+
+
+def test_face_shape_oval_sharp_narrower_head_rx():
+    lm_default = compute_landmarks(resolve_anatomy({}))
+    lm_sharp   = compute_landmarks(resolve_anatomy({"face_shape": "oval_sharp"}))
+    assert lm_sharp["head_rx"] < lm_default["head_rx"]
+
+
+def test_face_shape_square_jaw_wider_head_rx():
+    lm_default = compute_landmarks(resolve_anatomy({}))
+    lm_square  = compute_landmarks(resolve_anatomy({"face_shape": "square_jaw"}))
+    assert lm_square["head_rx"] > lm_default["head_rx"]
