@@ -421,3 +421,30 @@ def test_assemble_sets_gp_obj_use_lights_false():
 
     assert mock_gp_obj.use_lights is False
 
+
+def test_attach_hair_bob_strand_uses_width_15():
+    from pipeline.stroke_variants import attach_hair
+
+    mock_scene = MagicMock()
+    mock_gp_obj = MagicMock()
+    hair_mat = MagicMock()
+    hair_mat.name = "GP.Hair"
+    mock_gp_obj.data.materials = [hair_mat]
+    mock_gp_obj.parent = None
+
+    captured_widths = []
+
+    def fake_add_polyline_stroke(frame, points, mat_idx=0, line_width=10, cyclic=False, fill_color=None):
+        captured_widths.append(line_width)
+
+    with patch("pipeline.stroke_variants.bpy"), \
+         patch("pipeline.stroke_variants.add_polyline_stroke", side_effect=fake_add_polyline_stroke), \
+         patch("pipeline.stroke_variants.new_gp_layer", return_value=MagicMock()), \
+         patch("pipeline.stroke_variants.new_gp_frame", return_value=MagicMock()), \
+         patch("pipeline.stroke_variants.make_gp_material", return_value=MagicMock()):
+        attach_hair(mock_scene, mock_gp_obj,
+                    {"style": "bob", "color": "#3D2B1A", "strand_count": 3, "highlight_color": "#5A4030"},
+                    "library/hair.blend")
+
+    assert all(w == 15 for w in captured_widths), f"Expected all widths=15, got {captured_widths}"
+

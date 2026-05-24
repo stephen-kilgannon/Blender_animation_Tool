@@ -101,7 +101,7 @@ def attach_hair(scene, gp_obj, hair_config: dict, hair_library_path: str) -> Non
                 add_polyline_stroke(overlay_frame,
                     [(sx, 0, 5.05 - abs(sx) * 0.05),
                      (sx * 0.95, 0, 4.15)],
-                    mat_idx=hair_mat_idx, line_width=8, cyclic=False)
+                    mat_idx=hair_mat_idx, line_width=15, cyclic=False)
             if highlight_hex:
                 h_rgba = hex_to_rgba(highlight_hex)
                 hl_mat = make_gp_material("GP.Hair.Highlight",
@@ -111,7 +111,7 @@ def attach_hair(scene, gp_obj, hair_config: dict, hair_library_path: str) -> Non
                 hl_idx = len(gp_obj.data.materials) - 1
                 add_polyline_stroke(overlay_frame,
                     [(-0.05, 0, 5.10), (0.18, 0, 5.08), (0.30, 0, 4.90)],
-                    mat_idx=hl_idx, line_width=10, cyclic=False)
+                    mat_idx=hl_idx, line_width=15, cyclic=False)
         return
 
     for layer in gp_obj.data.layers:
