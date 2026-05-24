@@ -157,7 +157,8 @@ def assemble_character(name: str, cfg: dict, library_dir: str, output_dir: str) 
             bpy.data.objects.remove(dup, do_unlink=True)
 
     if gp_obj:
-        gp_obj.use_lights = False
+        for layer in gp_obj.data.layers:
+            layer.use_lights = False
 
     if gp_obj and archetype == "humanoid":
         head_count = gen["head_count"]

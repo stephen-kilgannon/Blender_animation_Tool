@@ -394,7 +394,7 @@ def test_assemble_calls_apply_color_overrides_per_look():
     assert len(look_color_calls) > 0, "apply_color_overrides not called with look colors"
 
 
-def test_assemble_sets_gp_obj_use_lights_false():
+def test_assemble_sets_layers_use_lights_false():
     from pipeline.assemble_characters import assemble_character
     cfg = {
         "archetype": "humanoid", "faction": "crew", "palette": "crew_cyan",
@@ -406,6 +406,8 @@ def test_assemble_sets_gp_obj_use_lights_false():
         },
         "looks": {"office": {"pieces": [], "colors": {}}},
     }
+    mock_layer_a = MagicMock()
+    mock_layer_b = MagicMock()
     with patch("pipeline.assemble_characters.bpy") as mock_bpy, \
          patch("pipeline.assemble_characters.shutil"), \
          patch("pipeline.assemble_characters.os.makedirs"), \
@@ -415,11 +417,13 @@ def test_assemble_sets_gp_obj_use_lights_false():
          patch("pipeline.assemble_characters.apply_build_variant_to_gp_object"), \
          patch("pipeline.draw_registry.draw_look"):
         mock_gp_obj = MagicMock()
+        mock_gp_obj.data.layers.__iter__ = MagicMock(return_value=iter([mock_layer_a, mock_layer_b]))
         mock_gp_obj.data.layers.find.return_value = -1
         mock_bpy.data.objects.get.return_value = mock_gp_obj
         assemble_character("sasha", cfg, "library", "characters")
 
-    assert mock_gp_obj.use_lights is False
+    assert mock_layer_a.use_lights is False
+    assert mock_layer_b.use_lights is False
 
 
 def test_attach_hair_bob_strand_uses_width_15():
