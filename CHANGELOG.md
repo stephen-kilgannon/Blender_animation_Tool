@@ -4,6 +4,8 @@ One-sentence summaries of significant commits.
 
 ## 2026-05-24 (character-build refactor — face anatomy + corp/field/bot pieces)
 
+**963d3d1** - fix: Task 7 complete — raise hair overlay strand/highlight stroke widths from 8/10 to 15 in attach_hair(); near-invisible at 512px render resolution; 1 new test; 545 tests pass.
+
 **31d1c53** - fix: Task 6 complete — extend HUMANOID_SLOT_MAP with shoes/vest/tie, call apply_color_overrides per look in the looks loop, set gp_obj.use_lights=False unconditionally, and reorder costume layers below face.base via DOWN moves; 544 tests pass.
 
 **eec0a9d** - fix: Task 4 complete — `setup_render()` replaces node-based world (use_nodes=True + Background node) with flat world.color=(0.2,0.2,0.2); eliminates ambient emission affecting GP fills; 540 tests pass.
