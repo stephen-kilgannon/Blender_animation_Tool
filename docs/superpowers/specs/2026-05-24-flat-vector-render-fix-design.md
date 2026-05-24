@@ -238,4 +238,4 @@ This is a general improvement for any character using `strand_count > 0` or `hig
 
 - Per-look GP material system (two looks requiring different colors on the same slot).
 - Identification of thin-stroke source above head in office_front (flagged for implementation investigation).
-- Any changes to `characters_registry.json` — all color values already correct in registry.
+- Post-fix color tuning is out of scope for this spec but is expected work: once the color override chain is live, registry values will render for the first time and may need adjustment. That is a registry-only edit (no Python) and belongs to the visual quality iteration cycle, not this fix.
