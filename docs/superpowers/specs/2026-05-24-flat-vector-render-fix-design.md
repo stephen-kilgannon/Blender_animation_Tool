@@ -62,6 +62,28 @@ characters_registry.json
 
 **Conflict handling:** if two looks require different colors on the same GP material slot (e.g., office suit = dark, field suit = lighter), the last look's color wins. This is acceptable for current characters; a per-look material system can be added later if needed.
 
+**Composed loop (Fix 1 + Fix 4 together):** Fix 4 (layer draw order) operates inside the same look loop. The two fixes must be implemented as a single composed block — not separately:
+
+```python
+for look_name, look in looks.items():
+    # Fix 1: apply look colors to GP materials before drawing
+    apply_color_overrides(gp_obj.data, look.get("colors", {}), HUMANOID_SLOT_MAP)
+
+    for view, base_frame in _VIEW_FRAMES.items():
+        frame_num = base_frame + _LOOK_FRAME_OFFSET.get(look_name, 0)
+
+        # Fix 4: create layer then immediately reorder below face layers
+        layer = new_gp_layer(gp_obj.data, f"costume.{look_name}.{view}")
+        face_base = gp_obj.data.layers.get("face.base")
+        if face_base:
+            face_idx = gp_obj.data.layers.find("face.base")
+            while gp_obj.data.layers.find(layer.name) > face_idx:
+                gp_obj.data.layers.move(layer, 'UP')
+
+        gp_frame = new_gp_frame(layer, frame_num)
+        _draw_look(gp_frame, lm, anatomy, look, gp_obj.data)
+```
+
 ---
 
 ### Fix 2 — World Lighting (`render_batch.py`, `setup_render()`)
@@ -85,6 +107,8 @@ def setup_render(scene) -> None:
 ```
 
 `use_nodes = False` with `world.color` preserves the grey canvas background while contributing zero ambient light to scene objects.
+
+**Implementation note — this fix may be a visual no-op:** Blender GP fills are designed to render as flat/unlit by default. In Blender 5.0 GP v3, world lighting may already have no effect on GP materials regardless of world strength. If the re-render looks identical before and after this change, that is expected — the change is still correct as a defensive guarantee and should be kept. Do not revert it if there is no visual difference.
 
 ---
 
@@ -114,7 +138,34 @@ Extract all material definitions to JSON. Colors use the same sRGB hex notation 
 ]
 ```
 
-**Note on hex values:** The hex values above are the sRGB equivalents of the current linear RGBA values. The implementer must verify each by running `linear_to_srgb` on the existing tuple values — do not guess. Use `validate_colors.py` or a one-off script if needed.
+**Implementation step — verify hex values before committing the JSON:**
+
+The hex values above are approximations derived from the existing linear RGBA tuples in `gen_humanoid_template.py`. They must be verified before the JSON is committed. Run this outside Blender to print the correct sRGB hex for each material:
+
+```python
+def linear_to_srgb(v):
+    if v <= 0.0031308:
+        return v * 12.92
+    return 1.055 * (v ** (1.0 / 2.4)) - 0.055
+
+def to_hex(rgba):
+    return "#{:02X}{:02X}{:02X}".format(
+        round(linear_to_srgb(rgba[0]) * 255),
+        round(linear_to_srgb(rgba[1]) * 255),
+        round(linear_to_srgb(rgba[2]) * 255),
+    )
+
+# Paste the MATERIALS tuples from gen_humanoid_template.py and print:
+materials = [
+    ("GP.Skin",        (0.769, 0.604, 0.424, 1.0)),
+    ("GP.Skin.Shadow", (0.490, 0.353, 0.216, 1.0)),
+    # ... etc
+]
+for name, rgba in materials:
+    print(name, to_hex(rgba))
+```
+
+Replace the approximate hex values in the JSON with the printed output before merging.
 
 **Fix — `gp_utils.py`, `make_gp_material()`:**
 
@@ -175,20 +226,11 @@ def build_humanoid_template(output_path, head_count=5.0, anatomy=None):
 
 **Root cause:** Costume layers are appended after template layers, so they render on top of face layers (`face.base`, `face.brows`, `face.eyes`, `face.mouth`). Blazer collar geometry covers the lower face.
 
-**Fix:** After creating each costume layer, move it below `face.base` in the layer stack:
+**Fix:** After creating each costume layer, move it below `face.base` in the stack. See the composed loop in Fix 1 above for the exact placement — Fix 4 must not be implemented in isolation.
 
-```python
-layer = new_gp_layer(gp_obj.data, f"costume.{look_name}.{view}")
-face_base = gp_obj.data.layers.get("face.base")
-if face_base:
-    face_idx = gp_obj.data.layers.find("face.base")
-    while gp_obj.data.layers.find(layer.name) > face_idx:
-        gp_obj.data.layers.move(layer, 'UP')
-```
+`move(layer, 'UP')` moves the layer one position toward the bottom of the draw order. The while loop repeats until the costume layer index is less than `face.base`'s index, placing it immediately below. All four face layers remain on top.
 
-`move(layer, 'UP')` moves the layer one position up in the stack (closer to the bottom), reducing its draw index. The loop continues until the costume layer sits immediately below `face.base`. All four face layers remain on top.
-
-**Implementation note:** `layers.find()` and `layers.move()` are standard Blender collection API calls. Verify the exact signature against the Blender 5.0 GP v3 Python API before implementing — if `move` takes `(layer, direction)` or `(from_index, to_index)` differs from the GP v2 pattern, adjust accordingly. Use `probe_gp_api.py` as the verification script.
+**Implementation note:** `layers.find()` and `layers.move()` must be verified against the Blender 5.0 GP v3 Python API before use — neither call exists elsewhere in this codebase. If `move` takes `(from_index, to_index)` rather than `(layer, direction)`, rewrite the loop accordingly. Use `probe_gp_api.py` as the verification script. If `layers.find()` returns -1 (layer not found), skip the reorder silently — do not raise.
 
 ---
 
