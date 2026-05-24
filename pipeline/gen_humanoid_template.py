@@ -1,9 +1,10 @@
 import os
 import sys
 import math
+import json
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import bpy
-from pipeline.gp_utils import make_gp_material, add_polyline_stroke, new_gp_layer, new_gp_frame
+from pipeline.gp_utils import make_gp_material, add_polyline_stroke, new_gp_layer, new_gp_frame, hex_to_rgba
 
 HEAD_H = 1.0
 HEAD_W = 0.80
@@ -33,19 +34,10 @@ FIELD_FRONT_FRAME = 31
 FIELD_SIDE_FRAME = 40
 FIELD_QUARTER_FRAME = 50
 
-MATERIALS = [
-    ("GP.Outline",      None,                       (0.0,  0.0,  0.0,  1.0)),
-    ("GP.Skin",         (0.769, 0.604, 0.424, 1.0), (0.0,  0.0,  0.0,  1.0)),
-    ("GP.Skin.Shadow",  (0.490, 0.353, 0.216, 1.0), (0.0,  0.0,  0.0,  1.0)),
-    ("GP.Shirt",        (0.635, 0.812, 0.996, 1.0), (0.0,  0.0,  0.0,  1.0)),
-    ("GP.Suit",         (0.102, 0.204, 0.400, 1.0), (0.0,  0.0,  0.0,  1.0)),
-    ("GP.Suit.Shadow",  (0.055, 0.110, 0.216, 1.0), (0.0,  0.0,  0.0,  1.0)),
-    ("GP.Hair",         (0.239, 0.137, 0.078, 1.0), (0.0,  0.0,  0.0,  1.0)),
-    ("GP.Hair.Shadow",  (0.102, 0.055, 0.024, 1.0), (0.0,  0.0,  0.0,  1.0)),
-    ("GP.Hair.Hi",      (0.260, 0.149, 0.071, 1.0), (0.0,  0.0,  0.0,  1.0)),
-    ("GP.Accent",       (0.0,   1.0,   1.0,   1.0), (0.0,  0.0,  0.0,  1.0)),
-    ("GP.Glow",         (0.0,   1.0,   1.0,   1.0), None),
-]
+def _load_materials():
+    path = os.path.join(os.path.dirname(__file__), "humanoid_materials.json")
+    with open(path) as f:
+        return json.load(f)
 
 LAYERS = [
     "fill.suit", "fill.suit.shadow",
@@ -1115,15 +1107,17 @@ def build_humanoid_template(output_path: str, head_count: float = 5.0,
         gp_data.materials.pop(index=0)
 
     mi = {}
-    for idx, (name, fill, stroke_col) in enumerate(MATERIALS):
-        sc = stroke_col if stroke_col else (0.0, 0.0, 0.0, 1.0)
-        mat = make_gp_material(name, fill_color=fill, stroke_color=sc)
-        if fill is None:
-            mat.grease_pencil.show_fill = False
-        if stroke_col is None:
-            mat.grease_pencil.show_stroke = False
+    for idx, entry in enumerate(_load_materials()):
+        fill = hex_to_rgba(entry["fill"]) if entry["fill"] else None
+        stroke = hex_to_rgba(entry["stroke"]) if entry["stroke"] else (0.0, 0.0, 0.0, 1.0)
+        mat = make_gp_material(
+            entry["name"],
+            fill_color=fill,
+            stroke_color=stroke,
+            show_stroke=entry["show_stroke"],
+        )
         gp_data.materials.append(mat)
-        mi[name] = idx
+        mi[entry["name"]] = idx
 
     layers = {name: new_gp_layer(gp_data, name) for name in LAYERS}
     lm = compute_landmarks(anatomy)

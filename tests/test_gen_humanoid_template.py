@@ -329,3 +329,26 @@ def test_outline_front_has_lapel_fold_lines():
         _outline_front(MagicMock(), lm, mat_idx=0)
     assert open_count[0] >= 2, f"Expected >=2 lapel fold lines (non-cyclic), got {open_count[0]}"
 
+
+def test_load_materials_returns_11_entries():
+    from pipeline.gen_humanoid_template import _load_materials
+    entries = _load_materials()
+    assert len(entries) == 11
+
+
+def test_load_materials_shadow_slots_have_show_stroke_false():
+    from pipeline.gen_humanoid_template import _load_materials
+    entries = _load_materials()
+    shadow_names = {"GP.Skin.Shadow", "GP.Suit.Shadow", "GP.Hair.Shadow"}
+    for entry in entries:
+        if entry["name"] in shadow_names:
+            assert entry["show_stroke"] is False, f"{entry['name']} should have show_stroke=False"
+
+
+def test_load_materials_glow_has_no_stroke():
+    from pipeline.gen_humanoid_template import _load_materials
+    entries = _load_materials()
+    glow = next(e for e in entries if e["name"] == "GP.Glow")
+    assert glow["show_stroke"] is False
+    assert glow["stroke"] is None
+
