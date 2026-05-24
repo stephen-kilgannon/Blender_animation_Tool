@@ -4,6 +4,8 @@ One-sentence summaries of significant commits.
 
 ## 2026-05-24 (character-build refactor — face anatomy + corp/field/bot pieces)
 
+**4535b69** - fix: Task 12 complete — template rebuilt at head_count=6.8 to match stroke_variants scaling; all 9 characters assembled and rendered; Sasha/Auditor/Syndicate/Steve meet ≥7.0 quality threshold; 533 tests pass.
+
 **519bbcb** - feat: Task 11 complete — `_brows` takes `line_width`, `_eyes` takes `rx_sclera`/`rz_sclera`, `_draw_front`/`_draw_quarter`/`build_humanoid_template` thread anatomy dict to face helpers; `face_width` from face presets now drives `head_rx`; 533 tests pass.
 
 **1abb2b5** - feat: Task 10 complete — corp pieces (bodysuit_seamless, visor_head, field_vest, shirt_collar, belt_glow), bot pieces (crt_head, box_torso, claw_arms, wheel_base, antenna, chest_display, stickers) implemented in bot_pieces.py and registered in DRAW_REGISTRY; Enforcer + Steve smoke renders clean; 531 tests pass.
