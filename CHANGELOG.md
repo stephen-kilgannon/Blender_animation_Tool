@@ -4,6 +4,14 @@ One-sentence summaries of significant commits.
 
 ## 2026-05-24 (character-build refactor — face anatomy + corp/field/bot pieces)
 
+**31d1c53** - fix: Task 6 complete — extend HUMANOID_SLOT_MAP with shoes/vest/tie, call apply_color_overrides per look in the looks loop, set gp_obj.use_lights=False unconditionally, and reorder costume layers below face.base via DOWN moves; 544 tests pass.
+
+**eec0a9d** - fix: Task 4 complete — `setup_render()` replaces node-based world (use_nodes=True + Background node) with flat world.color=(0.2,0.2,0.2); eliminates ambient emission affecting GP fills; 540 tests pass.
+
+**6704570** - feat: Task 3 complete — `_load_materials()` reads pipeline/humanoid_materials.json; removed 13-line hardcoded MATERIALS tuple; material loop now respects show_stroke flag and hex colors; 45 unit tests pass (3 new).
+
+**6a00c54** - feat: Task 2 complete — `make_gp_material` adds `show_stroke: bool = True` param; callers opt into stroke suppression for shadow materials; all existing callers unaffected.
+
 **019bd86** - feat: Task 1 complete — create pipeline/humanoid_materials.json with 11 material definitions in sRGB hex; shadow slots suppress strokes (show_stroke=false); accurate linear-to-sRGB conversion verified.
 
 **4535b69** - fix: Task 12 complete — template rebuilt at head_count=6.8 to match stroke_variants scaling; all 9 characters assembled and rendered; Sasha/Auditor/Syndicate/Steve meet ≥7.0 quality threshold; 533 tests pass.
