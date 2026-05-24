@@ -1345,3 +1345,166 @@ def draw_shoes_dress(lm: dict, params: ShoesDressParams) -> list[StrokeSpec]:
             (ar_x - 0.08, 0.02, ar_z),
         ], material="GP.Suit", line_width=18, cyclic=True, fill_color=params.shoe_color),
     ]
+
+
+# ── Corp + Sasha-field pieces ─────────────────────────────────────────────────
+
+@dataclass(frozen=True)
+class BodysuitParams:
+    suit_color: tuple = (0.5, 0.0, 0.0, 1.0)
+    hip_hw:     float = _HIP_HW
+    torso_hw_s: float = _TORSO_HW_S
+
+    @classmethod
+    def resolve(cls, anatomy: dict, colors: dict, overrides: dict = {}) -> "BodysuitParams":
+        return cls(
+            suit_color=hex_to_rgba(colors.get("bodysuit", "#AA0000")),
+            hip_hw=anatomy.get("hip_hw", _HIP_HW),
+            torso_hw_s=anatomy.get("torso_hw_s", _TORSO_HW_S),
+        )
+
+
+def draw_bodysuit_seamless(lm: dict, params: BodysuitParams) -> list[StrokeSpec]:
+    neck_z  = lm["neck_bot"]
+    hip_z   = lm["hip_left"][1]
+    ankle_z = lm["ankle_left"][1]
+    arm_o   = params.torso_hw_s + _ARM_W
+    body_pts = [
+        (-arm_o * 0.82, 0.0, neck_z),
+        (-arm_o,        0.0, neck_z - 0.18),
+        (-params.hip_hw, 0.0, hip_z),
+        (-0.34,          0.0, ankle_z),
+        ( 0.34,          0.0, ankle_z),
+        ( params.hip_hw, 0.0, hip_z),
+        ( arm_o,         0.0, neck_z - 0.18),
+        ( arm_o * 0.82,  0.0, neck_z),
+    ]
+    return [StrokeSpec(points=body_pts, material="GP.Suit", line_width=1, cyclic=True,
+                       fill_color=params.suit_color)]
+
+
+@dataclass(frozen=True)
+class VisorParams:
+    visor_color: tuple = (0.04, 0.04, 0.04, 1.0)
+
+    @classmethod
+    def resolve(cls, anatomy: dict, colors: dict, overrides: dict = {}) -> "VisorParams":
+        return cls(visor_color=hex_to_rgba(colors.get("visor", "#1A1A1A")))
+
+
+def draw_visor_head(lm: dict, params: VisorParams) -> list[StrokeSpec]:
+    head_rx = lm["head_rx"]
+    mouth_z = lm["mouth_z"]
+    brow_z  = lm["brow_z"]
+    pts = [
+        (-head_rx * 0.88, 0.01, mouth_z + 0.02),
+        ( head_rx * 0.88, 0.01, mouth_z + 0.02),
+        ( head_rx * 0.88, 0.01, brow_z + 0.06),
+        (-head_rx * 0.88, 0.01, brow_z + 0.06),
+    ]
+    return [StrokeSpec(points=pts, material="GP.Accent", line_width=1, cyclic=True,
+                       fill_color=params.visor_color)]
+
+
+@dataclass(frozen=True)
+class FieldVestParams:
+    vest_color: tuple = (0.06, 0.08, 0.10, 1.0)
+    torso_hw_s: float = _TORSO_HW_S
+
+    @classmethod
+    def resolve(cls, anatomy: dict, colors: dict, overrides: dict = {}) -> "FieldVestParams":
+        return cls(
+            vest_color=hex_to_rgba(colors.get("vest", "#2A3447")),
+            torso_hw_s=anatomy.get("torso_hw_s", _TORSO_HW_S),
+        )
+
+
+def draw_field_vest_sp(lm: dict, params: FieldVestParams) -> list[StrokeSpec]:
+    neck_z   = lm["neck_bot"]
+    sl_x, sl_z = lm["shoulder_left"]
+    sr_x, sr_z = lm["shoulder_right"]
+    al_x, al_z = lm["armpit_left"]
+    ar_x, ar_z = lm["armpit_right"]
+    wl_x, wl_z = lm["waist_left"]
+    wr_x, wr_z = lm["waist_right"]
+    hl_x, hl_z = lm["hip_left"]
+    hr_x, hr_z = lm["hip_right"]
+
+    neck_in  = 0.20
+    vest_pts = [
+        ( neck_in,       0.02, neck_z),
+        ( sr_x * 1.25,   0.02, sr_z),
+        ( ar_x * 1.25,   0.02, ar_z),
+        ( wr_x * 1.10,   0.02, wr_z + 0.20),
+        ( hr_x,          0.02, hr_z),
+        ( hl_x,          0.02, hl_z),
+        ( wl_x * 1.10,   0.02, wl_z + 0.20),
+        ( al_x * 1.25,   0.02, al_z),
+        ( sl_x * 1.25,   0.02, sl_z),
+        (-neck_in,        0.02, neck_z),
+    ]
+    # Shoulder straps + chest pouches
+    strap_l = [(sl_x * 0.5, 0.03, sl_z), (sl_x * 0.5, 0.03, sl_z - 0.60)]
+    strap_r = [(sr_x * 0.5, 0.03, sr_z), (sr_x * 0.5, 0.03, sr_z - 0.60)]
+    specs = [
+        StrokeSpec(points=vest_pts, material="GP.Suit", line_width=30, cyclic=True,
+                   fill_color=params.vest_color),
+        StrokeSpec(points=strap_l, material="GP.Outline", line_width=12, cyclic=False),
+        StrokeSpec(points=strap_r, material="GP.Outline", line_width=12, cyclic=False),
+    ]
+    for px, pz in [(-0.15, neck_z - 0.55), (-0.15, neck_z - 0.90),
+                   ( 0.15, neck_z - 0.55), ( 0.15, neck_z - 0.90)]:
+        specs.append(StrokeSpec(points=[
+            (px - 0.08, 0.03, pz), (px + 0.08, 0.03, pz),
+            (px + 0.08, 0.03, pz - 0.12), (px - 0.08, 0.03, pz - 0.12),
+        ], material="GP.Outline", line_width=8, cyclic=True))
+    return specs
+
+
+@dataclass(frozen=True)
+class ShirtCollarParams:
+    shirt_color: tuple = (0.635, 0.812, 0.996, 1.0)
+
+    @classmethod
+    def resolve(cls, anatomy: dict, colors: dict, overrides: dict = {}) -> "ShirtCollarParams":
+        return cls(shirt_color=hex_to_rgba(colors.get("shirt", "#B8D0E4")))
+
+
+def draw_shirt_collar(lm: dict, params: ShirtCollarParams) -> list[StrokeSpec]:
+    chin_z = lm["chin_z"]
+    neck_z = lm["neck_bot"]
+    pts = [
+        (-0.10, 0.0, neck_z + 0.02), (0.10, 0.0, neck_z + 0.02),
+        ( 0.12, 0.0, chin_z - 0.06), (-0.12, 0.0, chin_z - 0.06),
+    ]
+    return [StrokeSpec(points=pts, material="GP.Shirt", line_width=8, cyclic=True,
+                       fill_color=params.shirt_color)]
+
+
+@dataclass(frozen=True)
+class BeltGlowParams:
+    belt_color: tuple = (0.06, 0.08, 0.10, 1.0)
+    glow_color: tuple = (0.0,  1.0,  1.0,  1.0)
+
+    @classmethod
+    def resolve(cls, anatomy: dict, colors: dict, overrides: dict = {}) -> "BeltGlowParams":
+        return cls(
+            belt_color=hex_to_rgba(colors.get("vest", "#2A3447")),
+            glow_color=hex_to_rgba(colors.get("accent", "#00FFFF")),
+        )
+
+
+def draw_belt_glow(lm: dict, params: BeltGlowParams) -> list[StrokeSpec]:
+    hl_x, hl_z = lm["hip_left"]
+    hr_x, hr_z = lm["hip_right"]
+    belt_z = hl_z + 0.08
+    buckle_x = hl_x + 0.05
+    return [
+        StrokeSpec(points=[(hl_x, 0.03, belt_z), (hr_x, 0.03, belt_z)],
+                   material="GP.Suit", line_width=12, cyclic=False,
+                   fill_color=params.belt_color),
+        StrokeSpec(points=[(buckle_x, 0.03, belt_z - 0.05),
+                           (buckle_x, 0.03, belt_z - 0.05)],
+                   material="GP.Glow", line_width=18, cyclic=False,
+                   fill_color=params.glow_color),
+    ]

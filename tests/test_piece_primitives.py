@@ -210,3 +210,74 @@ def test_all_neil_pieces_registered():
                 "cargo_trousers", "boots_tactical", "glasses_wire",
                 "tie", "dress_shirt", "trousers_wide", "shoes_dress"):
         assert key in DRAW_REGISTRY, f"Missing registry entry: {key!r}"
+
+
+# ── Task 10: Corp / field / bot pieces ────────────────────────────────────────
+
+def test_draw_bodysuit_seamless_returns_body_spec():
+    from pipeline.costume_pieces import draw_bodysuit_seamless, BodysuitParams
+    lm = compute_landmarks(resolve_anatomy({"head_count": 7.5, "build": "heavy"}))
+    params = BodysuitParams.resolve({}, {"bodysuit": "#DC143C"})
+    specs = draw_bodysuit_seamless(lm, params)
+    assert len(specs) >= 1
+    assert all(isinstance(s, StrokeSpec) for s in specs)
+
+
+def test_draw_visor_head_returns_spec():
+    from pipeline.costume_pieces import draw_visor_head, VisorParams
+    lm = compute_landmarks(resolve_anatomy({"head_count": 7.5}))
+    params = VisorParams.resolve({}, {"visor": "#1A1A1A"})
+    specs = draw_visor_head(lm, params)
+    assert len(specs) >= 1
+    assert all(isinstance(s, StrokeSpec) for s in specs)
+
+
+def test_draw_field_vest_returns_specs():
+    from pipeline.costume_pieces import draw_field_vest_sp, FieldVestParams
+    lm = compute_landmarks(resolve_anatomy({"head_count": 5.5, "gender": "female"}))
+    params = FieldVestParams.resolve(resolve_anatomy({"gender": "female"}), {"vest": "#2A3447"})
+    specs = draw_field_vest_sp(lm, params)
+    assert len(specs) >= 1
+    assert all(isinstance(s, StrokeSpec) for s in specs)
+
+
+def test_draw_belt_glow_returns_specs():
+    from pipeline.costume_pieces import draw_belt_glow, BeltGlowParams
+    lm = compute_landmarks(resolve_anatomy({}))
+    params = BeltGlowParams.resolve({}, {})
+    specs = draw_belt_glow(lm, params)
+    assert len(specs) >= 1
+
+
+def test_draw_crt_head_returns_specs():
+    from pipeline.bot_pieces import draw_crt_head, CrtHeadParams
+    lm = compute_landmarks(resolve_anatomy({"head_count": 5.0}))
+    params = CrtHeadParams.resolve({}, {"display": "#00FFFF", "chassis": "#8B8B7A"})
+    specs = draw_crt_head(lm, params)
+    assert len(specs) >= 2
+    assert all(isinstance(s, StrokeSpec) for s in specs)
+
+
+def test_draw_box_torso_returns_body_plus_panels():
+    from pipeline.bot_pieces import draw_box_torso, BoxTorsoParams
+    lm = compute_landmarks(resolve_anatomy({"head_count": 5.0}))
+    params = BoxTorsoParams.resolve({}, {"chassis": "#8B8B7A"})
+    specs = draw_box_torso(lm, params)
+    assert len(specs) >= 3
+
+
+def test_draw_wheel_base_returns_one_circle():
+    from pipeline.bot_pieces import draw_wheel_base, WheelBaseParams
+    lm = compute_landmarks(resolve_anatomy({"head_count": 5.0}))
+    params = WheelBaseParams.resolve({}, {})
+    specs = draw_wheel_base(lm, params)
+    assert len(specs) == 1
+
+
+def test_all_corp_bot_pieces_registered():
+    from pipeline.draw_registry import DRAW_REGISTRY
+    for key in ("bodysuit_seamless", "visor_head", "field_vest",
+                "shirt_collar", "belt_glow",
+                "crt_head", "box_torso", "claw_arms", "wheel_base",
+                "antenna", "chest_display", "stickers"):
+        assert key in DRAW_REGISTRY, f"Missing registry entry: {key!r}"
