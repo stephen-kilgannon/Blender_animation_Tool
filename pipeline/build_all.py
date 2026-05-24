@@ -9,7 +9,7 @@ _B = [BLENDER, "--factory-startup", "--background"]
 STEPS = [
     ("Humanoid template",
      [*_B, "--python", "pipeline/gen_humanoid_template.py",
-      "--", "library/humanoid_template.blend"]),
+      "--", "library/humanoid_template.blend", "6.8"]),
     ("Bot template",
      [*_B, "--python", "pipeline/gen_bot_template.py",
       "--", "library/bot_template.blend"]),
