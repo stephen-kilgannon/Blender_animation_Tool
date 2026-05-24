@@ -1,0 +1,79 @@
+[
+  {
+    "name": "GP.Outline",
+    "fill": null,
+    "stroke": "#000000",
+    "show_stroke": true,
+    "show_fill": false
+  },
+  {
+    "name": "GP.Skin",
+    "fill": "#E3CCAE",
+    "stroke": "#000000",
+    "show_stroke": true,
+    "show_fill": true
+  },
+  {
+    "name": "GP.Skin.Shadow",
+    "fill": "#BAA080",
+    "stroke": "#000000",
+    "show_stroke": false,
+    "show_fill": true
+  },
+  {
+    "name": "GP.Shirt",
+    "fill": "#D1E9FF",
+    "stroke": "#000000",
+    "show_stroke": true,
+    "show_fill": true
+  },
+  {
+    "name": "GP.Suit",
+    "fill": "#5A7DAA",
+    "stroke": "#000000",
+    "show_stroke": true,
+    "show_fill": true
+  },
+  {
+    "name": "GP.Suit.Shadow",
+    "fill": "#425D80",
+    "stroke": "#000000",
+    "show_stroke": false,
+    "show_fill": true
+  },
+  {
+    "name": "GP.Hair",
+    "fill": "#86674F",
+    "stroke": "#000000",
+    "show_stroke": true,
+    "show_fill": true
+  },
+  {
+    "name": "GP.Hair.Shadow",
+    "fill": "#5A422B",
+    "stroke": "#000000",
+    "show_stroke": false,
+    "show_fill": true
+  },
+  {
+    "name": "GP.Hair.Hi",
+    "fill": "#8B6C4B",
+    "stroke": "#000000",
+    "show_stroke": true,
+    "show_fill": true
+  },
+  {
+    "name": "GP.Accent",
+    "fill": "#00FFFF",
+    "stroke": "#000000",
+    "show_stroke": true,
+    "show_fill": true
+  },
+  {
+    "name": "GP.Glow",
+    "fill": "#00FFFF",
+    "stroke": null,
+    "show_stroke": false,
+    "show_fill": true
+  }
+]
