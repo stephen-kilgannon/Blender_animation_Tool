@@ -213,13 +213,27 @@ def assemble_character(name: str, cfg: dict, library_dir: str, output_dir: str) 
                     cur_idx = gp_obj.data.layers.find(layer.name)
                     max_moves = len(gp_obj.data.layers)
                     moves = 0
-                    while cur_idx != -1 and cur_idx < face_idx and moves < max_moves:
+                    while cur_idx != -1 and cur_idx > face_idx and moves < max_moves:
                         gp_obj.data.layers.move(layer, 'DOWN')
                         cur_idx = gp_obj.data.layers.find(layer.name)
                         moves += 1
 
                 gp_frame = new_gp_frame(layer, frame_num)
                 _draw_look(gp_frame, lm, anatomy, look, gp_obj.data)
+
+        for hair_name in ("fill.hair", "fill.hair.shadow", "fill.hair.hi"):
+            hair_layer = gp_obj.data.layers.get(hair_name)
+            if hair_layer is None:
+                continue
+            face_idx = gp_obj.data.layers.find("face.base")
+            if face_idx < 0:
+                continue
+            cur = gp_obj.data.layers.find(hair_name)
+            moves = 0
+            while cur < face_idx - 1 and moves < len(gp_obj.data.layers):
+                gp_obj.data.layers.move(hair_layer, 'UP')
+                cur = gp_obj.data.layers.find(hair_name)
+                moves += 1
 
     elif gp_obj and archetype == "bot":
         bot_colors = cfg.get("colors", {})
