@@ -22,7 +22,7 @@ def test_base_anatomy_has_gender_presets():
 def test_base_anatomy_has_build_presets():
     path = os.path.join(REGISTRY_DIR, "base_anatomy.json")
     data = json.load(open(path))
-    for build in ("lean", "athletic", "broad_athletic", "heavy", "average"):
+    for build in ("lean", "athletic", "broad_athletic", "heavy", "average", "stocky"):
         assert build in data["build_presets"], f"missing build: {build}"
 
 
