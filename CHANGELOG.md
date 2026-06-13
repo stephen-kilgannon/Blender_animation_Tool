@@ -4,6 +4,8 @@ One-sentence summaries of significant commits.
 
 ## 2026-06-13 (registry refactor — anatomy constants migrated to JSON)
 
+**7788850** - fix: close unclosed file handles in `_load_hair_styles` and `apply_signature_fx` using `with open(..., encoding="utf-8")`; move `json`, `make_gp_material`, `add_rect_stroke` imports to module level in assemble_characters.py; replace JSON-structure-only tests with integration tests that patch registry data and assert values flow through to `add_polyline_stroke` and `add_rect_stroke`; 587/587 tests pass.
+
 **6a0d7a8** - feat: hair bob geometry (cap_top_z, cap_bottom_z, cap_half_w, inward_curve, strand_width, highlight_pts, highlight_width) and FX types (default_size, show_fill, show_stroke) now loaded from registry/hair_styles.json and registry/fx_types.json; all hardcoded coordinates removed; 587/587 tests pass.
 
 **bfd03b7** - feat: add Registry integration to assemble_character(); when `anatomy` key present in cfg, resolve anatomy via Registry and build synthetic gen dict for downstream code; add `bodysuit` and `scan_line` to HUMANOID_SLOT_MAP; 585/585 tests pass.
