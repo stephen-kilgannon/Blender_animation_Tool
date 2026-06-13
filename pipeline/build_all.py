@@ -30,14 +30,14 @@ STEPS = [
       "--", "library/costume_library.blend"]),
     ("Assemble characters",
      [*_B, "--python", "pipeline/assemble_characters.py",
-      "--", "characters/characters_registry.json", "library", "characters"]),
+      "--", "registry/characters.json", "library", "characters"]),
     ("Animation clips",
      [*_B, "--python", "pipeline/gen_animation_clips.py",
-      "--", "animations_registry.json", "library/animations_library.blend"]),
+      "--", "registry/animations.json", "library/animations_library.blend"]),
     ("Assemble scenes",
      [*_B, "--python", "pipeline/scene_builder.py",
-      "--", "shots_registry.json", "layouts_registry.json", "render_profiles.json",
-      "animations_registry.json", "characters", "library/animations_library.blend", "scenes"]),
+      "--", "registry/shots.json", "registry/layouts.json", "registry/render_profiles.json",
+      "registry/animations.json", "characters", "library/animations_library.blend", "scenes"]),
     ("Inspect scenes",
      [*_B, "--python", "pipeline/inspect_scenes.py",
       "--", "scenes"]),
@@ -52,7 +52,7 @@ STEPS = [
       "--", "--all"]),
     ("Validate colors",
      [*_B, "--python", "pipeline/validate_blend_colors.py",
-      "--", "characters/characters_registry.json", "characters", "validation_blend"]),
+      "--", "registry/characters.json", "characters", "validation_blend"]),
 ]
 
 

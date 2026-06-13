@@ -142,7 +142,7 @@ def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--character", default=None)
     parser.add_argument("--all", action="store_true")
-    parser.add_argument("--registry", default="characters/characters_registry.json")
+    parser.add_argument("--registry", default="registry/characters.json")
     parser.add_argument("--characters-dir", default="characters")
     args = parser.parse_args(argv)
 

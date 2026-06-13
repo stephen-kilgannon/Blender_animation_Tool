@@ -106,10 +106,10 @@ if __name__ == "__main__":
         return path if os.path.isabs(path) else os.path.join(_REPO_ROOT, path)
 
     args = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
-    shots_reg    = _resolve(args[0] if len(args) > 0 else "shots_registry.json")
-    layouts_reg  = _resolve(args[1] if len(args) > 1 else "layouts_registry.json")
-    profiles_reg = _resolve(args[2] if len(args) > 2 else "render_profiles.json")
-    anim_reg     = _resolve(args[3] if len(args) > 3 else "animations_registry.json")
+    shots_reg    = _resolve(args[0] if len(args) > 0 else "registry/shots.json")
+    layouts_reg  = _resolve(args[1] if len(args) > 1 else "registry/layouts.json")
+    profiles_reg = _resolve(args[2] if len(args) > 2 else "registry/render_profiles.json")
+    anim_reg     = _resolve(args[3] if len(args) > 3 else "registry/animations.json")
     chars_dir    = _resolve(args[4] if len(args) > 4 else "characters")
     anim_lib     = _resolve(args[5] if len(args) > 5 else "library/animations_library.blend")
     out_dir      = _resolve(args[6] if len(args) > 6 else "scenes")

@@ -289,21 +289,29 @@ if __name__ == "__main__":
     args = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
 
     registry_dir = "registry"
+    skip = set()
     if "--registry-dir" in args:
         idx = args.index("--registry-dir")
         if idx + 1 < len(args):
             registry_dir = args[idx + 1]
-
-    positional = [a for a in args if not a.startswith("--")]
-    reg_path = positional[0] if len(positional) > 0 else os.path.join(registry_dir, "characters.json")
-    lib      = positional[1] if len(positional) > 1 else "library"
-    out      = positional[2] if len(positional) > 2 else "characters"
+            skip = {idx, idx + 1}
+        else:
+            skip = {idx}
 
     character_filter = None
+    char_skip = set()
     if "--character" in args:
         idx = args.index("--character")
         if idx + 1 < len(args):
             character_filter = args[idx + 1]
+            char_skip = {idx, idx + 1}
+        else:
+            char_skip = {idx}
+
+    positional = [a for i, a in enumerate(args) if i not in skip | char_skip and not a.startswith("--")]
+    reg_path = positional[0] if len(positional) > 0 else os.path.join(registry_dir, "characters.json")
+    lib      = positional[1] if len(positional) > 1 else "library"
+    out      = positional[2] if len(positional) > 2 else "characters"
 
     if character_filter:
         registry = load_registry(reg_path)
