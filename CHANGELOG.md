@@ -4,6 +4,10 @@ One-sentence summaries of significant commits.
 
 ## 2026-06-13 (registry refactor — anatomy constants migrated to JSON)
 
+**3a8b9e1** - feat: add Registry class (pipeline/registry_loader.py) with resolve_anatomy() and resolve_pose(); removes torso_hw_s from male gender preset so build presets govern torso width; 19/19 tests pass.
+
+**df3e486** - fix: add GP.Chassis, GP.Screen, GP.Cage to materials.json (bot slot map completeness); add accessory_types test; 9/9 registry loader tests pass.
+
 **174d029** - feat: add remaining 5 registry JSON files (materials, hair_styles, pose_library, accessory_types, fx_types) and 4 new tests; all 8 registry loader tests pass.
 
 **4c9d352** - feat: create registry/base_anatomy.json with base proportions, gender/build/face presets, and 4 passing tests; establishes registry/ as single source of truth for visual parameters.
