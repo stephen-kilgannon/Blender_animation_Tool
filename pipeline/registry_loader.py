@@ -1,9 +1,11 @@
 import json
 import os
 
+_DEFAULT_REGISTRY = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "registry")
+
 
 class Registry:
-    def __init__(self, registry_dir: str = "registry"):
+    def __init__(self, registry_dir: str = _DEFAULT_REGISTRY):
         self._dir = registry_dir
         self.base_anatomy    = self._load("base_anatomy.json")
         self.materials       = self._load("materials.json")
