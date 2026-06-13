@@ -72,6 +72,7 @@ def test_valid_bot_passes():
             "detail_stickers": True,
             "signature_fx": [{"type": "screen_glow", "color": "#00FFFF"}],
         },
+        "looks": {"default": {"pieces": [], "colors": {}}},
     }
     validate_character("steve", cfg)  # must not raise
 

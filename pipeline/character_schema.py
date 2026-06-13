@@ -49,7 +49,9 @@ def _validate_humanoid(name: str, cfg: dict) -> None:
 
 def _validate_humanoid_new(name: str, cfg: dict) -> None:
     anatomy = cfg.get("anatomy", {})
-    build = anatomy.get("build", "athletic")
+    build = anatomy.get("build")
+    if build is None:
+        raise ValueError(f"{name}: anatomy.build is required")
     if build not in VALID_BUILDS:
         raise ValueError(f"{name}: invalid build {build!r}")
     hair = cfg.get("hair", {})
@@ -57,6 +59,9 @@ def _validate_humanoid_new(name: str, cfg: dict) -> None:
         style = hair.get("style", "none")
         if style not in VALID_HAIR_STYLES:
             raise ValueError(f"{name}: invalid hair style {style!r}")
+    skin = cfg.get("skin", {})
+    if not skin.get("tone"):
+        raise ValueError(f"{name}: skin.tone is required")
     has_look = cfg.get("looks") or cfg.get("look") or cfg.get("costumes")
     if not has_look:
         raise ValueError(f"{name}: costumes block missing or empty")
@@ -133,3 +138,6 @@ def _validate_bot(name: str, cfg: dict) -> None:
             raise ValueError(f"{name}: signature_fx missing 'type' key")
         if fx["type"] not in VALID_FX_TYPES:
             raise ValueError(f"{name}: invalid fx type {fx['type']!r}")
+    has_look = cfg.get("looks") or cfg.get("look") or cfg.get("costumes")
+    if not has_look:
+        raise ValueError(f"{name}: looks block missing or empty")
