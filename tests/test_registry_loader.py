@@ -73,3 +73,15 @@ def test_fx_types_json_has_all_used_types():
     for name in ("lapel_glow", "screen_glow", "scanning_line", "aura", "cage",
                  "shield", "denied_stamp", "terminal_data"):
         assert name in fx, f"missing fx type: {name}"
+
+
+def test_accessory_types_json_has_procedural_and_library_entries():
+    path = os.path.join(REGISTRY_DIR, "accessory_types.json")
+    with open(path) as f:
+        acc = json.load(f)
+    assert "lapel_pin" in acc
+    assert acc["lapel_pin"]["mode"] == "procedural"
+    assert "tablet" in acc
+    assert acc["tablet"]["mode"] == "library"
+    assert "library_object" in acc["tablet"]
+    assert "default_scale" in acc["tablet"]

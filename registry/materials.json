@@ -9,5 +9,8 @@
   {"name": "GP.Hair.Shadow", "fill": "#1A0E06", "stroke": "#000000", "show_stroke": false, "show_fill": true},
   {"name": "GP.Hair.Hi",     "fill": "#423026", "stroke": "#000000", "show_stroke": true,  "show_fill": true},
   {"name": "GP.Accent",      "fill": "#00FFFF", "stroke": "#000000", "show_stroke": true,  "show_fill": true},
-  {"name": "GP.Glow",        "fill": "#00FFFF", "stroke": null,      "show_stroke": false, "show_fill": true}
+  {"name": "GP.Glow",        "fill": "#00FFFF", "stroke": null,      "show_stroke": false, "show_fill": true},
+  {"name": "GP.Chassis",    "fill": "#606060", "stroke": "#000000", "show_stroke": true,  "show_fill": true},
+  {"name": "GP.Screen",     "fill": "#00FFFF", "stroke": "#000000", "show_stroke": false, "show_fill": true},
+  {"name": "GP.Cage",       "fill": "#FF00FF", "stroke": "#FF00FF", "show_stroke": true,  "show_fill": false}
 ]
