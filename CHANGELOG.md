@@ -4,6 +4,8 @@ One-sentence summaries of significant commits.
 
 ## 2026-06-13 (registry refactor — anatomy constants migrated to JSON)
 
+**5a45c4d** - feat: add registry/characters.json (all 9 characters in new anatomy-based schema) and refactor character_schema.py to support both legacy gen-block and new anatomy-block schemas via dual validator path; 567/567 tests pass.
+
 **3a8b9e1** - feat: add Registry class (pipeline/registry_loader.py) with resolve_anatomy() and resolve_pose(); removes torso_hw_s from male gender preset so build presets govern torso width; 19/19 tests pass.
 
 **df3e486** - fix: add GP.Chassis, GP.Screen, GP.Cage to materials.json (bot slot map completeness); add accessory_types test; 9/9 registry loader tests pass.
