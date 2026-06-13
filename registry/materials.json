@@ -1,0 +1,13 @@
+[
+  {"name": "GP.Outline",     "fill": null,      "stroke": "#000000", "show_stroke": true,  "show_fill": false},
+  {"name": "GP.Skin",        "fill": "#C49D6C", "stroke": "#000000", "show_stroke": true,  "show_fill": true},
+  {"name": "GP.Skin.Shadow", "fill": "#7D5A37", "stroke": "#000000", "show_stroke": false, "show_fill": true},
+  {"name": "GP.Shirt",       "fill": "#A2CFFE", "stroke": "#000000", "show_stroke": true,  "show_fill": true},
+  {"name": "GP.Suit",        "fill": "#1A3466", "stroke": "#000000", "show_stroke": true,  "show_fill": true},
+  {"name": "GP.Suit.Shadow", "fill": "#0E1C37", "stroke": "#000000", "show_stroke": false, "show_fill": true},
+  {"name": "GP.Hair",        "fill": "#3D2B13", "stroke": "#000000", "show_stroke": true,  "show_fill": true},
+  {"name": "GP.Hair.Shadow", "fill": "#1A0E06", "stroke": "#000000", "show_stroke": false, "show_fill": true},
+  {"name": "GP.Hair.Hi",     "fill": "#423026", "stroke": "#000000", "show_stroke": true,  "show_fill": true},
+  {"name": "GP.Accent",      "fill": "#00FFFF", "stroke": "#000000", "show_stroke": true,  "show_fill": true},
+  {"name": "GP.Glow",        "fill": "#00FFFF", "stroke": null,      "show_stroke": false, "show_fill": true}
+]

@@ -1,0 +1,35 @@
+{
+  "neutral_a": {
+    "weight_shift":  0.0,
+    "hip_tilt":      0.0,
+    "shoulder_lean": 0.0,
+    "head_tilt":     0.0,
+    "spine_curve":   0.0,
+    "arm_spread_l":  0.15,
+    "arm_spread_r":  0.15,
+    "elbow_bend_l":  0.0,
+    "elbow_bend_r":  0.0
+  },
+  "command": {
+    "weight_shift":  0.0,
+    "hip_tilt":      0.02,
+    "shoulder_lean": 0.0,
+    "head_tilt":     0.0,
+    "spine_curve":   0.05,
+    "arm_spread_l":  0.10,
+    "arm_spread_r":  0.10,
+    "elbow_bend_l":  0.0,
+    "elbow_bend_r":  0.0
+  },
+  "relaxed": {
+    "weight_shift":  0.08,
+    "hip_tilt":      0.04,
+    "shoulder_lean": 0.03,
+    "head_tilt":     0.02,
+    "spine_curve":   0.0,
+    "arm_spread_l":  0.18,
+    "arm_spread_r":  0.12,
+    "elbow_bend_l":  0.0,
+    "elbow_bend_r":  0.0
+  }
+}

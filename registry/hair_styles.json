@@ -1,0 +1,19 @@
+{
+  "bob": {
+    "mode": "procedural",
+    "cap_top_z":       5.05,
+    "cap_bottom_z":    4.15,
+    "cap_half_w":      0.38,
+    "inward_curve":    0.05,
+    "strand_count":    0,
+    "strand_width":    15,
+    "highlight_pts":   [[-0.05, 5.10], [0.18, 5.08], [0.30, 4.90]],
+    "highlight_width": 15
+  },
+  "tousled":  {"mode": "library", "library_object": "tousled",  "scale": 1.0, "offset_z": 0.0},
+  "undercut": {"mode": "library", "library_object": "undercut", "scale": 1.0, "offset_z": 0.0},
+  "styled":   {"mode": "library", "library_object": "styled",   "scale": 1.0, "offset_z": 0.0},
+  "buzzcut":  {"mode": "library", "library_object": "buzzcut",  "scale": 1.0, "offset_z": 0.0},
+  "visor":    {"mode": "none"},
+  "none":     {"mode": "none"}
+}
