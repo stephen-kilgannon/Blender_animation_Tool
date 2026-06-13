@@ -85,3 +85,82 @@ def test_accessory_types_json_has_procedural_and_library_entries():
     assert acc["tablet"]["mode"] == "library"
     assert "library_object" in acc["tablet"]
     assert "default_scale" in acc["tablet"]
+
+
+from pipeline.registry_loader import Registry
+
+REG = Registry(REGISTRY_DIR)
+
+
+def test_registry_loads_all_files():
+    reg = Registry(REGISTRY_DIR)
+    assert isinstance(reg.base_anatomy, dict)
+    assert isinstance(reg.materials, list)
+    assert isinstance(reg.hair_styles, dict)
+    assert isinstance(reg.pose_library, dict)
+    assert isinstance(reg.accessory_types, dict)
+    assert isinstance(reg.fx_types, dict)
+
+
+def test_resolve_anatomy_applies_build_preset():
+    cfg = {"anatomy": {"build": "lean", "gender": "male", "head_count": 6.5}}
+    anatomy = REG.resolve_anatomy(cfg)
+    assert anatomy["head_count"] == 6.5
+    base_torso = REG.base_anatomy["base"]["torso_hw_s"]
+    assert anatomy["torso_hw_s"] < base_torso  # lean shrinks torso_hw_s
+
+
+def test_resolve_anatomy_gender_female_widens_hips():
+    cfg = {"anatomy": {"build": "athletic", "gender": "female"}}
+    anatomy = REG.resolve_anatomy(cfg)
+    assert anatomy["hip_hw"] == 0.68
+    assert anatomy["waist_pinch"] == 0.80
+
+
+def test_resolve_anatomy_per_char_override_wins():
+    cfg = {"anatomy": {"build": "athletic", "gender": "female", "torso_hw_s": 0.42}}
+    anatomy = REG.resolve_anatomy(cfg)
+    assert anatomy["torso_hw_s"] == 0.42
+
+
+def test_resolve_anatomy_face_preset_sets_brow_weight():
+    cfg = {"anatomy": {"build": "athletic", "gender": "female"},
+           "face": {"preset": "oval_sharp", "scale": 1.15}}
+    anatomy = REG.resolve_anatomy(cfg)
+    assert anatomy["brow_weight"] == 35  # oval_sharp preset
+    assert anatomy["jaw_taper"] == 0.68
+
+
+def test_resolve_anatomy_face_inline_override_wins():
+    cfg = {"anatomy": {"build": "athletic"},
+           "face": {"preset": "oval_sharp", "brow_weight": 40}}
+    anatomy = REG.resolve_anatomy(cfg)
+    assert anatomy["brow_weight"] == 40  # override beats preset
+
+
+def test_resolve_anatomy_old_gen_schema_still_works():
+    cfg = {"gen": {"head_count": 6.8, "build": "athletic", "gender": "female",
+                   "face_shape": "oval_sharp"}}
+    anatomy = REG.resolve_anatomy(cfg)
+    assert anatomy["head_count"] == 6.8
+    assert anatomy["hip_hw"] == 0.68  # female preset applied
+
+
+def test_resolve_pose_preset():
+    cfg = {"pose": {"preset": "neutral_a"}}
+    pose = REG.resolve_pose(cfg)
+    assert pose["weight_shift"] == 0.0
+    assert "arm_spread_l" in pose
+
+
+def test_resolve_pose_override_wins():
+    cfg = {"pose": {"preset": "neutral_a", "weight_shift": 0.3, "head_tilt": 0.1}}
+    pose = REG.resolve_pose(cfg)
+    assert pose["weight_shift"] == 0.3
+    assert pose["head_tilt"] == 0.1
+
+
+def test_resolve_pose_missing_pose_block_gives_neutral_a():
+    cfg = {}
+    pose = REG.resolve_pose(cfg)
+    assert pose["weight_shift"] == 0.0

@@ -28,7 +28,7 @@
   },
   "gender_presets": {
     "female":  {"hip_hw": 0.68, "torso_hw_s": 0.44, "waist_pinch": 0.80, "leg_w": 0.30},
-    "male":    {"hip_hw": 0.58, "torso_hw_s": 0.52, "waist_pinch": 0.95},
+    "male":    {"hip_hw": 0.58, "waist_pinch": 0.95},
     "neutral": {}
   },
   "build_presets": {
