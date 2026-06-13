@@ -4,6 +4,10 @@ One-sentence summaries of significant commits.
 
 ## 2026-06-13 (registry refactor — anatomy constants migrated to JSON)
 
+**8d143b3** - fix: add arm_w field to HoodieParams and BodysuitParams (was hard-coded 0.22); add torso_hw_s/arm_w/hip_hw to DressShirtParams and replace magic numbers in draw_dress_shirt; 582/582 tests pass.
+
+**41bd8f1** - feat: remove 4 module-level constants from costume_pieces.py; _draw_jacket_body now takes anatomy values as parameters; BlazerParams/ShirtVParams/TrousersSlimParams/ShoesHeeledParams extended with anatomy fields and safe-override resolve() classmethods; 582/582 tests pass.
+
 **b6c7692** - fix: fix --registry-dir arg parsing in assemble_characters.py so the directory value is excluded from positional args; update default registry paths in render_batch.py, scene_builder.py, and build_all.py to use registry/ subdirectory; 572/572 tests pass.
 
 **0893032** - feat: copy shots/layouts/render_profiles/animations JSON into registry/; update assemble_characters.py __main__ to default to registry/characters.json and support --registry-dir flag; 24/24 registry loader tests pass, 572/572 full suite passes.
