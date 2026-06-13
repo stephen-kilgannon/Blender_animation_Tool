@@ -1,6 +1,6 @@
 # DevSecOps Pipeline
 
-Blender 5.0 Python extension for 2D animated show. 9 Grease Pencil characters generated procedurally from `characters/characters_registry.json`. This tool is both developer and artist: all assets generated via code.
+Blender 5.1 Python extension for 2D animated show. 9 Grease Pencil characters generated procedurally from `characters/characters_registry.json`. This tool is both developer and artist: all assets generated via code.
 
 ## Critical Agent Expectations
 
@@ -38,17 +38,32 @@ See [vision.md](vision.md) for the full show premise, character backgrounds, and
 - `tests/conftest.py` — bpy mock fixtures for testing
 
 **Blender import paths:**
-Inside Blender 5.0, use full extension namespace:
+Inside Blender 5.1, use full extension namespace:
 ```python
 import bl_ext.user_default.scifi_pipeline.pipeline.character_library
 ```
 Outside Blender (tests/scripts), use bare imports.
 
+## MCP Workflow
+
+The primary development loop uses the **Blender MCP server** — a live bridge between Claude Code and a running Blender 5.1 session. Use MCP for all Blender-touching iteration; headless builds are for final output only.
+
+**Inner loop:**
+```
+adjust code or params → execute in running Blender via MCP → see result in viewport → iterate
+```
+
+**Starting MCP:** In Blender 5.1: 3D viewport → press N → MCP tab → **Start MCP Server** (listens on `localhost:9876`).
+
+Use `mcp__blender__execute_blender_code` to inspect GP layer stacks, material slots, object structure, and emotion frames directly. Also we can load updated materials or registry changes into the live session to see color updates without re-assembling the character. For scene assembly, build and inspect `.blend` files in a live session, placing characters in layout slots and adjusting camera framing interactively via MCP. We also have th rendered png output in the viewport for fast visual assessment during iteration.
+    
+---
+
 ## Environment
 
-**Blender 5.0:**
+**Blender 5.1:**
 ```
-C:\Program Files\Blender Foundation\Blender 5.0\blender.exe
+C:\Program Files\Blender Foundation\Blender 5.1\blender.exe
 ```
 
 **Python venv** (gitignored, at repo root — always use this, never system Python):
@@ -61,7 +76,7 @@ C:\Program Files\Blender Foundation\Blender 5.0\blender.exe
 All commands run from repo root (or worktree root). Set `BLENDER_BIN` or use the full path.
 
 ```powershell
-$b = "C:\Program Files\Blender Foundation\Blender 5.0\blender.exe"
+$b = "C:\Program Files\Blender Foundation\Blender 5.1\blender.exe"
 
 # Full pipeline (all steps)
 & .venv\Scripts\python.exe pipeline/build_all.py
@@ -79,7 +94,7 @@ $b = "C:\Program Files\Blender Foundation\Blender 5.0\blender.exe"
 
 **Fast rebuild — single character (copy-paste this):**
 ```powershell
-$b = "C:\Program Files\Blender Foundation\Blender 5.0\blender.exe"
+$b = "C:\Program Files\Blender Foundation\Blender 5.1\blender.exe"
 & $b --factory-startup --background --python pipeline/gen_humanoid_template.py -- library/humanoid_template.blend
 & $b --factory-startup --background --python pipeline/assemble_characters.py -- characters/characters_registry.json library characters --character sasha
 & $b --factory-startup --background --python pipeline/render_batch.py -- --character sasha

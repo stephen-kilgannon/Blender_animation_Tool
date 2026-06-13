@@ -115,7 +115,7 @@ Two new keys added to the `gen` block. Everything else stays:
 ```
 
 ### Cascade Resolution Order
-
+  
 ```
 BASE_HUMANOID profile (all keys, all defaults)
   ← GENDER_PRESETS[gen.gender]   (hip_hw, torso_hw_s, waist_pinch, leg_w)

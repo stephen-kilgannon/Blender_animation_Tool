@@ -1,33 +1,19 @@
 {
+  "skipDangerousModePermissionPrompt": true,
   "permissions": {
+    "defaultMode": "bypassPermissions",
     "allow": [
-      "Bash(git add *)",
-      "Bash(git commit *)",
-      "Bash(.venv/Scripts/pytest.exe tests/test_manifest.py -v)",
-      "Bash(.venv/Scripts/pytest.exe *)",
-      "Bash(python3)",
-      "Bash(tee pytest_output.txt)",
-      "Bash(python *)",
-      "Bash(./.venv/Scripts/pytest.exe *)",
-      "Bash(grep *)",
-      "Bash(.venv/Scripts/pytest tests/test_character_registry.py -v)",
-      "Bash(.venv/Scripts/pytest tests/ -v)",
-      "Bash(pytest *)",
       "Bash(git *)",
-      "Bash(\".venv/Scripts/python.exe\" -m pytest tests/ -v --tb=short)",
-      "PowerShell(.venv\\\\Scripts\\\\python.exe -m pytest tests/test_character_schema.py -v)",
-      "PowerShell(.venv\\\\Scripts\\\\python.exe -m pytest tests/ -v)",
-      "PowerShell(tail *)",
-      "PowerShell(.venv\\\\Scripts\\\\python.exe -m pytest tests/ --tb=short -q)",
-      "Bash(.venv\\\\Scripts\\\\python.exe -m pytest tests/test_character_schema.py -v)",
-      "Bash(.venvScriptspython.exe -c ' *)",
-      "PowerShell(.venv\\\\Scripts\\\\python.exe -m pytest tests/ -v --tb=short)",
       "Bash(.venv/Scripts/python.exe *)",
+      "Bash(.venv\\Scripts\\python.exe *)",
+      "PowerShell(.venv\\Scripts\\python.exe *)",
+      "PowerShell($b = *)",
+      "PowerShell(& $b *)",
+      "Bash(& $b *)",
+      "Skill(superpowers:brainstorming)",
+      "Skill(superpowers:executing-plans)",
       "Skill(superpowers:subagent-driven-development)",
-      "Skill(superpowers:writing-plans)",
-      "PowerShell(cd \"C:\\\\Users\\\\Stephen\\\\Documents\\\\DevSecOps_2\"; $b = \"C:\\\\Program Files\\\\Blender Foundation\\\\Blender 5.0\\\\blender.exe\"; & $b --factory-startup --background --python pipeline/render_scenes.py -- --shot office_scene_01 2>&1 | Select-String -Pattern \"\\(render_scenes|Error|Traceback\\)\")",
-      "PowerShell(cd \"C:\\\\Users\\\\Stephen\\\\Documents\\\\DevSecOps_2\"; $b = \"C:\\\\Program Files\\\\Blender Foundation\\\\Blender 5.0\\\\blender.exe\"; & $b --factory-startup --background --python pipeline/scene_builder.py -- shots_registry.json animations_registry.json characters library/animations_library.blend scenes 2>&1 | Select-String -Pattern \"\\(scene_builder|Error|Warning|Traceback\\)\"; & $b --factory-startup --background --python pipeline/render_scenes.py -- --shot office_scene_01 2>&1 | Select-String -Pattern \"\\(render_scenes|Error|Traceback\\)\")",
-      "Skill(superpowers:brainstorming)"
+      "Skill(superpowers:writing-plans)"
     ]
   }
 }
