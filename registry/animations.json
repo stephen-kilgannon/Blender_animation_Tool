@@ -1,0 +1,27 @@
+{
+  "presets": {
+    "breathing": {
+      "tracks": [
+        { "prop": "location.z", "amplitude": 0.04, "frequency": 0.8 },
+        { "prop": "scale.x",    "amplitude": 0.008, "frequency": 0.8 },
+        { "prop": "scale.y",    "amplitude": 0.008, "frequency": 0.8 }
+      ]
+    },
+    "weight_shift": {
+      "tracks": [
+        { "prop": "location.x", "amplitude": 0.06, "frequency": 0.25 }
+      ]
+    }
+  },
+  "clips": {
+    "sasha_idle":        { "character": "sasha",        "preset": "breathing",    "amplitude_scale": 1.0, "duration_frames": 48 },
+    "trevor_idle":       { "character": "trevor",       "preset": "breathing",    "amplitude_scale": 1.3, "duration_frames": 48 },
+    "neil_idle":         { "character": "neil",         "preset": "breathing",    "amplitude_scale": 0.9, "duration_frames": 48 },
+    "lynx_idle":         { "character": "lynx",         "preset": "breathing",    "amplitude_scale": 0.8, "duration_frames": 48 },
+    "steve_idle":        { "character": "steve",        "preset": "breathing",    "amplitude_scale": 1.1, "duration_frames": 48 },
+    "enforcer_idle":     { "character": "enforcer",     "preset": "weight_shift", "amplitude_scale": 1.5, "duration_frames": 48 },
+    "cryptolocker_idle": { "character": "cryptolocker", "preset": "weight_shift", "amplitude_scale": 1.2, "duration_frames": 48 },
+    "syndicate_idle":    { "character": "syndicate",    "preset": "breathing",    "amplitude_scale": 0.7, "duration_frames": 48 },
+    "auditor_idle":      { "character": "auditor",      "preset": "breathing",    "amplitude_scale": 0.6, "duration_frames": 48 }
+  }
+}

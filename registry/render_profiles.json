@@ -1,0 +1,41 @@
+{
+  "storyboard": {
+    "resolution": [512, 512],
+    "camera": {
+      "type": "ORTHO",
+      "ortho_scale": 8.0,
+      "location": [0.0, -10.0, 3.5],
+      "rotation_euler": [1.5707963, 0.0, 0.0]
+    },
+    "world": {
+      "background_color": [1.0, 1.0, 1.0, 1.0],
+      "strength": 3.0
+    }
+  },
+  "final": {
+    "resolution": [1920, 1080],
+    "camera": {
+      "type": "ORTHO",
+      "ortho_scale": 12.0,
+      "location": [0.0, -10.0, 3.5],
+      "rotation_euler": [1.5707963, 0.0, 0.0]
+    },
+    "world": {
+      "background_color": [0.9, 0.9, 0.95, 1.0],
+      "strength": 2.5
+    }
+  },
+  "dramatic": {
+    "resolution": [1920, 1080],
+    "camera": {
+      "type": "ORTHO",
+      "ortho_scale": 8.0,
+      "location": [0.0, -10.0, 3.5],
+      "rotation_euler": [1.5707963, 0.0, 0.0]
+    },
+    "world": {
+      "background_color": [0.05, 0.05, 0.1, 1.0],
+      "strength": 1.5
+    }
+  }
+}

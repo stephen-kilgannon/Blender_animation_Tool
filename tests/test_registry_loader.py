@@ -174,3 +174,32 @@ def test_resolve_anatomy_gender_male_does_not_override_torso_hw_s():
     assert anatomy["torso_hw_s"] == lean_torso, (
         "male gender preset must not override build preset torso_hw_s"
     )
+
+
+def test_registry_shots_json_loads():
+    path = os.path.join(REGISTRY_DIR, "shots.json")
+    with open(path) as f:
+        data = json.load(f)
+    assert isinstance(data, dict)
+    assert len(data) > 0
+
+
+def test_registry_layouts_json_loads():
+    path = os.path.join(REGISTRY_DIR, "layouts.json")
+    with open(path) as f:
+        data = json.load(f)
+    assert isinstance(data, dict)
+
+
+def test_registry_render_profiles_json_loads():
+    path = os.path.join(REGISTRY_DIR, "render_profiles.json")
+    with open(path) as f:
+        data = json.load(f)
+    assert isinstance(data, dict)
+
+
+def test_registry_animations_json_loads():
+    path = os.path.join(REGISTRY_DIR, "animations.json")
+    with open(path) as f:
+        data = json.load(f)
+    assert isinstance(data, dict)

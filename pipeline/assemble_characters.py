@@ -188,7 +188,10 @@ def assemble_character(name: str, cfg: dict, library_dir: str, output_dir: str) 
         from pipeline.anatomy_profiles import resolve_anatomy
         from pipeline.draw_registry import draw_look as _draw_look
         anatomy = resolve_anatomy(gen)
-        lm = compute_landmarks(anatomy)
+        # Template body geometry is always at head_count=5.0 (the default build).
+        # apply_scale_to_gp_object does not rescale local stroke coords, so costume
+        # placement must use the same 5.0-head coordinate system as the template.
+        lm = compute_landmarks({**anatomy, "head_count": 5.0})
 
         if "looks" in cfg:
             looks = cfg["looks"]
@@ -244,8 +247,9 @@ def assemble_character(name: str, cfg: dict, library_dir: str, output_dir: str) 
     scene.render.resolution_x = 512
     scene.render.resolution_y = 512
     scene.frame_end = 60
-    head_count = gen.get("head_count", 5.0) if archetype == "humanoid" else 5.0
-    _add_sprite_cameras(scene, name, head_count)
+    # Template geometry is always at 5.0-scale (apply_scale_to_gp_object is a no-op).
+    # Using the registry head_count here would mismatch the actual geometry size.
+    _add_sprite_cameras(scene, name, 5.0)
 
     # Grey background matching reference (#737373)
     world = bpy.context.scene.world
@@ -283,9 +287,18 @@ def main(registry_path: str, library_dir: str, output_dir: str) -> None:
 
 if __name__ == "__main__":
     args = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
-    reg = args[0] if len(args) > 0 else "characters/characters_registry.json"
-    lib = args[1] if len(args) > 1 else "library"
-    out = args[2] if len(args) > 2 else "characters"
+
+    registry_dir = "registry"
+    if "--registry-dir" in args:
+        idx = args.index("--registry-dir")
+        if idx + 1 < len(args):
+            registry_dir = args[idx + 1]
+
+    positional = [a for a in args if not a.startswith("--")]
+    reg_path = positional[0] if len(positional) > 0 else os.path.join(registry_dir, "characters.json")
+    lib      = positional[1] if len(positional) > 1 else "library"
+    out      = positional[2] if len(positional) > 2 else "characters"
+
     character_filter = None
     if "--character" in args:
         idx = args.index("--character")
@@ -293,11 +306,11 @@ if __name__ == "__main__":
             character_filter = args[idx + 1]
 
     if character_filter:
-        registry = load_registry(reg)
+        registry = load_registry(reg_path)
         cfg = registry.get(character_filter)
         if cfg is None:
             print(f"[assemble] Character not found: {character_filter}")
             sys.exit(1)
         assemble_character(character_filter, cfg, lib, out)
     else:
-        main(reg, lib, out)
+        main(reg_path, lib, out)
