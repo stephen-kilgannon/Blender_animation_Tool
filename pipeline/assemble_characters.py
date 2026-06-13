@@ -126,19 +126,33 @@ def apply_face_scale(gp_data, face_scale: float) -> None:
 def apply_signature_fx(gp_data, fx_list: list) -> None:
     if not fx_list:
         return
+    import os as _os, json as _json
+    fx_types_path = _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "..", "registry", "fx_types.json")
+    fx_types = _json.load(open(fx_types_path))
+
     fx_layer = new_gp_layer(gp_data, "fx")
     frame = new_gp_frame(fx_layer, 1)
+
     for fx in fx_list:
-        fx_type = fx["type"]
+        fx_type   = fx["type"]
         color_hex = fx["color"]
-        rgba = hex_to_rgba(color_hex)
+        rgba      = hex_to_rgba(color_hex)
+        fx_def    = fx_types.get(fx_type, {})
+        size      = fx.get("size", fx_def.get("default_size", 0.05))
+
         from pipeline.gp_utils import make_gp_material, add_rect_stroke
         mat_name = f"GP.FX.{fx_type}"
-        mat = make_gp_material(mat_name, fill_color=rgba, stroke_color=rgba)
-        mat.grease_pencil.show_fill = False
+        mat = make_gp_material(
+            mat_name,
+            fill_color   = rgba if fx_def.get("show_fill", False) else None,
+            stroke_color = rgba,
+            show_stroke  = fx_def.get("show_stroke", False),
+        )
+        if fx_def.get("show_fill", False):
+            mat.grease_pencil.show_fill = True
         gp_data.materials.append(mat)
         mat_idx = len(gp_data.materials) - 1
-        add_rect_stroke(frame, -0.05, -0.05, 0.05, 0.05, mat_idx=mat_idx, line_width=5)
+        add_rect_stroke(frame, -size, -size, size, size, mat_idx=mat_idx, line_width=5)
 
 
 

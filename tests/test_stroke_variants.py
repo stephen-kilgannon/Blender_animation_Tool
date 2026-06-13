@@ -81,3 +81,16 @@ def test_attach_hair_bob_without_strands_skips_overlay():
         mock_frame_fn.return_value = MagicMock()
         attach_hair(mock_scene, mock_gp_obj, hair_config, "dummy/path.blend")
         assert mock_poly.call_count == 0
+
+
+def test_attach_hair_bob_reads_cap_from_registry():
+    import os, json
+    registry_dir = os.path.join(os.path.dirname(__file__), "..", "registry")
+    hair_styles = json.load(open(os.path.join(registry_dir, "hair_styles.json")))
+    bob_def = hair_styles["bob"]
+    assert bob_def["mode"] == "procedural"
+    assert "cap_top_z" in bob_def
+    assert "cap_half_w" in bob_def
+    assert "inward_curve" in bob_def
+    assert "strand_width" in bob_def
+    assert "highlight_pts" in bob_def

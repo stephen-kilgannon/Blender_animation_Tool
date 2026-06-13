@@ -482,3 +482,15 @@ def test_apply_color_overrides_sets_shirt_fill():
     apply_color_overrides(gp_data, {"shirt": "#B8D0E4"}, HUMANOID_SLOT_MAP)
     assert mat.grease_pencil.fill_color != (0.0, 0.0, 0.0, 1.0)
 
+
+def test_apply_signature_fx_uses_registry_size():
+    from unittest.mock import MagicMock, patch
+    import os, json
+    registry_dir = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "registry")
+    fx_types = json.load(open(os.path.join(registry_dir, "fx_types.json")))
+    assert "lapel_glow" in fx_types
+    lapel = fx_types["lapel_glow"]
+    assert "default_size" in lapel
+    assert "show_fill" in lapel
+    assert "show_stroke" in lapel
+

@@ -1,6 +1,13 @@
 import bpy
+import json as _json
+import os as _os
 from pipeline.gen_params import get_build_params, get_attach_bone
 from pipeline.gp_utils import hex_to_rgba, new_gp_layer, new_gp_frame, add_polyline_stroke, make_gp_material
+
+
+def _load_hair_styles():
+    path = _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "..", "registry", "hair_styles.json")
+    return _json.load(open(path))
 
 
 def compute_head_bounds(body_top: float, head_height: float) -> dict:
@@ -80,13 +87,22 @@ def attach_hair(scene, gp_obj, hair_config: dict, hair_library_path: str) -> Non
         return
 
     if style == "bob":
+        hair_styles = _load_hair_styles()
+        style_def = hair_styles["bob"]
         rgba = hex_to_rgba(color)
         for mat in gp_obj.data.materials:
             if mat and mat.name == "GP.Hair":
                 mat.grease_pencil.fill_color = rgba
 
-        strand_count = hair_config.get("strand_count", 0)
-        highlight_hex = hair_config.get("highlight_color")
+        strand_count    = hair_config.get("strand_count", style_def.get("strand_count", 0))
+        highlight_hex   = hair_config.get("highlight_color")
+        cap_top_z       = style_def["cap_top_z"]
+        cap_bottom_z    = style_def["cap_bottom_z"]
+        cap_half_w      = style_def["cap_half_w"]
+        inward_curve    = style_def["inward_curve"]
+        strand_width    = style_def["strand_width"]
+        highlight_width = style_def["highlight_width"]
+        highlight_pts   = style_def["highlight_pts"]
 
         if strand_count or highlight_hex:
             overlay_layer = new_gp_layer(gp_obj.data, "detail.hair")
@@ -97,11 +113,13 @@ def attach_hair(scene, gp_obj, hair_config: dict, hair_library_path: str) -> Non
             )
             for i in range(strand_count):
                 t = (i + 1) / (strand_count + 1)
-                sx = -0.38 + t * 0.76
-                add_polyline_stroke(overlay_frame,
-                    [(sx, 0, 5.05 - abs(sx) * 0.05),
-                     (sx * 0.95, 0, 4.15)],
-                    mat_idx=hair_mat_idx, line_width=15, cyclic=False)
+                sx = -cap_half_w + t * cap_half_w * 2
+                add_polyline_stroke(
+                    overlay_frame,
+                    [(sx, 0, cap_top_z - abs(sx) * inward_curve),
+                     (sx * 0.95, 0, cap_bottom_z)],
+                    mat_idx=hair_mat_idx, line_width=strand_width, cyclic=False,
+                )
             if highlight_hex:
                 h_rgba = hex_to_rgba(highlight_hex)
                 hl_mat = make_gp_material("GP.Hair.Highlight",
@@ -109,9 +127,9 @@ def attach_hair(scene, gp_obj, hair_config: dict, hair_library_path: str) -> Non
                 hl_mat.grease_pencil.show_fill = False
                 gp_obj.data.materials.append(hl_mat)
                 hl_idx = len(gp_obj.data.materials) - 1
-                add_polyline_stroke(overlay_frame,
-                    [(-0.05, 0, 5.10), (0.18, 0, 5.08), (0.30, 0, 4.90)],
-                    mat_idx=hl_idx, line_width=15, cyclic=False)
+                pts = [(p[0], 0, p[1]) for p in highlight_pts]
+                add_polyline_stroke(overlay_frame, pts,
+                                    mat_idx=hl_idx, line_width=highlight_width, cyclic=False)
         return
 
     for layer in gp_obj.data.layers:
