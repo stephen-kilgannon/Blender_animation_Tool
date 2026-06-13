@@ -483,14 +483,30 @@ def test_apply_color_overrides_sets_shirt_fill():
     assert mat.grease_pencil.fill_color != (0.0, 0.0, 0.0, 1.0)
 
 
-def test_apply_signature_fx_uses_registry_size():
+def test_apply_signature_fx_uses_registry_default_size():
     from unittest.mock import MagicMock, patch
-    import os, json
-    registry_dir = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "registry")
-    fx_types = json.load(open(os.path.join(registry_dir, "fx_types.json")))
-    assert "lapel_glow" in fx_types
-    lapel = fx_types["lapel_glow"]
-    assert "default_size" in lapel
-    assert "show_fill" in lapel
-    assert "show_stroke" in lapel
+    import json as _json
+    controlled_fx_types = {
+        "lapel_glow": {"default_size": 0.99, "show_fill": True, "show_stroke": False, "shape": "circle", "attach": "chest_left"}
+    }
+    rect_calls = []
+
+    def fake_rect(frame, x1, y1, x2, y2, **kwargs):
+        rect_calls.append((x1, y1, x2, y2))
+
+    mock_gp_data = MagicMock()
+    mock_gp_data.materials = []
+
+    with patch("pipeline.assemble_characters.new_gp_layer", return_value=MagicMock()), \
+         patch("pipeline.assemble_characters.new_gp_frame", return_value=MagicMock()), \
+         patch("pipeline.assemble_characters.make_gp_material", return_value=MagicMock()), \
+         patch("pipeline.assemble_characters.add_rect_stroke", side_effect=fake_rect), \
+         patch("pipeline.assemble_characters.json.load", return_value=controlled_fx_types):
+        from pipeline.assemble_characters import apply_signature_fx
+        apply_signature_fx(mock_gp_data, [{"type": "lapel_glow", "color": "#00FFFF"}])
+
+    assert len(rect_calls) == 1, f"Expected 1 rect stroke, got {len(rect_calls)}"
+    x1, y1, x2, y2 = rect_calls[0]
+    assert abs(x1 - (-0.99)) < 0.001, f"Expected -0.99 from registry default_size, got {x1}"
+    assert abs(x2 - 0.99) < 0.001, f"Expected 0.99 from registry default_size, got {x2}"
 

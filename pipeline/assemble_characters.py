@@ -1,9 +1,10 @@
+import json
 import os
 import shutil
 import sys
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import bpy
-from pipeline.gp_utils import hex_to_rgba, new_gp_layer, new_gp_frame
+from pipeline.gp_utils import hex_to_rgba, new_gp_layer, new_gp_frame, make_gp_material, add_rect_stroke
 from pipeline.stroke_variants import (
     apply_scale_to_gp_object,
     apply_build_variant_to_gp_object,
@@ -126,12 +127,12 @@ def apply_face_scale(gp_data, face_scale: float) -> None:
 def apply_signature_fx(gp_data, fx_list: list) -> None:
     if not fx_list:
         return
-    import os as _os, json as _json
-    fx_types_path = _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "..", "registry", "fx_types.json")
-    fx_types = _json.load(open(fx_types_path))
+    fx_types_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "registry", "fx_types.json")
+    with open(fx_types_path, encoding="utf-8") as f:
+        fx_types = json.load(f)
 
     fx_layer = new_gp_layer(gp_data, "fx")
-    frame = new_gp_frame(fx_layer, 1)
+    frame    = new_gp_frame(fx_layer, 1)
 
     for fx in fx_list:
         fx_type   = fx["type"]
@@ -140,7 +141,6 @@ def apply_signature_fx(gp_data, fx_list: list) -> None:
         fx_def    = fx_types.get(fx_type, {})
         size      = fx.get("size", fx_def.get("default_size", 0.05))
 
-        from pipeline.gp_utils import make_gp_material, add_rect_stroke
         mat_name = f"GP.FX.{fx_type}"
         mat = make_gp_material(
             mat_name,

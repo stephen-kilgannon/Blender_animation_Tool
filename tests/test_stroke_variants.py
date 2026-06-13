@@ -83,14 +83,33 @@ def test_attach_hair_bob_without_strands_skips_overlay():
         assert mock_poly.call_count == 0
 
 
-def test_attach_hair_bob_reads_cap_from_registry():
-    import os, json
-    registry_dir = os.path.join(os.path.dirname(__file__), "..", "registry")
-    hair_styles = json.load(open(os.path.join(registry_dir, "hair_styles.json")))
-    bob_def = hair_styles["bob"]
-    assert bob_def["mode"] == "procedural"
-    assert "cap_top_z" in bob_def
-    assert "cap_half_w" in bob_def
-    assert "inward_curve" in bob_def
-    assert "strand_width" in bob_def
-    assert "highlight_pts" in bob_def
+def test_attach_hair_bob_reads_strand_width_from_registry():
+    from unittest.mock import MagicMock, patch, call
+    controlled_styles = {
+        "bob": {
+            "mode": "procedural",
+            "cap_top_z": 5.05, "cap_bottom_z": 4.15, "cap_half_w": 0.38,
+            "inward_curve": 0.05, "strand_count": 2, "strand_width": 99,
+            "highlight_width": 15, "highlight_pts": [[-0.05, 5.10]]
+        }
+    }
+    polyline_calls = []
+
+    def fake_add_polyline(frame, pts, **kwargs):
+        polyline_calls.append(kwargs)
+
+    with patch("pipeline.stroke_variants.bpy") as mock_bpy, \
+         patch("pipeline.stroke_variants._load_hair_styles", return_value=controlled_styles), \
+         patch("pipeline.stroke_variants.new_gp_layer", return_value=MagicMock()), \
+         patch("pipeline.stroke_variants.new_gp_frame", return_value=MagicMock()), \
+         patch("pipeline.stroke_variants.add_polyline_stroke", side_effect=fake_add_polyline):
+        mock_mat = MagicMock()
+        mock_mat.name = "GP.Hair"
+        mock_mat.grease_pencil = MagicMock()
+        mock_gp_obj = MagicMock()
+        mock_gp_obj.data.materials = [mock_mat]
+        from pipeline.stroke_variants import attach_hair
+        attach_hair(None, mock_gp_obj, {"style": "bob", "color": "#3D2B1A"}, "unused")
+
+    assert any(c.get("line_width") == 99 for c in polyline_calls), \
+        f"Expected strand_width=99 from registry, got: {polyline_calls}"

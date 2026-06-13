@@ -7,7 +7,8 @@ from pipeline.gp_utils import hex_to_rgba, new_gp_layer, new_gp_frame, add_polyl
 
 def _load_hair_styles():
     path = _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "..", "registry", "hair_styles.json")
-    return _json.load(open(path))
+    with open(path, encoding="utf-8") as f:
+        return _json.load(f)
 
 
 def compute_head_bounds(body_top: float, head_height: float) -> dict:
