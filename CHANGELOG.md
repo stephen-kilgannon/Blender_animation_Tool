@@ -2,6 +2,14 @@
 
 One-sentence summaries of significant commits.
 
+## 2026-06-13 (registry refactor — anatomy constants migrated to JSON)
+
+**4c9d352** - feat: create registry/base_anatomy.json with base proportions, gender/build/face presets, and 4 passing tests; establishes registry/ as single source of truth for visual parameters.
+
+## 2026-06-06 (MCP-first workflow — live diagnosis and layer ordering fixes)
+
+**b5ecd7e** - fix: costume layer reorder condition was inverted (< instead of >), so costume never moved below face; also adds hair-above-costume pass so fill.hair layers render on top of costume collar geometry; face and distinct emotions now visible in all Sasha renders.
+
 ## 2026-05-24 (character-build refactor — face anatomy + corp/field/bot pieces)
 
 **ed1d923** - fix: Task 8 complete — full Sasha rebuild + render; material colors render from registry (Fix 1 ✓), shadow strokes suppressed (Fix 3 ✓), face layers above costume in draw order (Fix 4 ✓), flat unlit fills (Fix 2 ✓); front-view face occlusion by collar geometry is a follow-up geometry item.
