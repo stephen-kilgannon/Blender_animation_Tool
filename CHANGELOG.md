@@ -4,6 +4,8 @@ One-sentence summaries of significant commits.
 
 ## 2026-06-13 (registry refactor — anatomy constants migrated to JSON)
 
+**174d029** - feat: add remaining 5 registry JSON files (materials, hair_styles, pose_library, accessory_types, fx_types) and 4 new tests; all 8 registry loader tests pass.
+
 **4c9d352** - feat: create registry/base_anatomy.json with base proportions, gender/build/face presets, and 4 passing tests; establishes registry/ as single source of truth for visual parameters.
 
 ## 2026-06-06 (MCP-first workflow — live diagnosis and layer ordering fixes)
