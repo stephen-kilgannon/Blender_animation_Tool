@@ -164,3 +164,13 @@ def test_resolve_pose_missing_pose_block_gives_neutral_a():
     cfg = {}
     pose = REG.resolve_pose(cfg)
     assert pose["weight_shift"] == 0.0
+
+
+def test_resolve_anatomy_gender_male_does_not_override_torso_hw_s():
+    reg = Registry(REGISTRY_DIR)
+    cfg = {"anatomy": {"build": "lean", "gender": "male"}}
+    anatomy = reg.resolve_anatomy(cfg)
+    lean_torso = reg.base_anatomy["build_presets"]["lean"]["torso_hw_s"]
+    assert anatomy["torso_hw_s"] == lean_torso, (
+        "male gender preset must not override build preset torso_hw_s"
+    )

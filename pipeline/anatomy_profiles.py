@@ -12,9 +12,9 @@ def _load_base():
 
 _DATA = _load_base()
 BASE_HUMANOID = _DATA["base"].copy()
-GENDER_PRESETS = _DATA["gender_presets"]
-FACE_PRESETS   = _DATA["face_presets"]
-BUILD_PRESETS  = _DATA["build_presets"]
+GENDER_PRESETS = {k: dict(v) for k, v in _DATA["gender_presets"].items()}
+FACE_PRESETS   = {k: dict(v) for k, v in _DATA["face_presets"].items()}
+BUILD_PRESETS  = {k: dict(v) for k, v in _DATA["build_presets"].items()}
 
 
 def resolve_anatomy(gen: dict) -> dict:
