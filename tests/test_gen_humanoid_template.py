@@ -330,10 +330,10 @@ def test_outline_front_has_lapel_fold_lines():
     assert open_count[0] >= 2, f"Expected >=2 lapel fold lines (non-cyclic), got {open_count[0]}"
 
 
-def test_load_materials_returns_11_entries():
+def test_load_materials_returns_expected_entries():
     from pipeline.gen_humanoid_template import _load_materials
     entries = _load_materials()
-    assert len(entries) == 11
+    assert len(entries) == 14
 
 
 def test_load_materials_shadow_slots_have_show_stroke_false():

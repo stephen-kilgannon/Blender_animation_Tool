@@ -35,7 +35,7 @@ FIELD_SIDE_FRAME = 40
 FIELD_QUARTER_FRAME = 50
 
 def _load_materials():
-    path = os.path.join(os.path.dirname(__file__), "humanoid_materials.json")
+    path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "registry", "materials.json")
     with open(path) as f:
         return json.load(f)
 
