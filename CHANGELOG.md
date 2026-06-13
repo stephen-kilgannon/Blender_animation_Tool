@@ -4,6 +4,8 @@ One-sentence summaries of significant commits.
 
 ## 2026-06-13 (registry refactor — anatomy constants migrated to JSON)
 
+**b6c7692** - fix: fix --registry-dir arg parsing in assemble_characters.py so the directory value is excluded from positional args; update default registry paths in render_batch.py, scene_builder.py, and build_all.py to use registry/ subdirectory; 572/572 tests pass.
+
 **0893032** - feat: copy shots/layouts/render_profiles/animations JSON into registry/; update assemble_characters.py __main__ to default to registry/characters.json and support --registry-dir flag; 24/24 registry loader tests pass, 572/572 full suite passes.
 
 
