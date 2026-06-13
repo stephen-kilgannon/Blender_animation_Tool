@@ -6,6 +6,7 @@ from pipeline.assemble_characters import (
     apply_color_overrides,
     apply_skin_tone,
     apply_face_scale,
+    HUMANOID_SLOT_MAP,
 )
 
 
@@ -451,4 +452,33 @@ def test_attach_hair_bob_strand_uses_width_15():
                     "library/hair.blend")
 
     assert all(w == 15 for w in captured_widths), f"Expected all widths=15, got {captured_widths}"
+
+
+def test_humanoid_slot_map_has_required_keys():
+    required = {"blazer", "shirt", "trousers", "shoes", "vest", "hoodie",
+                "jacket", "jeans", "boots", "tie", "bodysuit", "scan_line"}
+    for key in required:
+        assert key in HUMANOID_SLOT_MAP, f"HUMANOID_SLOT_MAP missing key: {key}"
+
+
+def test_apply_color_overrides_sets_suit_fill_from_blazer_key():
+    from unittest.mock import MagicMock
+    mat = MagicMock()
+    mat.name = "GP.Suit"
+    mat.grease_pencil = MagicMock()
+    gp_data = MagicMock()
+    gp_data.materials = [mat]
+    apply_color_overrides(gp_data, {"blazer": "#2A3447"}, HUMANOID_SLOT_MAP)
+    assert mat.grease_pencil.fill_color != (0.0, 0.0, 0.0, 1.0)
+
+
+def test_apply_color_overrides_sets_shirt_fill():
+    from unittest.mock import MagicMock
+    mat = MagicMock()
+    mat.name = "GP.Shirt"
+    mat.grease_pencil = MagicMock()
+    gp_data = MagicMock()
+    gp_data.materials = [mat]
+    apply_color_overrides(gp_data, {"shirt": "#B8D0E4"}, HUMANOID_SLOT_MAP)
+    assert mat.grease_pencil.fill_color != (0.0, 0.0, 0.0, 1.0)
 

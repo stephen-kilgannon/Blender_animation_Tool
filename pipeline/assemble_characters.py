@@ -12,6 +12,17 @@ from pipeline.stroke_variants import (
 )
 from pipeline.character_library import load_registry
 from pipeline.character_schema import validate_character
+from pipeline.registry_loader import Registry as _Registry
+
+_REGISTRY = None
+
+def _get_registry() -> _Registry:
+    global _REGISTRY
+    if _REGISTRY is None:
+        import os as _os
+        registry_dir = _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "..", "registry")
+        _REGISTRY = _Registry(registry_dir)
+    return _REGISTRY
 
 HUMANOID_SLOT_MAP = {
     "suit":       "GP.Suit",
@@ -36,6 +47,9 @@ HUMANOID_SLOT_MAP = {
     "cage":       "GP.Accent",
     "terminal":   "GP.Glow",
     "secondary":  "GP.Accent",
+    # new look color keys
+    "bodysuit":   "GP.Suit",
+    "scan_line":  "GP.Accent",
 }
 
 BOT_SLOT_MAP = {
@@ -133,6 +147,25 @@ def assemble_character(name: str, cfg: dict, library_dir: str, output_dir: str) 
 
     archetype = cfg["archetype"]
     gen = cfg.get("gen", {})
+
+    if "anatomy" in cfg:
+        _reg = _get_registry()
+        anatomy = _reg.resolve_anatomy(cfg)
+        gen = gen.copy()
+        gen.setdefault("head_count",    cfg["anatomy"].get("head_count", 5.0))
+        gen.setdefault("build",         cfg["anatomy"].get("build", "athletic"))
+        gen.setdefault("gender",        cfg["anatomy"].get("gender", "neutral"))
+        gen.setdefault("hair",          cfg.get("hair", {"style": "none", "color": "#000000"}))
+        gen.setdefault("accessories",   cfg.get("accessories", []))
+        gen.setdefault("signature_fx",  cfg.get("fx", []))
+        gen.setdefault("skin_tone",     cfg.get("skin", {}).get("tone", "#C49D6C"))
+        gen.setdefault("face_scale",    cfg.get("face", {}).get("scale", 1.0))
+        gen.setdefault("body_template", None)
+        gen.setdefault("silhouette",    "clean_severe")
+    else:
+        from pipeline.anatomy_profiles import resolve_anatomy
+        anatomy = resolve_anatomy(gen)
+
     body_template = gen.get("body_template")
     bot_class = gen.get("bot_class")
     template_path = get_template_path(archetype, library_dir, body_template, bot_class)
@@ -185,9 +218,7 @@ def assemble_character(name: str, cfg: dict, library_dir: str, output_dir: str) 
             apply_color_overrides(gp_obj.data, top_colors, HUMANOID_SLOT_MAP)
 
         from pipeline.gen_humanoid_template import compute_landmarks
-        from pipeline.anatomy_profiles import resolve_anatomy
         from pipeline.draw_registry import draw_look as _draw_look
-        anatomy = resolve_anatomy(gen)
         # Template body geometry is always at head_count=5.0 (the default build).
         # apply_scale_to_gp_object does not rescale local stroke coords, so costume
         # placement must use the same 5.0-head coordinate system as the template.
