@@ -4,6 +4,9 @@ One-sentence summaries of significant commits.
 
 ## 2026-06-13 (registry refactor — anatomy constants migrated to JSON)
 
+**0893032** - feat: copy shots/layouts/render_profiles/animations JSON into registry/; update assemble_characters.py __main__ to default to registry/characters.json and support --registry-dir flag; 24/24 registry loader tests pass, 572/572 full suite passes.
+
+
 **a77e5b1** - feat: anatomy_profiles.py rewrites to load BASE_HUMANOID/GENDER_PRESETS/BUILD_PRESETS/FACE_PRESETS from registry/base_anatomy.json; gen_humanoid_template._load_materials() now reads from registry/materials.json instead of pipeline/humanoid_materials.json; test count updated to 14 entries; 567/567 tests pass.
 
 **339d110** - fix: tighten new schema validation — anatomy.build is now required (not silently defaulted), skin.tone is required in humanoid_new path, looks block is required in bot path; test fixture updated to match; 567/567 tests pass.
