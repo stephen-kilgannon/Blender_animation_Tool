@@ -988,6 +988,7 @@ def draw_belt_holster(lm: dict, params: BeltHolsterParams) -> list[StrokeSpec]:
 class HoodieParams:
     hoodie_color: tuple = (0.18, 0.18, 0.16, 1.0)
     torso_hw_s:   float = 0.50
+    arm_w:        float = 0.22
     hip_hw:       float = 0.62
 
     @classmethod
@@ -995,6 +996,7 @@ class HoodieParams:
         return cls(
             hoodie_color=hex_to_rgba(colors.get("hoodie", "#2E2E2A")),
             torso_hw_s=anatomy.get("torso_hw_s", 0.50),
+            arm_w=anatomy.get("arm_w", 0.22),
             hip_hw=anatomy.get("hip_hw", 0.62),
         )
 
@@ -1004,7 +1006,7 @@ def draw_hoodie(lm: dict, params: HoodieParams) -> list[StrokeSpec]:
     armpit_z = lm["armpit_left"][1]
     waist_z  = lm["waist_left"][1]
     hip_z    = lm["hip_left"][1]
-    arm_o    = params.torso_hw_s + 0.22 + 0.04
+    arm_o    = params.torso_hw_s + params.arm_w + 0.04
 
     body_pts = [
         (-arm_o * 0.82, 0.01, neck_z),
@@ -1273,29 +1275,37 @@ def draw_tie(lm: dict, params: TieParams) -> list[StrokeSpec]:
 @dataclass(frozen=True)
 class DressShirtParams:
     shirt_color: tuple = (0.40, 0.40, 0.36, 1.0)
+    torso_hw_s:  float = 0.50
+    arm_w:       float = 0.22
+    hip_hw:      float = 0.62
 
     @classmethod
     def resolve(cls, anatomy: dict, colors: dict, overrides: dict = {}) -> "DressShirtParams":
-        return cls(shirt_color=hex_to_rgba(colors.get("shirt", "#8A8A7A")))
+        return cls(
+            shirt_color=hex_to_rgba(colors.get("shirt", "#8A8A7A")),
+            torso_hw_s=anatomy.get("torso_hw_s", 0.50),
+            arm_w=anatomy.get("arm_w",      0.22),
+            hip_hw=anatomy.get("hip_hw",     0.62),
+        )
 
 
 def draw_dress_shirt(lm: dict, params: DressShirtParams) -> list[StrokeSpec]:
     neck_z   = lm["neck_bot"]
     armpit_z = lm["armpit_left"][1]
     hip_z    = lm["hip_left"][1]
-    arm_o    = 0.50 + 0.04
-    sh_neck  = (0.50 + 0.22) * 0.82
+    arm_o    = params.torso_hw_s + 0.04
+    sh_neck  = (params.torso_hw_s + params.arm_w) * 0.82
 
     body_pts = [
-        ( 0.0,        0.0, neck_z),
-        ( sh_neck,    0.0, neck_z),
-        ( arm_o,      0.0, neck_z - 0.18),
-        ( arm_o,      0.0, armpit_z),
-        ( 0.62,       0.0, hip_z),
-        (-0.62,       0.0, hip_z),
-        (-arm_o,      0.0, armpit_z),
-        (-arm_o,      0.0, neck_z - 0.18),
-        (-sh_neck,    0.0, neck_z),
+        ( 0.0,              0.0, neck_z),
+        ( sh_neck,          0.0, neck_z),
+        ( arm_o,            0.0, neck_z - 0.18),
+        ( arm_o,            0.0, armpit_z),
+        ( params.hip_hw,    0.0, hip_z),
+        (-params.hip_hw,    0.0, hip_z),
+        (-arm_o,            0.0, armpit_z),
+        (-arm_o,            0.0, neck_z - 0.18),
+        (-sh_neck,          0.0, neck_z),
     ]
     # Chest pocket on left breast
     sl_x = lm["shoulder_left"][0]
@@ -1393,6 +1403,7 @@ class BodysuitParams:
     suit_color: tuple = (0.5, 0.0, 0.0, 1.0)
     hip_hw:     float = 0.62
     torso_hw_s: float = 0.50
+    arm_w:      float = 0.22
 
     @classmethod
     def resolve(cls, anatomy: dict, colors: dict, overrides: dict = {}) -> "BodysuitParams":
@@ -1400,6 +1411,7 @@ class BodysuitParams:
             suit_color=hex_to_rgba(colors.get("bodysuit", "#AA0000")),
             hip_hw=anatomy.get("hip_hw", 0.62),
             torso_hw_s=anatomy.get("torso_hw_s", 0.50),
+            arm_w=anatomy.get("arm_w", 0.22),
         )
 
 
@@ -1407,7 +1419,7 @@ def draw_bodysuit_seamless(lm: dict, params: BodysuitParams) -> list[StrokeSpec]
     neck_z  = lm["neck_bot"]
     hip_z   = lm["hip_left"][1]
     ankle_z = lm["ankle_left"][1]
-    arm_o   = params.torso_hw_s + 0.22
+    arm_o   = params.torso_hw_s + params.arm_w
     body_pts = [
         (-arm_o * 0.82, 0.0, neck_z),
         (-arm_o,        0.0, neck_z - 0.18),
