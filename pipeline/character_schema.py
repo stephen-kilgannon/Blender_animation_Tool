@@ -41,6 +41,42 @@ def validate_character(name: str, cfg: dict) -> None:
 
 
 def _validate_humanoid(name: str, cfg: dict) -> None:
+    if "anatomy" in cfg:
+        _validate_humanoid_new(name, cfg)
+    else:
+        _validate_humanoid_legacy(name, cfg)
+
+
+def _validate_humanoid_new(name: str, cfg: dict) -> None:
+    anatomy = cfg.get("anatomy", {})
+    build = anatomy.get("build", "athletic")
+    if build not in VALID_BUILDS:
+        raise ValueError(f"{name}: invalid build {build!r}")
+    hair = cfg.get("hair", {})
+    if hair:
+        style = hair.get("style", "none")
+        if style not in VALID_HAIR_STYLES:
+            raise ValueError(f"{name}: invalid hair style {style!r}")
+    has_look = cfg.get("looks") or cfg.get("look") or cfg.get("costumes")
+    if not has_look:
+        raise ValueError(f"{name}: costumes block missing or empty")
+    for acc in cfg.get("accessories", []):
+        if "type" not in acc:
+            raise ValueError(f"{name}: accessory missing 'type' key")
+        if acc["type"] not in VALID_ACCESSORY_TYPES:
+            raise ValueError(f"{name}: invalid accessory type {acc['type']!r}")
+        if "attach" not in acc:
+            raise ValueError(f"{name}: accessory missing 'attach' key")
+        if acc["attach"] not in VALID_ATTACH_POINTS:
+            raise ValueError(f"{name}: invalid attach point {acc['attach']!r}")
+    for fx in cfg.get("fx", []):
+        if "type" not in fx:
+            raise ValueError(f"{name}: fx missing 'type' key")
+        if fx["type"] not in VALID_FX_TYPES:
+            raise ValueError(f"{name}: invalid fx type {fx['type']!r}")
+
+
+def _validate_humanoid_legacy(name: str, cfg: dict) -> None:
     gen = cfg.get("gen", {})
     for field in _HUMANOID_REQUIRED_GEN:
         if field not in gen:

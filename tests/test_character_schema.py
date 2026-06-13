@@ -146,3 +146,35 @@ def test_hair_invalid_strand_count_raises():
     }
     with pytest.raises(ValueError, match="sasha.*strand_count"):
         validate_character("sasha", cfg)
+
+
+def test_new_schema_humanoid_passes():
+    cfg = {
+        "archetype": "humanoid", "faction": "crew", "palette": "crew_cyan",
+        "anatomy": {"build": "athletic", "gender": "female", "head_count": 6.8},
+        "face": {"preset": "oval_sharp", "scale": 1.15},
+        "skin": {"tone": "#B89870"},
+        "hair": {"style": "bob", "color": "#3D2B1A"},
+        "accessories": [],
+        "fx": [],
+        "looks": {"office": {"pieces": ["blazer"], "colors": {"blazer": "#2A3447"}}},
+    }
+    validate_character("sasha", cfg)
+
+
+def test_new_schema_invalid_build_raises():
+    cfg = {
+        "archetype": "humanoid", "faction": "crew", "palette": "crew_cyan",
+        "anatomy": {"build": "superhero", "gender": "female"},
+        "looks": {"default": {"pieces": [], "colors": {}}},
+    }
+    with pytest.raises(ValueError, match="sasha.*build.*superhero"):
+        validate_character("sasha", cfg)
+
+
+def test_new_schema_all_9_characters_in_registry_pass():
+    import json, os
+    path = os.path.join(os.path.dirname(__file__), "..", "registry", "characters.json")
+    registry = json.load(open(path))
+    for name, cfg in registry.items():
+        validate_character(name, cfg)
