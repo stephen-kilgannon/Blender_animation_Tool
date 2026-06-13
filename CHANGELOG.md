@@ -4,6 +4,8 @@ One-sentence summaries of significant commits.
 
 ## 2026-06-13 (registry refactor — anatomy constants migrated to JSON)
 
+**bfd03b7** - feat: add Registry integration to assemble_character(); when `anatomy` key present in cfg, resolve anatomy via Registry and build synthetic gen dict for downstream code; add `bodysuit` and `scan_line` to HUMANOID_SLOT_MAP; 585/585 tests pass.
+
 **8d143b3** - fix: add arm_w field to HoodieParams and BodysuitParams (was hard-coded 0.22); add torso_hw_s/arm_w/hip_hw to DressShirtParams and replace magic numbers in draw_dress_shirt; 582/582 tests pass.
 
 **41bd8f1** - feat: remove 4 module-level constants from costume_pieces.py; _draw_jacket_body now takes anatomy values as parameters; BlazerParams/ShirtVParams/TrousersSlimParams/ShoesHeeledParams extended with anatomy fields and safe-override resolve() classmethods; 582/582 tests pass.
