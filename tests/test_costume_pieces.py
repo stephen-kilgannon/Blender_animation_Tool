@@ -139,3 +139,22 @@ def test_draw_office_shirt_detail_cuffs_are_filled_rectangles():
     draw_office_shirt_detail(mock_frame, lm, shirt_mat_idx=0, out_mat_idx=0)
     assert mock_frame.drawing.add_strokes.call_count >= 7
 
+
+def test_draw_blazer_specs_have_layer_field():
+    from pipeline.costume_pieces import draw_blazer, BlazerParams
+    lm = compute_landmarks({"head_count": 5.0})
+    color = (0.1, 0.1, 0.1, 1.0)
+    params = BlazerParams(suit_color=color)
+    specs = draw_blazer(lm, params)
+    assert all(hasattr(s, "layer") for s in specs), "All specs must have layer field"
+
+
+def test_draw_blazer_specs_no_fill_color():
+    from pipeline.costume_pieces import draw_blazer, BlazerParams
+    lm = compute_landmarks({"head_count": 5.0})
+    color = (0.1, 0.1, 0.1, 1.0)
+    params = BlazerParams(suit_color=color)
+    specs = draw_blazer(lm, params)
+    for spec in specs:
+        assert not hasattr(spec, "fill_color"), f"StrokeSpec {spec.material} still has fill_color"
+

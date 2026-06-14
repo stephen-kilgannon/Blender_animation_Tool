@@ -44,7 +44,7 @@ def _draw_jacket_body(frame, lm: dict, suit_mat_idx: int, suit_fill=None,
         ( jacket_waist_hw,  0.01, waist_z + 0.08),
         ( hip_hw,           0.01, hr_z),
         ( 0.0,              0.01, hr_z),
-    ], mat_idx=suit_mat_idx, line_width=1, cyclic=True, fill_color=suit_fill)
+    ], mat_idx=suit_mat_idx, line_width=1, cyclic=True)
 
     add_polyline_stroke(frame, [
         ( 0.0,               0.01, neck_z),
@@ -54,7 +54,7 @@ def _draw_jacket_body(frame, lm: dict, suit_mat_idx: int, suit_fill=None,
         (-jacket_waist_hw,   0.01, waist_z + 0.08),
         (-hip_hw,            0.01, hl_z),
         ( 0.0,               0.01, hl_z),
-    ], mat_idx=suit_mat_idx, line_width=1, cyclic=True, fill_color=suit_fill)
+    ], mat_idx=suit_mat_idx, line_width=1, cyclic=True)
 
 
 def _draw_shirt_v(frame, lm: dict, shirt_mat_idx: int, shirt_fill=None) -> None:
@@ -70,7 +70,7 @@ def _draw_shirt_v(frame, lm: dict, shirt_mat_idx: int, shirt_fill=None) -> None:
         ( 0.0,  0.02, button_z - 0.10),
         (-0.33, 0.02, button_z),
         (-0.37, 0.02, button_z + 0.12),
-    ], mat_idx=shirt_mat_idx, line_width=1, cyclic=True, fill_color=shirt_fill)
+    ], mat_idx=shirt_mat_idx, line_width=1, cyclic=True)
 
 
 def _draw_left_lapel(frame, lm: dict, suit_mat_idx: int, out_mat_idx: int,
@@ -86,7 +86,7 @@ def _draw_left_lapel(frame, lm: dict, suit_mat_idx: int, out_mat_idx: int,
         ( sr_x * 0.62,  0.03, neck_z - 0.36),
         ( 0.38,         0.03, button_z + 0.12),
         ( 0.34,         0.03, button_z + 0.02),
-    ], mat_idx=suit_mat_idx, line_width=2, cyclic=True, fill_color=suit_fill)
+    ], mat_idx=suit_mat_idx, line_width=2, cyclic=True)
 
     add_polyline_stroke(frame, [
         ( 0.08, -0.03, neck_z),
@@ -107,7 +107,7 @@ def _draw_right_lapel(frame, lm: dict, suit_mat_idx: int, out_mat_idx: int,
         ( sl_x * 0.62,  0.03, neck_z - 0.36),
         (-0.38,         0.03, button_z + 0.12),
         (-0.34,         0.03, button_z + 0.02),
-    ], mat_idx=suit_mat_idx, line_width=2, cyclic=True, fill_color=suit_fill)
+    ], mat_idx=suit_mat_idx, line_width=2, cyclic=True)
 
     add_polyline_stroke(frame, [
         (-0.08, -0.03, neck_z),
@@ -167,14 +167,14 @@ def draw_office_cuffs(frame, lm: dict, shirt_mat_idx: int, shirt_fill=None) -> N
          (wl_x + 0.16, -0.01, wl_z + cuff_h),
          (wl_x + 0.16, -0.01, wl_z),
          (wl_x + 0.02, -0.01, wl_z)],
-        mat_idx=shirt_mat_idx, line_width=15, cyclic=True, fill_color=shirt_fill)
+        mat_idx=shirt_mat_idx, line_width=15, cyclic=True)
 
     add_polyline_stroke(frame,
         [(wr_x - 0.16, -0.01, wr_z + cuff_h),
          (wr_x - 0.02, -0.01, wr_z + cuff_h),
          (wr_x - 0.02, -0.01, wr_z),
          (wr_x - 0.16, -0.01, wr_z)],
-        mat_idx=shirt_mat_idx, line_width=15, cyclic=True, fill_color=shirt_fill)
+        mat_idx=shirt_mat_idx, line_width=15, cyclic=True)
 
 
 def draw_office_trousers(frame, lm: dict, suit_mat_idx: int, out_mat_idx: int,
@@ -195,7 +195,7 @@ def draw_office_trousers(frame, lm: dict, suit_mat_idx: int, out_mat_idx: int,
          (al_x - 0.11, 0.02, al_z),
          (kl_x - 0.13, 0.02, kl_z),
          (hl_x,        0.02, hl_z)],
-        mat_idx=suit_mat_idx, line_width=25, cyclic=True, fill_color=suit_fill)
+        mat_idx=suit_mat_idx, line_width=25, cyclic=True)
 
     add_polyline_stroke(frame,
         [(cr_x,        0.02, cr_z),
@@ -204,7 +204,7 @@ def draw_office_trousers(frame, lm: dict, suit_mat_idx: int, out_mat_idx: int,
          (ar_x + 0.11, 0.02, ar_z),
          (kr_x + 0.13, 0.02, kr_z),
          (hr_x,        0.02, hr_z)],
-        mat_idx=suit_mat_idx, line_width=25, cyclic=True, fill_color=suit_fill)
+        mat_idx=suit_mat_idx, line_width=25, cyclic=True)
 
     add_polyline_stroke(frame,
         [(cl_x + 0.03, 0.02, cl_z), (cl_x + 0.04, 0.02, al_z + 0.1)],
@@ -226,7 +226,7 @@ def draw_office_shoes(frame, lm: dict, suit_mat_idx: int, out_mat_idx: int,
          (al_x + 0.05, 0.02, al_z - 0.22),
          (al_x + 0.08, 0.02, al_z - 0.18),
          (al_x + 0.08, 0.02, al_z)],
-        mat_idx=suit_mat_idx, line_width=20, cyclic=True, fill_color=suit_fill)
+        mat_idx=suit_mat_idx, line_width=20, cyclic=True)
 
     add_polyline_stroke(frame,
         [(ar_x + 0.15, 0.02, ar_z),
@@ -235,7 +235,7 @@ def draw_office_shoes(frame, lm: dict, suit_mat_idx: int, out_mat_idx: int,
          (ar_x - 0.05, 0.02, ar_z - 0.22),
          (ar_x - 0.08, 0.02, ar_z - 0.18),
          (ar_x - 0.08, 0.02, ar_z)],
-        mat_idx=suit_mat_idx, line_width=20, cyclic=True, fill_color=suit_fill)
+        mat_idx=suit_mat_idx, line_width=20, cyclic=True)
 
 
 def draw_office_lapel_pin(frame, lm: dict, glow_mat_idx: int) -> None:
@@ -325,8 +325,7 @@ def draw_field_vest(frame, lm: dict, suit_mat_idx: int, out_mat_idx: int,
         ( sl_x * 1.25,   0.02, sl_z),
         (-neck_in,       0.02, neck_z),
     ]
-    add_polyline_stroke(frame, vest_pts, mat_idx=suit_mat_idx, line_width=30, cyclic=True,
-                        fill_color=suit_fill)
+    add_polyline_stroke(frame, vest_pts, mat_idx=suit_mat_idx, line_width=30, cyclic=True)
 
     add_polyline_stroke(frame,
         [(sl_x * 0.5, 0.03, sl_z), (sl_x * 0.5, 0.03, sl_z - 0.60)],
@@ -364,8 +363,7 @@ def draw_field_shirt(frame, lm: dict, shirt_mat_idx: int, out_mat_idx: int,
         ( 0.11, 0.01, hip_z + 0.06),
         (-0.11, 0.01, hip_z + 0.06),
     ]
-    add_polyline_stroke(frame, shirt_pts, mat_idx=shirt_mat_idx, line_width=8, cyclic=True,
-                        fill_color=shirt_fill)
+    add_polyline_stroke(frame, shirt_pts, mat_idx=shirt_mat_idx, line_width=8, cyclic=True)
 
     add_polyline_stroke(frame,
         [(wl_x + 0.02, 0.01, wl_z + 0.12), (wl_x + 0.14, 0.01, wl_z + 0.12)],
@@ -394,7 +392,7 @@ def draw_field_trousers(frame, lm: dict, suit_mat_idx: int, out_mat_idx: int,
          (al_x - 0.11 - extra,    0.02, al_z),
          (kl_x - 0.13 - extra,    0.02, kl_z),
          (hl_x - extra,           0.02, hl_z)],
-        mat_idx=suit_mat_idx, line_width=25, cyclic=True, fill_color=suit_fill)
+        mat_idx=suit_mat_idx, line_width=25, cyclic=True)
 
     add_polyline_stroke(frame,
         [(cr_x,                   0.02, cr_z),
@@ -403,7 +401,7 @@ def draw_field_trousers(frame, lm: dict, suit_mat_idx: int, out_mat_idx: int,
          (ar_x + 0.11 + extra,    0.02, ar_z),
          (kr_x + 0.13 + extra,    0.02, kr_z),
          (hr_x + extra,           0.02, hr_z)],
-        mat_idx=suit_mat_idx, line_width=25, cyclic=True, fill_color=suit_fill)
+        mat_idx=suit_mat_idx, line_width=25, cyclic=True)
 
     for side_x, sign in [(hl_x - extra, 1), (hr_x + extra, -1)]:
         for pz in [hl_z - 0.25, hl_z - 0.55]:
@@ -425,7 +423,7 @@ def draw_field_shoes(frame, lm: dict, suit_mat_idx: int, out_mat_idx: int,
          (al_x - 0.10, 0.02, al_z - 0.16),
          (al_x + 0.08, 0.02, al_z - 0.16),
          (al_x + 0.08, 0.02, al_z)],
-        mat_idx=suit_mat_idx, line_width=20, cyclic=True, fill_color=suit_fill)
+        mat_idx=suit_mat_idx, line_width=20, cyclic=True)
 
     add_polyline_stroke(frame,
         [(ar_x + 0.15, 0.02, ar_z),
@@ -433,7 +431,7 @@ def draw_field_shoes(frame, lm: dict, suit_mat_idx: int, out_mat_idx: int,
          (ar_x + 0.10, 0.02, ar_z - 0.16),
          (ar_x - 0.08, 0.02, ar_z - 0.16),
          (ar_x - 0.08, 0.02, ar_z)],
-        mat_idx=suit_mat_idx, line_width=20, cyclic=True, fill_color=suit_fill)
+        mat_idx=suit_mat_idx, line_width=20, cyclic=True)
 
 
 def draw_field_belt(frame, lm: dict, suit_mat_idx: int, glow_mat_idx: int,
@@ -533,10 +531,8 @@ def draw_blazer(lm: dict, params: BlazerParams) -> list[StrokeSpec]:
     left_pts[-1] = (0.0, 0.01, hip_z)
 
     return [
-        StrokeSpec(points=right_pts, material="GP.Suit", line_width=1, cyclic=True,
-                   fill_color=params.suit_color),
-        StrokeSpec(points=left_pts,  material="GP.Suit", line_width=1, cyclic=True,
-                   fill_color=params.suit_color),
+        StrokeSpec(points=right_pts, material="GP.Suit", layer="color", line_width=1, cyclic=True),
+        StrokeSpec(points=left_pts,  material="GP.Suit", layer="color", line_width=1, cyclic=True),
     ]
 
 
@@ -571,8 +567,7 @@ def draw_shirt_v(lm: dict, params: ShirtVParams) -> list[StrokeSpec]:
         (-0.33, 0.02, button_z),
         (-0.37, 0.02, button_z + 0.12),
     ]
-    return [StrokeSpec(points=pts, material="GP.Shirt", line_width=1, cyclic=True,
-                       fill_color=params.shirt_color)]
+    return [StrokeSpec(points=pts, material="GP.Shirt", layer="color", line_width=1, cyclic=True)]
 
 
 @dataclass(frozen=True)
@@ -610,10 +605,8 @@ def draw_lapels(lm: dict, params: LapelParams) -> list[StrokeSpec]:
         (-0.34,        0.03, button_z + 0.02),
     ]
     return [
-        StrokeSpec(points=right_lapel, material="GP.Suit", line_width=2, cyclic=True,
-                   fill_color=params.suit_color),
-        StrokeSpec(points=left_lapel,  material="GP.Suit", line_width=2, cyclic=True,
-                   fill_color=params.suit_color),
+        StrokeSpec(points=right_lapel, material="GP.Suit", layer="color", line_width=2, cyclic=True),
+        StrokeSpec(points=left_lapel,  material="GP.Suit", layer="color", line_width=2, cyclic=True),
     ]
 
 
@@ -634,8 +627,7 @@ def draw_collar_points(lm: dict, params: CollarPointsParams) -> list[StrokeSpec]
         cx = side * (gap - 0.04)
         pts = [(cx - side * w, 0.0, neck_z), (cx, 0.0, neck_z - tip_dz),
                (cx + side * w, 0.0, neck_z)]
-        specs.append(StrokeSpec(points=pts, material="GP.Shirt", line_width=10, cyclic=True,
-                                fill_color=params.shirt_color))
+        specs.append(StrokeSpec(points=pts, material="GP.Shirt", layer="color", line_width=10, cyclic=True))
     return specs
 
 
@@ -688,10 +680,8 @@ def draw_trousers_slim(lm: dict, params: TrousersSlimParams) -> list[StrokeSpec]
         (hr_x,        0.02, hr_z),
     ]
     return [
-        StrokeSpec(points=left_pts,  material="GP.Suit", line_width=25, cyclic=True,
-                   fill_color=params.suit_color),
-        StrokeSpec(points=right_pts, material="GP.Suit", line_width=25, cyclic=True,
-                   fill_color=params.suit_color),
+        StrokeSpec(points=left_pts,  material="GP.Suit", layer="color", line_width=25, cyclic=True),
+        StrokeSpec(points=right_pts, material="GP.Suit", layer="color", line_width=25, cyclic=True),
     ]
 
 
@@ -725,7 +715,7 @@ def draw_shoes_heeled(lm: dict, params: ShoesHeeledParams) -> list[StrokeSpec]:
             (al_x + 0.05, 0.02, al_z - 0.22),
             (al_x + 0.08, 0.02, al_z - 0.18),
             (al_x + 0.08, 0.02, al_z),
-        ], material="GP.Suit", line_width=20, cyclic=True, fill_color=params.shoe_color),
+        ], material="GP.Suit", layer="color", line_width=20, cyclic=True),
         StrokeSpec(points=[
             (ar_x + 0.15, 0.02, ar_z),
             (ar_x + 0.15, 0.02, ar_z - 0.18),
@@ -733,7 +723,7 @@ def draw_shoes_heeled(lm: dict, params: ShoesHeeledParams) -> list[StrokeSpec]:
             (ar_x - 0.05, 0.02, ar_z - 0.22),
             (ar_x - 0.08, 0.02, ar_z - 0.18),
             (ar_x - 0.08, 0.02, ar_z),
-        ], material="GP.Suit", line_width=20, cyclic=True, fill_color=params.shoe_color),
+        ], material="GP.Suit", layer="color", line_width=20, cyclic=True),
     ]
 
 
@@ -756,13 +746,13 @@ def draw_cuffs(lm: dict, params: CuffsParams) -> list[StrokeSpec]:
             (wl_x + 0.16, -0.01, wl_z + cuff_h),
             (wl_x + 0.16, -0.01, wl_z),
             (wl_x + 0.02, -0.01, wl_z),
-        ], material="GP.Shirt", line_width=15, cyclic=True, fill_color=params.shirt_color),
+        ], material="GP.Shirt", layer="color", line_width=15, cyclic=True),
         StrokeSpec(points=[
             (wr_x - 0.16, -0.01, wr_z + cuff_h),
             (wr_x - 0.02, -0.01, wr_z + cuff_h),
             (wr_x - 0.02, -0.01, wr_z),
             (wr_x - 0.16, -0.01, wr_z),
-        ], material="GP.Shirt", line_width=15, cyclic=True, fill_color=params.shirt_color),
+        ], material="GP.Shirt", layer="color", line_width=15, cyclic=True),
     ]
 
 
@@ -777,7 +767,7 @@ def draw_shirt_buttons(lm: dict, params: ShirtButtonsParams) -> list[StrokeSpec]
     waist_z = lm["waist_left"][1]
     return [
         StrokeSpec(points=[(0.01, -0.01, bz), (0.01, -0.01, bz)],
-                   material="GP.Outline", line_width=28, cyclic=False)
+                   material="GP.Outline", layer="color", line_width=28, cyclic=False)
         for bz in (waist_z + 0.30, waist_z + 0.14, waist_z - 0.02, waist_z - 0.18)
     ]
 
@@ -797,8 +787,7 @@ def draw_lapel_pin(lm: dict, params: LapelPinParams) -> list[StrokeSpec]:
     pin_x   = sl_x * 0.40
     pin_z   = neck_z - 0.30
     return [StrokeSpec(points=[(pin_x, 0.03, pin_z), (pin_x, 0.03, pin_z)],
-                       material="GP.Glow", line_width=18, cyclic=False,
-                       fill_color=params.glow_color)]
+                       material="GP.Glow", layer="color", line_width=18, cyclic=False)]
 
 
 # ── Trevor pieces ─────────────────────────────────────────────────────────────
@@ -849,11 +838,9 @@ def draw_leather_jacket(lm: dict, params: LeatherJacketParams) -> list[StrokeSpe
         ( 0.12, 0.02, neck_z - 0.10),
     ]
     return [
-        StrokeSpec(points=body_pts,   material="GP.Suit",    line_width=1,  cyclic=True,
-                   fill_color=params.jacket_color),
-        StrokeSpec(points=zipper_pts, material="GP.Outline", line_width=10, cyclic=False),
-        StrokeSpec(points=collar_pts, material="GP.Suit",    line_width=2,  cyclic=False,
-                   fill_color=params.jacket_color),
+        StrokeSpec(points=body_pts,   material="GP.Suit", layer="color",    line_width=1,  cyclic=True),
+        StrokeSpec(points=zipper_pts, material="GP.Outline", layer="color", line_width=10, cyclic=False),
+        StrokeSpec(points=collar_pts, material="GP.Suit", layer="color",    line_width=2,  cyclic=False),
     ]
 
 
@@ -870,8 +857,7 @@ def draw_tshirt(lm: dict, params: TshirtParams) -> list[StrokeSpec]:
     neck_z = lm["neck_bot"]
     pts = [(-0.14, 0.0, neck_z), (0.14, 0.0, neck_z),
            (0.12, 0.0, neck_z - 0.12), (-0.12, 0.0, neck_z - 0.12)]
-    return [StrokeSpec(points=pts, material="GP.Shirt", line_width=1, cyclic=True,
-                       fill_color=params.shirt_color)]
+    return [StrokeSpec(points=pts, material="GP.Shirt", layer="color", line_width=1, cyclic=True)]
 
 
 @dataclass(frozen=True)
@@ -913,12 +899,10 @@ def draw_jeans_ripped(lm: dict, params: JeansRippedParams) -> list[StrokeSpec]:
     rip_l = [(kl_x - 0.08, 0.03, kl_z + 0.04), (kl_x + 0.04, 0.03, kl_z + 0.04)]
     rip_r = [(kr_x - 0.04, 0.03, kr_z + 0.04), (kr_x + 0.08, 0.03, kr_z + 0.04)]
     return [
-        StrokeSpec(points=left_pts,  material="GP.Suit", line_width=25, cyclic=True,
-                   fill_color=params.jeans_color),
-        StrokeSpec(points=right_pts, material="GP.Suit", line_width=25, cyclic=True,
-                   fill_color=params.jeans_color),
-        StrokeSpec(points=rip_l, material="GP.Outline", line_width=14, cyclic=False),
-        StrokeSpec(points=rip_r, material="GP.Outline", line_width=14, cyclic=False),
+        StrokeSpec(points=left_pts,  material="GP.Suit", layer="color", line_width=25, cyclic=True),
+        StrokeSpec(points=right_pts, material="GP.Suit", layer="color", line_width=25, cyclic=True),
+        StrokeSpec(points=rip_l, material="GP.Outline", layer="color", line_width=14, cyclic=False),
+        StrokeSpec(points=rip_r, material="GP.Outline", layer="color", line_width=14, cyclic=False),
     ]
 
 
@@ -943,7 +927,7 @@ def draw_boots_combat(lm: dict, params: BootsCombatParams) -> list[StrokeSpec]:
             (al_x + 0.08, 0.02, al_z - 0.20),
             (al_x + 0.10, 0.02, al_z - 0.16),
             (al_x + 0.10, 0.02, al_z + boot_h),
-        ], material="GP.Suit", line_width=20, cyclic=True, fill_color=params.boot_color),
+        ], material="GP.Suit", layer="color", line_width=20, cyclic=True),
         StrokeSpec(points=[
             (ar_x + 0.15, 0.02, ar_z + boot_h),
             (ar_x + 0.15, 0.02, ar_z - 0.16),
@@ -951,7 +935,7 @@ def draw_boots_combat(lm: dict, params: BootsCombatParams) -> list[StrokeSpec]:
             (ar_x - 0.08, 0.02, ar_z - 0.20),
             (ar_x - 0.10, 0.02, ar_z - 0.16),
             (ar_x - 0.10, 0.02, ar_z + boot_h),
-        ], material="GP.Suit", line_width=20, cyclic=True, fill_color=params.boot_color),
+        ], material="GP.Suit", layer="color", line_width=20, cyclic=True),
     ]
 
 
@@ -971,14 +955,13 @@ def draw_belt_holster(lm: dict, params: BeltHolsterParams) -> list[StrokeSpec]:
     hol_x   = hr_x - 0.06
     return [
         StrokeSpec(points=[(hl_x, 0.03, belt_z), (hr_x, 0.03, belt_z)],
-                   material="GP.Suit", line_width=12, cyclic=False,
-                   fill_color=params.belt_color),
+                   material="GP.Suit", layer="color", line_width=12, cyclic=False),
         StrokeSpec(points=[
             (hol_x - 0.12, 0.03, belt_z),
             (hol_x,        0.03, belt_z),
             (hol_x,        0.03, belt_z - 0.20),
             (hol_x - 0.12, 0.03, belt_z - 0.20),
-        ], material="GP.Outline", line_width=10, cyclic=True),
+        ], material="GP.Outline", layer="color", line_width=10, cyclic=True),
     ]
 
 
@@ -1027,12 +1010,10 @@ def draw_hoodie(lm: dict, params: HoodieParams) -> list[StrokeSpec]:
     cord_l = [(-0.06, 0.02, neck_z - 0.02), (-0.10, 0.02, waist_z + 0.06)]
     cord_r = [( 0.06, 0.02, neck_z - 0.02), ( 0.10, 0.02, waist_z + 0.06)]
     return [
-        StrokeSpec(points=body_pts,   material="GP.Suit", line_width=1,  cyclic=True,
-                   fill_color=params.hoodie_color),
-        StrokeSpec(points=pocket_pts, material="GP.Suit", line_width=10, cyclic=True,
-                   fill_color=params.hoodie_color),
-        StrokeSpec(points=cord_l, material="GP.Outline", line_width=8, cyclic=False),
-        StrokeSpec(points=cord_r, material="GP.Outline", line_width=8, cyclic=False),
+        StrokeSpec(points=body_pts,   material="GP.Suit", layer="color", line_width=1,  cyclic=True),
+        StrokeSpec(points=pocket_pts, material="GP.Suit", layer="color", line_width=10, cyclic=True),
+        StrokeSpec(points=cord_l, material="GP.Outline", layer="color", line_width=8, cyclic=False),
+        StrokeSpec(points=cord_r, material="GP.Outline", layer="color", line_width=8, cyclic=False),
     ]
 
 
@@ -1073,10 +1054,8 @@ def draw_jeans_slim(lm: dict, params: JeansSlimParams) -> list[StrokeSpec]:
         (hr_x - narrow,          0.02, hr_z),
     ]
     return [
-        StrokeSpec(points=left_pts,  material="GP.Suit", line_width=25, cyclic=True,
-                   fill_color=params.jeans_color),
-        StrokeSpec(points=right_pts, material="GP.Suit", line_width=25, cyclic=True,
-                   fill_color=params.jeans_color),
+        StrokeSpec(points=left_pts,  material="GP.Suit", layer="color", line_width=25, cyclic=True),
+        StrokeSpec(points=right_pts, material="GP.Suit", layer="color", line_width=25, cyclic=True),
     ]
 
 
@@ -1099,14 +1078,14 @@ def draw_shoes_canvas(lm: dict, params: ShoesCanvasParams) -> list[StrokeSpec]:
             (al_x - 0.10, 0.02, al_z - 0.14),
             (al_x + 0.10, 0.02, al_z - 0.14),
             (al_x + 0.10, 0.02, al_z + 0.04),
-        ], material="GP.Suit", line_width=18, cyclic=True, fill_color=params.shoe_color),
+        ], material="GP.Suit", layer="color", line_width=18, cyclic=True),
         StrokeSpec(points=[
             (ar_x + 0.16, 0.02, ar_z + 0.04),
             (ar_x + 0.16, 0.02, ar_z - 0.10),
             (ar_x + 0.10, 0.02, ar_z - 0.14),
             (ar_x - 0.10, 0.02, ar_z - 0.14),
             (ar_x - 0.10, 0.02, ar_z + 0.04),
-        ], material="GP.Suit", line_width=18, cyclic=True, fill_color=params.shoe_color),
+        ], material="GP.Suit", layer="color", line_width=18, cyclic=True),
     ]
 
 
@@ -1128,8 +1107,8 @@ def draw_glasses_thick(lm: dict, params: GlassesThickParams) -> list[StrokeSpec]
             (ex - rw, 0.0, ey - rh), (ex + rw, 0.0, ey - rh),
             (ex + rw, 0.0, ey + rh), (ex - rw, 0.0, ey + rh),
         ]
-        specs.append(StrokeSpec(points=pts, material="GP.Outline", line_width=20,
-                                cyclic=True, fill_color=params.frame_color))
+        specs.append(StrokeSpec(points=pts, material="GP.Outline", layer="color", line_width=20,
+                                cyclic=True))
     return specs
 
 
@@ -1184,12 +1163,10 @@ def draw_cargo_trousers(lm: dict, params: CargoTrousersParams) -> list[StrokeSpe
         (hr_x + extra - 0.14,   0.03, pocket_z - 0.10),
     ]
     return [
-        StrokeSpec(points=left_pts,  material="GP.Suit", line_width=25, cyclic=True,
-                   fill_color=params.trouser_color),
-        StrokeSpec(points=right_pts, material="GP.Suit", line_width=25, cyclic=True,
-                   fill_color=params.trouser_color),
-        StrokeSpec(points=cargo_l, material="GP.Outline", line_width=8, cyclic=True),
-        StrokeSpec(points=cargo_r, material="GP.Outline", line_width=8, cyclic=True),
+        StrokeSpec(points=left_pts,  material="GP.Suit", layer="color", line_width=25, cyclic=True),
+        StrokeSpec(points=right_pts, material="GP.Suit", layer="color", line_width=25, cyclic=True),
+        StrokeSpec(points=cargo_l, material="GP.Outline", layer="color", line_width=8, cyclic=True),
+        StrokeSpec(points=cargo_r, material="GP.Outline", layer="color", line_width=8, cyclic=True),
     ]
 
 
@@ -1213,14 +1190,14 @@ def draw_boots_tactical(lm: dict, params: BootsTacticalParams) -> list[StrokeSpe
             (al_x - 0.10, 0.02, al_z - 0.18),
             (al_x + 0.09, 0.02, al_z - 0.18),
             (al_x + 0.09, 0.02, al_z + boot_h),
-        ], material="GP.Suit", line_width=20, cyclic=True, fill_color=params.boot_color),
+        ], material="GP.Suit", layer="color", line_width=20, cyclic=True),
         StrokeSpec(points=[
             (ar_x + 0.15, 0.02, ar_z + boot_h),
             (ar_x + 0.15, 0.02, ar_z - 0.14),
             (ar_x + 0.10, 0.02, ar_z - 0.18),
             (ar_x - 0.09, 0.02, ar_z - 0.18),
             (ar_x - 0.09, 0.02, ar_z + boot_h),
-        ], material="GP.Suit", line_width=20, cyclic=True, fill_color=params.boot_color),
+        ], material="GP.Suit", layer="color", line_width=20, cyclic=True),
     ]
 
 
@@ -1242,8 +1219,8 @@ def draw_glasses_wire(lm: dict, params: GlassesWireParams) -> list[StrokeSpec]:
             (ex - rw, 0.0, ey - rh), (ex + rw, 0.0, ey - rh),
             (ex + rw, 0.0, ey + rh), (ex - rw, 0.0, ey + rh),
         ]
-        specs.append(StrokeSpec(points=pts, material="GP.Outline", line_width=10,
-                                cyclic=True, fill_color=params.frame_color))
+        specs.append(StrokeSpec(points=pts, material="GP.Outline", layer="color", line_width=10,
+                                cyclic=True))
     return specs
 
 
@@ -1265,10 +1242,8 @@ def draw_tie(lm: dict, params: TieParams) -> list[StrokeSpec]:
               (0.05, 0.02, waist_z + 0.10), (0.0,  0.02, waist_z - 0.04),
               (-0.05, 0.02, waist_z + 0.10)]
     return [
-        StrokeSpec(points=knot,  material="GP.Suit", line_width=1, cyclic=True,
-                   fill_color=params.tie_color),
-        StrokeSpec(points=blade, material="GP.Suit", line_width=1, cyclic=True,
-                   fill_color=params.tie_color),
+        StrokeSpec(points=knot,  material="GP.Suit", layer="color", line_width=1, cyclic=True),
+        StrokeSpec(points=blade, material="GP.Suit", layer="color", line_width=1, cyclic=True),
     ]
 
 
@@ -1316,9 +1291,8 @@ def draw_dress_shirt(lm: dict, params: DressShirtParams) -> list[StrokeSpec]:
         (px + 0.06, 0.01, pz - 0.06), (px - 0.06, 0.01, pz - 0.06),
     ]
     return [
-        StrokeSpec(points=body_pts, material="GP.Shirt", line_width=1, cyclic=True,
-                   fill_color=params.shirt_color),
-        StrokeSpec(points=pocket,   material="GP.Outline", line_width=8, cyclic=True),
+        StrokeSpec(points=body_pts, material="GP.Shirt", layer="color", line_width=1, cyclic=True),
+        StrokeSpec(points=pocket,   material="GP.Outline", layer="color", line_width=8, cyclic=True),
     ]
 
 
@@ -1359,10 +1333,8 @@ def draw_trousers_wide(lm: dict, params: TrousersWideParams) -> list[StrokeSpec]
         (hr_x + extra,          0.02, hr_z),
     ]
     return [
-        StrokeSpec(points=left_pts,  material="GP.Suit", line_width=25, cyclic=True,
-                   fill_color=params.trouser_color),
-        StrokeSpec(points=right_pts, material="GP.Suit", line_width=25, cyclic=True,
-                   fill_color=params.trouser_color),
+        StrokeSpec(points=left_pts,  material="GP.Suit", layer="color", line_width=25, cyclic=True),
+        StrokeSpec(points=right_pts, material="GP.Suit", layer="color", line_width=25, cyclic=True),
     ]
 
 
@@ -1385,14 +1357,14 @@ def draw_shoes_dress(lm: dict, params: ShoesDressParams) -> list[StrokeSpec]:
             (al_x - 0.10, 0.02, al_z - 0.14),
             (al_x + 0.08, 0.02, al_z - 0.14),
             (al_x + 0.08, 0.02, al_z),
-        ], material="GP.Suit", line_width=18, cyclic=True, fill_color=params.shoe_color),
+        ], material="GP.Suit", layer="color", line_width=18, cyclic=True),
         StrokeSpec(points=[
             (ar_x + 0.15, 0.02, ar_z),
             (ar_x + 0.15, 0.02, ar_z - 0.10),
             (ar_x + 0.10, 0.02, ar_z - 0.14),
             (ar_x - 0.08, 0.02, ar_z - 0.14),
             (ar_x - 0.08, 0.02, ar_z),
-        ], material="GP.Suit", line_width=18, cyclic=True, fill_color=params.shoe_color),
+        ], material="GP.Suit", layer="color", line_width=18, cyclic=True),
     ]
 
 
@@ -1430,8 +1402,7 @@ def draw_bodysuit_seamless(lm: dict, params: BodysuitParams) -> list[StrokeSpec]
         ( arm_o,         0.0, neck_z - 0.18),
         ( arm_o * 0.82,  0.0, neck_z),
     ]
-    return [StrokeSpec(points=body_pts, material="GP.Suit", line_width=1, cyclic=True,
-                       fill_color=params.suit_color)]
+    return [StrokeSpec(points=body_pts, material="GP.Suit", layer="color", line_width=1, cyclic=True)]
 
 
 @dataclass(frozen=True)
@@ -1453,8 +1424,7 @@ def draw_visor_head(lm: dict, params: VisorParams) -> list[StrokeSpec]:
         ( head_rx * 0.88, 0.01, brow_z + 0.06),
         (-head_rx * 0.88, 0.01, brow_z + 0.06),
     ]
-    return [StrokeSpec(points=pts, material="GP.Accent", line_width=1, cyclic=True,
-                       fill_color=params.visor_color)]
+    return [StrokeSpec(points=pts, material="GP.Accent", layer="color", line_width=1, cyclic=True)]
 
 
 @dataclass(frozen=True)
@@ -1498,17 +1468,16 @@ def draw_field_vest_sp(lm: dict, params: FieldVestParams) -> list[StrokeSpec]:
     strap_l = [(sl_x * 0.5, 0.03, sl_z), (sl_x * 0.5, 0.03, sl_z - 0.60)]
     strap_r = [(sr_x * 0.5, 0.03, sr_z), (sr_x * 0.5, 0.03, sr_z - 0.60)]
     specs = [
-        StrokeSpec(points=vest_pts, material="GP.Suit", line_width=30, cyclic=True,
-                   fill_color=params.vest_color),
-        StrokeSpec(points=strap_l, material="GP.Outline", line_width=12, cyclic=False),
-        StrokeSpec(points=strap_r, material="GP.Outline", line_width=12, cyclic=False),
+        StrokeSpec(points=vest_pts, material="GP.Suit", layer="color", line_width=30, cyclic=True),
+        StrokeSpec(points=strap_l, material="GP.Outline", layer="color", line_width=12, cyclic=False),
+        StrokeSpec(points=strap_r, material="GP.Outline", layer="color", line_width=12, cyclic=False),
     ]
     for px, pz in [(-0.15, neck_z - 0.55), (-0.15, neck_z - 0.90),
                    ( 0.15, neck_z - 0.55), ( 0.15, neck_z - 0.90)]:
         specs.append(StrokeSpec(points=[
             (px - 0.08, 0.03, pz), (px + 0.08, 0.03, pz),
             (px + 0.08, 0.03, pz - 0.12), (px - 0.08, 0.03, pz - 0.12),
-        ], material="GP.Outline", line_width=8, cyclic=True))
+        ], material="GP.Outline", layer="color", line_width=8, cyclic=True))
     return specs
 
 
@@ -1528,8 +1497,7 @@ def draw_shirt_collar(lm: dict, params: ShirtCollarParams) -> list[StrokeSpec]:
         (-0.10, 0.0, neck_z + 0.02), (0.10, 0.0, neck_z + 0.02),
         ( 0.12, 0.0, chin_z - 0.06), (-0.12, 0.0, chin_z - 0.06),
     ]
-    return [StrokeSpec(points=pts, material="GP.Shirt", line_width=8, cyclic=True,
-                       fill_color=params.shirt_color)]
+    return [StrokeSpec(points=pts, material="GP.Shirt", layer="color", line_width=8, cyclic=True)]
 
 
 @dataclass(frozen=True)
@@ -1552,10 +1520,8 @@ def draw_belt_glow(lm: dict, params: BeltGlowParams) -> list[StrokeSpec]:
     buckle_x = hl_x + 0.05
     return [
         StrokeSpec(points=[(hl_x, 0.03, belt_z), (hr_x, 0.03, belt_z)],
-                   material="GP.Suit", line_width=12, cyclic=False,
-                   fill_color=params.belt_color),
+                   material="GP.Suit", layer="color", line_width=12, cyclic=False),
         StrokeSpec(points=[(buckle_x, 0.03, belt_z - 0.05),
                            (buckle_x, 0.03, belt_z - 0.05)],
-                   material="GP.Glow", line_width=18, cyclic=False,
-                   fill_color=params.glow_color),
+                   material="GP.Glow", layer="color", line_width=18, cyclic=False),
     ]

@@ -43,10 +43,8 @@ def draw_crt_head(lm: dict, params: CrtHeadParams) -> list[StrokeSpec]:
         ( sw, 0.01, cz + sh), (-sw, 0.01, cz + sh),
     ]
     return [
-        StrokeSpec(points=casing, material="GP.Suit", line_width=1, cyclic=True,
-                   fill_color=params.chassis_color),
-        StrokeSpec(points=screen, material="GP.Glow", line_width=1, cyclic=True,
-                   fill_color=params.display_color),
+        StrokeSpec(points=casing, material="GP.Suit", layer="color", line_width=1, cyclic=True),
+        StrokeSpec(points=screen, material="GP.Glow", layer="color", line_width=1, cyclic=True),
     ]
 
 
@@ -74,10 +72,9 @@ def draw_box_torso(lm: dict, params: BoxTorsoParams) -> list[StrokeSpec]:
     panel_r = [( hw, 0.01, neck_z - 0.20), ( hw - 0.06, 0.01, neck_z - 0.20),
                ( hw - 0.06, 0.01, hip_z + 0.15), ( hw, 0.01, hip_z + 0.15)]
     return [
-        StrokeSpec(points=body_pts, material="GP.Suit", line_width=1, cyclic=True,
-                   fill_color=params.chassis_color),
-        StrokeSpec(points=panel_l,  material="GP.Outline", line_width=8, cyclic=True),
-        StrokeSpec(points=panel_r,  material="GP.Outline", line_width=8, cyclic=True),
+        StrokeSpec(points=body_pts, material="GP.Suit", layer="color", line_width=1, cyclic=True),
+        StrokeSpec(points=panel_l,  material="GP.Outline", layer="color", line_width=8, cyclic=True),
+        StrokeSpec(points=panel_r,  material="GP.Outline", layer="color", line_width=8, cyclic=True),
     ]
 
 
@@ -121,12 +118,10 @@ def draw_claw_arms(lm: dict, params: ClawArmsParams) -> list[StrokeSpec]:
         (wrist_rx - 0.04, 0.0, wrist_rz - 0.14),
     ]
     return [
-        StrokeSpec(points=arm_l,  material="GP.Suit", line_width=14, cyclic=False,
-                   fill_color=params.arm_color),
-        StrokeSpec(points=claw_l, material="GP.Outline", line_width=10, cyclic=False),
-        StrokeSpec(points=arm_r,  material="GP.Suit", line_width=14, cyclic=False,
-                   fill_color=params.arm_color),
-        StrokeSpec(points=claw_r, material="GP.Outline", line_width=10, cyclic=False),
+        StrokeSpec(points=arm_l,  material="GP.Suit", layer="color", line_width=14, cyclic=False),
+        StrokeSpec(points=claw_l, material="GP.Outline", layer="color", line_width=10, cyclic=False),
+        StrokeSpec(points=arm_r,  material="GP.Suit", layer="color", line_width=14, cyclic=False),
+        StrokeSpec(points=claw_r, material="GP.Outline", layer="color", line_width=10, cyclic=False),
     ]
 
 
@@ -145,8 +140,7 @@ def draw_wheel_base(lm: dict, params: WheelBaseParams) -> list[StrokeSpec]:
     hip_z = lm["hip_left"][1]
     wheel_cz = hip_z - 0.28
     wheel_pts = _oval_pts(0.0, wheel_cz, rx=0.48, rz=0.28, n=24)
-    return [StrokeSpec(points=wheel_pts, material="GP.Suit", line_width=1, cyclic=True,
-                       fill_color=params.wheel_color)]
+    return [StrokeSpec(points=wheel_pts, material="GP.Suit", layer="color", line_width=1, cyclic=True)]
 
 
 # ── Antenna ───────────────────────────────────────────────────────────────────
@@ -164,11 +158,9 @@ def draw_antenna(lm: dict, params: AntennaParams) -> list[StrokeSpec]:
     top_z = lm["top"]
     return [
         StrokeSpec(points=[(-0.16, 0.0, top_z), (-0.22, 0.0, top_z + 0.40)],
-                   material="GP.Suit", line_width=8, cyclic=False,
-                   fill_color=params.antenna_color),
+                   material="GP.Suit", layer="color", line_width=8, cyclic=False),
         StrokeSpec(points=[( 0.16, 0.0, top_z), ( 0.24, 0.0, top_z + 0.36)],
-                   material="GP.Suit", line_width=8, cyclic=False,
-                   fill_color=params.antenna_color),
+                   material="GP.Suit", layer="color", line_width=8, cyclic=False),
     ]
 
 
@@ -190,8 +182,7 @@ def draw_chest_display(lm: dict, params: ChestDisplayParams) -> list[StrokeSpec]
         (-0.20, 0.01, disp_cz + 0.12), ( 0.20, 0.01, disp_cz + 0.12),
         ( 0.20, 0.01, disp_cz - 0.12), (-0.20, 0.01, disp_cz - 0.12),
     ]
-    return [StrokeSpec(points=pts, material="GP.Glow", line_width=1, cyclic=True,
-                       fill_color=params.display_color)]
+    return [StrokeSpec(points=pts, material="GP.Glow", layer="color", line_width=1, cyclic=True)]
 
 
 # ── Stickers ──────────────────────────────────────────────────────────────────
@@ -215,7 +206,6 @@ def draw_stickers(lm: dict, params: StickersParams) -> list[StrokeSpec]:
         specs.append(StrokeSpec(
             points=[(sx, 0.02, sz + d), (sx + d, 0.02, sz),
                     (sx, 0.02, sz - d), (sx - d, 0.02, sz)],
-            material="GP.Glow", line_width=6, cyclic=True,
-            fill_color=params.glow_color,
+            material="GP.Glow", layer="color", line_width=6, cyclic=True,
         ))
     return specs
