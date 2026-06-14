@@ -59,10 +59,10 @@ Trigger this process when working on anything that affects visual output:
 ## Build + Render Pipeline
 
 ```powershell
-$b = "C:\Program Files\Blender Foundation\Blender 5.0\blender.exe"
+$b = "C:\Program Files\Blender Foundation\Blender 5.1\blender.exe"
 
 # 1. Build character
-& $b --factory-startup --background --python pipeline/assemble_characters.py -- characters/characters_registry.json library characters --character <name>
+& $b --factory-startup --background --python pipeline/assemble_characters.py -- registry/characters.json library characters --character <name>
 
 # 2. Render evidence set
 & $b --factory-startup --background --python pipeline/render_batch.py -- --character <name>
@@ -108,15 +108,15 @@ View the reference mockup alongside your renders:
 ## Color Validation
 
 ```powershell
-$b = "C:\Program Files\Blender Foundation\Blender 5.0\blender.exe"
-& $b --factory-startup --background --python pipeline/validate_blend_colors.py -- characters/characters_registry.json characters validation_blend --character <character>
+$b = "C:\Program Files\Blender Foundation\Blender 5.1\blender.exe"
+& $b --factory-startup --background --python pipeline/validate_blend_colors.py -- registry/characters.json characters validation_blend --character <character>
 ```
 
 **Pass threshold:** ≥ 95% accuracy
 
 ## Parameter Adjustment Strategy
 
-Based on visual findings, update `characters/characters_registry.json`:
+Based on visual findings, update `registry/characters.json`:
 
 | Issue | Parameter | Adjustment |
 |-------|-----------|------------|
@@ -165,7 +165,7 @@ SUCCESS after 2 iterations
 ## Final Verification
 
 ```powershell
-& "C:\Program Files\Blender Foundation\Blender 5.0\blender.exe" characters/<character>/<character>.blend
+& "C:\Program Files\Blender Foundation\Blender 5.1\blender.exe" characters/<character>/<character>.blend
 ```
 
 Open the `.blend` file and confirm:
@@ -178,7 +178,7 @@ Open the `.blend` file and confirm:
 For semi-automated workflow with GUI review gates:
 
 ```powershell
-$b = "C:\Program Files\Blender Foundation\Blender 5.0\blender.exe"
+$b = "C:\Program Files\Blender Foundation\Blender 5.1\blender.exe"
 .venv\Scripts\python.exe pipeline/iterate_quality.py --character <name> --max-iterations 3 --pause-for-edits
 ```
 

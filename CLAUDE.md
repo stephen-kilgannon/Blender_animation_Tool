@@ -1,6 +1,6 @@
 # DevSecOps Pipeline
 
-Blender 5.1 Python extension for 2D animated show. 9 Grease Pencil characters generated procedurally from `characters/characters_registry.json`. This tool is both developer and artist: all assets generated via code.
+Blender 5.1 Python extension for 2D animated show. 9 Grease Pencil characters generated procedurally from `registry/characters.json`. This tool is both developer and artist: all assets generated via code.
 
 ## Critical Agent Expectations
 
@@ -28,7 +28,7 @@ See [vision.md](vision.md) for the full show premise, character backgrounds, and
 - `output/` — Rendered PNG frame sequences (gitignored)
 
 **Key files:**
-- `characters/characters_registry.json` — Single source of truth for all 9 characters
+- `registry/characters.json` — Single source of truth for all 9 characters
 - `layouts_registry.json` — Named stage layouts with character slot positions
 - `render_profiles.json` — Named render profiles (camera, resolution, world, engine)
 - `shots_registry.json` — Shot templates with slot-based cast + vary expansion blocks
@@ -83,7 +83,7 @@ $b = "C:\Program Files\Blender Foundation\Blender 5.1\blender.exe"
 
 # Individual steps — run from repo/worktree root:
 & $b --factory-startup --background --python pipeline/gen_humanoid_template.py -- library/humanoid_template.blend
-& $b --factory-startup --background --python pipeline/assemble_characters.py -- characters/characters_registry.json library characters
+& $b --factory-startup --background --python pipeline/assemble_characters.py -- registry/characters.json library characters
 & $b --factory-startup --background --python pipeline/render_batch.py -- --character sasha
 & $b --factory-startup --background --python pipeline/render_batch.py -- --all
 
@@ -96,7 +96,7 @@ $b = "C:\Program Files\Blender Foundation\Blender 5.1\blender.exe"
 ```powershell
 $b = "C:\Program Files\Blender Foundation\Blender 5.1\blender.exe"
 & $b --factory-startup --background --python pipeline/gen_humanoid_template.py -- library/humanoid_template.blend
-& $b --factory-startup --background --python pipeline/assemble_characters.py -- characters/characters_registry.json library characters --character sasha
+& $b --factory-startup --background --python pipeline/assemble_characters.py -- registry/characters.json library characters --character sasha
 & $b --factory-startup --background --python pipeline/render_batch.py -- --character sasha
 ```
 
@@ -166,7 +166,7 @@ Third-party dependencies are bundled as `.whl` files in `wheels/` and declared i
 
 ## Characters
 
-9 characters: sasha, trevor, neil, lynx, steve (crew) + enforcer, cryptolocker, syndicate, auditor (corp). All defined in `characters/characters_registry.json`. Adding a new character = adding a JSON entry only, no Python changes needed.
+9 characters: sasha, trevor, neil, lynx, steve (crew) + enforcer, cryptolocker, syndicate, auditor (corp). All defined in `registry/characters.json`. Adding a new character = adding a JSON entry only, no Python changes needed.
 
 ## Phase Status
 
