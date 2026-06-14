@@ -90,3 +90,16 @@ def test_gp_adapter_falls_back_to_color_layer_for_unknown_layer():
         GpAdapter().apply(layers, [spec], mock_gp_data)
         args = mock_add.call_args[0]
         assert args[0] is color_frame
+
+
+def test_gp_adapter_skips_spec_when_no_valid_layer():
+    spec = StrokeSpec(points=[(0,0,0)], material="GP.Suit", layer="nonexistent")
+    layers = {}  # Neither spec.layer nor "color" key present
+    mock_gp_data = MagicMock()
+    mock_mat = MagicMock()
+    mock_mat.name = "GP.Suit"
+    mock_gp_data.materials = [mock_mat]
+
+    with patch("pipeline.stroke_spec.add_curve_stroke") as mock_add:
+        GpAdapter().apply(layers, [spec], mock_gp_data)
+        mock_add.assert_not_called()

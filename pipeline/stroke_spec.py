@@ -17,7 +17,8 @@ class GpAdapter:
     def apply(self, layers: dict, specs: list[StrokeSpec], gp_data) -> None:
         for spec in specs:
             mat_idx = self._get_mat_idx(gp_data, spec.material)
-            frame = layers.get(spec.layer) or layers.get("color")
+            layer_key = spec.layer if spec.layer in layers else "color"
+            frame = layers.get(layer_key)
             if frame is None:
                 print(f"[GpAdapter] no frame for layer {spec.layer!r}, spec skipped")
                 continue
