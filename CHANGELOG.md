@@ -2,6 +2,10 @@
 
 One-sentence summaries of significant commits.
 
+## 2026-06-14 (cleanup — diagnostic artifacts removed; render_batch looks fix)
+
+**pending** - chore: delete 18 diagnostic pipeline scripts and 55 diagnostic render PNGs accumulated during Task 10 MCP fill investigation; prune 11 stale agent worktrees; fix render_batch.py to read `looks` key instead of dead `costumes` key so costume-variant renders (office/field) are produced correctly.
+
 ## 2026-06-13 (registry refactor — anatomy constants migrated to JSON)
 
 **7788850** - fix: close unclosed file handles in `_load_hair_styles` and `apply_signature_fx` using `with open(..., encoding="utf-8")`; move `json`, `make_gp_material`, `add_rect_stroke` imports to module level in assemble_characters.py; replace JSON-structure-only tests with integration tests that patch registry data and assert values flow through to `add_polyline_stroke` and `add_rect_stroke`; 587/587 tests pass.
@@ -168,3 +172,4 @@ One-sentence summaries of significant commits.
 **9ba8a12** - Add visual quality feedback system and character references
 
 **b640b4a** - Add Sasha visual quality implementation plan — 9-task plan covering organic body geometry, jacket lapel architecture, cel shadows, hair volume, face features, and hard quality-gate iteration loop
+**84b7aaa** - Fix GP v3 fill rendering: propagate_fill_colors() pushes mat fill colors into stroke.fill_id and stroke.fill_color; removes deprecated show_fill/show_stroke no-ops; all character renders now show skin/hair/costume color fills

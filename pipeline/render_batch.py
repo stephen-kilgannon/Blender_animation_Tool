@@ -62,9 +62,10 @@ def restore_fills(saved: list) -> None:
             obj.fill_color = colour
 
 
-# Side and quarter frames are always base+9 and base+19 relative to the
-# costume's front-view base frame (e.g. office base=1 → side=10, quarter=20).
+# Frame layout mirrors assemble_characters.py _VIEW_FRAMES + _LOOK_FRAME_OFFSET.
+# front=1, side=10, quarter=20; field adds +30 to each.
 _ANGLE_OFFSETS = {"front": 0, "side": 9, "quarter": 19}
+_LOOK_FRAME_BASE = {"default": 1, "office": 1, "field": 31}
 
 
 _BOT_CAMERA_PARAMS = {
@@ -104,19 +105,19 @@ def render_character(name: str, blend_path: str, cfg: dict = None) -> None:
 
     gp_objects = [o for o in bpy.data.objects if o.type == "GREASEPENCIL"]
 
-    costumes = (cfg or {}).get("costumes", {})
-    if costumes:
-        for variant_name, variant_cfg in costumes.items():
-            base_frame = variant_cfg["frame"]
+    looks = (cfg or {}).get("looks", {})
+    if looks:
+        for look_name in looks:
+            base_frame = _LOOK_FRAME_BASE.get(look_name, 1)
             for angle in ("front", "side", "quarter"):
                 scene.frame_set(_angle_frame(base_frame, angle))
                 render_pass(scene, f"{name}_{angle}_cam",
-                            os.path.join(out_dir, f"turnaround_{variant_name}_{angle}.png"))
+                            os.path.join(out_dir, f"turnaround_{look_name}_{angle}.png"))
             saved = override_all_fills_black(gp_objects)
             for angle in ("front", "side", "quarter"):
                 scene.frame_set(_angle_frame(base_frame, angle))
                 render_pass(scene, f"{name}_{angle}_cam",
-                            os.path.join(out_dir, f"silhouette_{variant_name}_{angle}.png"))
+                            os.path.join(out_dir, f"silhouette_{look_name}_{angle}.png"))
             restore_fills(saved)
     else:
         for angle in ("front", "side", "quarter"):
