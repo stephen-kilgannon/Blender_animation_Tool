@@ -2,6 +2,12 @@
 
 One-sentence summaries of significant commits.
 
+## 2026-06-14 (GP quality overhaul — Task 7 continued: FX + color management fixes)
+
+**b2269a9** - fix: remove RimWarm/RimCool shader FX — dominated flat GP fills and made skin appear gray-blue; replaced with single subtle Glow at threshold=0.9.
+
+**112b731** - fix: Standard view transform instead of AgX in assemble_characters.py — AgX crushes flat GP fills.
+
 ## 2026-06-14 (GP quality overhaul — Task 7: fill rendering fix + integration test)
 
 **112b731** - fix: restore propagate_fill_colors with show_fill guard — GP v3 requires stroke.fill_id=1 for CDT fill triangulation; guard on show_fill prevents GP.Outline strokes from getting black fills that darkened the entire figure; 619 tests pass, Sasha renders now show colored fills.
