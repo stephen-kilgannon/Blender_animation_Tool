@@ -4,7 +4,7 @@ One-sentence summaries of significant commits.
 
 ## 2026-06-14 (cleanup — diagnostic artifacts removed; render_batch looks fix)
 
-**pending** - chore: delete 18 diagnostic pipeline scripts and 55 diagnostic render PNGs accumulated during Task 10 MCP fill investigation; prune 11 stale agent worktrees; fix render_batch.py to read `looks` key instead of dead `costumes` key so costume-variant renders (office/field) are produced correctly.
+**edef78d** - chore: delete 18 diagnostic pipeline scripts and 55 diagnostic render PNGs accumulated during Task 10 MCP fill investigation; prune 11 stale agent worktrees; fix render_batch.py to read `looks` key instead of dead `costumes` key so costume-variant renders (office/field) are produced correctly.
 
 ## 2026-06-13 (registry refactor — anatomy constants migrated to JSON)
 
