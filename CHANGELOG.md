@@ -2,6 +2,10 @@
 
 One-sentence summaries of significant commits.
 
+## 2026-06-14 (GpAdapter layer routing fix)
+
+**7d4bb62** - fix: add "color" alias to layers_dict in assemble_characters.py pointing to the "torso" frame — all costume_pieces.py StrokeSpecs use layer="color" (the default) which silently dropped after the per-body-part layer refactor removed the "color" layer.
+
 ## 2026-06-14 (GP fill color investigation — CDT + material node fix)
 
 **d095fe5** - refactor: split the single `color` layer into 12 per-body-part layers (head, hair, neck, torso, arm_l/r, hand_l/r, leg_l/r, shoe_l/r) in gen_humanoid_template.py — mirrors Pepe cutout rig architecture for clean fills and future armature animation; 616 tests pass.
