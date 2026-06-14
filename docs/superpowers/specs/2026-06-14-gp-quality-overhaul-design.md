@@ -17,11 +17,15 @@ Fully procedurally generate GP v3 characters that match the reference JPEG quali
 | `characters/sasha/front.jpeg` + all 7 front.jpeg refs | Target style: clean confident lines, hard cel shading, flat color blocks, full face + garment detail |
 | `characters/sasha/expressions.jpeg` | Face feature breakdown: almond eyes, iris+pupil layers, Cupid's bow lips, cheek shadow, per-emotion brow/mouth variation |
 | `characters/enforcer/reference_mockup.jpeg` | Villain palette + silhouettes; Enforcer is geometric/rigid |
-| `manuals/examples/anim-grease_pencil_basics_tutorial.blend` | Material pattern confirmed: `show_stroke=True`, `show_fill=True`, stroke_color = fill_color |
-| `manuals/examples/anim-hero-p13.blend` (GP Bane) | 3-layer architecture (color/shadow/line), 129–1581 pts/stroke, `obj.shader_effects` API, `GREASE_PENCIL_TINT` modifier |
-| `manuals/examples/cutout-rig-pepe-by-daniel-martinez-lara-pepeland.blend` | Production confirmed: stroke.fill_color must be `(0,0,0,0)` (uses material), 309–2217 pts/shape, `GREASE_PENCIL_THICKNESS` modifier, one layer per animatable part |
+| `manuals/examples/anim-grease_pencil_basics_tutorial.blend` | Basic GP structure; show_stroke/fill flags required |
+| `manuals/examples/anim-hero-p13.blend` (GP Bane) | 3-layer architecture, 129–1581 pts/stroke, `obj.shader_effects` API, FX_GLOW + FX_RIM on character objects |
+| `manuals/examples/cutout-rig-pepe-by-daniel-martinez-lara-pepeland.blend` | Production confirmed: stroke.fill_color = `(0,0,0,0)` always, 309–2217 pts/shape, `GREASE_PENCIL_THICKNESS` modifier, MULTIPLY shadow layer |
 | `manuals/examples/still-replicant-by-daniel-martinez-lara.blend` | Vertex Color Attribute technique — NOT used in our pipeline (confirmed wrong path) |
-| Blender 5.1 GP v3 API | Confirmed: `mat.grease_pencil.show_stroke/fill`, `obj.shader_effects.new()`, layer `blend_mode` enum `['REGULAR','HARDLIGHT','ADD','SUBTRACT','MULTIPLY','DIVIDE']`, `GREASE_PENCIL_THICKNESS` modifier type |
+| **`pineapple_extracted/Pineapple/sc_00.blend`** (fully inspected via MCP) | **CRITICAL**: fill and stroke materials ALWAYS separated (never combined). FX_RIM on every environment object. 400–1200 pts on cloud/tree fills. sky uses `fill_style=GRADIENT`. Holdout material `(0,0,0,1)` for masking. GREASE_PENCIL_TINT for colour grading. |
+| **`pineapple_extracted/Pineapple/sc_01.blend`** robot character | **Character structure confirmed**: `body_fill` layer (fill mat, show_fill=True, show_stroke=False) → `lens` layer → `Clean` layer (outline mat, show_stroke=True, show_fill=False). `stroke.fill_color=(0,0,0,0)` on ALL strokes. FX_GLOW on character. 190–810 pts/stroke. |
+| **`pineapple_extracted/Pineapple/sc_02.blend`** robot (close-up) + pineapple | **Rim highlight technique**: separate `rim_robot` layer with bright fill material, open strokes along lit edge — this is the cel-shade highlight zone. GREASE_PENCIL_COLOR modifier for colour grading. Multiple outline materials matching their fill colour (not always pure black). |
+| **`pineapple_extracted/Pineapple/sc_03.blend`** | Exterior/field scene: FX_BLUR on background spaceship for depth. Light layer `(1,1,1,1)` + FX_GLOW for point-source light cone. All patterns consistent across scenes. |
+| Blender 5.1 GP v3 API | `mat.grease_pencil.show_stroke/fill`, `obj.shader_effects.new()`, layer `blend_mode` enum, `GREASE_PENCIL_THICKNESS` modifier type |
 
 ---
 
@@ -79,29 +83,33 @@ Delete the function from `gp_utils.py`. Remove all calls. Remove all `stroke.fil
 
 ### Material Table
 
-All colors converted from hex via `hex_to_rgba()` as now. Shadow colors computed in Python as `darken(base, 0.55)` — a pure function that multiplies RGB channels.
+**Confirmed production rule (all 4 Pineapple scenes + hero + Pepe):** Fill materials and outline materials are ALWAYS separated. A fill material has `show_fill=True, show_stroke=False`. An outline material has `show_stroke=True, show_fill=False`. Never set both True in the same material. `stroke.fill_color` on every stroke is always `(0,0,0,0)` — the material fill_color renders directly once `show_fill=True`.
 
-| Material | show_stroke | show_fill | stroke_color | fill_color | alpha |
-|---|---|---|---|---|---|
-| `GP.Skin` | True | True | skin hex | skin hex | 1.0 |
-| `GP.Skin.Shadow` | False | True | — | skin × 0.55 | 0.45 |
-| `GP.Hair` | True | True | hair hex | hair hex | 1.0 |
-| `GP.Hair.Hi` | False | True | — | hair lightened × 1.35, clamped | 0.65 |
-| `GP.Suit` | True | True | suit hex | suit hex | 1.0 |
-| `GP.Suit.Shadow` | False | True | — | suit × 0.55 | 0.45 |
-| `GP.Shirt` | True | True | shirt hex | shirt hex | 1.0 |
-| `GP.Shirt.Shadow` | False | True | — | shirt × 0.60 | 0.40 |
-| `GP.Shoes` | True | True | shoe hex | shoe hex | 1.0 |
-| `GP.Eye.White` | True | True | `#E0DDD8` | `#E0DDD8` | 1.0 |
-| `GP.Eye.Iris` | True | True | per-char | per-char | 1.0 |
-| `GP.Eye.Pupil` | True | True | `#0A0A0A` | `#0A0A0A` | 1.0 |
-| `GP.Outline` | True | False | `#000000` | transparent | — |
-| `GP.Detail` | True | False | `#111111` | transparent | — |
-| `GP.Accent` | True | True | accent hex | accent hex | 1.0 |
+All colors converted from hex via `hex_to_rgba()`. Shadow colors computed as `darken(base, 0.55)` — pure function multiplying RGB channels. Highlight colors computed as `lighten(base, 1.35)` — clamped at 1.0.
 
-Eye iris color is added to `characters.json` face block as `"eye_color"`. Default fallback per faction: crew → `#7A9080` (grey-green), corp → `#4A4A4A` (cold grey).
+| Material | show_stroke | show_fill | stroke_color | fill_color |
+|---|---|---|---|---|
+| `GP.Skin` | False | True | `(0,0,0,0)` | skin hex |
+| `GP.Skin.Shadow` | False | True | `(0,0,0,0)` | skin × 0.55 |
+| `GP.Skin.Light` | False | True | `(0,0,0,0)` | skin × 1.35 (clamped) |
+| `GP.Hair` | False | True | `(0,0,0,0)` | hair hex |
+| `GP.Hair.Hi` | False | True | `(0,0,0,0)` | hair × 1.35 (clamped) |
+| `GP.Suit` | False | True | `(0,0,0,0)` | suit hex |
+| `GP.Suit.Shadow` | False | True | `(0,0,0,0)` | suit × 0.55 |
+| `GP.Suit.Light` | False | True | `(0,0,0,0)` | suit × 1.35 (clamped) |
+| `GP.Shirt` | False | True | `(0,0,0,0)` | shirt hex |
+| `GP.Accent` | False | True | `(0,0,0,0)` | accent hex |
+| `GP.Eye.White` | False | True | `(0,0,0,0)` | `#E0DDD8` |
+| `GP.Eye.Iris` | False | True | `(0,0,0,0)` | eye_color hex |
+| `GP.Eye.Pupil` | False | True | `(0,0,0,0)` | `#0A0A0A` |
+| `GP.Outline` | True | False | `#000000` | `(0,0,0,0)` |
+| `GP.Detail` | True | False | `#111111` | `(0,0,0,0)` |
 
-Shadow materials use `show_stroke=False, show_fill=True`. With the `shadow` layer on `MULTIPLY` blend mode, the semi-transparent fill multiplies against the base layer, producing a hard dark shadow without tinting to pure black.
+Eye iris color added to `characters.json` face block as `"eye_color"`. Default fallback: crew → `#7A9080`, corp → `#4A4A4A`.
+
+Shadow fills (`GP.*.Shadow`) use `show_fill=True` on the `shadow` layer which runs in `MULTIPLY` blend mode. The semi-transparent darker fill multiplies against the base layer colour, producing a hard dark shadow. This is the Pepe/hero approach; Pineapple uses REGULAR + distinct darker colour, but MULTIPLY is simpler and equally production-proven.
+
+Highlight/rim fills (`GP.*.Light`) sit on the `fx` layer (ADD blend mode) — bright fill strokes along the lit edge of each body part, matching the `rim_robot` technique from Pineapple sc_02.
 
 ---
 
@@ -109,17 +117,21 @@ Shadow materials use `show_stroke=False, show_fill=True`. With the `shadow` laye
 
 ### 5 Canonical Layers (bottom→top)
 
+Confirmed from production (Pineapple robot sc_01/02: `body_fill` → `lens_fill` → `outline`; hero .blend; Pepe rig). The canonical order is: fills first, then shadows (multiplied), then outlines, then face details, then fx highlights.
+
 ```python
 LAYERS = [
-    ("color",  "REGULAR",  1.0),   # base color fills: skin, hair, costume
-    ("shadow", "MULTIPLY", 1.0),   # shadow fills — MULTIPLY for correct dark shadow
-    ("line",   "REGULAR",  1.0),   # outline + internal detail strokes
-    ("face",   "REGULAR",  1.0),   # eye/brow/nose/mouth above body color
-    ("fx",     "ADD",      1.0),   # glow accents, ADD blend for emission feel
+    ("color",  "REGULAR",  1.0),   # base fill shapes: skin, hair, suit, shirt (show_fill mats)
+    ("shadow", "MULTIPLY", 1.0),   # shadow fills — MULTIPLY for correct dark overlap
+    ("line",   "REGULAR",  1.0),   # outline + internal detail strokes (show_stroke mats only)
+    ("face",   "REGULAR",  1.0),   # eye/brow/nose/mouth drawn above body color
+    ("fx",     "ADD",      1.0),   # rim highlight fill strokes — ADD for luminance boost
 ]
 ```
 
 In `gen_humanoid_template.py`, replace the existing LAYERS list with this. Create layers with correct blend_mode. `new_gp_layer()` gains an optional `blend_mode` parameter.
+
+**The `fx` layer holds highlight fill strokes** (bright `GP.*.Light` materials) placed along the lit edge of body parts. These are open (non-cyclic) strokes using fill materials, exactly matching the `rim_robot` layer technique in Pineapple sc_02. The ADD blend mode makes them additively brighten the colour below.
 
 ### View and Emotion Frame Numbering
 
