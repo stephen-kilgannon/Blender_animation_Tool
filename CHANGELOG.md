@@ -2,6 +2,10 @@
 
 One-sentence summaries of significant commits.
 
+## 2026-06-14 (GP quality overhaul — research + plan)
+
+**0bb1d1f** - docs: complete MCP reverse-engineering of all 8 example .blend files (hero-p13, walter, brain-graft, pineapple ×4, pepe, tutorial); write full 7-task implementation plan covering make_gp_material fix, bezier_oval/catmull_rom, canonical 5-layer architecture, costume routing, FX_RIM+FX_GLOW; update design spec with revised material findings from Hero/Walter.
+
 ## 2026-06-14 (repo cleanup — production-ready housekeeping)
 
 **ea5955a** - docs: delete 47 completed plans/specs; rewrite architecture.md to cover all 3 pipeline phases; update testing.md with all 55 test files; fix Blender 5.0→5.1 and registry path in workflow doc and CLAUDE.md.
