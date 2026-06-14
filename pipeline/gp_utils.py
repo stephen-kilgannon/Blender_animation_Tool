@@ -79,7 +79,7 @@ def catmull_rom(control_pts: list, subdivisions: int = 12) -> list:
         )
 
     pts = []
-    for seg in range(n):
+    for seg in range(n - 1):
         p0 = control_pts[max(0, seg - 1)]
         p1 = control_pts[seg]
         p2 = control_pts[min(n - 1, seg + 1)]

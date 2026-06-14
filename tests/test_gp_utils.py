@@ -170,7 +170,7 @@ def test_catmull_rom_returns_smooth_curve():
     from pipeline.gp_utils import catmull_rom
     ctrl = [(0,0,0),(1,0,0),(1,0,1),(0,0,1)]
     pts = catmull_rom(ctrl, subdivisions=10)
-    assert len(pts) == 40
+    assert len(pts) == 30
 
 def test_catmull_rom_passes_through_interior_points():
     from pipeline.gp_utils import catmull_rom
