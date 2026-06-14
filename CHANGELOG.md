@@ -2,6 +2,10 @@
 
 One-sentence summaries of significant commits.
 
+## 2026-06-14 (GP fill color investigation — CDT + material node fix)
+
+**aaa018e** - fix: add refresh_strokes_for_cdt() to render pipeline and mat.use_nodes=False to make_gp_material — CDT only fires for strokes created in the current session; Principled BSDF node tree was overriding GP fill_color; full fix pending fresh rebuild to confirm colors render correctly.
+
 ## 2026-06-14 (GP quality overhaul — Task 7 continued: FX + color management fixes)
 
 **b2269a9** - fix: remove RimWarm/RimCool shader FX — dominated flat GP fills and made skin appear gray-blue; replaced with single subtle Glow at threshold=0.9.
