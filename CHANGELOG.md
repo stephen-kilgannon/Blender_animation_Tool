@@ -4,6 +4,8 @@ One-sentence summaries of significant commits.
 
 ## 2026-06-14 (GP fill color investigation — CDT + material node fix)
 
+**d095fe5** - refactor: split the single `color` layer into 12 per-body-part layers (head, hair, neck, torso, arm_l/r, hand_l/r, leg_l/r, shoe_l/r) in gen_humanoid_template.py — mirrors Pepe cutout rig architecture for clean fills and future armature animation; 616 tests pass.
+
 **e190ece** - fix: remove use_nodes=False, CDT workaround machinery (refresh_strokes_for_cdt, propagate_fill_colors), and GREASE_PENCIL_TINT modifier — Tint modifier at factor=0.05 was crushing all GP fill colors to near-black in Blender 5.1; 616 tests pass, fills now render with correct colors.
 
 **aaa018e** - fix: add refresh_strokes_for_cdt() to render pipeline and mat.use_nodes=False to make_gp_material — CDT only fires for strokes created in the current session; Principled BSDF node tree was overriding GP fill_color; full fix pending fresh rebuild to confirm colors render correctly.
