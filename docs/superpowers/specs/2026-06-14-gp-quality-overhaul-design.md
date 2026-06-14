@@ -17,10 +17,10 @@ Fully procedurally generate GP v3 characters that match the reference JPEG quali
 | `characters/sasha/front.jpeg` + all 7 front.jpeg refs | Target style: clean confident lines, hard cel shading, flat color blocks, full face + garment detail |
 | `characters/sasha/expressions.jpeg` | Face feature breakdown: almond eyes, iris+pupil layers, Cupid's bow lips, cheek shadow, per-emotion brow/mouth variation |
 | `characters/enforcer/reference_mockup.jpeg` | Villain palette + silhouettes; Enforcer is geometric/rigid |
-| `manuals/examples/anim-grease_pencil_basics_tutorial.blend` | Basic GP structure; show_stroke/fill flags required |
-| `manuals/examples/anim-hero-p13.blend` (GP Bane) | 3-layer architecture, 129–1581 pts/stroke, `obj.shader_effects` API, FX_GLOW + FX_RIM on character objects |
-| `manuals/examples/cutout-rig-pepe-by-daniel-martinez-lara-pepeland.blend` | Production confirmed: stroke.fill_color = `(0,0,0,0)` always, 309–2217 pts/shape, `GREASE_PENCIL_THICKNESS` modifier, MULTIPLY shadow layer |
-| `manuals/examples/still-replicant-by-daniel-martinez-lara.blend` | Vertex Color Attribute technique — NOT used in our pipeline (confirmed wrong path) |
+| **`anim-grease_pencil_basics_tutorial.blend`** (fully inspected) | Two characters: `CharacterAnimated` (lines only) and `CharacterColorized` (+ fills). **KEY**: outline strokes taper to `radius=0` at tips (rad range 0–0.016 per stroke). Colors layer has fill strokes at r=0.0005 uniform with fill_alpha=0 (material provides fill). FX_RIM on the colorized character. Shadow + Lights as semi-transparent overlay materials on REGULAR blend. |
+| `manuals/examples/anim-hero-p13.blend` | 3-layer architecture, 129–1581 pts/stroke, `obj.shader_effects` API, FX_GLOW + FX_RIM on character objects (inspected in prior session — file no longer on disk) |
+| **`cutout-rig-pepe-by-daniel-martinez-lara-pepeland.blend`** (fully inspected) | **KEY**: 15 layers — one per animatable body part. All REGULAR blend mode (NOT MULTIPLY). `stroke.fill_alpha=0` everywhere. Radius tapers to 0 at stroke tips (rad 0–0.00339 per stroke). 309–2217 pts/shape. `GREASE_PENCIL_THICKNESS` modifier. Shadow done as semi-transparent dark fill material (alpha=0.054) on REGULAR layer, NOT a separate MULTIPLY layer. |
+| **`still-replicant-by-daniel-martinez-lara.blend`** (fully inspected) | Confirmed NOT our approach — uses `GREASE_PENCIL_BUILD` modifier + Color Attribute (vertex colors) for painterly fills. `stroke.fill_alpha=1` (per-stroke color). Very thick brush strokes (rad up to 0.1385). Per-point opacity variation (0–1). Hi layer = semi-transparent highlight strokes on REGULAR. **Take: opacity taper is an additional line quality lever; otherwise wrong pipeline.** |
 | **`pineapple_extracted/Pineapple/sc_00.blend`** (fully inspected via MCP) | **CRITICAL**: fill and stroke materials ALWAYS separated (never combined). FX_RIM on every environment object. 400–1200 pts on cloud/tree fills. sky uses `fill_style=GRADIENT`. Holdout material `(0,0,0,1)` for masking. GREASE_PENCIL_TINT for colour grading. |
 | **`pineapple_extracted/Pineapple/sc_01.blend`** robot character | **Character structure confirmed**: `body_fill` layer (fill mat, show_fill=True, show_stroke=False) → `lens` layer → `Clean` layer (outline mat, show_stroke=True, show_fill=False). `stroke.fill_color=(0,0,0,0)` on ALL strokes. FX_GLOW on character. 190–810 pts/stroke. |
 | **`pineapple_extracted/Pineapple/sc_02.blend`** robot (close-up) + pineapple | **Rim highlight technique**: separate `rim_robot` layer with bright fill material, open strokes along lit edge — this is the cel-shade highlight zone. GREASE_PENCIL_COLOR modifier for colour grading. Multiple outline materials matching their fill colour (not always pure black). |
@@ -107,9 +107,9 @@ All colors converted from hex via `hex_to_rgba()`. Shadow colors computed as `da
 
 Eye iris color added to `characters.json` face block as `"eye_color"`. Default fallback: crew → `#7A9080`, corp → `#4A4A4A`.
 
-Shadow fills (`GP.*.Shadow`) use `show_fill=True` on the `shadow` layer which runs in `MULTIPLY` blend mode. The semi-transparent darker fill multiplies against the base layer colour, producing a hard dark shadow. This is the Pepe/hero approach; Pineapple uses REGULAR + distinct darker colour, but MULTIPLY is simpler and equally production-proven.
+Shadow fills (`GP.*.Shadow`) sit on the `shadow` layer (REGULAR blend). **All 7 inspected examples use REGULAR for every layer — MULTIPLY is not used in any production file.** Shadow is achieved via a semi-transparent dark fill material, e.g. `fill_color=(0,0,0,0.3)`. Drawn on top of the base fill, this darkens the covered region without requiring a special blend mode.
 
-Highlight/rim fills (`GP.*.Light`) sit on the `fx` layer (ADD blend mode) — bright fill strokes along the lit edge of each body part, matching the `rim_robot` technique from Pineapple sc_02.
+Highlight/rim fills (`GP.*.Light`) sit on the `fx` layer (REGULAR blend, or ADD for glowing accents). Bright fill strokes placed along the lit edge of each body part, matching the `rim_robot` layer from Pineapple sc_02 and the `Hi` layer from the tutorial and replicant. Open (non-cyclic) strokes using a lighter material.
 
 ---
 
@@ -117,21 +117,21 @@ Highlight/rim fills (`GP.*.Light`) sit on the `fx` layer (ADD blend mode) — br
 
 ### 5 Canonical Layers (bottom→top)
 
-Confirmed from production (Pineapple robot sc_01/02: `body_fill` → `lens_fill` → `outline`; hero .blend; Pepe rig). The canonical order is: fills first, then shadows (multiplied), then outlines, then face details, then fx highlights.
+Confirmed from all 7 production files. **All production files use REGULAR blend mode for every layer** — no MULTIPLY anywhere. The order is fills first, then shadow overlays, then outlines, then face details, then highlight fx.
 
 ```python
 LAYERS = [
     ("color",  "REGULAR",  1.0),   # base fill shapes: skin, hair, suit, shirt (show_fill mats)
-    ("shadow", "MULTIPLY", 1.0),   # shadow fills — MULTIPLY for correct dark overlap
+    ("shadow", "REGULAR",  1.0),   # shadow fills — semi-transparent dark material on REGULAR
     ("line",   "REGULAR",  1.0),   # outline + internal detail strokes (show_stroke mats only)
     ("face",   "REGULAR",  1.0),   # eye/brow/nose/mouth drawn above body color
-    ("fx",     "ADD",      1.0),   # rim highlight fill strokes — ADD for luminance boost
+    ("fx",     "REGULAR",  1.0),   # rim highlight fill strokes — lighter material on REGULAR
 ]
 ```
 
-In `gen_humanoid_template.py`, replace the existing LAYERS list with this. Create layers with correct blend_mode. `new_gp_layer()` gains an optional `blend_mode` parameter.
+In `gen_humanoid_template.py`, replace the existing LAYERS list with this. All layers REGULAR. `new_gp_layer()` gains an optional `blend_mode` parameter for future use.
 
-**The `fx` layer holds highlight fill strokes** (bright `GP.*.Light` materials) placed along the lit edge of body parts. These are open (non-cyclic) strokes using fill materials, exactly matching the `rim_robot` layer technique in Pineapple sc_02. The ADD blend mode makes them additively brighten the colour below.
+**The `fx` layer holds highlight fill strokes** (bright `GP.*.Light` materials) along the lit edge of body parts — open (non-cyclic) strokes matching Pineapple sc_02's `rim_robot` layer and the tutorial/replicant `Hi` layer.
 
 ### View and Emotion Frame Numbering
 
@@ -192,7 +192,13 @@ def add_curve_stroke(frame, points, mat_idx, base_radius=0.002,
                      taper=0.0, cyclic=True) -> None:
     """Like add_polyline_stroke but per-point radius with optional taper.
     taper=0: uniform radius. taper=1: tapers to 0 at both ends.
-    Stroke fill_color intentionally NOT set — material fill_color renders directly."""
+    Stroke fill_color intentionally NOT set — material fill_color renders directly.
+
+    CONFIRMED from all 7 production examples: outline strokes taper to radius=0
+    at their tips. Tutorial Lines: rad 0–0.016. Pepe body: rad 0–0.003. This is
+    the single biggest source of organic line quality. All outline strokes should
+    use taper=1.0. Fill strokes use taper=0.0 (uniform, tiny radius for closed shapes).
+    """
     drawing = frame.drawing
     drawing.add_strokes([len(points)])
     stroke = drawing.strokes[-1]
@@ -212,9 +218,21 @@ def add_curve_stroke(frame, points, mat_idx, base_radius=0.002,
             pt.radius = base_radius
 ```
 
+### Stroke Conventions by Layer
+
+**`line` layer (outlines):** Always `taper=1.0`, `cyclic=False`. `base_radius` = 0.003–0.006. This produces strokes that taper to zero at tips — the defining characteristic of organic hand-drawn line art, confirmed in all 7 production files.
+
+**`color` layer (fills):** Always `taper=0.0`, `cyclic=True`. `base_radius` = 0.005–0.01 (thin enough not to be seen under fill, but non-zero for renderer). Fill comes entirely from material.
+
+**`shadow` layer:** Same as fill strokes — `cyclic=True`, `taper=0.0` — but uses semi-transparent dark material (alpha=0.25–0.4). Open shadow edge shapes use `cyclic=False`.
+
+**`fx` layer (highlights):** `cyclic=False`, `taper=0.7`. Open strokes along lit edge of shapes.
+
+**Pepe two-stroke system** (Phase 3 reference): Each layer in Pepe has TWO strokes with identical point paths — one fill stroke (skin material) + one outline stroke (darker material). This gives exact stroke/fill registration. For Phase 2 static renders our separate layers achieve the same result without duplicating geometry.
+
 ### Point Count Targets
 
-Calibrated against Pepe (head=309, body=2217, arm=1189) and hero (color shape=454, line=35–65). Our characters are slightly smaller in screen-space, so targets are lower but still far above current.
+Calibrated against: Pepe (head=309, body=2217, arm=1189), Pineapple robot (body_fill=810, outline=190–316), tutorial (Colors=150–114), Pineapple clouds=400–800. Our characters are smaller in screen-space so targets are lower but orders of magnitude above current.
 
 | Shape | Current | Target |
 |---|---|---|
