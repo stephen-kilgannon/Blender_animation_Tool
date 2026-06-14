@@ -52,7 +52,37 @@ mat.grease_pencil.fill_color = (0, 1, 1, 1)
 # If renders cyan → fill_color works. If still gray → something else.
 ```
 
-**If fill_color is still ignored**: The issue may be that Blender 5.1 GP v3 requires materials to be created with `bpy.data.grease_pencils` API or a specific material type flag. Look into whether `mat.surface_render_method` or a similar property needs to be set.
+**If fill_color is still ignored — READ THE MANUALS AND EXAMPLE FILES FIRST:**
+
+The repo ships with Blender 5.1 docs and working GP example blend files in `manuals/`:
+```
+manuals/blender_manual_html/blender_manual_v510_en.html   ← full 5.1 manual
+manuals/examples/anim-grease_pencil_basics_tutorial.blend ← GP tutorial with fills
+manuals/examples/anim-hero-p13.blend                      ← animated GP character
+manuals/examples/anim-walter-test_v12.blend               ← GP character with costume
+manuals/examples/still-replicant-by-daniel-martinez-lara.blend  ← stylised GP fills
+manuals/examples/still-sketch-2-demo-by-brain-graft.blend
+manuals/examples/pineapple_extracted/                     ← pineapple GP scene
+```
+
+**Do this in MCP — open each example and inspect how their GP materials are set up:**
+```python
+import bpy
+bpy.ops.wm.open_mainfile(filepath=r"C:\Users\Stephen\Documents\DevSecOps_2\manuals\examples\anim-grease_pencil_basics_tutorial.blend")
+for mat in bpy.data.materials:
+    gp = getattr(mat, "grease_pencil", None)
+    if gp:
+        print(mat.name, "use_nodes=", mat.use_nodes, "fill=", list(gp.fill_color), "show_fill=", gp.show_fill)
+```
+
+Compare the example material properties (use_nodes, fill_color, any extra flags) against what `make_gp_material` produces. The working examples tell you exactly what state a GP material needs to be in for fills to render correctly in Blender 5.1.
+
+Also search the manual for the GP v3 fill color API:
+```powershell
+Select-String -Path "manuals\blender_manual_html\blender_manual_v510_en.html" -Pattern "fill_color|grease_pencil.*fill|CDT" | Select-Object -First 30
+```
+
+The issue may be that Blender 5.1 GP v3 requires a specific material type flag or surface_render_method. The examples will show the correct setup.
 
 ### Alternative Bypass If Color Fix Proves Too Complex
 Instead of CDT fills, generate fills as **separate GP objects** (one per character) using a background-plane approach — solid colored rectangles masked by the character silhouette. This is heavier but avoids the CDT color issue entirely. Only fall back to this if the material color fix cannot be resolved.
@@ -123,8 +153,17 @@ The current renders show ALL areas as blue-gray. The skin should be visually WAR
 
 ## Session Start Checklist
 1. Read `docs/next_session_prompt.md` (this file)
-2. Read `characters/sasha/office_turnaround.jpeg` and `characters/sasha/office_silhouette.jpeg` to calibrate visual expectations
-3. Run the full rebuild (commands above) with the `use_nodes=False` fix
-4. Read `renders/sasha/turnaround_office_front.png` — score against reference
-5. Iterate on fill color fix if needed, then iterate on proportions/colors via registry
-6. Commit once renders pass thresholds
+2. **READ CHARACTER REFERENCES** — view these with the image tool:
+   - `characters/sasha/office_turnaround.jpeg`
+   - `characters/sasha/office_silhouette.jpeg`
+   - Any `characters/sasha/*.jpeg` or `*.mp4` in that folder
+3. **READ THE MANUAL EXAMPLES** — open each in MCP and inspect GP material setup:
+   - `manuals/examples/anim-grease_pencil_basics_tutorial.blend`
+   - `manuals/examples/still-replicant-by-daniel-martinez-lara.blend`
+   - `manuals/examples/anim-walter-test_v12.blend`
+   - Compare their material properties against ours to find what's different
+4. Run the full rebuild (commands above) with the `use_nodes=False` fix
+5. Read `renders/sasha/turnaround_office_front.png` — score 0-10 against reference JPEG
+6. If fill colors still wrong, apply lessons from example .blend inspection
+7. Iterate on proportions/colors via registry until scores pass thresholds
+8. Commit once renders pass (silhouette/turnaround/emotion ≥ 7.0, technical ≥ 8.0)
