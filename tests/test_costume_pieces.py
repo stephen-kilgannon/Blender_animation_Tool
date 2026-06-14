@@ -146,7 +146,7 @@ def test_draw_blazer_specs_have_layer_field():
     color = (0.1, 0.1, 0.1, 1.0)
     params = BlazerParams(suit_color=color)
     specs = draw_blazer(lm, params)
-    assert all(hasattr(s, "layer") for s in specs), "All specs must have layer field"
+    assert all(s.layer == "color" for s in specs), "All specs must have layer='color'"
 
 
 def test_draw_blazer_specs_no_fill_color():
