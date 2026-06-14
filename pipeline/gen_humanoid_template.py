@@ -87,6 +87,29 @@ def _stroke(frame, pts, mat_idx, lw, cyclic=True):
     add_polyline_stroke(frame, pts, mat_idx=mat_idx, line_width=lw, cyclic=cyclic)
 
 
+def apply_fill_ids(gp_data) -> None:
+    # GP v3 only triangulates (fills) a stroke when fill_id is non-zero. The
+    # low-level stroke helpers stay fill-agnostic, so body-template fills are
+    # activated here, copying the material fill colour onto the stroke. Guarded
+    # on show_fill so outline strokes never receive a (black) fill.
+    for layer in gp_data.layers:
+        for frame in layer.frames:
+            for stroke in frame.drawing.strokes:
+                idx = stroke.material_index
+                if idx >= len(gp_data.materials):
+                    continue
+                mat = gp_data.materials[idx]
+                gp_mat = getattr(mat, "grease_pencil", None) if mat else None
+                if gp_mat is None or not gp_mat.show_fill:
+                    continue
+                fc = gp_mat.fill_color
+                if fc[3] <= 0:
+                    continue
+                stroke.fill_id = 1
+                stroke.fill_color = (fc[0], fc[1], fc[2], fc[3])
+                stroke.fill_opacity = 1.0
+
+
 def compute_landmarks(anatomy: dict) -> dict:
     head_count          = anatomy.get("head_count",          5.0)
     HEAD_H_             = anatomy.get("head_h",              1.0)
@@ -169,26 +192,27 @@ def compute_landmarks(anatomy: dict) -> dict:
 # ── Front-view fill helpers ───────────────────────────────────────────────────
 
 def _bob_pts(chin: float) -> list:
-    # Curtain bob: crown stays at head_top (chin+1.0) to avoid artifacts above head
+    # Chin-length bob hugging the head: max width just past the cheek, curtain
+    # tapers inward toward the jaw/neck (no temple "wings").
     return [
-        (-0.04, 0, chin + 0.96),   # crown left
+        (-0.04, 0, chin + 0.97),   # crown left
         ( 0.08, 0, chin + 1.00),   # parting peak (at head top)
-        ( 0.30, 0, chin + 0.97),   # arch widens
-        ( 0.56, 0, chin + 0.96),   # arch drop
-        ( 0.70, 0, chin + 0.86),   # temple/ear — MAX WIDTH
-        ( 0.68, 0, chin + 0.64),   # cheek (slight taper begins)
-        ( 0.62, 0, chin + 0.42),   # cheek-jaw (tapering)
-        ( 0.54, 0, chin + 0.20),   # jaw (tapering)
-        ( 0.44, 0, chin + 0.02),   # chin level
-        ( 0.14, 0, chin - 0.07),   # under chin right
-        (-0.14, 0, chin - 0.07),   # under chin left
-        (-0.44, 0, chin + 0.02),   # chin level left
-        (-0.54, 0, chin + 0.20),   # jaw left
-        (-0.62, 0, chin + 0.42),   # cheek-jaw left
-        (-0.68, 0, chin + 0.64),   # cheek left
-        (-0.70, 0, chin + 0.86),   # ear level left
-        (-0.56, 0, chin + 0.96),   # arch drop left
-        (-0.30, 0, chin + 0.97),   # arch upper left
+        ( 0.26, 0, chin + 0.98),   # arch widens
+        ( 0.46, 0, chin + 0.94),   # arch drop
+        ( 0.54, 0, chin + 0.82),   # temple/ear — MAX WIDTH (was 0.70)
+        ( 0.52, 0, chin + 0.60),   # cheek
+        ( 0.48, 0, chin + 0.38),   # cheek-jaw (tapering inward)
+        ( 0.40, 0, chin + 0.18),   # jaw
+        ( 0.31, 0, chin + 0.02),   # chin level (curls in toward neck)
+        ( 0.12, 0, chin - 0.04),   # under chin right
+        (-0.12, 0, chin - 0.04),   # under chin left
+        (-0.31, 0, chin + 0.02),   # chin level left
+        (-0.40, 0, chin + 0.18),   # jaw left
+        (-0.48, 0, chin + 0.38),   # cheek-jaw left
+        (-0.52, 0, chin + 0.60),   # cheek left
+        (-0.54, 0, chin + 0.82),   # ear level left
+        (-0.46, 0, chin + 0.94),   # arch drop left
+        (-0.26, 0, chin + 0.98),   # arch upper left
     ]
 
 
@@ -274,39 +298,29 @@ def _fill_suit_shadow(frame, lm, mat_idx):
 
 
 def _fill_skin_shadow(frame, lm, mat_idx):
-    chin = lm["chin_z"]
+    # Thin cheekbone accent on the right side only — must never mask the face.
     brow_z = lm["brow_z"]
-
     _stroke(frame, [
-        (-0.22, 0, chin + 0.08),
-        ( 0.0,  0, chin + 0.02),
-        ( 0.22, 0, chin + 0.08),
-        ( 0.18, 0, chin + 0.15),
-        ( 0.0,  0, chin + 0.11),
-        (-0.18, 0, chin + 0.15),
-    ], mat_idx, 1)
-
-    _stroke(frame, [
-        ( 0.28, 0, brow_z - 0.10),
-        ( 0.42, 0, brow_z - 0.20),
-        ( 0.38, 0, brow_z - 0.50),
-        ( 0.22, 0, brow_z - 0.45),
+        ( 0.30, 0, brow_z - 0.16),
+        ( 0.40, 0, brow_z - 0.24),
+        ( 0.37, 0, brow_z - 0.46),
+        ( 0.30, 0, brow_z - 0.40),
     ], mat_idx, 1)
 
 
 def _fill_hair_shadow(frame, lm, mat_idx):
+    # Narrow hairline accent at the temples only — the previous slab filled the
+    # whole forehead and masked the face.
     chin = lm["chin_z"]
-    _stroke(frame, [
-        (-0.36, 0, chin + 0.10),
-        (-0.28, 0, chin + 0.03),
-        ( 0.0,  0, chin + 0.02),
-        ( 0.28, 0, chin + 0.03),
-        ( 0.36, 0, chin + 0.10),
-        ( 0.40, 0, chin + 0.32),
-        ( 0.36, 0, chin + 0.48),
-        (-0.36, 0, chin + 0.48),
-        (-0.40, 0, chin + 0.32),
-    ], mat_idx, 1)
+    for side in (-1, 1):
+        x0 = side * 0.34
+        x1 = side * 0.46
+        _stroke(frame, [
+            (x0, 0, chin + 0.84),
+            (x1, 0, chin + 0.82),
+            (x1, 0, chin + 0.52),
+            (x0, 0, chin + 0.56),
+        ], mat_idx, 1)
 
 
 def _fill_hair_highlight(frame, lm, mat_idx):
@@ -445,7 +459,9 @@ def _almond_pts(cx, cz, rx, rz):
 
 def _eyes(frame, lm, mi, openness=1.0, rx_sclera=0.155, rz_sclera=0.090):
     ey = lm["eye_z"]
-    rx_iris,   rz_iris   = rx_sclera * 0.632, rz_sclera * 0.756
+    # Iris fills most of the eye so the light sclera reads as a thin rim, not a
+    # glowing patch.
+    rx_iris,   rz_iris   = rx_sclera * 0.82, rz_sclera * 0.88
     mat_fill  = mi["GP.Hair"]             # dark brown iris
     mat_white = mi["GP.Shirt"]            # light sclera
     mat_out   = mi["GP.Outline"]
@@ -811,43 +827,29 @@ def _outline_side(frame, lm, mat_idx):
 
 # ── Quarter-view helpers (XZ plane, proportions adjusted for 45° camera) ─────
 
+_HAIR_QUARTER_PTS = lambda chin: [
+    ( 0.02, 0, chin + HEAD_H * 1.02),
+    ( 0.20, 0, chin + HEAD_H * 1.00),
+    ( 0.40, 0, chin + HEAD_H * 0.92),
+    ( 0.50, 0, chin + HEAD_H * 0.80),   # right ear — MAX (was 0.76)
+    ( 0.49, 0, chin + HEAD_H * 0.60),   # cheek taper
+    ( 0.45, 0, chin + HEAD_H * 0.40),
+    ( 0.39, 0, chin + HEAD_H * 0.18),
+    ( 0.30, 0, chin + 0.00),
+    ( 0.08, 0, chin - 0.05),
+    (-0.08, 0, chin - 0.05),
+    (-0.42, 0, chin + HEAD_H * 0.42),   # far side
+    (-0.40, 0, chin + HEAD_H * 0.82),   # far side upper
+    (-0.16, 0, chin + HEAD_H * 1.00),
+]
+
+
 def _fill_hair_quarter(frame, lm, mat_idx):
-    chin = lm["chin_z"]
-    # 3/4-view bob: proportional, tapers from ear to chin
-    _stroke(frame, [
-        ( 0.04, 0, chin + HEAD_H * 1.16),
-        ( 0.30, 0, chin + HEAD_H * 1.12),
-        ( 0.58, 0, chin + HEAD_H * 1.00),
-        ( 0.76, 0, chin + HEAD_H * 0.86),   # right ear — MAX
-        ( 0.74, 0, chin + HEAD_H * 0.64),   # cheek taper
-        ( 0.66, 0, chin + HEAD_H * 0.42),
-        ( 0.56, 0, chin + HEAD_H * 0.18),
-        ( 0.42, 0, chin - 0.04),
-        ( 0.08, 0, chin - 0.07),
-        (-0.08, 0, chin - 0.07),
-        (-0.60, 0, chin + HEAD_H * 0.44),   # far side
-        (-0.56, 0, chin + HEAD_H * 0.88),   # far side upper
-        (-0.20, 0, chin + HEAD_H * 1.12),
-    ], mat_idx, 1)
+    _stroke(frame, _HAIR_QUARTER_PTS(lm["chin_z"]), mat_idx, 1)
 
 
 def _outline_hair_quarter(frame, lm, mat_idx):
-    chin = lm["chin_z"]
-    _stroke(frame, [
-        ( 0.04, 0, chin + HEAD_H * 1.16),
-        ( 0.30, 0, chin + HEAD_H * 1.12),
-        ( 0.58, 0, chin + HEAD_H * 1.00),
-        ( 0.76, 0, chin + HEAD_H * 0.86),
-        ( 0.74, 0, chin + HEAD_H * 0.64),
-        ( 0.66, 0, chin + HEAD_H * 0.42),
-        ( 0.56, 0, chin + HEAD_H * 0.18),
-        ( 0.42, 0, chin - 0.04),
-        ( 0.08, 0, chin - 0.07),
-        (-0.08, 0, chin - 0.07),
-        (-0.60, 0, chin + HEAD_H * 0.44),
-        (-0.56, 0, chin + HEAD_H * 0.88),
-        (-0.20, 0, chin + HEAD_H * 1.12),
-    ], mat_idx, 25, cyclic=True)
+    _stroke(frame, _HAIR_QUARTER_PTS(lm["chin_z"]), mat_idx, 25, cyclic=True)
 
 
 def _fill_head_quarter(frame, lm, mat_idx):
@@ -974,7 +976,9 @@ def _draw_front(layers, mi, lm, frame_num=FRONT_FRAME, anatomy=None):
     shadow_f = new_gp_frame(layers["shadow"], frame_number=frame_num)
     line_f   = new_gp_frame(layers["line"],   frame_number=frame_num)
 
-    _fill_torso(torso_f, lm, mi["GP.Suit"])
+    # Torso suit fill is provided by the costume blazer (drawn in assemble at
+    # un-sheared coords); drawing it here too produced a two-tone doubling seam
+    # because the body fill is build-sheared but the costume is not.
     _fill_shirt_front(torso_f, lm, mi["GP.Shirt"])
     _fill_arm(arm_l_f, lm, mi["GP.Suit"], -1)
     _fill_arm(arm_r_f, lm, mi["GP.Suit"],  1)
@@ -1135,6 +1139,8 @@ def build_humanoid_template(output_path: str, head_count: float = 5.0,
     _draw_front(layers, mi, lm, frame_num=FIELD_FRONT_FRAME, anatomy=anatomy)
     _draw_side(layers, mi, lm, frame_num=FIELD_SIDE_FRAME)
     _draw_quarter(layers, mi, lm, frame_num=FIELD_QUARTER_FRAME, anatomy=anatomy)
+
+    apply_fill_ids(gp_data)
 
     bpy.ops.wm.save_as_mainfile(filepath=output_path)
     print(f"[gen_humanoid_template] Saved: {output_path}")

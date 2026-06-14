@@ -272,6 +272,9 @@ def assemble_character(name: str, cfg: dict, library_dir: str, output_dir: str) 
                 layers_dict["color"] = layers_dict.get("torso")
                 _draw_look(layers_dict, lm, anatomy, look, gp_obj.data)
 
+        from pipeline.gen_humanoid_template import apply_fill_ids as _apply_fill_ids
+        _apply_fill_ids(gp_obj.data)
+
         for hair_name in ("fill.hair", "fill.hair.shadow", "fill.hair.hi"):
             hair_layer = gp_obj.data.layers.get(hair_name)
             if hair_layer is None:
