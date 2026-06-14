@@ -4,7 +4,7 @@ One-sentence summaries of significant commits.
 
 ## 2026-06-14 (Sasha quality pass)
 
-**PENDING** - feat: Sasha quality pass — restore body-fill rendering via apply_fill_ids() (GP v3 needs stroke.fill_id≠0 to triangulate fills; the earlier CDT-machinery removal had silently disabled all body fills), drop the redundant build-sheared template torso fill that double-printed under the costume blazer, tighten the bob/quarter hair to hug the head, de-mask the face by shrinking skin/hair shadows, enlarge the iris so eyes stop glowing, and switch build to lean + smaller eye_rx; front and quarter now read as a navy-suited professional with correct palette; 616 tests pass.
+**e9c51d6** - feat: Sasha quality pass — restore body-fill rendering via apply_fill_ids() (GP v3 needs stroke.fill_id≠0 to triangulate fills; the earlier CDT-machinery removal had silently disabled all body fills), drop the redundant build-sheared template torso fill that double-printed under the costume blazer, tighten the bob/quarter hair to hug the head, de-mask the face by shrinking skin/hair shadows, enlarge the iris so eyes stop glowing, and switch build to lean + smaller eye_rx; front and quarter now read as a navy-suited professional with correct palette; 616 tests pass.
 
 ## 2026-06-14 (GpAdapter layer routing fix)
 
