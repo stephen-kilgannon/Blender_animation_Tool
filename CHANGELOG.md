@@ -2,6 +2,10 @@
 
 One-sentence summaries of significant commits.
 
+## 2026-06-14 (repo cleanup — production-ready housekeeping)
+
+**ea5955a** - docs: delete 47 completed plans/specs; rewrite architecture.md to cover all 3 pipeline phases; update testing.md with all 55 test files; fix Blender 5.0→5.1 and registry path in workflow doc and CLAUDE.md.
+
 ## 2026-06-14 (cleanup — diagnostic artifacts removed; render_batch looks fix)
 
 **edef78d** - chore: delete 18 diagnostic pipeline scripts and 55 diagnostic render PNGs accumulated during Task 10 MCP fill investigation; prune 11 stale agent worktrees; fix render_batch.py to read `looks` key instead of dead `costumes` key so costume-variant renders (office/field) are produced correctly.
