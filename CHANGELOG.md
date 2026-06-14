@@ -2,6 +2,10 @@
 
 One-sentence summaries of significant commits.
 
+## 2026-06-14 (GP quality overhaul — Task 2: stroke_spec)
+
+**daf7799** - feat: add layer + taper to StrokeSpec; remove fill_color; GpAdapter routes to canonical layers; all 8 new tests pass.
+
 ## 2026-06-14 (GP quality overhaul — Task 1: gp_utils)
 
 **a85f693** - fix: catmull_rom off-by-one — change range(n) to range(n-1) so open curves with n control points produce n-1 segments, not n; update test assertion from 40 to 30 points; 600/600 tests pass.
