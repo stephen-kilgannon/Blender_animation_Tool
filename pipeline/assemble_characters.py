@@ -4,7 +4,7 @@ import shutil
 import sys
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import bpy
-from pipeline.gp_utils import hex_to_rgba, new_gp_layer, new_gp_frame, make_gp_material, add_rect_stroke, propagate_fill_colors, refresh_strokes_for_cdt
+from pipeline.gp_utils import hex_to_rgba, new_gp_layer, new_gp_frame, make_gp_material, add_rect_stroke
 from pipeline.stroke_variants import (
     apply_scale_to_gp_object,
     apply_build_variant_to_gp_object,
@@ -164,11 +164,6 @@ def _add_gp_effects(gp_obj) -> None:
     glow.size = (4, 4)
 
 
-def _add_modifiers(gp_obj) -> None:
-    tint = gp_obj.modifiers.new(name="Tint", type="GREASE_PENCIL_TINT")
-    tint.factor = 0.05
-    tint.color = (0.8, 0.9, 1.0)
-
 
 def assemble_character(name: str, cfg: dict, library_dir: str, output_dir: str) -> None:
     validate_character(name, cfg)
@@ -220,7 +215,6 @@ def assemble_character(name: str, cfg: dict, library_dir: str, output_dir: str) 
     if gp_obj:
         for layer in gp_obj.data.layers:
             layer.use_lights = False
-        refresh_strokes_for_cdt(gp_obj.data)
 
     if gp_obj and archetype == "humanoid":
         head_count = gen["head_count"]
@@ -292,7 +286,6 @@ def assemble_character(name: str, cfg: dict, library_dir: str, output_dir: str) 
                 moves += 1
 
         _add_gp_effects(gp_obj)
-        _add_modifiers(gp_obj)
 
     elif gp_obj and archetype == "bot":
         bot_colors = cfg.get("colors", {})
@@ -317,9 +310,6 @@ def assemble_character(name: str, cfg: dict, library_dir: str, output_dir: str) 
 
     # Standard (no tone mapping) — AgX crushes flat GP fills to near-black
     scene.view_settings.view_transform = "Standard"
-
-    if gp_obj:
-        propagate_fill_colors(gp_obj.data)
 
     bpy.ops.wm.save_as_mainfile(filepath=output_path)
     print(f"[assemble] {name} → {output_path}")

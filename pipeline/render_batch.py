@@ -5,7 +5,6 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import bpy
 from pipeline.character_library import load_registry
 from pipeline.gen_humanoid_template import EMOTION_FRAME_MAP
-from pipeline.gp_utils import propagate_fill_colors, refresh_strokes_for_cdt
 
 RENDER_DIR = os.path.abspath("renders")
 
@@ -44,23 +43,20 @@ def override_all_fills_black(gp_objects: list) -> list:
             gp = getattr(mat, "grease_pencil", None)
             if gp is None:
                 continue
-            saved.append((gp, "mat_stroke", tuple(gp.color)))
+            saved.append((gp, "stroke_color", tuple(gp.color)))
             gp.color = (0.0, 0.0, 0.0, 1.0)
-        for layer in gp_obj.data.layers:
-            for frame in layer.frames:
-                for stroke in frame.drawing.strokes:
-                    if stroke.fill_id != 0:
-                        saved.append((stroke, "stroke_fill", tuple(stroke.fill_color)))
-                        stroke.fill_color = (0.0, 0.0, 0.0, 1.0)
+            if gp.show_fill:
+                saved.append((gp, "fill_color", tuple(gp.fill_color)))
+                gp.fill_color = (0.0, 0.0, 0.0, 1.0)
     return saved
 
 
 def restore_fills(saved: list) -> None:
-    for obj, kind, colour in saved:
-        if kind == "mat_stroke":
-            obj.color = colour
+    for gp, kind, colour in saved:
+        if kind == "stroke_color":
+            gp.color = colour
         else:
-            obj.fill_color = colour
+            gp.fill_color = colour
 
 
 # Frame layout mirrors assemble_characters.py _VIEW_FRAMES + _LOOK_FRAME_OFFSET.
@@ -105,12 +101,6 @@ def render_character(name: str, blend_path: str, cfg: dict = None) -> None:
     os.makedirs(out_dir, exist_ok=True)
 
     gp_objects = [o for o in bpy.data.objects if o.type == "GREASEPENCIL"]
-
-    # Strokes loaded from file are stale — CDT won't fire for them.
-    # Recreate every stroke in this session so fills triangulate correctly.
-    for gp_obj in gp_objects:
-        refresh_strokes_for_cdt(gp_obj.data)
-        propagate_fill_colors(gp_obj.data)
 
     looks = (cfg or {}).get("looks", {})
     if looks:
