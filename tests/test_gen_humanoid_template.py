@@ -286,7 +286,7 @@ def test_fill_hair_bob_smooth_has_14_or_more_points():
 def test_fill_torso_nips_at_waist():
     from pipeline.gen_humanoid_template import _fill_torso, compute_landmarks, TORSO_HW_S
     from unittest.mock import MagicMock, patch
-    lm = compute_landmarks({"head_count": 6.8})
+    lm = compute_landmarks({"head_count": 7.0})
     waist_z = lm["waist_left"][1]
     captured = []
     def capture(frame, pts, **kw): captured.extend(pts)
