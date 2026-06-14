@@ -35,6 +35,7 @@ def make_gp_material(
 ) -> object:
     mat = bpy.data.materials.new(name=name)
     bpy.data.materials.create_gpencil_data(mat)
+    mat.use_nodes = False  # Principled BSDF node tree overrides GP fill_color if True
     gp = mat.grease_pencil
     gp.show_stroke = show_stroke
     gp.show_fill = show_fill
@@ -159,6 +160,37 @@ def new_gp_layer(gp_data, name: str, blend_mode: str = "REGULAR") -> object:
 def new_gp_frame(layer, frame_number: int = 1) -> object:
     existing = next((f for f in layer.frames if f.frame_number == frame_number), None)
     return existing if existing is not None else layer.frames.new(frame_number=frame_number)
+
+
+def refresh_strokes_for_cdt(gp_data) -> None:
+    # GP v3 CDT (fill triangulation) only fires for strokes created in the
+    # current session. Strokes loaded from a .blend file are "stale" and render
+    # with no fill. Delete and recreate every stroke to make them fresh so CDT
+    # fires at render time. propagate_fill_colors must be called after this.
+    for layer in gp_data.layers:
+        for frame in layer.frames:
+            drawing = frame.drawing
+            n = len(drawing.strokes)
+            if n == 0:
+                continue
+            saved = []
+            for s in drawing.strokes:
+                saved.append({
+                    "mat": s.material_index,
+                    "cyclic": s.cyclic,
+                    "pts": [(p.position[0], p.position[1], p.position[2]) for p in s.points],
+                    "radii": [p.radius for p in s.points],
+                })
+            drawing.remove_strokes(indices=list(range(n)))
+            for d in saved:
+                m = len(d["pts"])
+                drawing.add_strokes([m])
+                s = drawing.strokes[-1]
+                s.material_index = d["mat"]
+                s.cyclic = d["cyclic"]
+                for i, (co, r) in enumerate(zip(d["pts"], d["radii"])):
+                    s.points[i].position = co
+                    s.points[i].radius = r
 
 
 def propagate_fill_colors(gp_data) -> None:

@@ -5,6 +5,7 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import bpy
 from pipeline.character_library import load_registry
 from pipeline.gen_humanoid_template import EMOTION_FRAME_MAP
+from pipeline.gp_utils import propagate_fill_colors, refresh_strokes_for_cdt
 
 RENDER_DIR = os.path.abspath("renders")
 
@@ -104,6 +105,12 @@ def render_character(name: str, blend_path: str, cfg: dict = None) -> None:
     os.makedirs(out_dir, exist_ok=True)
 
     gp_objects = [o for o in bpy.data.objects if o.type == "GREASEPENCIL"]
+
+    # Strokes loaded from file are stale — CDT won't fire for them.
+    # Recreate every stroke in this session so fills triangulate correctly.
+    for gp_obj in gp_objects:
+        refresh_strokes_for_cdt(gp_obj.data)
+        propagate_fill_colors(gp_obj.data)
 
     looks = (cfg or {}).get("looks", {})
     if looks:
