@@ -469,7 +469,8 @@ def test_apply_color_overrides_sets_suit_fill_from_blazer_key():
     gp_data = MagicMock()
     gp_data.materials = [mat]
     apply_color_overrides(gp_data, {"blazer": "#2A3447"}, HUMANOID_SLOT_MAP)
-    assert mat.grease_pencil.fill_color != (0.0, 0.0, 0.0, 1.0)
+    from pipeline.gp_utils import hex_to_rgba
+    assert mat.grease_pencil.fill_color == pytest.approx(hex_to_rgba("#2A3447"), abs=1e-3)
 
 
 def test_apply_color_overrides_sets_shirt_fill():
@@ -480,7 +481,8 @@ def test_apply_color_overrides_sets_shirt_fill():
     gp_data = MagicMock()
     gp_data.materials = [mat]
     apply_color_overrides(gp_data, {"shirt": "#B8D0E4"}, HUMANOID_SLOT_MAP)
-    assert mat.grease_pencil.fill_color != (0.0, 0.0, 0.0, 1.0)
+    from pipeline.gp_utils import hex_to_rgba
+    assert mat.grease_pencil.fill_color == pytest.approx(hex_to_rgba("#B8D0E4"), abs=1e-3)
 
 
 def test_propagate_fill_colors_not_imported():
@@ -500,7 +502,7 @@ def test_add_gp_effects_adds_rim_and_glow():
 
     mock_obj.shader_effects.new.side_effect = tracking_new
     _add_gp_effects(mock_obj)
-    assert "FX_RIM" in added_types
+    assert added_types.count("FX_RIM") == 2
     assert "FX_GLOW" in added_types
 
 
