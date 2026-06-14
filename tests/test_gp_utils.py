@@ -227,3 +227,89 @@ def test_lighten_increases_rgb():
     assert result[0] == pytest.approx(0.6, abs=0.01)
     assert result[1] == pytest.approx(0.65, abs=0.01)
     assert result[2] == pytest.approx(0.7, abs=0.01)
+
+
+# ── propagate_fill_colors ─────────────────────────────────────────────────────
+
+def test_propagate_fill_colors_sets_fill_id_and_color():
+    from unittest.mock import MagicMock
+    from pipeline.gp_utils import propagate_fill_colors
+
+    mat = MagicMock()
+    mat.grease_pencil.fill_color = (0.2, 0.4, 0.6, 1.0)
+    mat.grease_pencil.show_fill = True
+
+    stroke = MagicMock()
+    stroke.material_index = 0
+    stroke.fill_id = 0
+
+    frame = MagicMock()
+    frame.drawing.strokes = [stroke]
+
+    layer = MagicMock()
+    layer.frames = [frame]
+
+    gp_data = MagicMock()
+    gp_data.layers = [layer]
+    gp_data.materials = [mat]
+
+    propagate_fill_colors(gp_data)
+
+    assert stroke.fill_id == 1
+    assert stroke.fill_color == pytest.approx((0.2, 0.4, 0.6, 1.0), abs=1e-4)
+    assert stroke.fill_opacity == 1.0
+
+
+def test_propagate_fill_colors_skips_transparent_materials():
+    from unittest.mock import MagicMock
+    from pipeline.gp_utils import propagate_fill_colors
+
+    mat = MagicMock()
+    mat.grease_pencil.fill_color = (0.2, 0.4, 0.6, 0.0)  # alpha=0 → no fill
+    mat.grease_pencil.show_fill = True
+
+    stroke = MagicMock()
+    stroke.material_index = 0
+    stroke.fill_id = 0  # start at 0
+
+    frame = MagicMock()
+    frame.drawing.strokes = [stroke]
+
+    layer = MagicMock()
+    layer.frames = [frame]
+
+    gp_data = MagicMock()
+    gp_data.layers = [layer]
+    gp_data.materials = [mat]
+
+    propagate_fill_colors(gp_data)
+
+    assert stroke.fill_id == 0  # must remain unset for transparent material
+
+
+def test_propagate_fill_colors_skips_show_fill_false():
+    from unittest.mock import MagicMock
+    from pipeline.gp_utils import propagate_fill_colors
+
+    # GP.Outline has fill_color=(0,0,0,1) but show_fill=False — must NOT get fill_id=1
+    mat = MagicMock()
+    mat.grease_pencil.fill_color = (0.0, 0.0, 0.0, 1.0)
+    mat.grease_pencil.show_fill = False
+
+    stroke = MagicMock()
+    stroke.material_index = 0
+    stroke.fill_id = 0
+
+    frame = MagicMock()
+    frame.drawing.strokes = [stroke]
+
+    layer = MagicMock()
+    layer.frames = [frame]
+
+    gp_data = MagicMock()
+    gp_data.layers = [layer]
+    gp_data.materials = [mat]
+
+    propagate_fill_colors(gp_data)
+
+    assert stroke.fill_id == 0  # outline strokes must not get black fill

@@ -485,10 +485,33 @@ def test_apply_color_overrides_sets_shirt_fill():
     assert mat.grease_pencil.fill_color == pytest.approx(hex_to_rgba("#B8D0E4"), abs=1e-3)
 
 
-def test_propagate_fill_colors_not_imported():
-    import pathlib
-    src = pathlib.Path("pipeline/assemble_characters.py").read_text()
-    assert "propagate_fill_colors" not in src
+def test_propagate_fill_colors_called_before_save():
+    from pipeline.assemble_characters import assemble_character
+    cfg = {
+        "archetype": "humanoid", "faction": "crew", "palette": "crew_cyan",
+        "gen": {
+            "head_count": 6.8, "build": "athletic", "face_scale": 1.0,
+            "body_template": "humanoid_template", "skin_tone": "#B89870",
+            "hair": {"style": "bob", "color": "#3D2B1A"},
+            "silhouette": "clean_severe", "accessories": [], "signature_fx": [],
+        },
+        "looks": {"office": {"pieces": [], "colors": {}}},
+    }
+    with patch("pipeline.assemble_characters.bpy") as mock_bpy, \
+         patch("pipeline.assemble_characters.shutil"), \
+         patch("pipeline.assemble_characters.os.makedirs"), \
+         patch("pipeline.assemble_characters.attach_hair"), \
+         patch("pipeline.assemble_characters.attach_accessory"), \
+         patch("pipeline.assemble_characters.apply_scale_to_gp_object"), \
+         patch("pipeline.assemble_characters.apply_build_variant_to_gp_object"), \
+         patch("pipeline.assemble_characters.propagate_fill_colors") as mock_propagate, \
+         patch("pipeline.draw_registry.draw_look"):
+        mock_gp_obj = MagicMock()
+        mock_gp_obj.data.layers.find.return_value = -1
+        mock_bpy.data.objects.get.return_value = mock_gp_obj
+        assemble_character("sasha", cfg, "library", "characters")
+
+    mock_propagate.assert_called_once_with(mock_gp_obj.data)
 
 
 def test_add_gp_effects_adds_rim_and_glow():
@@ -496,7 +519,7 @@ def test_add_gp_effects_adds_rim_and_glow():
     mock_obj = MagicMock()
     added_types = []
 
-    def tracking_new(type):
+    def tracking_new(name, type):
         added_types.append(type)
         return MagicMock()
 
@@ -515,7 +538,7 @@ def test_add_modifiers_adds_tint():
         added_types.append(type)
         return MagicMock()
 
-    mock_obj.grease_pencil_modifiers.new.side_effect = tracking_new
+    mock_obj.modifiers.new.side_effect = tracking_new
     _add_modifiers(mock_obj)
     assert "GREASE_PENCIL_TINT" in added_types
 

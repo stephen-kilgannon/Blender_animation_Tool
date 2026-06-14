@@ -4,7 +4,7 @@ import shutil
 import sys
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import bpy
-from pipeline.gp_utils import hex_to_rgba, new_gp_layer, new_gp_frame, make_gp_material, add_rect_stroke
+from pipeline.gp_utils import hex_to_rgba, new_gp_layer, new_gp_frame, make_gp_material, add_rect_stroke, propagate_fill_colors
 from pipeline.stroke_variants import (
     apply_scale_to_gp_object,
     apply_build_variant_to_gp_object,
@@ -158,21 +158,21 @@ def apply_signature_fx(gp_data, fx_list: list) -> None:
 
 def _add_gp_effects(gp_obj) -> None:
     fx = gp_obj.shader_effects
-    rim1 = fx.new(type="FX_RIM")
-    rim1.rim_color = (0.9, 0.9, 0.8, 1.0)
-    rim1.shadow_color = (0.05, 0.05, 0.08, 1.0)
+    rim1 = fx.new(name="RimWarm", type="FX_RIM")
+    rim1.rim_color = (0.9, 0.9, 0.8)
+    rim1.mask_color = (0.05, 0.05, 0.08)
     rim1.offset = (8, -4)
-    rim2 = fx.new(type="FX_RIM")
-    rim2.rim_color = (0.1, 0.15, 0.25, 1.0)
-    rim2.shadow_color = (0.02, 0.02, 0.05, 1.0)
+    rim2 = fx.new(name="RimCool", type="FX_RIM")
+    rim2.rim_color = (0.1, 0.15, 0.25)
+    rim2.mask_color = (0.02, 0.02, 0.05)
     rim2.offset = (-6, 2)
-    glow = fx.new(type="FX_GLOW")
+    glow = fx.new(name="Glow", type="FX_GLOW")
     glow.threshold = 0.8
-    glow.blur = 10.0
+    glow.size = (10, 10)
 
 
 def _add_modifiers(gp_obj) -> None:
-    tint = gp_obj.grease_pencil_modifiers.new(name="Tint", type="GREASE_PENCIL_TINT")
+    tint = gp_obj.modifiers.new(name="Tint", type="GREASE_PENCIL_TINT")
     tint.factor = 0.05
     tint.color = (0.8, 0.9, 1.0)
 
@@ -320,6 +320,9 @@ def assemble_character(name: str, cfg: dict, library_dir: str, output_dir: str) 
         bpy.context.scene.world = world
     world.use_nodes = False
     world.color = (0.200, 0.200, 0.200)  # linear ~#737373
+
+    if gp_obj:
+        propagate_fill_colors(gp_obj.data)
 
     bpy.ops.wm.save_as_mainfile(filepath=output_path)
     print(f"[assemble] {name} → {output_path}")

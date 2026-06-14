@@ -157,4 +157,27 @@ def new_gp_layer(gp_data, name: str, blend_mode: str = "REGULAR") -> object:
 
 
 def new_gp_frame(layer, frame_number: int = 1) -> object:
-    return layer.frames.new(frame_number=frame_number)
+    existing = next((f for f in layer.frames if f.frame_number == frame_number), None)
+    return existing if existing is not None else layer.frames.new(frame_number=frame_number)
+
+
+def propagate_fill_colors(gp_data) -> None:
+    # GP v3: mat.grease_pencil.fill_color is metadata only; actual fill needs
+    # stroke.fill_id != 0 (enables CDT triangulation) + stroke.fill_color.
+    for layer in gp_data.layers:
+        for frame in layer.frames:
+            for stroke in frame.drawing.strokes:
+                mat_idx = stroke.material_index
+                if mat_idx >= len(gp_data.materials):
+                    continue
+                mat = gp_data.materials[mat_idx]
+                if mat is None:
+                    continue
+                gp_mat = getattr(mat, "grease_pencil", None)
+                if gp_mat is None:
+                    continue
+                fc = gp_mat.fill_color
+                if gp_mat.show_fill and fc[3] > 0:
+                    stroke.fill_id = 1
+                    stroke.fill_color = (fc[0], fc[1], fc[2], fc[3])
+                    stroke.fill_opacity = 1.0
