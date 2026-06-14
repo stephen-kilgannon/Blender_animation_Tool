@@ -4,6 +4,8 @@ One-sentence summaries of significant commits.
 
 ## 2026-06-14 (GP quality overhaul — Task 2: stroke_spec)
 
+**b1aafbd** - fix: use explicit dict membership check for layer fallback; add skip test when both spec.layer and "color" are absent.
+
 **daf7799** - feat: add layer + taper to StrokeSpec; remove fill_color; GpAdapter routes to canonical layers; all 8 new tests pass.
 
 ## 2026-06-14 (GP quality overhaul — Task 1: gp_utils)
