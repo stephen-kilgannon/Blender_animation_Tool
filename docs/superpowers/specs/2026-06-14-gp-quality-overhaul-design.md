@@ -10,7 +10,17 @@ Fully procedurally generate GP v3 characters that match the reference JPEG quali
 
 ---
 
-## Evidence Sources
+## Evidence Sources — Updated 2026-06-14 (Session 2)
+
+**Revised findings from Hero + Walter (new examples, MCP-inspected this session):**
+
+- **Material separation is NOT universal.** `anim-hero-p13.blend` GP Bane uses `show_stroke=True, show_fill=True` on ALL materials (combined). Stroke_color = fill_color for body parts; black outline comes from a separate `Black.001` material with fill_color alpha=0. Hero's `Shadow Skin` achieves fill-only by setting stroke_color_alpha=0 while show_stroke=True. Our `materials.json` uses a mix of approaches — this is valid. The critical fix is setting both flags explicitly, not which approach you choose.
+- **Color fill strokes are UNIFORM radius (NOT tapered).** Hero color layer: radius=0.005 uniform across 454 pts, CYCLIC closed shapes. Taper=0.0 for fill strokes.
+- **Shadow strokes are non-cyclic, 1000-1500 pts, slightly tapered.** Not cyclic fill shapes.
+- **Line strokes are non-cyclic, 10-127 pts, tapered.** Some taper to 0 at both tips.
+- **FX_RIM appears TWICE on Hero** (two rim lights at different angles/colors). FX_GLOW on same object.
+- **Walter (anim-walter-test_v12.blend)**: 2 layers only (Fill / Lines). Fill = 3 strokes, 1515 pts each, NON-CYCLIC, r_end=0 (painted brush strokes covering body region). Lines = 832 short strokes (~3 pts). Shows minimum viable 2-layer approach works at production quality.
+- **Brain Graft (still-sketch-2-demo-by-brain-graft.blend)**: 1 layer, 1937 strokes, GREASE_PENCIL_BUILD modifier for sketch build-on animation.
 
 | Source | Key finding |
 |---|---|
@@ -83,7 +93,7 @@ Delete the function from `gp_utils.py`. Remove all calls. Remove all `stroke.fil
 
 ### Material Table
 
-**Confirmed production rule (all 4 Pineapple scenes + hero + Pepe):** Fill materials and outline materials are ALWAYS separated. A fill material has `show_fill=True, show_stroke=False`. An outline material has `show_stroke=True, show_fill=False`. Never set both True in the same material. `stroke.fill_color` on every stroke is always `(0,0,0,0)` — the material fill_color renders directly once `show_fill=True`.
+**Revised rule (all examples, including Hero/Walter):** The critical requirement is that `show_stroke` and `show_fill` are ALWAYS SET EXPLICITLY — never left at default. Both combined (`show_stroke=True, show_fill=True` with matching colors) and separated approaches produce professional results. Our `materials.json` already has both; just pass the flags through to `make_gp_material()`. `stroke.fill_color` on strokes is never needed when material flags are set correctly — remove `propagate_fill_colors()` entirely.
 
 All colors converted from hex via `hex_to_rgba()`. Shadow colors computed as `darken(base, 0.55)` — pure function multiplying RGB channels. Highlight colors computed as `lighten(base, 1.35)` — clamped at 1.0.
 
