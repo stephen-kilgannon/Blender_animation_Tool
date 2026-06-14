@@ -4,6 +4,8 @@ One-sentence summaries of significant commits.
 
 ## 2026-06-14 (GP quality overhaul — Tasks 5+6: draw_registry + assemble_characters)
 
+**f5f33cd** - test: strengthen 3 test assertions — exact approx checks for color overrides; count("FX_RIM")==2 for dual rim effect; previously passed vacuously on MagicMock.
+
 **f8c1dfd** - Tasks 5+6: draw_look now takes layers dict; costume loop routes to canonical REGULAR layers; add _add_gp_effects/_add_modifiers helpers; 616 tests pass.
 
 ## 2026-06-14 (GP quality overhaul — Task 4: costume_pieces & bot_pieces)
