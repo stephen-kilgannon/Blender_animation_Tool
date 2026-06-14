@@ -156,6 +156,27 @@ def apply_signature_fx(gp_data, fx_list: list) -> None:
 
 
 
+def _add_gp_effects(gp_obj) -> None:
+    fx = gp_obj.shader_effects
+    rim1 = fx.new(type="FX_RIM")
+    rim1.rim_color = (0.9, 0.9, 0.8, 1.0)
+    rim1.shadow_color = (0.05, 0.05, 0.08, 1.0)
+    rim1.offset = (8, -4)
+    rim2 = fx.new(type="FX_RIM")
+    rim2.rim_color = (0.1, 0.15, 0.25, 1.0)
+    rim2.shadow_color = (0.02, 0.02, 0.05, 1.0)
+    rim2.offset = (-6, 2)
+    glow = fx.new(type="FX_GLOW")
+    glow.threshold = 0.8
+    glow.blur = 10.0
+
+
+def _add_modifiers(gp_obj) -> None:
+    tint = gp_obj.grease_pencil_modifiers.new(name="Tint", type="GREASE_PENCIL_TINT")
+    tint.factor = 0.05
+    tint.color = (0.8, 0.9, 1.0)
+
+
 def assemble_character(name: str, cfg: dict, library_dir: str, output_dir: str) -> None:
     validate_character(name, cfg)
 
@@ -231,7 +252,7 @@ def assemble_character(name: str, cfg: dict, library_dir: str, output_dir: str) 
         if top_colors:
             apply_color_overrides(gp_obj.data, top_colors, HUMANOID_SLOT_MAP)
 
-        from pipeline.gen_humanoid_template import compute_landmarks
+        from pipeline.gen_humanoid_template import compute_landmarks, LAYERS as _CANONICAL_LAYERS
         from pipeline.draw_registry import draw_look as _draw_look
         # Template body geometry is always at head_count=5.0 (the default build).
         # apply_scale_to_gp_object does not rescale local stroke coords, so costume
@@ -254,20 +275,13 @@ def assemble_character(name: str, cfg: dict, library_dir: str, output_dir: str) 
             offset = _LOOK_FRAME_OFFSET.get(look_name, 0)
             for view, base_frame in _VIEW_FRAMES.items():
                 frame_num = base_frame + offset
-                layer = new_gp_layer(gp_obj.data, f"costume.{look_name}.{view}")
-
-                face_idx = gp_obj.data.layers.find("face.base")
-                if face_idx >= 0:
-                    cur_idx = gp_obj.data.layers.find(layer.name)
-                    max_moves = len(gp_obj.data.layers)
-                    moves = 0
-                    while cur_idx != -1 and cur_idx > face_idx and moves < max_moves:
-                        gp_obj.data.layers.move(layer, 'DOWN')
-                        cur_idx = gp_obj.data.layers.find(layer.name)
-                        moves += 1
-
-                gp_frame = new_gp_frame(layer, frame_num)
-                _draw_look(gp_frame, lm, anatomy, look, gp_obj.data)
+                layers_dict = {}
+                for layer_name, _, _ in _CANONICAL_LAYERS:
+                    layer_obj = gp_obj.data.layers.get(layer_name)
+                    if layer_obj is None:
+                        layer_obj = new_gp_layer(gp_obj.data, layer_name)
+                    layers_dict[layer_name] = new_gp_frame(layer_obj, frame_num)
+                _draw_look(layers_dict, lm, anatomy, look, gp_obj.data)
 
         for hair_name in ("fill.hair", "fill.hair.shadow", "fill.hair.hi"):
             hair_layer = gp_obj.data.layers.get(hair_name)
@@ -282,6 +296,9 @@ def assemble_character(name: str, cfg: dict, library_dir: str, output_dir: str) 
                 gp_obj.data.layers.move(hair_layer, 'UP')
                 cur = gp_obj.data.layers.find(hair_name)
                 moves += 1
+
+        _add_gp_effects(gp_obj)
+        _add_modifiers(gp_obj)
 
     elif gp_obj and archetype == "bot":
         bot_colors = cfg.get("colors", {})

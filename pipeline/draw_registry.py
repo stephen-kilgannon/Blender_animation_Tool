@@ -82,7 +82,7 @@ DRAW_REGISTRY: dict = {
 }
 
 
-def draw_look(frame, lm: dict, anatomy: dict, look: dict, gp_data) -> None:
+def draw_look(layers: dict, lm: dict, anatomy: dict, look: dict, gp_data) -> None:
     adapter = GpAdapter()
     colors  = look.get("colors", {})
 
@@ -100,4 +100,4 @@ def draw_look(frame, lm: dict, anatomy: dict, look: dict, gp_data) -> None:
         param_class, draw_fn = DRAW_REGISTRY[piece_name]
         resolved = param_class.resolve(anatomy, colors, piece_params)
         specs    = draw_fn(lm, resolved)
-        adapter.apply(frame, specs, gp_data)
+        adapter.apply(layers, specs, gp_data)

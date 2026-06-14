@@ -483,6 +483,41 @@ def test_apply_color_overrides_sets_shirt_fill():
     assert mat.grease_pencil.fill_color != (0.0, 0.0, 0.0, 1.0)
 
 
+def test_propagate_fill_colors_not_imported():
+    import pathlib
+    src = pathlib.Path("pipeline/assemble_characters.py").read_text()
+    assert "propagate_fill_colors" not in src
+
+
+def test_add_gp_effects_adds_rim_and_glow():
+    from pipeline.assemble_characters import _add_gp_effects
+    mock_obj = MagicMock()
+    added_types = []
+
+    def tracking_new(type):
+        added_types.append(type)
+        return MagicMock()
+
+    mock_obj.shader_effects.new.side_effect = tracking_new
+    _add_gp_effects(mock_obj)
+    assert "FX_RIM" in added_types
+    assert "FX_GLOW" in added_types
+
+
+def test_add_modifiers_adds_tint():
+    from pipeline.assemble_characters import _add_modifiers
+    mock_obj = MagicMock()
+    added_types = []
+
+    def tracking_new(name, type):
+        added_types.append(type)
+        return MagicMock()
+
+    mock_obj.grease_pencil_modifiers.new.side_effect = tracking_new
+    _add_modifiers(mock_obj)
+    assert "GREASE_PENCIL_TINT" in added_types
+
+
 def test_apply_signature_fx_uses_registry_default_size():
     from unittest.mock import MagicMock, patch
     import json as _json

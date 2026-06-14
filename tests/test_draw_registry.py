@@ -12,6 +12,9 @@ class _MockParams:
 def _mock_draw_fn(lm, params):
     return [StrokeSpec(points=[(0,0,0)], material="GP.Suit")]
 
+def _mock_layers():
+    return {"color": MagicMock(), "shadow": MagicMock()}
+
 def test_draw_look_dispatches_registered_piece():
     calls = []
     def tracking_fn(lm, params):
@@ -20,15 +23,14 @@ def test_draw_look_dispatches_registered_piece():
 
     with patch.dict("pipeline.draw_registry.DRAW_REGISTRY",
                     {"test_piece": (_MockParams, tracking_fn)}):
-        mock_frame   = MagicMock()
         mock_gp_data = MagicMock()
         mock_gp_data.materials = []
-        draw_look(mock_frame, {}, {}, {"pieces": ["test_piece"]}, mock_gp_data)
+        draw_look(_mock_layers(), {}, {}, {"pieces": ["test_piece"]}, mock_gp_data)
 
     assert len(calls) == 1
 
 def test_draw_look_skips_unknown_piece(capsys):
-    draw_look(MagicMock(), {}, {}, {"pieces": ["does_not_exist"]}, MagicMock())
+    draw_look(_mock_layers(), {}, {}, {"pieces": ["does_not_exist"]}, MagicMock())
     assert "Unknown piece" in capsys.readouterr().out
 
 def test_draw_look_supports_dict_piece_entry():
@@ -47,7 +49,7 @@ def test_draw_look_supports_dict_piece_entry():
         return []
 
     with patch.dict("pipeline.draw_registry.DRAW_REGISTRY", {"p": (_P, fn)}):
-        draw_look(MagicMock(), {}, {},
+        draw_look(_mock_layers(), {}, {},
                   {"pieces": [{"type": "p", "params": {"custom_key": 42}}]},
                   MagicMock())
 
@@ -56,3 +58,11 @@ def test_draw_look_supports_dict_piece_entry():
 
 def test_draw_registry_is_dict():
     assert isinstance(DRAW_REGISTRY, dict)
+
+def test_draw_look_accepts_layers_dict():
+    from pipeline.draw_registry import draw_look
+    import inspect
+    sig = inspect.signature(draw_look)
+    params = list(sig.parameters.keys())
+    assert params[0] == "layers", f"First param must be 'layers', got {params[0]!r}"
+    assert "frame" not in params, "draw_look must not accept 'frame' param"
