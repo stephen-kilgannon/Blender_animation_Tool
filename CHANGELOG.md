@@ -2,6 +2,10 @@
 
 One-sentence summaries of significant commits.
 
+## 2026-06-14 (GP quality overhaul — Task 1: gp_utils)
+
+**e7e64e5** - feat: fix make_gp_material to set show_stroke/show_fill flags; add bezier_oval, catmull_rom, add_curve_stroke with taper, darken/lighten helpers; remove propagate_fill_colors entirely; 600/600 tests passing.
+
 ## 2026-06-14 (GP quality overhaul — research + plan)
 
 **0bb1d1f** - docs: complete MCP reverse-engineering of all 8 example .blend files (hero-p13, walter, brain-graft, pineapple ×4, pepe, tutorial); write full 7-task implementation plan covering make_gp_material fix, bezier_oval/catmull_rom, canonical 5-layer architecture, costume routing, FX_RIM+FX_GLOW; update design spec with revised material findings from Hero/Walter.
