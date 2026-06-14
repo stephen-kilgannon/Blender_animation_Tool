@@ -1,4 +1,5 @@
 import bpy
+import math
 
 
 def _srgb_to_linear(v: float) -> float:
@@ -15,19 +16,103 @@ def hex_to_rgba(hex_str: str) -> tuple:
     return (r, g, b, 1.0)
 
 
+def darken(rgba: tuple, factor: float) -> tuple:
+    r, g, b, a = rgba
+    return (r * (1.0 - factor), g * (1.0 - factor), b * (1.0 - factor), a)
+
+
+def lighten(rgba: tuple, factor: float) -> tuple:
+    r, g, b, a = rgba
+    return (r + (1.0 - r) * factor, g + (1.0 - g) * factor, b + (1.0 - b) * factor, a)
+
+
 def make_gp_material(
     name: str,
     fill_color=None,
     stroke_color=(0.0, 0.0, 0.0, 1.0),
     show_stroke: bool = True,
+    show_fill: bool = False,
 ) -> object:
     mat = bpy.data.materials.new(name=name)
     bpy.data.materials.create_gpencil_data(mat)
     gp = mat.grease_pencil
+    gp.show_stroke = show_stroke
+    gp.show_fill = show_fill
     if fill_color is not None:
-        gp.fill_color = fill_color  # metadata store; propagate_fill_colors reads this
+        gp.fill_color = fill_color
     gp.color = stroke_color
     return mat
+
+
+def bezier_oval(cx: float, cz: float, rx: float, rz: float, n: int = 200, y: float = 0.0) -> list:
+    pts = []
+    for i in range(n):
+        a = 2 * math.pi * i / n
+        pts.append((cx + rx * math.cos(a), y, cz + rz * math.sin(a)))
+    return pts
+
+
+def bezier_oval_side(cy: float, cz: float, ry: float, rz: float, n: int = 200, x: float = 0.0) -> list:
+    pts = []
+    for i in range(n):
+        a = 2 * math.pi * i / n
+        pts.append((x, cy + ry * math.cos(a), cz + rz * math.sin(a)))
+    return pts
+
+
+def catmull_rom(control_pts: list, subdivisions: int = 12) -> list:
+    n = len(control_pts)
+    if n < 2:
+        return list(control_pts)
+
+    def _interp(p0, p1, p2, p3, t):
+        t2 = t * t
+        t3 = t2 * t
+        return tuple(
+            0.5 * (
+                2 * p1[i]
+                + (-p0[i] + p2[i]) * t
+                + (2*p0[i] - 5*p1[i] + 4*p2[i] - p3[i]) * t2
+                + (-p0[i] + 3*p1[i] - 3*p2[i] + p3[i]) * t3
+            )
+            for i in range(3)
+        )
+
+    pts = []
+    for seg in range(n):
+        p0 = control_pts[max(0, seg - 1)]
+        p1 = control_pts[seg]
+        p2 = control_pts[min(n - 1, seg + 1)]
+        p3 = control_pts[min(n - 1, seg + 2)]
+        for j in range(subdivisions):
+            t = j / subdivisions
+            pts.append(_interp(p0, p1, p2, p3, t))
+    return pts
+
+
+def add_curve_stroke(
+    frame,
+    points: list,
+    mat_idx: int = 0,
+    line_width: int = 10,
+    cyclic: bool = False,
+    taper: float = 0.0,
+) -> None:
+    drawing = frame.drawing
+    drawing.add_strokes([len(points)])
+    stroke = drawing.strokes[-1]
+    stroke.material_index = mat_idx
+    stroke.cyclic = cyclic
+    stroke.fill_opacity = 1.0
+    base_radius = line_width / 1000.0
+    n = len(points)
+    for i, co in enumerate(points):
+        t = i / max(n - 1, 1)
+        envelope = (1.0 - taper) + taper * 4.0 * t * (1.0 - t)
+        r = base_radius * max(envelope, 0.001 if taper > 0 else 1.0)
+        stroke.points[i].position = co
+        stroke.points[i].radius = r
+        stroke.points[i].opacity = 1.0
 
 
 def add_rect_stroke(frame, x0: float, y0: float, x1: float, y1: float,
@@ -39,11 +124,7 @@ def add_rect_stroke(frame, x0: float, y0: float, x1: float, y1: float,
     stroke.material_index = mat_idx
     stroke.cyclic = True
     stroke.fill_opacity = 1.0
-    if fill_color is not None:
-        stroke.fill_id = 1
-        stroke.fill_color = fill_color
     radius = line_width / 1000.0
-    # GP 2D canvas is on the XZ plane; world-Y carries the z depth offset
     coords = [(x0, z, y0), (x1, z, y0), (x1, z, y1), (x0, z, y1)]
     for i, co in enumerate(coords):
         stroke.points[i].position = co
@@ -60,9 +141,6 @@ def add_polyline_stroke(frame, points: list, mat_idx: int = 0,
     stroke.material_index = mat_idx
     stroke.cyclic = cyclic
     stroke.fill_opacity = 1.0
-    if fill_color is not None:
-        stroke.fill_id = 1
-        stroke.fill_color = fill_color
     radius = line_width / 1000.0
     for i, co in enumerate(points):
         stroke.points[i].position = co
@@ -70,37 +148,13 @@ def add_polyline_stroke(frame, points: list, mat_idx: int = 0,
         stroke.points[i].opacity = 1.0
 
 
-def new_gp_layer(gp_data, name: str) -> object:
+def new_gp_layer(gp_data, name: str, blend_mode: str = "REGULAR") -> object:
     layer = gp_data.layers.new(name)
-    layer.name = name  # GP v3 uses .name; GP v2 used .info
+    layer.name = name
+    layer.blend_mode = blend_mode
     layer.use_lights = False
     return layer
 
 
 def new_gp_frame(layer, frame_number: int = 1) -> object:
     return layer.frames.new(frame_number=frame_number)
-
-
-def propagate_fill_colors(gp_data) -> None:
-    """Push mat.grease_pencil.fill_color into stroke.fill_id and stroke.fill_color.
-
-    GP v3 fills are per-stroke, not per-material. Call this after all material
-    color overrides so that template body strokes (skin, hair, suit) and any
-    assembly-time overrides actually render their fill regions.
-    """
-    for layer in gp_data.layers:
-        for frame in layer.frames:
-            for stroke in frame.drawing.strokes:
-                mat_idx = stroke.material_index
-                if mat_idx >= len(gp_data.materials):
-                    continue
-                mat = gp_data.materials[mat_idx]
-                if mat is None:
-                    continue
-                gp_mat = getattr(mat, "grease_pencil", None)
-                if gp_mat is None:
-                    continue
-                fc = gp_mat.fill_color
-                if fc[3] > 0:
-                    stroke.fill_id = 1
-                    stroke.fill_color = (fc[0], fc[1], fc[2], fc[3])

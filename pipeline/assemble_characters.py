@@ -4,7 +4,7 @@ import shutil
 import sys
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import bpy
-from pipeline.gp_utils import hex_to_rgba, new_gp_layer, new_gp_frame, make_gp_material, add_rect_stroke, propagate_fill_colors
+from pipeline.gp_utils import hex_to_rgba, new_gp_layer, new_gp_frame, make_gp_material, add_rect_stroke
 from pipeline.stroke_variants import (
     apply_scale_to_gp_object,
     apply_build_variant_to_gp_object,
@@ -303,9 +303,6 @@ def assemble_character(name: str, cfg: dict, library_dir: str, output_dir: str) 
         bpy.context.scene.world = world
     world.use_nodes = False
     world.color = (0.200, 0.200, 0.200)  # linear ~#737373
-
-    if gp_obj:
-        propagate_fill_colors(gp_obj.data)
 
     bpy.ops.wm.save_as_mainfile(filepath=output_path)
     print(f"[assemble] {name} → {output_path}")
