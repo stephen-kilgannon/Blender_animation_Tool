@@ -37,6 +37,6 @@ class GpAdapter:
         for mat in gp_data.materials:
             if mat and mat.name == name:
                 gp = getattr(mat, "grease_pencil", None)
-                if gp and gp.show_fill:
+                if gp and gp.fill_color[3] > 0:
                     return tuple(gp.fill_color)
         return None

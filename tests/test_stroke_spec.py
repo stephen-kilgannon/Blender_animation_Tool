@@ -20,7 +20,7 @@ def test_gp_adapter_calls_add_polyline_stroke():
     mock_gp_data = MagicMock()
     mock_mat = MagicMock()
     mock_mat.name = "GP.Suit"
-    mock_mat.grease_pencil.show_fill = False
+    mock_mat.grease_pencil.fill_color = (0.0, 0.0, 0.0, 0.0)  # alpha=0 → no fill
     mock_gp_data.materials = [mock_mat]
 
     with patch("pipeline.stroke_spec.add_polyline_stroke") as mock_add:

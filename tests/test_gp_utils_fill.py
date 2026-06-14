@@ -20,33 +20,52 @@ def _make_mock_frame(stroke):
     return frame
 
 
-def test_add_polyline_stroke_does_not_set_fill_color():
+def test_add_polyline_stroke_sets_fill_color_when_provided():
     from pipeline.gp_utils import add_polyline_stroke
 
     stroke = _make_mock_stroke(3)
     frame = _make_mock_frame(stroke)
-    original_fill = stroke.fill_color
 
     add_polyline_stroke(frame, [(0, 0, 0), (1, 0, 0), (0, 0, 1)],
                         mat_idx=0, line_width=10, cyclic=True,
                         fill_color=(1.0, 0.0, 0.0, 1.0))
 
-    assert stroke.fill_color == original_fill, (
-        "stroke.fill_color must not be set — fill must come from material"
-    )
+    assert stroke.fill_id == 1
+    assert stroke.fill_color == (1.0, 0.0, 0.0, 1.0)
 
 
-def test_add_rect_stroke_does_not_set_fill_color():
+def test_add_polyline_stroke_no_fill_color_leaves_fill_id_unset():
+    from pipeline.gp_utils import add_polyline_stroke
+
+    stroke = _make_mock_stroke(3)
+    frame = _make_mock_frame(stroke)
+
+    add_polyline_stroke(frame, [(0, 0, 0), (1, 0, 0), (0, 0, 1)],
+                        mat_idx=0, line_width=10, cyclic=False)
+
+    assert not hasattr(stroke, 'fill_id') or stroke.fill_id != 1
+
+
+def test_add_rect_stroke_sets_fill_color_when_provided():
     from pipeline.gp_utils import add_rect_stroke
 
     stroke = _make_mock_stroke(4)
     frame = _make_mock_frame(stroke)
-    original_fill = stroke.fill_color
 
     add_rect_stroke(frame, 0.0, 0.0, 1.0, 1.0,
                     mat_idx=0, line_width=10,
-                    fill_color=(1.0, 0.0, 0.0, 1.0))
+                    fill_color=(0.0, 1.0, 0.0, 1.0))
 
-    assert stroke.fill_color == original_fill, (
-        "stroke.fill_color must not be set in add_rect_stroke"
-    )
+    assert stroke.fill_id == 1
+    assert stroke.fill_color == (0.0, 1.0, 0.0, 1.0)
+
+
+def test_add_rect_stroke_no_fill_color_leaves_fill_id_unset():
+    from pipeline.gp_utils import add_rect_stroke
+
+    stroke = _make_mock_stroke(4)
+    frame = _make_mock_frame(stroke)
+
+    add_rect_stroke(frame, 0.0, 0.0, 1.0, 1.0, mat_idx=0, line_width=10)
+
+    assert not hasattr(stroke, 'fill_id') or stroke.fill_id != 1

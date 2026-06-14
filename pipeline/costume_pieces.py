@@ -18,7 +18,7 @@ def _get_fill_color(gp_data, mat_name: str):
     for mat in gp_data.materials:
         if mat and mat.name == mat_name:
             gp = getattr(mat, "grease_pencil", None)
-            if gp and gp.show_fill:
+            if gp and gp.fill_color[3] > 0:
                 return tuple(gp.fill_color)
     return None
 

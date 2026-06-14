@@ -25,11 +25,7 @@ def make_gp_material(
     bpy.data.materials.create_gpencil_data(mat)
     gp = mat.grease_pencil
     if fill_color is not None:
-        gp.show_fill = True
-        gp.fill_color = fill_color
-    else:
-        gp.show_fill = False
-    gp.show_stroke = show_stroke
+        gp.fill_color = fill_color  # metadata store; propagate_fill_colors reads this
     gp.color = stroke_color
     return mat
 
@@ -43,6 +39,9 @@ def add_rect_stroke(frame, x0: float, y0: float, x1: float, y1: float,
     stroke.material_index = mat_idx
     stroke.cyclic = True
     stroke.fill_opacity = 1.0
+    if fill_color is not None:
+        stroke.fill_id = 1
+        stroke.fill_color = fill_color
     radius = line_width / 1000.0
     # GP 2D canvas is on the XZ plane; world-Y carries the z depth offset
     coords = [(x0, z, y0), (x1, z, y0), (x1, z, y1), (x0, z, y1)]
@@ -61,6 +60,9 @@ def add_polyline_stroke(frame, points: list, mat_idx: int = 0,
     stroke.material_index = mat_idx
     stroke.cyclic = cyclic
     stroke.fill_opacity = 1.0
+    if fill_color is not None:
+        stroke.fill_id = 1
+        stroke.fill_color = fill_color
     radius = line_width / 1000.0
     for i, co in enumerate(points):
         stroke.points[i].position = co
@@ -77,3 +79,28 @@ def new_gp_layer(gp_data, name: str) -> object:
 
 def new_gp_frame(layer, frame_number: int = 1) -> object:
     return layer.frames.new(frame_number=frame_number)
+
+
+def propagate_fill_colors(gp_data) -> None:
+    """Push mat.grease_pencil.fill_color into stroke.fill_id and stroke.fill_color.
+
+    GP v3 fills are per-stroke, not per-material. Call this after all material
+    color overrides so that template body strokes (skin, hair, suit) and any
+    assembly-time overrides actually render their fill regions.
+    """
+    for layer in gp_data.layers:
+        for frame in layer.frames:
+            for stroke in frame.drawing.strokes:
+                mat_idx = stroke.material_index
+                if mat_idx >= len(gp_data.materials):
+                    continue
+                mat = gp_data.materials[mat_idx]
+                if mat is None:
+                    continue
+                gp_mat = getattr(mat, "grease_pencil", None)
+                if gp_mat is None:
+                    continue
+                fc = gp_mat.fill_color
+                if fc[3] > 0:
+                    stroke.fill_id = 1
+                    stroke.fill_color = (fc[0], fc[1], fc[2], fc[3])

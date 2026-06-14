@@ -43,21 +43,23 @@ def override_all_fills_black(gp_objects: list) -> list:
             gp = getattr(mat, "grease_pencil", None)
             if gp is None:
                 continue
-            if gp.show_fill:
-                saved.append((gp, "fill", tuple(gp.fill_color)))
-                gp.fill_color = (0.0, 0.0, 0.0, 1.0)
-            if gp.show_stroke:
-                saved.append((gp, "stroke", tuple(gp.color)))
-                gp.color = (0.0, 0.0, 0.0, 1.0)
+            saved.append((gp, "mat_stroke", tuple(gp.color)))
+            gp.color = (0.0, 0.0, 0.0, 1.0)
+        for layer in gp_obj.data.layers:
+            for frame in layer.frames:
+                for stroke in frame.drawing.strokes:
+                    if stroke.fill_id != 0:
+                        saved.append((stroke, "stroke_fill", tuple(stroke.fill_color)))
+                        stroke.fill_color = (0.0, 0.0, 0.0, 1.0)
     return saved
 
 
 def restore_fills(saved: list) -> None:
-    for gp, kind, colour in saved:
-        if kind == "fill":
-            gp.fill_color = colour
+    for obj, kind, colour in saved:
+        if kind == "mat_stroke":
+            obj.color = colour
         else:
-            gp.color = colour
+            obj.fill_color = colour
 
 
 # Side and quarter frames are always base+9 and base+19 relative to the

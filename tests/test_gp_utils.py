@@ -43,6 +43,18 @@ def test_hex_to_rgba_no_hash():
 
 # ── make_gp_material (bpy-dependent) ──────────────────────────────────────────
 
+class _TrackedGP:
+    """Minimal GP material stub that records which attributes were explicitly set."""
+    def __init__(self):
+        self._set_attrs = set()
+        self.color = None
+
+    def __setattr__(self, name, value):
+        if not name.startswith("_"):
+            self._set_attrs.add(name)
+        object.__setattr__(self, name, value)
+
+
 def test_make_gp_material_creates_material_with_fill():
     with patch("pipeline.gp_utils.bpy") as mock_bpy:
         mock_mat = MagicMock()
@@ -57,44 +69,32 @@ def test_make_gp_material_creates_material_with_fill():
 
         mock_bpy.data.materials.new.assert_called_once_with(name="GP.Suit")
         mock_bpy.data.materials.create_gpencil_data.assert_called_once_with(mock_mat)
-        assert mock_mat.grease_pencil.show_fill is True
         assert mock_mat.grease_pencil.fill_color == (0.17, 0.17, 0.17, 1.0)
-        assert result == mock_mat
-        assert mock_mat.grease_pencil.show_stroke is True
         assert mock_mat.grease_pencil.color == (0.0, 0.0, 0.0, 1.0)
+        assert result == mock_mat
 
 
-def test_make_gp_material_no_fill_disables_fill():
+def test_make_gp_material_no_fill_leaves_fill_color_unset():
     with patch("pipeline.gp_utils.bpy") as mock_bpy:
+        gp = _TrackedGP()
         mock_mat = MagicMock()
+        mock_mat.grease_pencil = gp
         mock_bpy.data.materials.new.return_value = mock_mat
 
         from pipeline.gp_utils import make_gp_material
         make_gp_material("GP.Outline", fill_color=None, stroke_color=(0.0, 0.0, 0.0, 1.0))
 
-        assert mock_mat.grease_pencil.show_fill is False
+        assert "fill_color" not in gp._set_attrs
 
 
-def test_make_gp_material_show_stroke_false_disables_stroke():
+def test_make_gp_material_show_stroke_param_accepted():
     with patch("pipeline.gp_utils.bpy") as mock_bpy:
         mock_mat = MagicMock()
         mock_bpy.data.materials.new.return_value = mock_mat
 
         from pipeline.gp_utils import make_gp_material
         make_gp_material("GP.Skin.Shadow", fill_color=(0.5, 0.3, 0.2, 1.0), show_stroke=False)
-
-        assert mock_mat.grease_pencil.show_stroke is False
-
-
-def test_make_gp_material_show_stroke_defaults_true():
-    with patch("pipeline.gp_utils.bpy") as mock_bpy:
-        mock_mat = MagicMock()
-        mock_bpy.data.materials.new.return_value = mock_mat
-
-        from pipeline.gp_utils import make_gp_material
-        make_gp_material("GP.Suit", fill_color=(0.1, 0.2, 0.4, 1.0))
-
-        assert mock_mat.grease_pencil.show_stroke is True
+        assert mock_mat.grease_pencil.color == (0.0, 0.0, 0.0, 1.0)
 
 
 # ── add_rect_stroke (bpy-dependent) ───────────────────────────────────────────

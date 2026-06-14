@@ -4,7 +4,7 @@ import shutil
 import sys
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import bpy
-from pipeline.gp_utils import hex_to_rgba, new_gp_layer, new_gp_frame, make_gp_material, add_rect_stroke
+from pipeline.gp_utils import hex_to_rgba, new_gp_layer, new_gp_frame, make_gp_material, add_rect_stroke, propagate_fill_colors
 from pipeline.stroke_variants import (
     apply_scale_to_gp_object,
     apply_build_variant_to_gp_object,
@@ -141,18 +141,18 @@ def apply_signature_fx(gp_data, fx_list: list) -> None:
         fx_def    = fx_types.get(fx_type, {})
         size      = fx.get("size", fx_def.get("default_size", 0.05))
 
+        fx_fill = rgba if fx_def.get("show_fill", False) else None
         mat_name = f"GP.FX.{fx_type}"
         mat = make_gp_material(
             mat_name,
-            fill_color   = rgba if fx_def.get("show_fill", False) else None,
+            fill_color   = fx_fill,
             stroke_color = rgba,
             show_stroke  = fx_def.get("show_stroke", False),
         )
-        if fx_def.get("show_fill", False):
-            mat.grease_pencil.show_fill = True
         gp_data.materials.append(mat)
         mat_idx = len(gp_data.materials) - 1
-        add_rect_stroke(frame, -size, -size, size, size, mat_idx=mat_idx, line_width=5)
+        add_rect_stroke(frame, -size, -size, size, size, mat_idx=mat_idx, line_width=5,
+                        fill_color=fx_fill)
 
 
 
@@ -303,6 +303,9 @@ def assemble_character(name: str, cfg: dict, library_dir: str, output_dir: str) 
         bpy.context.scene.world = world
     world.use_nodes = False
     world.color = (0.200, 0.200, 0.200)  # linear ~#737373
+
+    if gp_obj:
+        propagate_fill_colors(gp_obj.data)
 
     bpy.ops.wm.save_as_mainfile(filepath=output_path)
     print(f"[assemble] {name} → {output_path}")

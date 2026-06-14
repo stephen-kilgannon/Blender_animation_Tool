@@ -124,8 +124,7 @@ def attach_hair(scene, gp_obj, hair_config: dict, hair_library_path: str) -> Non
             if highlight_hex:
                 h_rgba = hex_to_rgba(highlight_hex)
                 hl_mat = make_gp_material("GP.Hair.Highlight",
-                                          fill_color=h_rgba, stroke_color=h_rgba)
-                hl_mat.grease_pencil.show_fill = False
+                                          fill_color=None, stroke_color=h_rgba)
                 gp_obj.data.materials.append(hl_mat)
                 hl_idx = len(gp_obj.data.materials) - 1
                 pts = [(p[0], 0, p[1]) for p in highlight_pts]
