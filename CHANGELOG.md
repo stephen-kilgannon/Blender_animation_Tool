@@ -2,6 +2,10 @@
 
 One-sentence summaries of significant commits.
 
+## 2026-06-14 (GP quality overhaul — Task 7: fill rendering fix + integration test)
+
+**112b731** - fix: restore propagate_fill_colors with show_fill guard — GP v3 requires stroke.fill_id=1 for CDT fill triangulation; guard on show_fill prevents GP.Outline strokes from getting black fills that darkened the entire figure; 619 tests pass, Sasha renders now show colored fills.
+
 ## 2026-06-14 (GP quality overhaul — Tasks 5+6: draw_registry + assemble_characters)
 
 **f5f33cd** - test: strengthen 3 test assertions — exact approx checks for color overrides; count("FX_RIM")==2 for dual rim effect; previously passed vacuously on MagicMock.
