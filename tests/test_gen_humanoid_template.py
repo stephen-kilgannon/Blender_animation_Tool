@@ -348,15 +348,15 @@ def test_load_materials_glow_has_no_stroke():
     assert glow["stroke"] is None
 
 
-def test_layers_list_has_five_canonical_names():
+def test_layers_list_has_per_part_names():
     from pipeline.gen_humanoid_template import LAYERS
     layer_names = [l[0] for l in LAYERS]
-    assert "color" in layer_names
-    assert "shadow" in layer_names
-    assert "line" in layer_names
-    assert "face" in layer_names
-    assert "fx" in layer_names
-    assert len(LAYERS) == 5
+    for expected in ("head", "hair", "neck", "torso",
+                     "arm_l", "arm_r", "hand_l", "hand_r",
+                     "leg_l", "leg_r", "shoe_l", "shoe_r",
+                     "shadow", "face", "line", "fx"):
+        assert expected in layer_names, f"Missing layer {expected!r}"
+    assert len(LAYERS) == 16
 
 
 def test_layers_all_regular_blend_mode():

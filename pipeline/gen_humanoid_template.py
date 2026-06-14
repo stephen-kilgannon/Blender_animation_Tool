@@ -44,10 +44,21 @@ def _load_materials():
         return json.load(f)
 
 LAYERS = [
-    ("color",  "REGULAR", 1.0),
+    ("head",   "REGULAR", 1.0),
+    ("hair",   "REGULAR", 1.0),
+    ("neck",   "REGULAR", 1.0),
+    ("torso",  "REGULAR", 1.0),
+    ("arm_l",  "REGULAR", 1.0),
+    ("arm_r",  "REGULAR", 1.0),
+    ("hand_l", "REGULAR", 1.0),
+    ("hand_r", "REGULAR", 1.0),
+    ("leg_l",  "REGULAR", 1.0),
+    ("leg_r",  "REGULAR", 1.0),
+    ("shoe_l", "REGULAR", 1.0),
+    ("shoe_r", "REGULAR", 1.0),
     ("shadow", "REGULAR", 1.0),
-    ("line",   "REGULAR", 1.0),
     ("face",   "REGULAR", 1.0),
+    ("line",   "REGULAR", 1.0),
     ("fx",     "REGULAR", 1.0),
 ]
 
@@ -948,22 +959,35 @@ def _outline_quarter(frame, lm, mat_idx):
 # ── Per-view draw calls ───────────────────────────────────────────────────────
 
 def _draw_front(layers, mi, lm, frame_num=FRONT_FRAME, anatomy=None):
-    color_f  = new_gp_frame(layers["color"],  frame_number=frame_num)
+    head_f   = new_gp_frame(layers["head"],   frame_number=frame_num)
+    hair_f   = new_gp_frame(layers["hair"],   frame_number=frame_num)
+    neck_f   = new_gp_frame(layers["neck"],   frame_number=frame_num)
+    torso_f  = new_gp_frame(layers["torso"],  frame_number=frame_num)
+    arm_l_f  = new_gp_frame(layers["arm_l"],  frame_number=frame_num)
+    arm_r_f  = new_gp_frame(layers["arm_r"],  frame_number=frame_num)
+    hand_l_f = new_gp_frame(layers["hand_l"], frame_number=frame_num)
+    hand_r_f = new_gp_frame(layers["hand_r"], frame_number=frame_num)
+    leg_l_f  = new_gp_frame(layers["leg_l"],  frame_number=frame_num)
+    leg_r_f  = new_gp_frame(layers["leg_r"],  frame_number=frame_num)
+    shoe_l_f = new_gp_frame(layers["shoe_l"], frame_number=frame_num)
+    shoe_r_f = new_gp_frame(layers["shoe_r"], frame_number=frame_num)
     shadow_f = new_gp_frame(layers["shadow"], frame_number=frame_num)
     line_f   = new_gp_frame(layers["line"],   frame_number=frame_num)
 
-    _fill_torso(color_f, lm, mi["GP.Suit"])
-    _fill_shirt_front(color_f, lm, mi["GP.Shirt"])
-    for s in (1, -1):
-        _fill_arm(color_f, lm, mi["GP.Suit"], s)
-        _fill_leg(color_f, lm, mi["GP.Suit"], s)
-        _fill_shoe(color_f, lm, mi["GP.Suit"], s)
-    _fill_hair_bob(color_f, lm, mi["GP.Hair"])
-    _fill_hair_highlight(color_f, lm, mi["GP.Hair.Hi"])
-    _fill_head(color_f, lm, mi["GP.Skin"])
-    _fill_neck(color_f, lm, mi["GP.Skin"])
-    for s in (1, -1):
-        _fill_hand(color_f, lm, mi["GP.Skin"], s)
+    _fill_torso(torso_f, lm, mi["GP.Suit"])
+    _fill_shirt_front(torso_f, lm, mi["GP.Shirt"])
+    _fill_arm(arm_l_f, lm, mi["GP.Suit"], -1)
+    _fill_arm(arm_r_f, lm, mi["GP.Suit"],  1)
+    _fill_leg(leg_l_f, lm, mi["GP.Suit"], -1)
+    _fill_leg(leg_r_f, lm, mi["GP.Suit"],  1)
+    _fill_shoe(shoe_l_f, lm, mi["GP.Suit"], -1)
+    _fill_shoe(shoe_r_f, lm, mi["GP.Suit"],  1)
+    _fill_hair_bob(hair_f, lm, mi["GP.Hair"])
+    _fill_hair_highlight(hair_f, lm, mi["GP.Hair.Hi"])
+    _fill_head(head_f, lm, mi["GP.Skin"])
+    _fill_neck(neck_f, lm, mi["GP.Skin"])
+    _fill_hand(hand_l_f, lm, mi["GP.Skin"], -1)
+    _fill_hand(hand_r_f, lm, mi["GP.Skin"],  1)
 
     _fill_suit_shadow(shadow_f, lm, mi["GP.Suit.Shadow"])
     _fill_skin_shadow(shadow_f, lm, mi["GP.Skin.Shadow"])
@@ -996,19 +1020,25 @@ def _draw_front(layers, mi, lm, frame_num=FRONT_FRAME, anatomy=None):
 
 
 def _draw_side(layers, mi, lm, frame_num=SIDE_FRAME):
-    color_f  = new_gp_frame(layers["color"],  frame_number=frame_num)
+    head_f   = new_gp_frame(layers["head"],   frame_number=frame_num)
+    hair_f   = new_gp_frame(layers["hair"],   frame_number=frame_num)
+    neck_f   = new_gp_frame(layers["neck"],   frame_number=frame_num)
+    torso_f  = new_gp_frame(layers["torso"],  frame_number=frame_num)
+    arm_l_f  = new_gp_frame(layers["arm_l"],  frame_number=frame_num)
+    leg_l_f  = new_gp_frame(layers["leg_l"],  frame_number=frame_num)
+    shoe_l_f = new_gp_frame(layers["shoe_l"], frame_number=frame_num)
     shadow_f = new_gp_frame(layers["shadow"], frame_number=frame_num)
     line_f   = new_gp_frame(layers["line"],   frame_number=frame_num)
     face_f   = new_gp_frame(layers["face"],   frame_number=frame_num)
 
-    _fill_torso_side(color_f, lm, mi["GP.Suit"])
-    _fill_arm_side(color_f, lm, mi["GP.Suit"])
-    _fill_leg_side(color_f, lm, mi["GP.Suit"])
-    _fill_shoe_side(color_f, lm, mi["GP.Suit"])
-    _fill_head_side(color_f, lm, mi["GP.Skin"])
-    _fill_neck_side(color_f, lm, mi["GP.Skin"])
-    _fill_hair_side(color_f, lm, mi["GP.Hair"])
-    _fill_shirt_collar_side(color_f, lm, mi["GP.Shirt"])
+    _fill_torso_side(torso_f, lm, mi["GP.Suit"])
+    _fill_arm_side(arm_l_f, lm, mi["GP.Suit"])
+    _fill_leg_side(leg_l_f, lm, mi["GP.Suit"])
+    _fill_shoe_side(shoe_l_f, lm, mi["GP.Suit"])
+    _fill_head_side(head_f, lm, mi["GP.Skin"])
+    _fill_neck_side(neck_f, lm, mi["GP.Skin"])
+    _fill_hair_side(hair_f, lm, mi["GP.Hair"])
+    _fill_shirt_collar_side(torso_f, lm, mi["GP.Shirt"])
 
     _fill_suit_shadow_side(shadow_f, lm, mi["GP.Suit.Shadow"])
 
@@ -1019,20 +1049,31 @@ def _draw_side(layers, mi, lm, frame_num=SIDE_FRAME):
 
 
 def _draw_quarter(layers, mi, lm, frame_num=QUARTER_FRAME, anatomy=None):
-    color_f  = new_gp_frame(layers["color"],  frame_number=frame_num)
+    head_f   = new_gp_frame(layers["head"],   frame_number=frame_num)
+    hair_f   = new_gp_frame(layers["hair"],   frame_number=frame_num)
+    neck_f   = new_gp_frame(layers["neck"],   frame_number=frame_num)
+    torso_f  = new_gp_frame(layers["torso"],  frame_number=frame_num)
+    arm_l_f  = new_gp_frame(layers["arm_l"],  frame_number=frame_num)
+    arm_r_f  = new_gp_frame(layers["arm_r"],  frame_number=frame_num)
+    leg_l_f  = new_gp_frame(layers["leg_l"],  frame_number=frame_num)
+    leg_r_f  = new_gp_frame(layers["leg_r"],  frame_number=frame_num)
+    shoe_l_f = new_gp_frame(layers["shoe_l"], frame_number=frame_num)
+    shoe_r_f = new_gp_frame(layers["shoe_r"], frame_number=frame_num)
     shadow_f = new_gp_frame(layers["shadow"], frame_number=frame_num)
     line_f   = new_gp_frame(layers["line"],   frame_number=frame_num)
     face_f   = new_gp_frame(layers["face"],   frame_number=frame_num)
 
-    _fill_torso_quarter(color_f, lm, mi["GP.Suit"])
-    _fill_shirt_quarter(color_f, lm, mi["GP.Shirt"])
-    _fill_hair_quarter(color_f, lm, mi["GP.Hair"])
-    _fill_head_quarter(color_f, lm, mi["GP.Skin"])
-    for s in (1, -1):
-        _fill_arm(color_f, lm, mi["GP.Suit"], s)
-        _fill_leg(color_f, lm, mi["GP.Suit"], s)
-        _fill_shoe(color_f, lm, mi["GP.Suit"], s)
-    _fill_neck(color_f, lm, mi["GP.Skin"])
+    _fill_torso_quarter(torso_f, lm, mi["GP.Suit"])
+    _fill_shirt_quarter(torso_f, lm, mi["GP.Shirt"])
+    _fill_hair_quarter(hair_f, lm, mi["GP.Hair"])
+    _fill_head_quarter(head_f, lm, mi["GP.Skin"])
+    _fill_arm(arm_l_f, lm, mi["GP.Suit"], -1)
+    _fill_arm(arm_r_f, lm, mi["GP.Suit"],  1)
+    _fill_leg(leg_l_f, lm, mi["GP.Suit"], -1)
+    _fill_leg(leg_r_f, lm, mi["GP.Suit"],  1)
+    _fill_shoe(shoe_l_f, lm, mi["GP.Suit"], -1)
+    _fill_shoe(shoe_r_f, lm, mi["GP.Suit"],  1)
+    _fill_neck(neck_f, lm, mi["GP.Skin"])
 
     _outline_quarter(line_f, lm, mi["GP.Outline"])
     _outline_hair_quarter(line_f, lm, mi["GP.Outline"])
