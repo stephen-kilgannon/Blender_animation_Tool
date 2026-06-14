@@ -2,6 +2,10 @@
 
 One-sentence summaries of significant commits.
 
+## 2026-06-14 (GP quality overhaul — Task 4: costume_pieces & bot_pieces)
+
+**38b7cd6** - feat: remove fill_color from StrokeSpec calls; add layer=color to all costume and bot pieces (59 + 14 specs); add layer field test coverage; all 612 tests pass.
+
 ## 2026-06-14 (GP quality overhaul — Task 3: gen_humanoid_template)
 
 **6953188** - feat: replace 16-string LAYERS with 5 canonical tuples (color/shadow/line/face/fx); pass show_fill to make_gp_material; upgrade body helpers (_fill_head/neck/hand/torso/arm/leg) to bezier_oval+catmull_rom; replace all _oval/_oval_side calls with bezier_oval/bezier_oval_side (200pt); update _draw_front/side/quarter to route strokes to canonical layer names; 50/50 tests pass.
