@@ -21,11 +21,15 @@ Six working Blender GP example files were rendered and inspected. Each reveals a
 
 **`still-sketch-2-demo`** — Pure anatomy linework study. Stroke pressure variation and taper create life in figure outlines. Reference for how body outline strokes should feel — not mechanical, slightly curved even on "straight" body segments.
 
-### Three Principles These Examples Add to the Design
+### Four Principles These Examples Add to the Design
 
-1. **Line weight variation**: Body silhouette outline strokes use `line_width` 2–3× higher than interior costume detail strokes. Currently all strokes use similar widths — this flattens the result.
-2. **Stroke economy**: Each body part should be one well-shaped closed stroke where possible. If a region needs 5 strokes to approximate a shape, the shape is wrong.
-3. **Shadow layer visibility**: Shadow fills must be tuned to be visible — semi-transparent (alpha 0.3–0.5), clearly darker than base fill. If they're invisible, the character looks flat.
+1. **Stroke shape IS the fill shape.** Pepe's head is a single oval stroke — the fill is exactly what the stroke encloses. There is no approximation. If a body part's stroke shape is wrong, the fill will be wrong. Adding more strokes does not fix a badly shaped stroke. Every body part stroke must be redesigned to match the reference silhouette precisely.
+
+2. **One stroke per body part, in its own layer.** Pepe uses 15 layers (head, body, armL, armR, eyeL, eyeR, pupilL, pupilR, eyelidL, eyelidR, earL, earR, mouth, nose, bg) — each controlled by an armature bone for animation. Our current pipeline merges everything into one `color` layer. Splitting to per-part layers is required for animation and makes fills cleaner.
+
+3. **Shadow layer must do visible work.** The Hero's `shadow` layer is clearly visible — faces and clothing have real depth. Shadow fills should be semi-transparent dark (alpha 0.35–0.5), clearly reading against the base fill. If shadows are invisible or too subtle, the character looks flat.
+
+4. **Line weight variation**: The line layer uses heavier strokes on outer body silhouette edges and lighter strokes for interior costume details. All our strokes currently use similar widths — this is why the output looks mechanically uniform.
 
 ---
 
@@ -98,12 +102,21 @@ All costume piece geometry already exists in `pipeline/costume_pieces.py`. Work 
 | Syndicate | lean female | dark power suit | Similar to Sasha, darker palette |
 | Enforcer | athletic male | bodysuit, matte visor | Rigid posture, visor coverage |
 
+### Layer Architecture Change (Required)
+Current pipeline merges all fills into one `color` layer. Per the Pepe cutout example, each body part must move to its own named layer:
+
+`head`, `hair`, `neck`, `torso`, `arm_l`, `arm_r`, `hand_l`, `hand_r`, `leg_l`, `leg_r`, `shoe_l`, `shoe_r`, `shadow`, `face`, `line`
+
+This enables clean per-part fill shapes and future armature animation. The `gen_humanoid_template.py` layer creation logic must be updated to produce this structure.
+
 ### Iteration Loop (per character)
 1. Open character in MCP (live Blender session)
-2. Adjust registry params and/or costume piece geometry
-3. Render viewport via MCP, read image, score 0–10 against reference JPEG
-4. Repeat until front view ≥ 7.0
-5. Then side, quarter, emotions
+2. For each body part: adjust stroke shape to match reference silhouette precisely
+3. Check shadow layer visibility — adjust alpha if fills look flat
+4. Check line weight — outer silhouette strokes should read heavier than interior detail
+5. Render viewport via MCP, read image, score 0–10 against reference JPEG
+6. Repeat until front view ≥ 7.0
+7. Then side, quarter, emotions
 
 ---
 
