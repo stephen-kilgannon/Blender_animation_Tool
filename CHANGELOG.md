@@ -2,6 +2,10 @@
 
 One-sentence summaries of significant commits.
 
+## 2026-06-14 (GP quality overhaul — Tasks 5+6: draw_registry + assemble_characters)
+
+**f8c1dfd** - Tasks 5+6: draw_look now takes layers dict; costume loop routes to canonical REGULAR layers; add _add_gp_effects/_add_modifiers helpers; 616 tests pass.
+
 ## 2026-06-14 (GP quality overhaul — Task 4: costume_pieces & bot_pieces)
 
 **38b7cd6** - feat: remove fill_color from StrokeSpec calls; add layer=color to all costume and bot pieces (59 + 14 specs); add layer field test coverage; all 612 tests pass.
