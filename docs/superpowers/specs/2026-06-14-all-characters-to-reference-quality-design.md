@@ -5,6 +5,30 @@
 
 ---
 
+## Qualities Derived from Examples
+
+Six working Blender GP example files were rendered and inspected. Each reveals a distinct quality principle:
+
+**`anim-grease_pencil_basics_tutorial`** — Shows same character with line art only (left) vs. line art + fills (right). Warm skin, brown hair, green shirt all render correctly with `use_nodes=True` + `gp.fill_color`. Confirms the two-layer structure (separate fill layer + line layer) is correct. This is our primary template.
+
+**`anim-hero-p13`** — Action scene, multiple characters. Flat base color fills with semi-transparent dark shadow fills layered on top. Shows shadow layers need to be visible and tuned — not just present. Our pipeline already has `GP.Skin.Shadow` / `GP.Suit.Shadow` materials; this confirms they are the right approach but must actually read in the final render.
+
+**`anim-walter-test_v12`** — Grey sketch-only monotone. No flat fills — form comes entirely from stroke density and line variation. Teaches **line weight**: strokes taper at ends and vary in thickness. Our uniform-width polylines look robotic by comparison. Outer silhouette strokes should be thicker than interior detail strokes.
+
+**`cutout-rig-pepe`** — Flat fills rendering perfectly with only 349 strokes for a full rigged character. Teaches **stroke economy**: fewer, better-placed strokes produce a cleaner, more readable result than many approximate polygon outlines. Steve and Cryptolocker generators should follow this principle explicitly.
+
+**`still-replicant`** — Red/blue semi-transparent fills used as stylized light and shadow volume. Shows coloured shadow layers (not just dark overlays) create depth efficiently. Reinforces shadow layer tuning importance.
+
+**`still-sketch-2-demo`** — Pure anatomy linework study. Stroke pressure variation and taper create life in figure outlines. Reference for how body outline strokes should feel — not mechanical, slightly curved even on "straight" body segments.
+
+### Three Principles These Examples Add to the Design
+
+1. **Line weight variation**: Body silhouette outline strokes use `line_width` 2–3× higher than interior costume detail strokes. Currently all strokes use similar widths — this flattens the result.
+2. **Stroke economy**: Each body part should be one well-shaped closed stroke where possible. If a region needs 5 strokes to approximate a shape, the shape is wrong.
+3. **Shadow layer visibility**: Shadow fills must be tuned to be visible — semi-transparent (alpha 0.3–0.5), clearly darker than base fill. If they're invisible, the character looks flat.
+
+---
+
 ## Root Cause Analysis
 
 ### Fill Color Bug
