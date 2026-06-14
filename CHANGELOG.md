@@ -4,6 +4,8 @@ One-sentence summaries of significant commits.
 
 ## 2026-06-14 (GP quality overhaul — Task 1: gp_utils)
 
+**a85f693** - fix: catmull_rom off-by-one — change range(n) to range(n-1) so open curves with n control points produce n-1 segments, not n; update test assertion from 40 to 30 points; 600/600 tests pass.
+
 **e7e64e5** - feat: fix make_gp_material to set show_stroke/show_fill flags; add bezier_oval, catmull_rom, add_curve_stroke with taper, darken/lighten helpers; remove propagate_fill_colors entirely; 600/600 tests passing.
 
 ## 2026-06-14 (GP quality overhaul — research + plan)
