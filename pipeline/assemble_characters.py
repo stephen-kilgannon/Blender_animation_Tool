@@ -157,18 +157,11 @@ def apply_signature_fx(gp_data, fx_list: list) -> None:
 
 
 def _add_gp_effects(gp_obj) -> None:
+    # Subtle glow only — rim effects made 2D characters look dark/alien
     fx = gp_obj.shader_effects
-    rim1 = fx.new(name="RimWarm", type="FX_RIM")
-    rim1.rim_color = (0.9, 0.9, 0.8)
-    rim1.mask_color = (0.05, 0.05, 0.08)
-    rim1.offset = (8, -4)
-    rim2 = fx.new(name="RimCool", type="FX_RIM")
-    rim2.rim_color = (0.1, 0.15, 0.25)
-    rim2.mask_color = (0.02, 0.02, 0.05)
-    rim2.offset = (-6, 2)
     glow = fx.new(name="Glow", type="FX_GLOW")
-    glow.threshold = 0.8
-    glow.size = (10, 10)
+    glow.threshold = 0.9
+    glow.size = (4, 4)
 
 
 def _add_modifiers(gp_obj) -> None:
@@ -320,6 +313,9 @@ def assemble_character(name: str, cfg: dict, library_dir: str, output_dir: str) 
         bpy.context.scene.world = world
     world.use_nodes = False
     world.color = (0.200, 0.200, 0.200)  # linear ~#737373
+
+    # Standard (no tone mapping) — AgX crushes flat GP fills to near-black
+    scene.view_settings.view_transform = "Standard"
 
     if gp_obj:
         propagate_fill_colors(gp_obj.data)

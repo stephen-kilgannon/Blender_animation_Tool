@@ -514,7 +514,7 @@ def test_propagate_fill_colors_called_before_save():
     mock_propagate.assert_called_once_with(mock_gp_obj.data)
 
 
-def test_add_gp_effects_adds_rim_and_glow():
+def test_add_gp_effects_adds_glow():
     from pipeline.assemble_characters import _add_gp_effects
     mock_obj = MagicMock()
     added_types = []
@@ -525,8 +525,8 @@ def test_add_gp_effects_adds_rim_and_glow():
 
     mock_obj.shader_effects.new.side_effect = tracking_new
     _add_gp_effects(mock_obj)
-    assert added_types.count("FX_RIM") == 2
     assert "FX_GLOW" in added_types
+    assert added_types.count("FX_RIM") == 0
 
 
 def test_add_modifiers_adds_tint():
