@@ -269,6 +269,7 @@ def assemble_character(name: str, cfg: dict, library_dir: str, output_dir: str) 
                     if layer_obj is None:
                         layer_obj = new_gp_layer(gp_obj.data, layer_name)
                     layers_dict[layer_name] = new_gp_frame(layer_obj, frame_num)
+                layers_dict["color"] = layers_dict.get("torso")
                 _draw_look(layers_dict, lm, anatomy, look, gp_obj.data)
 
         for hair_name in ("fill.hair", "fill.hair.shadow", "fill.hair.hi"):
