@@ -43,9 +43,11 @@ def _load_materials():
     with open(path) as f:
         return json.load(f)
 
+# Hair sits BELOW head so the bob fill frames the face instead of covering it.
+# Shadow is a semi-transparent overlay (0.4) so it tints rather than masks.
 LAYERS = [
-    ("head",   "REGULAR", 1.0),
     ("hair",   "REGULAR", 1.0),
+    ("head",   "REGULAR", 1.0),
     ("neck",   "REGULAR", 1.0),
     ("torso",  "REGULAR", 1.0),
     ("arm_l",  "REGULAR", 1.0),
@@ -56,7 +58,7 @@ LAYERS = [
     ("leg_r",  "REGULAR", 1.0),
     ("shoe_l", "REGULAR", 1.0),
     ("shoe_r", "REGULAR", 1.0),
-    ("shadow", "REGULAR", 1.0),
+    ("shadow", "REGULAR", 0.4),
     ("face",   "REGULAR", 1.0),
     ("line",   "REGULAR", 1.0),
     ("fx",     "REGULAR", 1.0),
@@ -192,27 +194,28 @@ def compute_landmarks(anatomy: dict) -> dict:
 # ── Front-view fill helpers ───────────────────────────────────────────────────
 
 def _bob_pts(chin: float) -> list:
-    # Chin-length bob hugging the head: max width just past the cheek, curtain
-    # tapers inward toward the jaw/neck (no temple "wings").
+    # Chin-length bob that frames the face. The fill renders BEHIND the head
+    # (hair layer below head), so the face oval masks the interior — only the
+    # curtain framing the face and the crown above the forehead show. Curtain
+    # sits well outside the face oval so hair reads clearly on both sides.
     return [
-        (-0.04, 0, chin + 0.97),   # crown left
-        ( 0.08, 0, chin + 1.00),   # parting peak (at head top)
-        ( 0.26, 0, chin + 0.98),   # arch widens
-        ( 0.46, 0, chin + 0.94),   # arch drop
-        ( 0.54, 0, chin + 0.82),   # temple/ear — MAX WIDTH (was 0.70)
-        ( 0.52, 0, chin + 0.60),   # cheek
-        ( 0.48, 0, chin + 0.38),   # cheek-jaw (tapering inward)
-        ( 0.40, 0, chin + 0.18),   # jaw
-        ( 0.31, 0, chin + 0.02),   # chin level (curls in toward neck)
-        ( 0.12, 0, chin - 0.04),   # under chin right
-        (-0.12, 0, chin - 0.04),   # under chin left
-        (-0.31, 0, chin + 0.02),   # chin level left
-        (-0.40, 0, chin + 0.18),   # jaw left
-        (-0.48, 0, chin + 0.38),   # cheek-jaw left
-        (-0.52, 0, chin + 0.60),   # cheek left
-        (-0.54, 0, chin + 0.82),   # ear level left
-        (-0.46, 0, chin + 0.94),   # arch drop left
-        (-0.26, 0, chin + 0.98),   # arch upper left
+        ( 0.00, 0, chin + 1.00),   # crown peak (just above head)
+        ( 0.22, 0, chin + 0.98),   # crown right
+        ( 0.42, 0, chin + 0.90),   # arch drop
+        ( 0.52, 0, chin + 0.72),   # temple — MAX WIDTH (wider than head_w/2+0.10=0.50)
+        ( 0.52, 0, chin + 0.50),   # cheek
+        ( 0.48, 0, chin + 0.28),   # cheek-jaw
+        ( 0.42, 0, chin + 0.06),   # jaw
+        ( 0.30, 0, chin - 0.06),   # bob tip right (chin length)
+        ( 0.12, 0, chin - 0.03),   # under chin right
+        (-0.12, 0, chin - 0.03),   # under chin left
+        (-0.30, 0, chin - 0.06),   # bob tip left
+        (-0.42, 0, chin + 0.06),   # jaw left
+        (-0.48, 0, chin + 0.28),   # cheek-jaw left
+        (-0.52, 0, chin + 0.50),   # cheek left
+        (-0.52, 0, chin + 0.72),   # temple left
+        (-0.42, 0, chin + 0.90),   # arch drop left
+        (-0.22, 0, chin + 0.98),   # crown left
     ]
 
 
@@ -258,13 +261,13 @@ def _fill_suit_shadow_side(frame, lm, mat_idx):
     armpit_z = lm["armpit_left"][1]
     # Front face nearly vertical; shadow shows on chest bulge only
     _stroke(frame, [
-        (0, -0.68, top),
-        (0, -0.80, sh_peak_z),
-        (0, -0.75, armpit_z),
-        (0, -0.68, waist_z),
-        (0, -0.65, bot),
-        (0, -0.24, bot),
-        (0, -0.24, top),
+        (0, -0.17, top),
+        (0, -0.20, sh_peak_z),
+        (0, -0.19, armpit_z),
+        (0, -0.17, waist_z),
+        (0, -0.16, bot),
+        (0, -0.06, bot),
+        (0, -0.06, top),
     ], mat_idx, 1)
 
 
@@ -560,8 +563,8 @@ def _mouth(frame, lm, mat_idx, shape="parted"):
 
 def _outline_hair_bob_front(frame, lm, mat_idx):
     pts = _bob_pts(lm["chin_z"])
-    # Draw curtain outline only (right temple → chin → left temple): no crown arch, no antennae
-    _stroke(frame, pts[4:16], mat_idx, 28, cyclic=False)
+    # Trace the full outer hair silhouette (crown → temple → chin → temple → crown).
+    _stroke(frame, pts, mat_idx, 28, cyclic=True)
 
 
 def _outline_front(frame, lm, mat_idx):
@@ -653,19 +656,19 @@ def _fill_hair_side(frame, lm, mat_idx):
     chin = lm["chin_z"]
     # Bob side: front sweep stops at ear level so nose/cheek face is visible
     _stroke(frame, [
-        (0, -0.50, chin + HEAD_H * 0.84),   # front at temple
-        (0, -0.12, chin + HEAD_H * 1.04),   # crown top
-        (0,  0.20, chin + HEAD_H * 1.06),   # back crown
-        (0,  0.72, chin + HEAD_H * 0.92),   # back upper
-        (0,  0.86, chin + HEAD_H * 0.68),   # back max volume
-        (0,  0.82, chin + HEAD_H * 0.44),   # back lower
-        (0,  0.62, chin + HEAD_H * 0.18),   # back bob hang
-        (0,  0.30, chin - 0.08),            # bob tail
+        (0, -0.42, chin + HEAD_H * 0.84),   # front at temple
+        (0, -0.10, chin + HEAD_H * 1.04),   # crown top
+        (0,  0.16, chin + HEAD_H * 1.06),   # back crown
+        (0,  0.50, chin + HEAD_H * 0.92),   # back upper
+        (0,  0.56, chin + HEAD_H * 0.68),   # back max volume
+        (0,  0.54, chin + HEAD_H * 0.44),   # back lower
+        (0,  0.44, chin + HEAD_H * 0.18),   # back bob hang
+        (0,  0.24, chin - 0.08),            # bob tail
         (0,  0.04, chin - 0.12),            # chin bottom
-        (0, -0.22, chin - 0.10),            # chin front
-        (0, -0.40, chin + HEAD_H * 0.10),   # front — stops at cheekbone level
-        (0, -0.54, chin + HEAD_H * 0.52),   # front mid (ear level)
-        (0, -0.52, chin + HEAD_H * 0.76),   # front upper (temple merge)
+        (0, -0.18, chin - 0.10),            # chin front
+        (0, -0.34, chin + HEAD_H * 0.10),   # front — stops at cheekbone level
+        (0, -0.46, chin + HEAD_H * 0.52),   # front mid (ear level)
+        (0, -0.44, chin + HEAD_H * 0.76),   # front upper (temple merge)
     ], mat_idx, 1)
 
 
@@ -673,23 +676,23 @@ def _outline_hair_side(frame, lm, mat_idx):
     chin = lm["chin_z"]
     # Crown arc: front temple → crown → back
     _stroke(frame, [
-        (0, -0.58, chin + HEAD_H * 0.70),
-        (0, -0.40, chin + HEAD_H * 0.88),
+        (0, -0.48, chin + HEAD_H * 0.70),
+        (0, -0.34, chin + HEAD_H * 0.88),
         (0, -0.10, chin + HEAD_H * 1.04),
-        (0,  0.20, chin + HEAD_H * 1.06),
-        (0,  0.72, chin + HEAD_H * 0.92),
-        (0,  0.86, chin + HEAD_H * 0.68),
+        (0,  0.16, chin + HEAD_H * 1.06),
+        (0,  0.50, chin + HEAD_H * 0.92),
+        (0,  0.56, chin + HEAD_H * 0.68),
     ], mat_idx, 22, cyclic=False)
     # Back hang arc and front sweep — stops at cheekbone to expose nose/cheek
     _stroke(frame, [
-        (0,  0.82, chin + HEAD_H * 0.44),
-        (0,  0.62, chin + HEAD_H * 0.18),
-        (0,  0.30, chin - 0.08),
+        (0,  0.54, chin + HEAD_H * 0.44),
+        (0,  0.44, chin + HEAD_H * 0.18),
+        (0,  0.24, chin - 0.08),
         (0,  0.04, chin - 0.12),
-        (0, -0.22, chin - 0.10),
-        (0, -0.40, chin + HEAD_H * 0.10),
-        (0, -0.54, chin + HEAD_H * 0.52),
-        (0, -0.52, chin + HEAD_H * 0.76),
+        (0, -0.18, chin - 0.10),
+        (0, -0.34, chin + HEAD_H * 0.10),
+        (0, -0.46, chin + HEAD_H * 0.52),
+        (0, -0.44, chin + HEAD_H * 0.76),
     ], mat_idx, 22, cyclic=False)
 
 
@@ -698,13 +701,13 @@ def _face_profile_side(frame, lm, mat_idx):
     # Face profile — nose protrudes 0.32 units beyond face oval (clearly visible at render scale)
     # Face oval front edge ≈ -0.33 at equator
     _stroke(frame, [
-        (0, -0.18, chin + HEAD_H * 0.84),
-        (0, -0.32, chin + HEAD_H * 0.64),
-        (0, -0.28, chin + HEAD_H * 0.50),
-        (0, -0.65, chin + HEAD_H * 0.26),   # nose tip
-        (0, -0.40, chin + HEAD_H * 0.16),
-        (0, -0.44, chin + HEAD_H * 0.10),   # lips
-        (0, -0.30, chin + HEAD_H * 0.02),
+        (0, -0.30, chin + HEAD_H * 0.84),
+        (0, -0.40, chin + HEAD_H * 0.64),
+        (0, -0.36, chin + HEAD_H * 0.50),
+        (0, -0.52, chin + HEAD_H * 0.26),   # nose tip
+        (0, -0.38, chin + HEAD_H * 0.16),
+        (0, -0.42, chin + HEAD_H * 0.10),   # lips
+        (0, -0.32, chin + HEAD_H * 0.02),
     ], mat_idx, 40, cyclic=False)
 
 
@@ -714,8 +717,8 @@ def _fill_head_side(frame, lm, mat_idx):
 
 def _fill_neck_side(frame, lm, mat_idx):
     _stroke(frame, [
-        (0, -0.12, lm["neck_bot"]), (0, 0.12, lm["neck_bot"]),
-        (0, 0.12, lm["chin_z"]),    (0, -0.12, lm["chin_z"]),
+        (0, -0.08, lm["neck_bot"]), (0, 0.08, lm["neck_bot"]),
+        (0, 0.08, lm["chin_z"]),    (0, -0.08, lm["chin_z"]),
     ], mat_idx, 1)
 
 
@@ -723,10 +726,10 @@ def _fill_shirt_collar_side(frame, lm, mat_idx):
     neck_bot = lm["neck_bot"]
     # Collar band sits at top of torso only — avoids neck gap artifacts
     _stroke(frame, [
-        (0, -0.14, neck_bot + 0.16),
-        (0,  0.06, neck_bot + 0.16),
-        (0,  0.06, neck_bot),
-        (0, -0.14, neck_bot),
+        (0, -0.08, neck_bot + 0.16),
+        (0,  0.04, neck_bot + 0.16),
+        (0,  0.04, neck_bot),
+        (0, -0.08, neck_bot),
     ], mat_idx, 1)
 
 
@@ -738,16 +741,16 @@ def _fill_torso_side(frame, lm, mat_idx):
     sh_peak_z = top - 0.18
 
     _stroke(frame, [
-        (0, -0.68, top),           # shoulder front (jacket starts wide)
-        (0, -0.80, sh_peak_z),     # chest slight bulge
-        (0, -0.75, armpit_z),      # tucks back
-        (0, -0.68, waist_z),       # waist (vertical front face)
-        (0, -0.65, hip_z),         # hip front (slight inward)
-        (0,  0.88, hip_z),         # hip back
-        (0,  0.82, waist_z),       # waist back
-        (0,  0.92, armpit_z),      # armpit back
-        (0,  0.90, sh_peak_z),     # back shoulder bulge
-        (0,  0.60, top),           # neck back
+        (0, -0.17, top),           # shoulder front
+        (0, -0.20, sh_peak_z),     # chest slight bulge
+        (0, -0.19, armpit_z),      # tucks back
+        (0, -0.17, waist_z),       # waist front
+        (0, -0.16, hip_z),         # hip front
+        (0,  0.23, hip_z),         # hip back
+        (0,  0.21, waist_z),       # waist back
+        (0,  0.24, armpit_z),      # armpit back
+        (0,  0.23, sh_peak_z),     # back shoulder bulge
+        (0,  0.15, top),           # neck back
     ], mat_idx, 1)
 
 
@@ -759,8 +762,8 @@ def _fill_leg_side(frame, lm, mat_idx):
     top = lm["hip_left"][1]
     bot = lm["shoe_top"]
     _stroke(frame, [
-        (0, -0.65, top), (0, 0.88, top),   # matches jacket hip values
-        (0,  0.44, bot), (0, -0.50, bot),
+        (0, -0.16, top), (0, 0.23, top),   # matches jacket hip values
+        (0,  0.18, bot), (0, -0.14, bot),
     ], mat_idx, 1)
 
 
@@ -768,15 +771,15 @@ def _fill_shoe_side(frame, lm, mat_idx):
     floor = lm["floor"]
     top = lm["shoe_top"]
     _stroke(frame, [
-        (0, -0.48, top),
-        (0,  0.44, top),
-        (0,  0.44, floor + 0.14),
-        (0,  0.54, floor + 0.12),
-        (0,  0.54, floor),
-        (0,  0.20, floor),
-        (0, -0.72, floor + 0.02),
-        (0, -0.76, floor + 0.07),
-        (0, -0.54, top - 0.03),
+        (0, -0.14, top),
+        (0,  0.18, top),
+        (0,  0.18, floor + 0.14),
+        (0,  0.22, floor + 0.12),
+        (0,  0.22, floor),
+        (0,  0.06, floor),
+        (0, -0.28, floor + 0.02),
+        (0, -0.30, floor + 0.07),
+        (0, -0.18, top - 0.03),
     ], mat_idx, 1)
 
 
@@ -784,8 +787,8 @@ def _outline_side(frame, lm, mat_idx):
     _stroke(frame, bezier_oval_side(0.05, lm["head_cz"], 0.38, HEAD_H / 2, n=200), mat_idx, 25)
     # Neck
     _stroke(frame, [
-        (0, -0.20, lm["neck_bot"]), (0, 0.20, lm["neck_bot"]),
-        (0,  0.20, lm["chin_z"]),   (0, -0.20, lm["chin_z"]),
+        (0, -0.10, lm["neck_bot"]), (0, 0.10, lm["neck_bot"]),
+        (0,  0.10, lm["chin_z"]),   (0, -0.10, lm["chin_z"]),
     ], mat_idx, 18)
     top = lm["neck_bot"]
     waist_z = lm["waist_left"][1]
@@ -795,61 +798,69 @@ def _outline_side(frame, lm, mat_idx):
     armpit_z = lm["armpit_left"][1]
     sh_peak_z = top - 0.18
     _stroke(frame, [
-        (0, -0.68, top),
-        (0, -0.80, sh_peak_z),
-        (0, -0.75, armpit_z),
-        (0, -0.68, waist_z),
-        (0, -0.65, hip_z),
-        (0,  0.88, hip_z),
-        (0,  0.82, waist_z),
-        (0,  0.92, armpit_z),
-        (0,  0.90, sh_peak_z),
-        (0,  0.60, top),
+        (0, -0.17, top),
+        (0, -0.20, sh_peak_z),
+        (0, -0.19, armpit_z),
+        (0, -0.17, waist_z),
+        (0, -0.16, hip_z),
+        (0,  0.23, hip_z),
+        (0,  0.21, waist_z),
+        (0,  0.24, armpit_z),
+        (0,  0.23, sh_peak_z),
+        (0,  0.15, top),
     ], mat_idx, 25)
     # Legs — top values match jacket hip exactly to avoid shelf
     _stroke(frame, [
-        (0, -0.65, hip_z), (0, 0.88, hip_z),
-        (0,  0.44, shoe_top), (0, -0.50, shoe_top),
+        (0, -0.16, hip_z), (0, 0.23, hip_z),
+        (0,  0.18, shoe_top), (0, -0.14, shoe_top),
     ], mat_idx, 25)
     # Shoe — heeled pump
     _stroke(frame, [
-        (0, -0.48, shoe_top),
-        (0,  0.44, shoe_top),
-        (0,  0.44, floor + 0.14),
-        (0,  0.54, floor + 0.12),
-        (0,  0.54, floor),
-        (0,  0.20, floor),
-        (0, -0.72, floor + 0.02),
-        (0, -0.76, floor + 0.07),
-        (0, -0.54, shoe_top - 0.03),
+        (0, -0.14, shoe_top),
+        (0,  0.18, shoe_top),
+        (0,  0.18, floor + 0.14),
+        (0,  0.22, floor + 0.12),
+        (0,  0.22, floor),
+        (0,  0.06, floor),
+        (0, -0.28, floor + 0.02),
+        (0, -0.30, floor + 0.07),
+        (0, -0.18, shoe_top - 0.03),
     ], mat_idx, 25)
 
 
 # ── Quarter-view helpers (XZ plane, proportions adjusted for 45° camera) ─────
 
-_HAIR_QUARTER_PTS = lambda chin: [
-    ( 0.02, 0, chin + HEAD_H * 1.02),
-    ( 0.20, 0, chin + HEAD_H * 1.00),
-    ( 0.40, 0, chin + HEAD_H * 0.92),
-    ( 0.50, 0, chin + HEAD_H * 0.80),   # right ear — MAX (was 0.76)
-    ( 0.49, 0, chin + HEAD_H * 0.60),   # cheek taper
-    ( 0.45, 0, chin + HEAD_H * 0.40),
-    ( 0.39, 0, chin + HEAD_H * 0.18),
-    ( 0.30, 0, chin + 0.00),
-    ( 0.08, 0, chin - 0.05),
-    (-0.08, 0, chin - 0.05),
-    (-0.42, 0, chin + HEAD_H * 0.42),   # far side
-    (-0.40, 0, chin + HEAD_H * 0.82),   # far side upper
-    (-0.16, 0, chin + HEAD_H * 1.00),
-]
+def _hair_quarter_pts(chin: float) -> list:
+    # Quarter view (45° camera from character's right at 45°): the hair bob fill must
+    # be visible behind/beside the head. Points on the near (right) side stay at y≈0;
+    # points on the far (left) side push to positive Y so they appear behind the head.
+    # The near curtain hangs to chin-length on the right side and is wide enough to
+    # read past the head projection (head rx≈0.35, so near hair edge at x≈0.62 gives
+    # ~0.27 units of clearance visible at 45°).
+    return [
+        ( 0.02, -0.02, chin + HEAD_H * 1.02),   # crown front
+        ( 0.30, -0.02, chin + HEAD_H * 1.00),   # crown right near
+        ( 0.52,  0.00, chin + HEAD_H * 0.92),   # arch near
+        ( 0.65,  0.02, chin + HEAD_H * 0.78),   # right ear MAX WIDTH
+        ( 0.62,  0.04, chin + HEAD_H * 0.58),   # cheek near
+        ( 0.56,  0.04, chin + HEAD_H * 0.36),   # jaw near
+        ( 0.46,  0.03, chin + HEAD_H * 0.14),   # bob lower near
+        ( 0.32,  0.02, chin + 0.00),             # bob tip right
+        ( 0.10,  0.02, chin - 0.06),             # under chin right
+        (-0.08,  0.12, chin - 0.06),             # under chin far side
+        (-0.44,  0.22, chin + HEAD_H * 0.40),   # far side lower
+        (-0.42,  0.24, chin + HEAD_H * 0.80),   # far side upper
+        (-0.12,  0.20, chin + HEAD_H * 1.00),   # crown back-left
+        ( 0.00,  0.12, chin + HEAD_H * 1.04),   # crown back peak
+    ]
 
 
 def _fill_hair_quarter(frame, lm, mat_idx):
-    _stroke(frame, _HAIR_QUARTER_PTS(lm["chin_z"]), mat_idx, 1)
+    _stroke(frame, _hair_quarter_pts(lm["chin_z"]), mat_idx, 1)
 
 
 def _outline_hair_quarter(frame, lm, mat_idx):
-    _stroke(frame, _HAIR_QUARTER_PTS(lm["chin_z"]), mat_idx, 25, cyclic=True)
+    _stroke(frame, _hair_quarter_pts(lm["chin_z"]), mat_idx, 25, cyclic=True)
 
 
 def _fill_head_quarter(frame, lm, mat_idx):

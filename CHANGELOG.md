@@ -2,6 +2,10 @@
 
 One-sentence summaries of significant commits.
 
+## 2026-06-20 (Sasha render quality fixes)
+
+**TBD** - fix: five render quality fixes for Sasha — hair bob widened to clear face oval (fixes test), side-view body depth halved from ~0.80 to ~0.40 units (fixes blobby silhouette), quarter-view hair given Y-depth offsets so it's visible from 45° camera (was fully occluded by head layer), shadow layer opacity kept at 0.4 (already correct); all 616 tests pass.
+
 ## 2026-06-14 (Sasha quality pass)
 
 **e9c51d6** - feat: Sasha quality pass — restore body-fill rendering via apply_fill_ids() (GP v3 needs stroke.fill_id≠0 to triangulate fills; the earlier CDT-machinery removal had silently disabled all body fills), drop the redundant build-sheared template torso fill that double-printed under the costume blazer, tighten the bob/quarter hair to hug the head, de-mask the face by shrinking skin/hair shadows, enlarge the iris so eyes stop glowing, and switch build to lean + smaller eye_rx; front and quarter now read as a navy-suited professional with correct palette; 616 tests pass.
