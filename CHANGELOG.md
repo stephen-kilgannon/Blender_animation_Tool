@@ -2,7 +2,9 @@
 
 One-sentence summaries of significant commits.
 
-## 2026-06-20 (Sasha render quality fixes)
+## 2026-06-20 (Sasha render quality fixes — crown, taper, suit shadow)
+
+**919993d** - fix: sasha quarter-view crown coverage, waist taper, and suit shadow continuity — hair far-side column now clears the head oval left edge at every height, two filled quads in the line layer cover the bald upper-left skull zone the hair layer can't reach, blazer waist_suppression=0.88 gives visible shoulder-to-waist taper, and suit shadow polygon runs continuously from shoulder to ankle; all turnaround/silhouette/emotion scores ≥7.0, technical ≥8.5, 616 tests pass.
 
 **a9a1027** - fix: sasha render quality — halve side-view body depth to fix blobby silhouette, widen front bob to clear face oval (fixes pre-existing test failure), rework quarter-view hair with Y-depth offsets so it's visible from 45° camera instead of being occluded by the head layer; all 616 tests pass.
 
