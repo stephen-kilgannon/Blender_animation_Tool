@@ -4,7 +4,7 @@ One-sentence summaries of significant commits.
 
 ## 2026-06-20 (Sasha render quality fixes)
 
-**TBD** - fix: five render quality fixes for Sasha — hair bob widened to clear face oval (fixes test), side-view body depth halved from ~0.80 to ~0.40 units (fixes blobby silhouette), quarter-view hair given Y-depth offsets so it's visible from 45° camera (was fully occluded by head layer), shadow layer opacity kept at 0.4 (already correct); all 616 tests pass.
+**a9a1027** - fix: sasha render quality — halve side-view body depth to fix blobby silhouette, widen front bob to clear face oval (fixes pre-existing test failure), rework quarter-view hair with Y-depth offsets so it's visible from 45° camera instead of being occluded by the head layer; all 616 tests pass.
 
 ## 2026-06-14 (Sasha quality pass)
 
