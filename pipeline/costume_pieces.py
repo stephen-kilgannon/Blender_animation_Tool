@@ -516,23 +516,23 @@ def draw_blazer(lm: dict, params: BlazerParams) -> list[StrokeSpec]:
     sh_neck  = (params.torso_hw_s + params.arm_w) * 0.82
     arm_o    = params.torso_hw_s + 0.05
     sh_peak_z = neck_z - 0.20
+    waist_hw  = params.jacket_waist_hw * params.waist_suppression
 
-    right_pts = [
-        ( 0.0,                        0.01, neck_z),
-        ( sh_neck,                    0.01, neck_z),
-        ( arm_o,                      0.01, sh_peak_z),
-        ( arm_o - 0.01,               0.01, armpit_z),
-        ( params.jacket_waist_hw,     0.01, waist_z + 0.08),
-        ( params.hip_hw,              0.01, hip_z),
-        ( 0.0,                        0.01, hip_z),
+    pts = [
+        ( 0.0,       0.01, neck_z),
+        ( sh_neck,   0.01, neck_z),
+        ( arm_o,     0.01, sh_peak_z),
+        ( arm_o - 0.01,    0.01, armpit_z),
+        ( waist_hw,        0.01, waist_z + 0.08),
+        ( params.hip_hw,   0.01, hip_z),
+        (-params.hip_hw,   0.01, hip_z),
+        (-waist_hw,        0.01, waist_z + 0.08),
+        (-(arm_o - 0.01),  0.01, armpit_z),
+        (-arm_o,           0.01, sh_peak_z),
+        (-sh_neck,         0.01, neck_z),
     ]
-    left_pts = [(-x, y, z) for x, y, z in right_pts]
-    left_pts[0]  = (0.0, 0.01, neck_z)
-    left_pts[-1] = (0.0, 0.01, hip_z)
-
     return [
-        StrokeSpec(points=right_pts, material="GP.Suit", layer="color", line_width=1, cyclic=True),
-        StrokeSpec(points=left_pts,  material="GP.Suit", layer="color", line_width=1, cyclic=True),
+        StrokeSpec(points=pts, material="GP.Suit", layer="color", line_width=1, cyclic=True),
     ]
 
 

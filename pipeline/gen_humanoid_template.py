@@ -276,13 +276,19 @@ def _fill_suit_shadow(frame, lm, mat_idx):
     waist_z = lm["waist_left"][1]
     hip_z = lm["hip_left"][1]
     armpit_z = lm["armpit_left"][1]
+    kx, kz = lm["knee_right"]
+    ax, az = lm["ankle_right"]
 
+    # Single continuous shadow from shoulder to ankle so jacket and trousers
+    # read the same tone — eliminates the two-tone seam at the hip line.
     _stroke(frame, [
         ( 0.0,               0, top),
         ( TORSO_HW_S + 0.04, 0, armpit_z),
         ( JACKET_WAIST_HW,   0, waist_z + 0.08),
         ( HIP_HW,            0, hip_z),
-        ( 0.0,               0, hip_z),
+        ( abs(kx) + 0.14,    0, kz),
+        ( abs(ax) + 0.12,    0, az),
+        ( 0.0,               0, az),
     ], mat_idx, 1)
 
     ex, ez = lm["elbow_right"]
@@ -571,7 +577,8 @@ def _outline_front(frame, lm, mat_idx):
     _stroke(frame, bezier_oval(0, lm["head_cz"], HEAD_W / 2, HEAD_H / 2, n=200), mat_idx, 25)
 
     top = lm["neck_bot"]
-    waist_z = lm["waist_left"][1]
+    waist_x  = abs(lm["waist_left"][0])
+    waist_z  = lm["waist_left"][1]
     hip_z = lm["hip_left"][1]
     floor = lm["floor"]
     armpit_z = lm["armpit_left"][1]
@@ -583,10 +590,10 @@ def _outline_front(frame, lm, mat_idx):
         (-sh_neck,           0, top),
         (-arm_o,             0, sh_peak_z),    # slope to shoulder peak
         (-TORSO_HW_S - 0.03, 0, armpit_z),
-        (-JACKET_WAIST_HW,   0, waist_z + 0.08),
+        (-waist_x,           0, waist_z + 0.08),
         (-HIP_HW,            0, hip_z),
         ( HIP_HW,            0, hip_z),
-        ( JACKET_WAIST_HW,   0, waist_z + 0.08),
+        ( waist_x,           0, waist_z + 0.08),
         ( TORSO_HW_S + 0.03, 0, armpit_z),
         ( arm_o,             0, sh_peak_z),    # slope to shoulder peak
         ( sh_neck,           0, top),
@@ -831,32 +838,64 @@ def _outline_side(frame, lm, mat_idx):
 # ── Quarter-view helpers (XZ plane, proportions adjusted for 45° camera) ─────
 
 def _hair_quarter_pts(chin: float) -> list:
-    # Quarter view (45° camera from character's right at 45°): the hair bob fill must
-    # be visible behind/beside the head. Points on the near (right) side stay at y≈0;
-    # points on the far (left) side push to positive Y so they appear behind the head.
-    # The near curtain hangs to chin-length on the right side and is wide enough to
-    # read past the head projection (head rx≈0.35, so near hair edge at x≈0.62 gives
-    # ~0.27 units of clearance visible at 45°).
+    # Quarter view (45° camera at azimuth 45°, looking toward origin).
+    # screen_x = (world_x + world_y) / sqrt(2).
+    # Head oval left edge ≈ screen_x -0.249 at equator.
+    # Far-side edge: from (-0.62, 0.10) at chin to (-0.65, 0.16) at crown —
+    # projects to screen_x -0.368 to -0.347, clearing the skull left edge at
+    # every height so hair shows as a visible dark fringe.
     return [
-        ( 0.02, -0.02, chin + HEAD_H * 1.02),   # crown front
-        ( 0.30, -0.02, chin + HEAD_H * 1.00),   # crown right near
-        ( 0.52,  0.00, chin + HEAD_H * 0.92),   # arch near
-        ( 0.65,  0.02, chin + HEAD_H * 0.78),   # right ear MAX WIDTH
-        ( 0.62,  0.04, chin + HEAD_H * 0.58),   # cheek near
-        ( 0.56,  0.04, chin + HEAD_H * 0.36),   # jaw near
-        ( 0.46,  0.03, chin + HEAD_H * 0.14),   # bob lower near
-        ( 0.32,  0.02, chin + 0.00),             # bob tip right
-        ( 0.10,  0.02, chin - 0.06),             # under chin right
-        (-0.08,  0.12, chin - 0.06),             # under chin far side
-        (-0.44,  0.22, chin + HEAD_H * 0.40),   # far side lower
-        (-0.42,  0.24, chin + HEAD_H * 0.80),   # far side upper
-        (-0.12,  0.20, chin + HEAD_H * 1.00),   # crown back-left
-        ( 0.00,  0.12, chin + HEAD_H * 1.04),   # crown back peak
+        ( 0.02, -0.08, chin + HEAD_H * 1.06),
+        ( 0.36, -0.04, chin + HEAD_H * 1.04),
+        ( 0.52,  0.00, chin + HEAD_H * 1.00),
+        ( 0.60,  0.00, chin + HEAD_H * 0.90),
+        ( 0.65,  0.02, chin + HEAD_H * 0.78),
+        ( 0.62,  0.04, chin + HEAD_H * 0.58),
+        ( 0.56,  0.04, chin + HEAD_H * 0.36),
+        ( 0.46,  0.03, chin + HEAD_H * 0.14),
+        ( 0.32,  0.02, chin + 0.00),
+        ( 0.10,  0.02, chin - 0.06),
+        (-0.62,  0.10, chin - 0.06),
+        (-0.65,  0.16, chin + HEAD_H * 1.00),
+        (-0.30,  0.22, chin + HEAD_H * 1.06),
+        ( 0.00,  0.14, chin + HEAD_H * 1.08),
     ]
 
 
 def _fill_hair_quarter(frame, lm, mat_idx):
     _stroke(frame, _hair_quarter_pts(lm["chin_z"]), mat_idx, 1)
+
+
+def _fill_hair_crown_cap_quarter(frame, lm, mat_idx):
+    # Filled hair cap in the line layer (above head) covering the skull top
+    # and far-side in the 45° quarter view.  screen_x = (x + y) / sqrt(2).
+    # Two quads drawn as screen-space rectangles so GP fill triangulates cleanly.
+    chin = lm["chin_z"]
+    ht  = chin + HEAD_H * 1.00
+    cap = chin + HEAD_H * 1.14
+
+    # Full crown cap: wide polygon covering skull top from near-right to far-left.
+    # All vertices at z=ht or cap (above head oval apex) so no layer masking.
+    _stroke(frame, [
+        ( 0.54, -0.06, cap),
+        ( 0.60,  0.00, ht),
+        ( 0.00,  0.20, ht),
+        (-0.64,  0.10, ht),
+        (-0.64,  0.10, cap),
+        ( 0.00,  0.18, cap),
+    ], mat_idx, 1)
+
+    # Left-skull panel: tapered quad covering far-side skull from ear to crown.
+    # Inner edge tapers from center at crown to far-left at ear, following skull curve.
+    # Outer: (-0.64, 0.10) → screen_x -0.382 (constant left wall)
+    # Inner top: (-0.10, 0.05) → screen_x -0.035  (wide at crown)
+    # Inner bottom: (-0.40, 0.08) → screen_x -0.226 (narrow at ear, just past skull edge)
+    _stroke(frame, [
+        (-0.64,  0.10, chin + HEAD_H * 0.55),
+        (-0.40,  0.08, chin + HEAD_H * 0.55),
+        (-0.10,  0.05, ht),
+        (-0.64,  0.10, ht),
+    ], mat_idx, 1)
 
 
 def _outline_hair_quarter(frame, lm, mat_idx):
@@ -901,7 +940,8 @@ def _fill_shirt_quarter(frame, lm, mat_idx):
 def _outline_quarter(frame, lm, mat_idx):
     _stroke(frame, bezier_oval(0.04, lm["head_cz"], HEAD_W / 2 * 0.88, HEAD_H / 2, n=200), mat_idx, 25)
     top = lm["neck_bot"]
-    waist_z = lm["waist_left"][1]
+    waist_x  = abs(lm["waist_left"][0])
+    waist_z  = lm["waist_left"][1]
     hip_z = lm["hip_left"][1]
     floor = lm["floor"]
     armpit_z = lm["armpit_left"][1]
@@ -914,10 +954,10 @@ def _outline_quarter(frame, lm, mat_idx):
         (-sh_neck,           0, top),
         (-arm_o,             0, sh_peak_z),
         (-TORSO_HW_S - 0.03, 0, armpit_z),
-        (-JACKET_WAIST_HW,   0, waist_z + 0.08),
+        (-waist_x,           0, waist_z + 0.08),
         (-HIP_HW,            0, hip_z),
         ( HIP_HW,            0, hip_z),
-        ( JACKET_WAIST_HW,   0, waist_z + 0.08),
+        ( waist_x,           0, waist_z + 0.08),
         ( TORSO_HW_S + 0.03, 0, armpit_z),
         ( arm_o,             0, sh_peak_z),
         ( sh_neck,           0, top),
@@ -1092,6 +1132,7 @@ def _draw_quarter(layers, mi, lm, frame_num=QUARTER_FRAME, anatomy=None):
 
     _outline_quarter(line_f, lm, mi["GP.Outline"])
     _outline_hair_quarter(line_f, lm, mi["GP.Outline"])
+    _fill_hair_crown_cap_quarter(line_f, lm, mi["GP.Hair"])
 
     _ana = anatomy or {}
     _brow_w = _ana.get("brow_weight", 30)
