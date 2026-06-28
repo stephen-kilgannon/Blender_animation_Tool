@@ -15,7 +15,7 @@ HEAD_W = 0.80
 TORSO_HW_S = 0.50
 TORSO_HW_W = 0.42
 ARM_W = 0.22
-JACKET_WAIST_HW = 0.46
+JACKET_WAIST_HW = 0.38
 LEG_W = 0.34
 HIP_HW = 0.62
 
@@ -89,6 +89,10 @@ def _stroke(frame, pts, mat_idx, lw, cyclic=True):
     add_polyline_stroke(frame, pts, mat_idx=mat_idx, line_width=lw, cyclic=cyclic)
 
 
+def _taper_stroke(frame, pts, mat_idx, lw, cyclic=False, taper=0.8):
+    add_curve_stroke(frame, pts, mat_idx=mat_idx, line_width=lw, cyclic=cyclic, taper=taper)
+
+
 def apply_fill_ids(gp_data) -> None:
     # GP v3 only triangulates (fills) a stroke when fill_id is non-zero. The
     # low-level stroke helpers stay fill-agnostic, so body-template fills are
@@ -147,9 +151,9 @@ def compute_landmarks(anatomy: dict) -> dict:
     knee_z     = crotch_z - body_h * THIGH_FRAC_
     ankle_x    = 0.28
     ankle_z    = knee_z - body_h * SHIN_FRAC_
-    wrist_x    = shoulder_x * 0.92
+    wrist_x    = shoulder_x * 0.65
     wrist_z    = hip_z
-    elbow_x    = shoulder_x + 0.15
+    elbow_x    = shoulder_x * 0.72
     elbow_z    = (armpit_z + wrist_z) / 2
     shoe_top   = body_h * SHOE_FRAC_
 
@@ -188,6 +192,8 @@ def compute_landmarks(anatomy: dict) -> dict:
         "elbow_right":    ( elbow_x,    elbow_z),
         "wrist_left":     (-wrist_x,    wrist_z),
         "wrist_right":    ( wrist_x,    wrist_z),
+        "torso_hw_s":     anatomy.get("torso_hw_s", TORSO_HW_S),
+        "arm_w_anat":     anatomy.get("arm_w",      ARM_W),
     }
 
 
@@ -278,31 +284,26 @@ def _fill_suit_shadow(frame, lm, mat_idx):
     armpit_z = lm["armpit_left"][1]
     kx, kz = lm["knee_right"]
     ax, az = lm["ankle_right"]
+    arm_x = abs(lm["armpit_right"][0]) + 0.12  # covers arm outer on each side
 
-    # Single continuous shadow from shoulder to ankle so jacket and trousers
-    # read the same tone — eliminates the two-tone seam at the hip line.
     _stroke(frame, [
-        ( 0.0,               0, top),
-        ( TORSO_HW_S + 0.04, 0, armpit_z),
-        ( JACKET_WAIST_HW,   0, waist_z + 0.08),
-        ( HIP_HW,            0, hip_z),
-        ( abs(kx) + 0.14,    0, kz),
-        ( abs(ax) + 0.12,    0, az),
-        ( 0.0,               0, az),
+        ( 0.0,    0, top),
+        ( arm_x,  0, armpit_z),
+        ( JACKET_WAIST_HW, 0, waist_z + 0.08),
+        ( HIP_HW, 0, hip_z),
+        ( abs(kx) + 0.14,  0, kz),
+        ( abs(ax) + 0.12,  0, az),
+        ( 0.0,    0, az),
     ], mat_idx, 1)
 
-    ex, ez = lm["elbow_right"]
-    wx, wz = lm["wrist_right"]
-    eo = TORSO_HW_S + ARM_W + 0.01
-    mid_o = eo * 0.92
-    sh_peak = top - 0.20
     _stroke(frame, [
-        (mid_o,      0, sh_peak),
-        (eo,         0, sh_peak),
-        (ex + 0.09,  0, ez),
-        (wx + 0.07,  0, wz + 0.05),
-        (wx,         0, wz + 0.05),
-        (ex + 0.02,  0, ez),
+        ( 0.0,    0, top),
+        (-arm_x,  0, armpit_z),
+        (-JACKET_WAIST_HW, 0, waist_z + 0.08),
+        (-HIP_HW, 0, hip_z),
+        (-(abs(kx) + 0.14), 0, kz),
+        (-(abs(ax) + 0.12), 0, az),
+        ( 0.0,    0, az),
     ], mat_idx, 1)
 
 
@@ -382,22 +383,28 @@ def _fill_shirt_front(frame, lm, mat_idx):
 
 
 def _fill_arm(frame, lm, mat_idx, side: int):
-    top = lm["neck_bot"] - 0.20
+    _, az = lm["armpit_left" if side == -1 else "armpit_right"]
     ex, ez = lm["elbow_left" if side == -1 else "elbow_right"]
     wx, wz = lm["wrist_left" if side == -1 else "wrist_right"]
-    si = side * TORSO_HW_S
-    so = side * (TORSO_HW_S + ARM_W)
-    ei = side * (abs(ex) - 0.12)
-    eo = side * (abs(ex) + 0.10)
-    wi = side * (abs(wx) - 0.10)
-    wo = side * (abs(wx) + 0.10)
+    sh_peak_z = lm["neck_bot"] - 0.20
+    arm_o_b = lm.get("torso_hw_s", TORSO_HW_S)  # narrower than blazer arm_o so cap stays hidden
+    sp_o = side * arm_o_b
+    sp_i = side * (arm_o_b - 0.18)
+    ao   = sp_o
+    ai   = sp_i
+    ei   = side * (abs(ex) - 0.10)
+    eo   = side * (abs(ex) + 0.10)
+    wi   = side * (abs(wx) - 0.08)
+    wo   = side * (abs(wx) + 0.08)
     ctrl = [
-        (si, 0, top),
-        (so, 0, top),
-        (eo, 0, ez),
-        (wo, 0, wz + 0.05),
-        (wi, 0, wz + 0.05),
-        (ei, 0, ez),
+        (sp_i, 0, sh_peak_z),
+        (sp_o, 0, sh_peak_z),
+        (ao,   0, az),
+        (eo,   0, ez),
+        (wo,   0, wz + 0.05),
+        (wi,   0, wz + 0.05),
+        (ei,   0, ez),
+        (ai,   0, az),
     ]
     pts = catmull_rom(ctrl + [ctrl[0]], subdivisions=16)
     add_curve_stroke(frame, pts, mat_idx=mat_idx, line_width=2, cyclic=True, taper=0.0)
@@ -468,15 +475,16 @@ def _almond_pts(cx, cz, rx, rz):
 
 def _eyes(frame, lm, mi, openness=1.0, rx_sclera=0.155, rz_sclera=0.090):
     ey = lm["eye_z"]
-    # Iris fills most of the eye so the light sclera reads as a thin rim, not a
-    # glowing patch.
-    rx_iris,   rz_iris   = rx_sclera * 0.82, rz_sclera * 0.88
-    mat_fill  = mi["GP.Hair"]             # dark brown iris
-    mat_white = mi["GP.Shirt"]            # light sclera
-    mat_out   = mi["GP.Outline"]
+    rx_iris,  rz_iris  = rx_sclera * 0.72, rz_sclera * 0.78
+    rx_pupil, rz_pupil = rx_sclera * 0.34, rz_sclera * 0.38
+    mat_fill   = mi["GP.Hair"]
+    mat_white  = mi["GP.Eye.White"]
+    mat_pupil  = mi["GP.Eye.Pupil"]
+    mat_out    = mi["GP.Outline"]
     for ex in (-0.195, 0.195):
         _stroke(frame, _almond_pts(ex, ey, rx_sclera, rz_sclera), mat_white, 1)
         _stroke(frame, _almond_pts(ex, ey, rx_iris,   rz_iris),   mat_fill, 1)
+        _stroke(frame, bezier_oval(ex, ey, rx_pupil, rz_pupil, n=24), mat_pupil, 1)
         h = rz_sclera * openness
         _stroke(frame, [
             (ex - rx_sclera,        0, ey),
@@ -574,7 +582,7 @@ def _outline_hair_bob_front(frame, lm, mat_idx):
 
 
 def _outline_front(frame, lm, mat_idx):
-    _stroke(frame, bezier_oval(0, lm["head_cz"], HEAD_W / 2, HEAD_H / 2, n=200), mat_idx, 25)
+    _taper_stroke(frame, bezier_oval(0, lm["head_cz"], HEAD_W / 2, HEAD_H / 2, n=200), mat_idx, 25, cyclic=True, taper=0.0)
 
     top = lm["neck_bot"]
     waist_x  = abs(lm["waist_left"][0])
@@ -583,39 +591,46 @@ def _outline_front(frame, lm, mat_idx):
     floor = lm["floor"]
     armpit_z = lm["armpit_left"][1]
 
-    arm_o = TORSO_HW_S + ARM_W
-    sh_neck = (TORSO_HW_S + ARM_W) * 0.82     # narrow at collar level
-    sh_peak_z = top - 0.20          # shoulder peaks 0.20 below neck
-    _stroke(frame, [
-        (-sh_neck,           0, top),
-        (-arm_o,             0, sh_peak_z),    # slope to shoulder peak
-        (-TORSO_HW_S - 0.03, 0, armpit_z),
-        (-waist_x,           0, waist_z + 0.08),
-        (-HIP_HW,            0, hip_z),
-        ( HIP_HW,            0, hip_z),
-        ( waist_x,           0, waist_z + 0.08),
-        ( TORSO_HW_S + 0.03, 0, armpit_z),
-        ( arm_o,             0, sh_peak_z),    # slope to shoulder peak
-        ( sh_neck,           0, top),
-    ], mat_idx, 30)
+    twhs    = lm.get("torso_hw_s", TORSO_HW_S)
+    arm_w_a = lm.get("arm_w_anat", ARM_W)
+    arm_o   = twhs + 0.05
+    sh_neck = (twhs + arm_w_a) * 0.82
+    sh_peak_z = top - 0.20
+    body_pts = catmull_rom([
+        (-sh_neck,         0, top),
+        (-arm_o,           0, sh_peak_z),
+        (-(arm_o - 0.01),  0, armpit_z),
+        (-waist_x,         0, waist_z + 0.08),
+        (-HIP_HW,          0, hip_z),
+        ( HIP_HW,          0, hip_z),
+        ( waist_x,         0, waist_z + 0.08),
+        ( arm_o - 0.01,    0, armpit_z),
+        ( arm_o,           0, sh_peak_z),
+        ( sh_neck,         0, top),
+    ], subdivisions=12)
+    _taper_stroke(frame, body_pts, mat_idx, 30, cyclic=False, taper=0.6)
 
-    # Arms — start from shoulder peak
+    arm_o_b = arm_o
     for side in (1, -1):
+        _, az = lm["armpit_left" if side == -1 else "armpit_right"]
         ex, ez = lm["elbow_left" if side == -1 else "elbow_right"]
         wx, wz = lm["wrist_left" if side == -1 else "wrist_right"]
-        si = side * TORSO_HW_S
-        so = side * (TORSO_HW_S + ARM_W)
-        ei = side * (abs(ex) - 0.12)
+        ao = side * arm_o_b
+        ai = side * (arm_o_b - 0.18)
+        ei = side * (abs(ex) - 0.10)
         eo = side * (abs(ex) + 0.10)
-        wi = side * (abs(wx) - 0.10)
-        wo = side * (abs(wx) + 0.10)
-        _stroke(frame, [
-            (si, 0, sh_peak_z), (so, 0, sh_peak_z),
-            (eo, 0, ez), (wo, 0, wz + 0.05),
-            (wi, 0, wz + 0.05), (ei, 0, ez),
-        ], mat_idx, 28)
+        wi = side * (abs(wx) - 0.08)
+        wo = side * (abs(wx) + 0.08)
+        # Outer edge and inner edge as separate tapered strokes — avoids catmull_rom
+        # overshoot at the wrist U-turn when using a single closed path.
+        _taper_stroke(frame, [(ao, 0, az), (eo, 0, ez), (wo, 0, wz + 0.05)],
+                      mat_idx, 28, cyclic=False, taper=0.7)
+        _taper_stroke(frame, [(ai, 0, az), (ei, 0, ez), (wi, 0, wz + 0.05)],
+                      mat_idx, 18, cyclic=False, taper=0.7)
+        _taper_stroke(frame, [(wi, 0, wz + 0.05), (wo, 0, wz + 0.05)],
+                      mat_idx, 14, cyclic=False, taper=0.5)
 
-    # Legs — organic 6-point
+    # Legs
     for side in (1, -1):
         kx, kz = lm["knee_left" if side == -1 else "knee_right"]
         ax, az = lm["ankle_left" if side == -1 else "ankle_right"]
@@ -625,11 +640,12 @@ def _outline_front(frame, lm, mat_idx):
         ko = side * (abs(kx) + 0.14)
         ai = side * (abs(ax) - 0.07)
         ao = side * (abs(ax) + 0.12)
-        _stroke(frame, [
+        leg_pts = catmull_rom([
             (hi, 0, hip_z), (ho, 0, hip_z),
             (ko, 0, kz), (ao, 0, az),
             (ai, 0, az), (ki, 0, kz),
-        ], mat_idx, 28)
+        ], subdivisions=12)
+        _taper_stroke(frame, leg_pts, mat_idx, 28, cyclic=False, taper=0.6)
 
     # Shoes — pump with heel block
     for side in (1, -1):
@@ -637,18 +653,18 @@ def _outline_front(frame, lm, mat_idx):
         toe_x  = side * (abs(ax) + 0.13)
         heel_x = side * (abs(ax) - 0.12)
         heel_block_x = heel_x + side * 0.01
-        _stroke(frame, [
+        _taper_stroke(frame, [
             (heel_x, 0, az), (heel_x, 0, floor + 0.03),
             (heel_x + side * 0.02, 0, floor),
             (toe_x - side * 0.02, 0, floor),
             (toe_x, 0, floor + 0.04), (toe_x, 0, az - 0.02),
-        ], mat_idx, 28)
-        _stroke(frame, [
+        ], mat_idx, 28, cyclic=False, taper=0.5)
+        _taper_stroke(frame, [
             (heel_block_x, 0, az - 0.06),
             (heel_block_x + side * 0.03, 0, az - 0.06),
             (heel_block_x + side * 0.03, 0, floor),
             (heel_block_x, 0, floor),
-        ], mat_idx, 22)
+        ], mat_idx, 22, cyclic=False, taper=0.4)
 
     for side in (1, -1):
         _stroke(frame, [
@@ -867,15 +883,13 @@ def _fill_hair_quarter(frame, lm, mat_idx):
 
 
 def _fill_hair_crown_cap_quarter(frame, lm, mat_idx):
-    # Filled hair cap in the line layer (above head) covering the skull top
-    # and far-side in the 45° quarter view.  screen_x = (x + y) / sqrt(2).
-    # Two quads drawn as screen-space rectangles so GP fill triangulates cleanly.
+    # Hair cap in the line layer (renders above skin) covering the skull top
+    # as seen from the 45° quarter camera.  ht is set 30% down from head apex
+    # so the cap covers the full visible crown area, not just the very tip.
     chin = lm["chin_z"]
-    ht  = chin + HEAD_H * 1.00
-    cap = chin + HEAD_H * 1.14
+    ht  = chin + HEAD_H * 0.70   # 70% up head — covers camera-visible crown
+    cap = chin + HEAD_H * 1.14   # above head oval apex
 
-    # Full crown cap: wide polygon covering skull top from near-right to far-left.
-    # All vertices at z=ht or cap (above head oval apex) so no layer masking.
     _stroke(frame, [
         ( 0.54, -0.06, cap),
         ( 0.60,  0.00, ht),
@@ -885,14 +899,10 @@ def _fill_hair_crown_cap_quarter(frame, lm, mat_idx):
         ( 0.00,  0.18, cap),
     ], mat_idx, 1)
 
-    # Left-skull panel: tapered quad covering far-side skull from ear to crown.
-    # Inner edge tapers from center at crown to far-left at ear, following skull curve.
-    # Outer: (-0.64, 0.10) → screen_x -0.382 (constant left wall)
-    # Inner top: (-0.10, 0.05) → screen_x -0.035  (wide at crown)
-    # Inner bottom: (-0.40, 0.08) → screen_x -0.226 (narrow at ear, just past skull edge)
+    # Far-side skull panel
     _stroke(frame, [
-        (-0.64,  0.10, chin + HEAD_H * 0.55),
-        (-0.40,  0.08, chin + HEAD_H * 0.55),
+        (-0.64,  0.10, chin + HEAD_H * 0.35),
+        (-0.40,  0.08, chin + HEAD_H * 0.35),
         (-0.10,  0.05, ht),
         (-0.64,  0.10, ht),
     ], mat_idx, 1)
@@ -912,20 +922,22 @@ def _fill_torso_quarter(frame, lm, mat_idx):
     hip_z = lm["hip_left"][1]
     armpit_z = lm["armpit_left"][1]
 
-    # Shoulder peak must match _fill_arm inner (TORSO_HW_S) — no foreshortening there
-    sh_neck = (TORSO_HW_S + ARM_W) * 0.82
+    twhs    = lm.get("torso_hw_s", TORSO_HW_S)
+    arm_w_a = lm.get("arm_w_anat", ARM_W)
+    sh_neck = (twhs + arm_w_a) * 0.82
+    arm_o_q = twhs + 0.05
     sh_peak_z = top - 0.20
     _stroke(frame, [
-        (-sh_neck,           0, top),
-        (-TORSO_HW_S - 0.04, 0, sh_peak_z),
-        (-TORSO_HW_S - 0.04, 0, armpit_z),
-        (-JACKET_WAIST_HW,   0, waist_z + 0.08),
-        (-HIP_HW,            0, hip_z),
-        ( HIP_HW,            0, hip_z),
-        ( JACKET_WAIST_HW,   0, waist_z + 0.08),
-        ( TORSO_HW_S + 0.04, 0, armpit_z),
-        ( TORSO_HW_S + 0.04, 0, sh_peak_z),
-        ( sh_neck,           0, top),
+        (-sh_neck,          0, top),
+        (-arm_o_q,          0, sh_peak_z),
+        (-(arm_o_q - 0.01), 0, armpit_z),
+        (-JACKET_WAIST_HW,  0, waist_z + 0.08),
+        (-HIP_HW,           0, hip_z),
+        ( HIP_HW,           0, hip_z),
+        ( JACKET_WAIST_HW,  0, waist_z + 0.08),
+        ( arm_o_q - 0.01,   0, armpit_z),
+        ( arm_o_q,          0, sh_peak_z),
+        ( sh_neck,          0, top),
     ], mat_idx, 1)
 
 
@@ -946,36 +958,41 @@ def _outline_quarter(frame, lm, mat_idx):
     floor = lm["floor"]
     armpit_z = lm["armpit_left"][1]
 
-    arm_o = TORSO_HW_S + ARM_W
-    sh_neck = (TORSO_HW_S + ARM_W) * 0.82
+    twhs    = lm.get("torso_hw_s", TORSO_HW_S)
+    arm_w_a = lm.get("arm_w_anat", ARM_W)
+    arm_o   = twhs + 0.05
+    sh_neck = (twhs + arm_w_a) * 0.82
     sh_peak_z = top - 0.20
 
     _stroke(frame, [
-        (-sh_neck,           0, top),
-        (-arm_o,             0, sh_peak_z),
-        (-TORSO_HW_S - 0.03, 0, armpit_z),
-        (-waist_x,           0, waist_z + 0.08),
-        (-HIP_HW,            0, hip_z),
-        ( HIP_HW,            0, hip_z),
-        ( waist_x,           0, waist_z + 0.08),
-        ( TORSO_HW_S + 0.03, 0, armpit_z),
-        ( arm_o,             0, sh_peak_z),
-        ( sh_neck,           0, top),
+        (-sh_neck,         0, top),
+        (-arm_o,           0, sh_peak_z),
+        (-(arm_o - 0.01),  0, armpit_z),
+        (-waist_x,         0, waist_z + 0.08),
+        (-HIP_HW,          0, hip_z),
+        ( HIP_HW,          0, hip_z),
+        ( waist_x,         0, waist_z + 0.08),
+        ( arm_o - 0.01,    0, armpit_z),
+        ( arm_o,           0, sh_peak_z),
+        ( sh_neck,         0, top),
     ], mat_idx, 25)
 
+    arm_o_b = arm_o
     for side in (1, -1):
+        _, az = lm["armpit_left" if side == -1 else "armpit_right"]
         ex, ez = lm["elbow_left" if side == -1 else "elbow_right"]
         wx, wz = lm["wrist_left" if side == -1 else "wrist_right"]
-        si = side * TORSO_HW_S
-        so = side * arm_o
-        ei = side * (abs(ex) - 0.12)
+        ao = side * arm_o_b
+        ai = side * (arm_o_b - 0.18)
+        ei = side * (abs(ex) - 0.10)
         eo = side * (abs(ex) + 0.10)
-        wi = side * (abs(wx) - 0.10)
-        wo = side * (abs(wx) + 0.10)
+        wi = side * (abs(wx) - 0.08)
+        wo = side * (abs(wx) + 0.08)
         _stroke(frame, [
-            (si, 0, sh_peak_z), (so, 0, sh_peak_z),
+            (ao, 0, az),
             (eo, 0, ez), (wo, 0, wz + 0.05),
             (wi, 0, wz + 0.05), (ei, 0, ez),
+            (ai, 0, az),
         ], mat_idx, 25)
 
         kx, kz = lm["knee_left" if side == -1 else "knee_right"]
@@ -1044,7 +1061,6 @@ def _draw_front(layers, mi, lm, frame_num=FRONT_FRAME, anatomy=None):
     _fill_hand(hand_l_f, lm, mi["GP.Skin"], -1)
     _fill_hand(hand_r_f, lm, mi["GP.Skin"],  1)
 
-    _fill_suit_shadow(shadow_f, lm, mi["GP.Suit.Shadow"])
     _fill_skin_shadow(shadow_f, lm, mi["GP.Skin.Shadow"])
     _fill_hair_shadow(shadow_f, lm, mi["GP.Hair.Shadow"])
 

@@ -24,7 +24,7 @@
     "looks": {
       "office": {
         "pieces": [
-          {"type": "blazer",       "params": {"lapel_width": 0.14, "button_count": 2, "waist_suppression": 0.88, "cuff_visible": true}},
+          {"type": "blazer",       "params": {"lapel_width": 0.14, "button_count": 2, "waist_suppression": 0.75, "cuff_visible": true}},
           {"type": "shirt_v",      "params": {"collar_spread": 0.10, "visible_buttons": 3}},
           {"type": "trousers_slim","params": {"leg_taper": 0.90, "centre_crease": true}},
           {"type": "shoes_heeled", "params": {"heel_height": 0.12}},

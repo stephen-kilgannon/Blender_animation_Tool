@@ -621,12 +621,14 @@ class CollarPointsParams:
 
 def draw_collar_points(lm: dict, params: CollarPointsParams) -> list[StrokeSpec]:
     neck_z = lm["neck_bot"]
-    gap, tip_dz, w = 0.40, 0.12, 0.07
+    # Collar points sit just below the lapel notch near center — not at the lapel edge
+    w, tip_dz = 0.07, 0.18
     specs = []
     for side in (-1, 1):
-        cx = side * (gap - 0.04)
-        pts = [(cx - side * w, 0.0, neck_z), (cx, 0.0, neck_z - tip_dz),
-               (cx + side * w, 0.0, neck_z)]
+        cx = side * 0.13
+        top_z = neck_z - 0.04
+        pts = [(cx - side * w, 0.0, top_z), (cx, 0.0, top_z - tip_dz),
+               (cx + side * w, 0.0, top_z)]
         specs.append(StrokeSpec(points=pts, material="GP.Shirt", layer="color", line_width=10, cyclic=True))
     return specs
 
