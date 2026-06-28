@@ -4,7 +4,7 @@ One-sentence summaries of significant commits.
 
 ## 2026-06-28 (Sasha face and line quality — 5 root-cause fixes)
 
-**TBD** - fix: five root-cause bugs in Sasha's render — add GP.Eye.White (warm off-white) and GP.Eye.Pupil materials so eyes show sclera/iris/pupil instead of a dark blue slit; raise GP.Hair.Hi to #8C6640 so the crown highlight is visible; move collar points from x=±0.36 (shoulder-wing artifact) to x=±0.13 (correct lapel-notch position); shrink iris to 72% of sclera so whites show; switch outline strokes in _outline_front to add_curve_stroke with taper 0.4–0.7 for organic line weight variation.
+**cbfbdec** - fix: five root-cause bugs in Sasha's render — add GP.Eye.White (warm off-white) and GP.Eye.Pupil materials so eyes show sclera/iris/pupil instead of a dark blue slit; raise GP.Hair.Hi to #8C6640 so the crown highlight is visible; move collar points from x=±0.36 (shoulder-wing artifact) to x=±0.13 (correct lapel-notch position); shrink iris to 72% of sclera so whites show; switch outline strokes in _outline_front to add_curve_stroke with taper 0.4–0.7 for organic line weight variation.
 
 ## 2026-06-20 (Sasha render quality fixes — crown, taper, suit shadow)
 
