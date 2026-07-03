@@ -1,7 +1,6 @@
 # Installs project skills to ~/.claude/skills/ so they are invocable via the Skill tool.
 # Run from repo root whenever skills are added or updated.
 
-$src = Join-Path $PSScriptRoot "..\. claude\skills"
 $src = Resolve-Path (Join-Path $PSScriptRoot "..\.claude\skills")
 $dst = "$env:USERPROFILE\.claude\skills"
 

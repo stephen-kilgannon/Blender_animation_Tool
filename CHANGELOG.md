@@ -2,6 +2,18 @@
 
 One-sentence summaries of significant commits.
 
+## 2026-07-03 (9 invocable Claude Code skills for the GP pipeline)
+
+**b746ede** - feat: add character-registry, pipeline-testing, and gp-character-build (orchestrator) skills — completes the 9-skill system covering registry schema, venv/bpy test boundary, and the end-to-end build + score + iterate loop.
+
+**21ba55d** - feat: add 6 GP skills to project repo + install script — gp-visual-score, gp-character-design, gp-line-quality, gp-material-setup, gp-stroke-geometry, blender-mcp-iteration, each with embedded production-exact values (taper formula, material table, FX thresholds, frame numbering).
+
+**33e2105** - docs: add 9-task implementation plan for skills system with full SKILL.md content (no placeholders) for every task.
+
+**d1e6283** - docs: update skills design spec with production-exact values — 15-row material table, 6 face presets, taper formula, FX shader values (glow.threshold=0.34), frame offsets, and body shadow regions.
+
+**ffb10f6** - docs: add initial DevSecOps GP pipeline skills system design spec.
+
 ## 2026-06-28 (Sasha face and line quality — 5 root-cause fixes)
 
 **cbfbdec** - fix: five root-cause bugs in Sasha's render — add GP.Eye.White (warm off-white) and GP.Eye.Pupil materials so eyes show sclera/iris/pupil instead of a dark blue slit; raise GP.Hair.Hi to #8C6640 so the crown highlight is visible; move collar points from x=±0.36 (shoulder-wing artifact) to x=±0.13 (correct lapel-notch position); shrink iris to 72% of sclera so whites show; switch outline strokes in _outline_front to add_curve_stroke with taper 0.4–0.7 for organic line weight variation.
