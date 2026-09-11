@@ -2,6 +2,10 @@
 
 One-sentence summaries of significant commits.
 
+## 2026-09-11 (DDD pipeline migration — character context)
+
+**8cfbe49** - refactor: migrate character context to DDD layers — body/geometry, anatomy_profiles, character_schema, gen_params move into pipeline/character/domain/; gen_humanoid_template, gen_bot_template, gen_heavy_mech_template, assemble_characters move into pipeline/character/application/; character_library, registry_loader, character_operators move into pipeline/character/infrastructure/; flat files become re-export shims and all unittest.mock.patch targets updated to canonical paths.
+
 ## 2026-09-11 (DDD pipeline migration — gp/ and shared/ contexts)
 
 **058bc76** - refactor: migrate gp and shared contexts to DDD layers — stroke_spec, gp_utils, stroke_variants, draw_registry move into pipeline/gp/domain+application+infrastructure; context, handlers, depsgraph move into pipeline/shared/infrastructure; flat files become re-export shims so existing imports keep working.
