@@ -76,8 +76,8 @@ EMOTION_FRAME_MAP = {
 _EMOTION_SPECS = {
     "Neutral":  {"inner_dz":  0.00, "outer_dz":  0.00, "openness": 1.0, "mouth": "parted"},
     "Angry":    {"inner_dz": -0.22, "outer_dz":  0.14, "openness": 0.6, "mouth": "grimace"},
-    "Stressed": {"inner_dz":  0.18, "outer_dz": -0.12, "openness": 2.4, "mouth": "open_o"},
-    "Happy":    {"inner_dz":  0.08, "outer_dz":  0.16, "openness": 2.0, "mouth": "smile"},
+    "Stressed": {"inner_dz":  0.18, "outer_dz": -0.12, "openness": 1.5, "mouth": "open_o"},
+    "Happy":    {"inner_dz":  0.08, "outer_dz":  0.16, "openness": 1.4, "mouth": "smile"},
     "Focused":  {"inner_dz": -0.10, "outer_dz":  0.06, "openness": 1.2, "mouth": "closed"},
     "Defeated": {"inner_dz": -0.06, "outer_dz": -0.18, "openness": 0.8, "mouth": "frown"},
 }
@@ -297,9 +297,9 @@ def _fill_shirt_front(frame, lm, mat_idx):
     _stroke(frame, [
         (-0.08, 0, neck),
         ( 0.08, 0, neck),
-        ( 0.16, 0, waist_z + 0.08),
+        ( 0.22, 0, waist_z + 0.08),
         ( 0.0,  0, waist_z - 0.05),
-        (-0.16, 0, waist_z + 0.08),
+        (-0.22, 0, waist_z + 0.08),
     ], mat_idx, 1)
 
 

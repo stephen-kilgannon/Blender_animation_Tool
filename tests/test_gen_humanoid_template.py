@@ -170,8 +170,8 @@ def test_fill_hand_both_sides_called_in_draw_front():
     layers = {name: MagicMock() for name, _, _ in LAYERS}
     all_mats = [
         "GP.Outline", "GP.Skin", "GP.Skin.Shadow", "GP.Shirt",
-        "GP.Suit", "GP.Suit.Shadow", "GP.Hair", "GP.Hair.Shadow",
-        "GP.Hair.Hi", "GP.Accent", "GP.Glow",
+        "GP.Suit", "GP.Suit.Fill", "GP.Suit.Shadow", "GP.Hair", "GP.Hair.Shadow",
+        "GP.Hair.Hi", "GP.Eye.White", "GP.Eye.Pupil", "GP.Accent", "GP.Glow",
     ]
     mi = {name: i for i, name in enumerate(all_mats)}
 
@@ -247,6 +247,7 @@ def test_outline_front_arm_reaches_wrist():
     captured = []
     def capture(frame, pts, **kw): captured.extend(pts)
     with patch("pipeline.character.infrastructure.gen_humanoid_template.add_polyline_stroke", side_effect=capture), \
+         patch("pipeline.character.infrastructure.gen_humanoid_template.add_curve_stroke", side_effect=capture), \
          patch("pipeline.character.infrastructure.gen_humanoid_template.new_gp_layer") as ml, \
          patch("pipeline.character.infrastructure.gen_humanoid_template.new_gp_frame") as mf:
         ml.return_value = MagicMock()
@@ -265,7 +266,8 @@ def test_outline_front_head_uses_at_least_20_points():
         zs = [p[2] for p in pts]
         if min(zs) > lm["chin_z"] - 0.05 and max(zs) < lm["top"] + 0.15:
             point_counts.append(len(pts))
-    with patch("pipeline.character.infrastructure.gen_humanoid_template.add_polyline_stroke", side_effect=capture):
+    with patch("pipeline.character.infrastructure.gen_humanoid_template.add_polyline_stroke", side_effect=capture), \
+         patch("pipeline.character.infrastructure.gen_humanoid_template.add_curve_stroke", side_effect=capture):
         _outline_front(MagicMock(), lm, mat_idx=0)
     assert any(c >= 20 for c in point_counts), (
         f"Head outline should use >=20 points for smooth oval; got counts={point_counts}"
@@ -328,7 +330,11 @@ def test_outline_front_has_lapel_fold_lines():
 def test_load_materials_returns_expected_entries():
     from pipeline.character.infrastructure.gen_humanoid_template import _load_materials
     entries = _load_materials()
-    assert len(entries) == 14
+    assert len(entries) == 17
+    names = {e["name"] for e in entries}
+    assert "GP.Suit.Fill" in names
+    assert "GP.Eye.White" in names
+    assert "GP.Eye.Pupil" in names
 
 
 def test_load_materials_shadow_slots_have_show_stroke_false():
@@ -407,8 +413,8 @@ def test_draw_front_accepts_canonical_layers_dict():
     lm = compute_landmarks({"head_count": 5.0})
     all_mats = [
         "GP.Outline", "GP.Skin", "GP.Skin.Shadow", "GP.Shirt",
-        "GP.Suit", "GP.Suit.Shadow", "GP.Hair", "GP.Hair.Shadow",
-        "GP.Hair.Hi", "GP.Accent", "GP.Glow",
+        "GP.Suit", "GP.Suit.Fill", "GP.Suit.Shadow", "GP.Hair", "GP.Hair.Shadow",
+        "GP.Hair.Hi", "GP.Eye.White", "GP.Eye.Pupil", "GP.Accent", "GP.Glow",
     ]
     mi = {name: i for i, name in enumerate(all_mats)}
     layers = {name: MagicMock() for name, _, _ in LAYERS}

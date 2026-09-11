@@ -516,23 +516,30 @@ def draw_blazer(lm: dict, params: BlazerParams) -> list[StrokeSpec]:
     sh_peak_z = lm.get("sh_peak_z", neck_z - 0.20)
     waist_hw  = params.jacket_waist_hw * params.waist_suppression
 
-    ctrl = [
-        ( 0.0,             0.01, neck_z),
-        ( sh_neck,         0.01, neck_z),
-        ( arm_o,           0.01, sh_peak_z),
-        ( arm_o - 0.01,    0.01, armpit_z),
-        ( waist_hw,        0.01, waist_z + 0.08),
-        ( params.hip_hw,   0.01, hip_z),
-        (-params.hip_hw,   0.01, hip_z),
-        (-waist_hw,        0.01, waist_z + 0.08),
-        (-(arm_o - 0.01),  0.01, armpit_z),
-        (-arm_o,           0.01, sh_peak_z),
-        (-sh_neck,         0.01, neck_z),
+    right_ctrl = [
+        ( 0.0,            0.01, neck_z),
+        ( sh_neck,        0.01, neck_z),
+        ( arm_o,          0.01, sh_peak_z),
+        ( arm_o - 0.01,   0.01, armpit_z),
+        ( waist_hw,       0.01, waist_z + 0.08),
+        ( params.hip_hw,  0.01, hip_z),
+        ( 0.0,            0.01, hip_z),
     ]
-    body_pts = catmull_rom(ctrl + [ctrl[0]], subdivisions=12)
+    left_ctrl = [
+        ( 0.0,            0.01, neck_z),
+        (-sh_neck,        0.01, neck_z),
+        (-arm_o,          0.01, sh_peak_z),
+        (-(arm_o - 0.01), 0.01, armpit_z),
+        (-waist_hw,       0.01, waist_z + 0.08),
+        (-params.hip_hw,  0.01, hip_z),
+        ( 0.0,            0.01, hip_z),
+    ]
+    right_pts = catmull_rom(right_ctrl + [right_ctrl[0]], subdivisions=12)
+    left_pts  = catmull_rom(left_ctrl  + [left_ctrl[0]],  subdivisions=12)
 
     return [
-        StrokeSpec(points=body_pts, material="GP.Suit", layer="color", line_width=1, cyclic=True),
+        StrokeSpec(points=right_pts, material="GP.Suit", layer="color", line_width=1, cyclic=True),
+        StrokeSpec(points=left_pts,  material="GP.Suit", layer="color", line_width=1, cyclic=True),
     ]
 
 
