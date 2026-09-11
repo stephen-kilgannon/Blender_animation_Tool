@@ -2,7 +2,6 @@ import os
 import sys
 import math
 import json
-sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import bpy
 from pipeline.gp_utils import (
     make_gp_material, add_polyline_stroke, add_curve_stroke,
