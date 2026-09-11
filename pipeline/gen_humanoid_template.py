@@ -74,7 +74,7 @@ EMOTION_FRAME_MAP = {
 }
 
 _EMOTION_SPECS = {
-    "Neutral":  {"inner_dz":  0.00, "outer_dz":  0.00, "openness": 1.6, "mouth": "parted"},
+    "Neutral":  {"inner_dz":  0.00, "outer_dz":  0.00, "openness": 1.0, "mouth": "parted"},
     "Angry":    {"inner_dz": -0.22, "outer_dz":  0.14, "openness": 0.6, "mouth": "grimace"},
     "Stressed": {"inner_dz":  0.18, "outer_dz": -0.12, "openness": 2.4, "mouth": "open_o"},
     "Happy":    {"inner_dz":  0.08, "outer_dz":  0.16, "openness": 2.0, "mouth": "smile"},
@@ -351,8 +351,8 @@ def _fill_torso(frame, lm, mat_idx):
     armpit_z = lm["armpit_left"][1]
     waist_z  = lm["waist_left"][1]
     hip_z    = lm["hip_left"][1]
-    sh_neck  = (TORSO_HW_S + ARM_W) * 0.82
-    waist_hw = JACKET_WAIST_HW - 0.02  # tighter so spline doesn't overshoot TORSO_HW_S
+    sh_neck  = (TORSO_HW_S + 0.05) * 0.88  # collar narrower than shoulder peak → no catmull overshoot
+    waist_hw = JACKET_WAIST_HW - 0.02
     ctrl = [
         (-sh_neck,           0, top),
         (-TORSO_HW_S - 0.05, 0, top - 0.20),
@@ -589,7 +589,7 @@ def _outline_front(frame, lm, mat_idx):
     twhs    = lm.get("torso_hw_s", TORSO_HW_S)
     arm_w_a = lm.get("arm_w_anat", ARM_W)
     arm_o   = twhs + 0.05
-    sh_neck = (twhs + arm_w_a) * 0.82
+    sh_neck = arm_o * 0.88
     sh_peak_z = top - 0.20
     body_pts = catmull_rom([
         (-sh_neck,         0, top),
@@ -919,8 +919,8 @@ def _fill_torso_quarter(frame, lm, mat_idx):
 
     twhs    = lm.get("torso_hw_s", TORSO_HW_S)
     arm_w_a = lm.get("arm_w_anat", ARM_W)
-    sh_neck = (twhs + arm_w_a) * 0.82
     arm_o_q = twhs + 0.05
+    sh_neck = arm_o_q * 0.88
     sh_peak_z = top - 0.20
     _stroke(frame, [
         (-sh_neck,          0, top),
@@ -956,7 +956,7 @@ def _outline_quarter(frame, lm, mat_idx):
     twhs    = lm.get("torso_hw_s", TORSO_HW_S)
     arm_w_a = lm.get("arm_w_anat", ARM_W)
     arm_o   = twhs + 0.05
-    sh_neck = (twhs + arm_w_a) * 0.82
+    sh_neck = arm_o * 0.88
     sh_peak_z = top - 0.20
 
     _stroke(frame, [
