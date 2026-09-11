@@ -4,6 +4,8 @@ One-sentence summaries of significant commits.
 
 ## 2026-09-12 (character fill pipeline quality)
 
+**0cb8884** - fix: _add_sprite_cameras now measures actual GP bounding box Z-extent and calls compute_ortho_scale(gp_height) = gp_height / 0.85 instead of hardcoded head_count * 1.2; reproduces Sasha's existing correct ortho_scale of ~5.99.
+
 **258b52c** - fix: remove apply_fill_ids from gen_humanoid_template.py — stroke.fill_color is a no-op in GP v3; replace with minimal inline loop that only sets fill_id=1 where show_fill is true.
 
 ## 2026-09-11 (pipeline build fixes + quality rebuild)
