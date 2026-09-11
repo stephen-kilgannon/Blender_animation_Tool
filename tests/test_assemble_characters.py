@@ -46,7 +46,7 @@ def test_apply_color_overrides_sets_fill_on_matching_material():
     mock_mat.name = "GP.Suit"
     mock_gp_data.materials = [mock_mat]
 
-    with patch("pipeline.character.application.assemble_characters.bpy"):
+    with patch("pipeline.character.infrastructure.assemble_characters.bpy"):
         from pipeline.assemble_characters import apply_color_overrides
         apply_color_overrides(
             mock_gp_data,
@@ -144,7 +144,7 @@ def test_attach_hair_bob_overrides_gp_hair_material():
     mock_gp_obj.data.materials = [hair_mat]
     mock_gp_obj.parent = None
 
-    with patch("pipeline.gp.application.stroke_variants.bpy"):
+    with patch("pipeline.gp.infrastructure.stroke_variants.bpy"):
         attach_hair(mock_scene, mock_gp_obj, {"style": "bob", "color": "#3D2B1A"}, "library/hair.blend")
 
     expected = hex_to_rgba("#3D2B1A")
@@ -158,7 +158,7 @@ def test_attach_hair_none_is_noop():
     mock_gp_obj = MagicMock()
     mock_gp_obj.data.materials = []
 
-    with patch("pipeline.gp.application.stroke_variants.bpy") as mock_bpy:
+    with patch("pipeline.gp.infrastructure.stroke_variants.bpy") as mock_bpy:
         attach_hair(mock_scene, mock_gp_obj, {"style": "none", "color": "#000000"}, "lib")
         mock_bpy.ops.wm.append.assert_not_called()
 
@@ -171,7 +171,7 @@ def test_attach_hair_tousled_appends_library_asset():
     mock_gp_obj.parent = None
     mock_gp_obj.data.materials = []
 
-    with patch("pipeline.gp.application.stroke_variants.bpy") as mock_bpy:
+    with patch("pipeline.gp.infrastructure.stroke_variants.bpy") as mock_bpy:
         mock_bpy.data.objects = {}
         attach_hair(mock_scene, mock_gp_obj, {"style": "tousled", "color": "#2A1A0A"}, "lib/hair.blend")
         mock_bpy.ops.wm.append.assert_called_once()
@@ -192,7 +192,7 @@ def test_attach_accessory_appends_and_overrides_color():
     prop_obj = MagicMock()
     prop_obj.data.materials = [prop_mat]
 
-    with patch("pipeline.gp.application.stroke_variants.bpy") as mock_bpy:
+    with patch("pipeline.gp.infrastructure.stroke_variants.bpy") as mock_bpy:
         mock_bpy.data.objects = {"prop.hip_pouch": prop_obj}
         attach_accessory(mock_scene, mock_gp_obj,
                          {"type": "hip_pouch", "color": "#535C38", "attach": "belt_right"},
@@ -213,7 +213,7 @@ def test_attach_accessory_hides_when_no_armature():
     prop_obj = MagicMock()
     prop_obj.data.materials = []
 
-    with patch("pipeline.gp.application.stroke_variants.bpy") as mock_bpy:
+    with patch("pipeline.gp.infrastructure.stroke_variants.bpy") as mock_bpy:
         mock_bpy.data.objects = {"prop.hip_pouch": prop_obj}
         attach_accessory(mock_scene, mock_gp_obj,
                          {"type": "hip_pouch", "color": "#535C38", "attach": "belt_right"},
@@ -235,13 +235,13 @@ def test_assemble_reads_hair_as_dict():
         },
         "costumes": {"office": {"frame": 1, "pieces": [], "colors": {"blazer": "#2A3447"}}},
     }
-    with patch("pipeline.character.application.assemble_characters.bpy") as mock_bpy, \
-         patch("pipeline.character.application.assemble_characters.shutil"), \
-         patch("pipeline.character.application.assemble_characters.os.makedirs"), \
-         patch("pipeline.character.application.assemble_characters.attach_hair") as mock_attach_hair, \
-         patch("pipeline.character.application.assemble_characters.attach_accessory"), \
-         patch("pipeline.character.application.assemble_characters.apply_scale_to_gp_object"), \
-         patch("pipeline.character.application.assemble_characters.apply_build_variant_to_gp_object"), \
+    with patch("pipeline.character.infrastructure.assemble_characters.bpy") as mock_bpy, \
+         patch("pipeline.character.infrastructure.assemble_characters.shutil"), \
+         patch("pipeline.character.infrastructure.assemble_characters.os.makedirs"), \
+         patch("pipeline.character.infrastructure.assemble_characters.attach_hair") as mock_attach_hair, \
+         patch("pipeline.character.infrastructure.assemble_characters.attach_accessory"), \
+         patch("pipeline.character.infrastructure.assemble_characters.apply_scale_to_gp_object"), \
+         patch("pipeline.character.infrastructure.assemble_characters.apply_build_variant_to_gp_object"), \
          patch("pipeline.draw_registry.draw_look"):
         mock_gp_obj = MagicMock()
         mock_gp_obj.data.layers.find.return_value = -1
@@ -268,13 +268,13 @@ def test_assemble_reads_costume_colors_from_costume_block():
         },
         "costumes": {"office": {"frame": 1, "pieces": [], "colors": {"blazer": "#2A3447"}}},
     }
-    with patch("pipeline.character.application.assemble_characters.bpy") as mock_bpy, \
-         patch("pipeline.character.application.assemble_characters.shutil"), \
-         patch("pipeline.character.application.assemble_characters.os.makedirs"), \
-         patch("pipeline.character.application.assemble_characters.attach_hair"), \
-         patch("pipeline.character.application.assemble_characters.attach_accessory"), \
-         patch("pipeline.character.application.assemble_characters.apply_scale_to_gp_object"), \
-         patch("pipeline.character.application.assemble_characters.apply_build_variant_to_gp_object"), \
+    with patch("pipeline.character.infrastructure.assemble_characters.bpy") as mock_bpy, \
+         patch("pipeline.character.infrastructure.assemble_characters.shutil"), \
+         patch("pipeline.character.infrastructure.assemble_characters.os.makedirs"), \
+         patch("pipeline.character.infrastructure.assemble_characters.attach_hair"), \
+         patch("pipeline.character.infrastructure.assemble_characters.attach_accessory"), \
+         patch("pipeline.character.infrastructure.assemble_characters.apply_scale_to_gp_object"), \
+         patch("pipeline.character.infrastructure.assemble_characters.apply_build_variant_to_gp_object"), \
          patch("pipeline.draw_registry.draw_look") as mock_draw_look:
         mock_gp_obj = MagicMock()
         mock_gp_obj.data.layers.find.return_value = -1
@@ -294,9 +294,9 @@ def test_assemble_validates_schema_on_entry():
         "gen": {"head_count": 6.8},  # many missing fields
         "costumes": {},
     }
-    with patch("pipeline.character.application.assemble_characters.bpy"), \
-         patch("pipeline.character.application.assemble_characters.shutil"), \
-         patch("pipeline.character.application.assemble_characters.os.makedirs"):
+    with patch("pipeline.character.infrastructure.assemble_characters.bpy"), \
+         patch("pipeline.character.infrastructure.assemble_characters.shutil"), \
+         patch("pipeline.character.infrastructure.assemble_characters.os.makedirs"):
         with pytest.raises(ValueError, match="missing required gen field"):
             assemble_character("sasha", cfg, "library", "characters")
 
@@ -374,14 +374,14 @@ def test_assemble_calls_apply_color_overrides_per_look():
             "office": {"pieces": [], "colors": {"blazer": "#2A3447", "shirt": "#B8D0E4"}},
         },
     }
-    with patch("pipeline.character.application.assemble_characters.bpy") as mock_bpy, \
-         patch("pipeline.character.application.assemble_characters.shutil"), \
-         patch("pipeline.character.application.assemble_characters.os.makedirs"), \
-         patch("pipeline.character.application.assemble_characters.attach_hair"), \
-         patch("pipeline.character.application.assemble_characters.attach_accessory"), \
-         patch("pipeline.character.application.assemble_characters.apply_scale_to_gp_object"), \
-         patch("pipeline.character.application.assemble_characters.apply_build_variant_to_gp_object"), \
-         patch("pipeline.character.application.assemble_characters.apply_color_overrides") as mock_override, \
+    with patch("pipeline.character.infrastructure.assemble_characters.bpy") as mock_bpy, \
+         patch("pipeline.character.infrastructure.assemble_characters.shutil"), \
+         patch("pipeline.character.infrastructure.assemble_characters.os.makedirs"), \
+         patch("pipeline.character.infrastructure.assemble_characters.attach_hair"), \
+         patch("pipeline.character.infrastructure.assemble_characters.attach_accessory"), \
+         patch("pipeline.character.infrastructure.assemble_characters.apply_scale_to_gp_object"), \
+         patch("pipeline.character.infrastructure.assemble_characters.apply_build_variant_to_gp_object"), \
+         patch("pipeline.character.infrastructure.assemble_characters.apply_color_overrides") as mock_override, \
          patch("pipeline.draw_registry.draw_look"):
         mock_gp_obj = MagicMock()
         mock_gp_obj.data.layers.find.return_value = -1
@@ -409,13 +409,13 @@ def test_assemble_sets_layers_use_lights_false():
     }
     mock_layer_a = MagicMock()
     mock_layer_b = MagicMock()
-    with patch("pipeline.character.application.assemble_characters.bpy") as mock_bpy, \
-         patch("pipeline.character.application.assemble_characters.shutil"), \
-         patch("pipeline.character.application.assemble_characters.os.makedirs"), \
-         patch("pipeline.character.application.assemble_characters.attach_hair"), \
-         patch("pipeline.character.application.assemble_characters.attach_accessory"), \
-         patch("pipeline.character.application.assemble_characters.apply_scale_to_gp_object"), \
-         patch("pipeline.character.application.assemble_characters.apply_build_variant_to_gp_object"), \
+    with patch("pipeline.character.infrastructure.assemble_characters.bpy") as mock_bpy, \
+         patch("pipeline.character.infrastructure.assemble_characters.shutil"), \
+         patch("pipeline.character.infrastructure.assemble_characters.os.makedirs"), \
+         patch("pipeline.character.infrastructure.assemble_characters.attach_hair"), \
+         patch("pipeline.character.infrastructure.assemble_characters.attach_accessory"), \
+         patch("pipeline.character.infrastructure.assemble_characters.apply_scale_to_gp_object"), \
+         patch("pipeline.character.infrastructure.assemble_characters.apply_build_variant_to_gp_object"), \
          patch("pipeline.draw_registry.draw_look"):
         mock_gp_obj = MagicMock()
         mock_gp_obj.data.layers.__iter__ = MagicMock(return_value=iter([mock_layer_a, mock_layer_b]))
@@ -442,11 +442,11 @@ def test_attach_hair_bob_strand_uses_width_15():
     def fake_add_polyline_stroke(frame, points, mat_idx=0, line_width=10, cyclic=False, fill_color=None):
         captured_widths.append(line_width)
 
-    with patch("pipeline.gp.application.stroke_variants.bpy"), \
-         patch("pipeline.gp.application.stroke_variants.add_polyline_stroke", side_effect=fake_add_polyline_stroke), \
-         patch("pipeline.gp.application.stroke_variants.new_gp_layer", return_value=MagicMock()), \
-         patch("pipeline.gp.application.stroke_variants.new_gp_frame", return_value=MagicMock()), \
-         patch("pipeline.gp.application.stroke_variants.make_gp_material", return_value=MagicMock()):
+    with patch("pipeline.gp.infrastructure.stroke_variants.bpy"), \
+         patch("pipeline.gp.infrastructure.stroke_variants.add_polyline_stroke", side_effect=fake_add_polyline_stroke), \
+         patch("pipeline.gp.infrastructure.stroke_variants.new_gp_layer", return_value=MagicMock()), \
+         patch("pipeline.gp.infrastructure.stroke_variants.new_gp_frame", return_value=MagicMock()), \
+         patch("pipeline.gp.infrastructure.stroke_variants.make_gp_material", return_value=MagicMock()):
         attach_hair(mock_scene, mock_gp_obj,
                     {"style": "bob", "color": "#3D2B1A", "strand_count": 3, "highlight_color": "#5A4030"},
                     "library/hair.blend")
@@ -487,7 +487,7 @@ def test_apply_color_overrides_sets_shirt_fill():
 
 
 def test_add_gp_effects_adds_glow():
-    from pipeline.assemble_characters import _add_gp_effects
+    from pipeline.character.infrastructure.assemble_characters import _add_gp_effects
     mock_obj = MagicMock()
     added_types = []
 
@@ -516,11 +516,11 @@ def test_apply_signature_fx_uses_registry_default_size():
     mock_gp_data = MagicMock()
     mock_gp_data.materials = []
 
-    with patch("pipeline.character.application.assemble_characters.new_gp_layer", return_value=MagicMock()), \
-         patch("pipeline.character.application.assemble_characters.new_gp_frame", return_value=MagicMock()), \
-         patch("pipeline.character.application.assemble_characters.make_gp_material", return_value=MagicMock()), \
-         patch("pipeline.character.application.assemble_characters.add_rect_stroke", side_effect=fake_rect), \
-         patch("pipeline.character.application.assemble_characters.json.load", return_value=controlled_fx_types):
+    with patch("pipeline.character.infrastructure.assemble_characters.new_gp_layer", return_value=MagicMock()), \
+         patch("pipeline.character.infrastructure.assemble_characters.new_gp_frame", return_value=MagicMock()), \
+         patch("pipeline.character.infrastructure.assemble_characters.make_gp_material", return_value=MagicMock()), \
+         patch("pipeline.character.infrastructure.assemble_characters.add_rect_stroke", side_effect=fake_rect), \
+         patch("pipeline.character.infrastructure.assemble_characters.json.load", return_value=controlled_fx_types):
         from pipeline.assemble_characters import apply_signature_fx
         apply_signature_fx(mock_gp_data, [{"type": "lapel_glow", "color": "#00FFFF"}])
 

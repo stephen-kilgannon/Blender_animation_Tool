@@ -2,6 +2,10 @@
 
 One-sentence summaries of significant commits.
 
+## 2026-09-11 (DDD pipeline migration — final review fixes)
+
+**TBD** - fix: move bpy-importing files (gen_humanoid_template, gen_bot_template, gen_heavy_mech_template, assemble_characters, stroke_variants, gen_costume_library) from application/ to infrastructure/ and remove private symbol leakage from flat shims.
+
 ## 2026-09-11 (DDD pipeline migration — thin __init__ / migration complete)
 
 **e5e2aaa** - refactor: replace pipeline/__init__.py with thin DDD shell — each bounded context infrastructure operators module now exposes _classes; __init__.py imports one module per context, completing the 8-task domain-driven design migration.
