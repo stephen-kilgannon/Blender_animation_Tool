@@ -93,29 +93,6 @@ def _taper_stroke(frame, pts, mat_idx, lw, cyclic=False, taper=0.8):
     add_curve_stroke(frame, pts, mat_idx=mat_idx, line_width=lw, cyclic=cyclic, taper=taper)
 
 
-def apply_fill_ids(gp_data) -> None:
-    # GP v3 only triangulates (fills) a stroke when fill_id is non-zero. The
-    # low-level stroke helpers stay fill-agnostic, so body-template fills are
-    # activated here, copying the material fill colour onto the stroke. Guarded
-    # on show_fill so outline strokes never receive a (black) fill.
-    for layer in gp_data.layers:
-        for frame in layer.frames:
-            for stroke in frame.drawing.strokes:
-                idx = stroke.material_index
-                if idx >= len(gp_data.materials):
-                    continue
-                mat = gp_data.materials[idx]
-                gp_mat = getattr(mat, "grease_pencil", None) if mat else None
-                if gp_mat is None or not gp_mat.show_fill:
-                    continue
-                fc = gp_mat.fill_color
-                if fc[3] <= 0:
-                    continue
-                stroke.fill_id = 1
-                stroke.fill_color = (fc[0], fc[1], fc[2], fc[3])
-                stroke.fill_opacity = 1.0
-
-
 
 # ── Front-view fill helpers ───────────────────────────────────────────────────
 
@@ -1118,7 +1095,14 @@ def build_humanoid_template(output_path: str, head_count: float = 5.0,
     _draw_side(layers, mi, lm, frame_num=FIELD_SIDE_FRAME)
     _draw_quarter(layers, mi, lm, frame_num=FIELD_QUARTER_FRAME, anatomy=anatomy)
 
-    apply_fill_ids(gp_data)
+    for _layer in gp_data.layers:
+        for _frm in _layer.frames:
+            for _s in _frm.drawing.strokes:
+                _idx = _s.material_index
+                if _idx < len(gp_data.materials):
+                    _mat = gp_data.materials[_idx]
+                    if _mat and getattr(_mat.grease_pencil, "show_fill", False):
+                        _s.fill_id = 1
 
     bpy.ops.wm.save_as_mainfile(filepath=output_path)
     print(f"[gen_humanoid_template] Saved: {output_path}")

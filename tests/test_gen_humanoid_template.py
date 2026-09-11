@@ -428,3 +428,10 @@ def test_draw_front_accepts_canonical_layers_dict():
         # Should not raise KeyError on old layer names like "fill.suit"
         _draw_front(layers, mi, lm)
 
+
+def test_apply_fill_ids_removed():
+    import pipeline.character.infrastructure.gen_humanoid_template as m
+    assert not hasattr(m, "apply_fill_ids"), (
+        "apply_fill_ids must be removed — stroke.fill_color is a no-op in GP v3"
+    )
+

@@ -271,8 +271,14 @@ def assemble_character(name: str, cfg: dict, library_dir: str, output_dir: str) 
                 layers_dict["color"] = layers_dict.get("torso")
                 _draw_look(layers_dict, lm, anatomy, look, gp_obj.data)
 
-        from pipeline.character.infrastructure.gen_humanoid_template import apply_fill_ids as _apply_fill_ids
-        _apply_fill_ids(gp_obj.data)
+        for _layer in gp_obj.data.layers:
+            for _frm in _layer.frames:
+                for _s in _frm.drawing.strokes:
+                    _idx = _s.material_index
+                    if _idx < len(gp_obj.data.materials):
+                        _mat = gp_obj.data.materials[_idx]
+                        if _mat and getattr(_mat.grease_pencil, "show_fill", False):
+                            _s.fill_id = 1
 
         for hair_name in ("fill.hair", "fill.hair.shadow", "fill.hair.hi"):
             hair_layer = gp_obj.data.layers.get(hair_name)
