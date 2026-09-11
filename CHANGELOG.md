@@ -2,6 +2,10 @@
 
 One-sentence summaries of significant commits.
 
+## 2026-09-11 (test debt cleanup)
+
+**9bcc348** - fix: resolve 8 pre-existing test failures (emotion openness values, shirt lapel width, outline test patches, materials count, blazer two-panel split); suite now 644 passed / 0 failed.
+
 ## 2026-09-11 (DDD pipeline migration — shim removal)
 
 **b2b57b5** - refactor: remove 47 backward-compat shims, update all imports to canonical DDD paths across 61 pipeline and test files, fix root __init__.py and CLI wrappers.
