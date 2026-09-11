@@ -514,9 +514,9 @@ def draw_blazer(lm: dict, params: BlazerParams) -> list[StrokeSpec]:
     waist_z   = lm["waist_left"][1]
     hip_z     = lm["hip_left"][1]
 
-    arm_o     = params.torso_hw_s + 0.05
-    sh_neck   = arm_o * 0.88
-    sh_peak_z = neck_z - 0.20
+    arm_o     = lm.get("arm_o",     params.torso_hw_s + 0.05)
+    sh_neck   = lm.get("sh_neck",   arm_o * 0.88)
+    sh_peak_z = lm.get("sh_peak_z", neck_z - 0.20)
     waist_hw  = params.jacket_waist_hw * params.waist_suppression
 
     ctrl = [
