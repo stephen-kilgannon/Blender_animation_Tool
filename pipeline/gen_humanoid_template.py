@@ -1,4 +1,5 @@
-import sys
+import os, sys
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from pipeline.character.infrastructure.gen_humanoid_template import *  # noqa: F401,F403
 from pipeline.character.infrastructure.gen_humanoid_template import build_humanoid_template
 
