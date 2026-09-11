@@ -435,3 +435,22 @@ def test_apply_fill_ids_removed():
         "apply_fill_ids must be removed — stroke.fill_color is a no-op in GP v3"
     )
 
+
+def test_fill_arm_does_not_overshoot_armpit():
+    from pipeline.character.infrastructure.gen_humanoid_template import _fill_arm, compute_landmarks
+    from unittest.mock import MagicMock, patch
+    lm = compute_landmarks({"head_count": 5.0})
+    _, armpit_z = lm["armpit_right"]
+    captured = []
+    def capture(frame, pts, **kw):
+        captured.extend(pts)
+    with patch("pipeline.character.infrastructure.gen_humanoid_template.add_curve_stroke", side_effect=capture):
+        _fill_arm(MagicMock(), lm, mat_idx=0, side=1)
+    top_z = max(p[2] for p in captured)
+    # Catmull-Rom splines overshoot control points by ~0.03 when adjacent top points
+    # sit at the same z and surrounding points are lower. Tolerance of +0.04 catches
+    # the az+0.06 wing bug (overshoot ~0.097) while allowing the inherent spline bulge.
+    assert top_z <= armpit_z + 0.04, (
+        f"_fill_arm top z={top_z:.4f} overshoots armpit z={armpit_z:.4f} — wing artifact"
+    )
+

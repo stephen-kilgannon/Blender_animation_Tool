@@ -293,8 +293,8 @@ def _fill_arm(frame, lm, mat_idx, side: int):
     wo = side * (abs(wx) + 0.08)
     # Start at armpit — blazer body fill covers shoulder cap above this
     ctrl = [
-        (ai, 0, az + 0.06),
-        (ao, 0, az + 0.06),
+        (ai, 0, az),
+        (ao, 0, az),
         (eo, 0, ez),
         (wo, 0, wz + 0.05),
         (wi, 0, wz + 0.05),
