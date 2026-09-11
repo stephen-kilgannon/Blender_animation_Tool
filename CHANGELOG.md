@@ -2,6 +2,10 @@
 
 One-sentence summaries of significant commits.
 
+## 2026-09-11 (DDD pipeline migration — costume context)
+
+**62ac52f** - refactor: migrate costume context to DDD layers — CostumePiece ABC moves to pipeline/costume/domain/base.py; costume_pieces and bot_pieces move to pipeline/costume/infrastructure/; gen_costume_library moves to pipeline/costume/application/; flat files become re-export shims and domain test added.
+
 ## 2026-09-11 (DDD pipeline migration — character context)
 
 **8cfbe49** - refactor: migrate character context to DDD layers — body/geometry, anatomy_profiles, character_schema, gen_params move into pipeline/character/domain/; gen_humanoid_template, gen_bot_template, gen_heavy_mech_template, assemble_characters move into pipeline/character/application/; character_library, registry_loader, character_operators move into pipeline/character/infrastructure/; flat files become re-export shims and all unittest.mock.patch targets updated to canonical paths.
