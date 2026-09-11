@@ -4,7 +4,7 @@ One-sentence summaries of significant commits.
 
 ## 2026-09-11 (DDD pipeline migration — final review fixes)
 
-**TBD** - fix: move bpy-importing files (gen_humanoid_template, gen_bot_template, gen_heavy_mech_template, assemble_characters, stroke_variants, gen_costume_library) from application/ to infrastructure/ and remove private symbol leakage from flat shims.
+**db6e16e** - fix: move bpy-importing files (gen_humanoid_template, gen_bot_template, gen_heavy_mech_template, assemble_characters, stroke_variants, gen_costume_library) from application/ to infrastructure/ and remove private symbol leakage from flat shims.
 
 ## 2026-09-11 (DDD pipeline migration — thin __init__ / migration complete)
 
