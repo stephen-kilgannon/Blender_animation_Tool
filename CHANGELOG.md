@@ -4,6 +4,8 @@ One-sentence summaries of significant commits.
 
 ## 2026-09-12 (character fill pipeline quality)
 
+**1e4d83a** - fix: apply_signature_fx now accepts lm parameter and skips FX entries with an attach field when lm=None, preventing the lapel_glow rect from rendering at world origin (teal floor artifact); call site moved to after compute_landmarks so lm is available.
+
 **fddbcc7** - fix: remove az+0.06 offset from _fill_arm control points so arm fill starts flush at the armpit z-coordinate, eliminating shoulder wing artifacts on both sides.
 
 **0cb8884** - fix: _add_sprite_cameras now measures actual GP bounding box Z-extent and calls compute_ortho_scale(gp_height) = gp_height / 0.85 instead of hardcoded head_count * 1.2; reproduces Sasha's existing correct ortho_scale of ~5.99.
