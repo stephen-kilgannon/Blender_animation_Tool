@@ -1,5 +1,5 @@
 from unittest.mock import MagicMock, patch
-import pipeline.render_batch as rb
+import pipeline.render.infrastructure.render_batch as rb
 
 
 def test_setup_render_uses_eevee_next():

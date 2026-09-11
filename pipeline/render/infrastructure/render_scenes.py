@@ -33,7 +33,7 @@ def render_scene(shot_name: str, blend_path: str, output_dir: str) -> None:
 
 
 def main() -> None:
-    _REPO_ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+    _REPO_ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
 
     def _resolve(path):
         return path if os.path.isabs(path) else os.path.join(_REPO_ROOT, path)
