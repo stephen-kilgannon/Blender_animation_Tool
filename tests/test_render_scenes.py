@@ -36,8 +36,8 @@ def test_render_scene_calls_animation_render(tmp_path):
     mock_scene = MagicMock()
     mock_bpy.context.scene = mock_scene
 
-    with patch("pipeline.render_scenes.bpy", mock_bpy), \
-         patch("pipeline.render_scenes.os.makedirs"):
+    with patch("pipeline.render.infrastructure.render_scenes.bpy", mock_bpy), \
+         patch("pipeline.render.infrastructure.render_scenes.os.makedirs"):
         from pipeline.render_scenes import render_scene
         render_scene("office_scene_01", "scenes/office_scene_01.blend", str(tmp_path))
 

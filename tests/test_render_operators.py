@@ -23,7 +23,7 @@ def test_create_pbr_shader_operator_calls_create_pbr_shader():
     op.roughness_seed = 5
     op.color_seed = 3
     context = MagicMock()
-    with patch("pipeline.render_operators.create_pbr_shader") as mock_create:
+    with patch("pipeline.render.infrastructure.render_operators.create_pbr_shader") as mock_create:
         result = op.execute(context)
     assert result == {"FINISHED"}
     mock_create.assert_called_once_with(
@@ -49,7 +49,7 @@ def test_set_render_settings_operator_execute_returns_finished():
     op.output_path = "//render/"
     op.file_format = "PNG"
     context = MagicMock()
-    with patch("pipeline.render_operators.set_render_settings") as mock_set:
+    with patch("pipeline.render.infrastructure.render_operators.set_render_settings") as mock_set:
         result = op.execute(context)
     assert result == {"FINISHED"}
     mock_set.assert_called_once_with(

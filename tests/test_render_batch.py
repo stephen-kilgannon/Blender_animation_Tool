@@ -65,10 +65,10 @@ def test_bot_camera_params_unknown_returns_none():
 
 
 def test_render_character_adjusts_cameras_for_companion_bot():
-    with patch("pipeline.render_batch.bpy") as mock_bpy, \
-         patch("pipeline.render_batch.setup_render"), \
-         patch("pipeline.render_batch._adjust_cameras_for_bot") as mock_adj, \
-         patch("pipeline.render_batch.render_pass"), \
+    with patch("pipeline.render.infrastructure.render_batch.bpy") as mock_bpy, \
+         patch("pipeline.render.infrastructure.render_batch.setup_render"), \
+         patch("pipeline.render.infrastructure.render_batch._adjust_cameras_for_bot") as mock_adj, \
+         patch("pipeline.render.infrastructure.render_batch.render_pass"), \
          patch("os.makedirs"):
         mock_bpy.context.scene = MagicMock()
         mock_bpy.data.objects.__iter__ = MagicMock(return_value=iter([]))
@@ -81,10 +81,10 @@ def test_render_character_adjusts_cameras_for_companion_bot():
 
 
 def test_render_character_skips_camera_adjust_for_humanoid():
-    with patch("pipeline.render_batch.bpy") as mock_bpy, \
-         patch("pipeline.render_batch.setup_render"), \
-         patch("pipeline.render_batch._adjust_cameras_for_bot") as mock_adj, \
-         patch("pipeline.render_batch.render_pass"), \
+    with patch("pipeline.render.infrastructure.render_batch.bpy") as mock_bpy, \
+         patch("pipeline.render.infrastructure.render_batch.setup_render"), \
+         patch("pipeline.render.infrastructure.render_batch._adjust_cameras_for_bot") as mock_adj, \
+         patch("pipeline.render.infrastructure.render_batch.render_pass"), \
          patch("os.makedirs"):
         mock_bpy.context.scene = MagicMock()
         mock_bpy.data.objects.__iter__ = MagicMock(return_value=iter([]))
