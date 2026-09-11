@@ -41,3 +41,9 @@ def test_arm_o_uses_default_when_anatomy_omits_torso_hw_s():
     lm = compute_landmarks({})
     # Default TORSO_HW_S = 0.50, so arm_o should be 0.55
     assert abs(lm["arm_o"] - 0.55) < 1e-9
+
+
+def test_direct_import_from_body_geometry():
+    from pipeline.body.geometry import compute_landmarks as cl
+    lm = cl({"torso_hw_s": 0.50})
+    assert abs(lm["arm_o"] - 0.55) < 1e-9
