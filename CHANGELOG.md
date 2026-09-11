@@ -4,7 +4,7 @@ One-sentence summaries of significant commits.
 
 ## 2026-09-11 (DDD pipeline migration — shim removal)
 
-**TBD** - refactor: remove 47 backward-compat shims, update all imports to canonical DDD paths across 61 pipeline and test files, fix root __init__.py and CLI wrappers.
+**b2b57b5** - refactor: remove 47 backward-compat shims, update all imports to canonical DDD paths across 61 pipeline and test files, fix root __init__.py and CLI wrappers.
 
 ## 2026-09-11 (DDD pipeline migration — final review fixes)
 
