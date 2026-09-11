@@ -2,6 +2,10 @@
 
 One-sentence summaries of significant commits.
 
+## 2026-09-12 (character fill pipeline quality)
+
+**258b52c** - fix: remove apply_fill_ids from gen_humanoid_template.py — stroke.fill_color is a no-op in GP v3; replace with minimal inline loop that only sets fill_id=1 where show_fill is true.
+
 ## 2026-09-11 (pipeline build fixes + quality rebuild)
 
 **20153ca** - fix: add sys.path to all four CLI wrappers so Blender can actually import the pipeline package; remove spurious "6.8" arg from build_all template step (must stay at 5.0 to match camera setup); trim build_all to the three implemented steps.
