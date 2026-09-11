@@ -2,6 +2,10 @@
 
 One-sentence summaries of significant commits.
 
+## 2026-09-11 (pipeline build fixes + quality rebuild)
+
+**20153ca** - fix: add sys.path to all four CLI wrappers so Blender can actually import the pipeline package; remove spurious "6.8" arg from build_all template step (must stay at 5.0 to match camera setup); trim build_all to the three implemented steps.
+
 ## 2026-09-11 (test debt cleanup)
 
 **9bcc348** - fix: resolve 8 pre-existing test failures (emotion openness values, shirt lapel width, outline test patches, materials count, blazer two-panel split); suite now 644 passed / 0 failed.
