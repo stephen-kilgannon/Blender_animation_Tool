@@ -546,6 +546,33 @@ def test_add_sprite_cameras_fallback_when_gp_obj_none():
     assert abs(mock_cam.data.ortho_scale - 5.0 / 0.85) < 0.01
 
 
+def test_signature_fx_skips_attached_fx_when_no_lm():
+    from pipeline.character.infrastructure.assemble_characters import apply_signature_fx
+    from unittest.mock import MagicMock, patch
+    gp_data = MagicMock()
+    gp_data.materials = []
+    drawn = []
+    def capture_rect(frame, x0, z0, x1, z1, **kw):
+        drawn.append((x0, z0, x1, z1))
+    with patch("pipeline.character.infrastructure.assemble_characters.add_rect_stroke", side_effect=capture_rect), \
+         patch("pipeline.character.infrastructure.assemble_characters.new_gp_layer", return_value=MagicMock()), \
+         patch("pipeline.character.infrastructure.assemble_characters.new_gp_frame", return_value=MagicMock()), \
+         patch("pipeline.character.infrastructure.assemble_characters.make_gp_material", return_value=MagicMock()), \
+         patch("builtins.open", MagicMock(return_value=MagicMock(
+             __enter__=lambda s, *a: s,
+             __exit__=lambda s, *a: None,
+             read=lambda: '{}'))), \
+         patch("json.load", return_value={"lapel_glow": {"show_fill": True}}):
+        apply_signature_fx(
+            gp_data,
+            [{"type": "lapel_glow", "color": "#00FFFF", "attach": "chest_left"}],
+            lm=None,
+        )
+    assert drawn == [], (
+        f"Expected no rects drawn when lm=None and FX has attach point, got: {drawn}"
+    )
+
+
 def test_apply_signature_fx_uses_registry_default_size():
     from unittest.mock import MagicMock, patch
     import json as _json

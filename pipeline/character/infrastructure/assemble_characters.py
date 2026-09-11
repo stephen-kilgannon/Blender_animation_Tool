@@ -125,7 +125,7 @@ def apply_face_scale(gp_data, face_scale: float) -> None:
                     pt.position = (x * face_scale, y, z)
 
 
-def apply_signature_fx(gp_data, fx_list: list) -> None:
+def apply_signature_fx(gp_data, fx_list: list, lm: dict = None) -> None:
     if not fx_list:
         return
     fx_types_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..", "registry", "fx_types.json")
@@ -136,6 +136,10 @@ def apply_signature_fx(gp_data, fx_list: list) -> None:
     frame    = new_gp_frame(fx_layer, 1)
 
     for fx in fx_list:
+        attach = fx.get("attach", "")
+        if attach and lm is None:
+            continue
+
         fx_type   = fx["type"]
         color_hex = fx["color"]
         rgba      = hex_to_rgba(color_hex)
@@ -233,7 +237,6 @@ def assemble_character(name: str, cfg: dict, library_dir: str, output_dir: str) 
 
         apply_skin_tone(gp_obj.data, gen["skin_tone"])
         apply_face_scale(gp_obj.data, gen["face_scale"])
-        apply_signature_fx(gp_obj.data, gen.get("signature_fx", []))
 
         top_colors = cfg.get("colors", {})
         if top_colors:
@@ -245,6 +248,7 @@ def assemble_character(name: str, cfg: dict, library_dir: str, output_dir: str) 
         # apply_scale_to_gp_object does not rescale local stroke coords, so costume
         # placement must use the same 5.0-head coordinate system as the template.
         lm = compute_landmarks({**anatomy, "head_count": 5.0})
+        apply_signature_fx(gp_obj.data, gen.get("signature_fx", []), lm=lm)
 
         if "looks" in cfg:
             looks = cfg["looks"]
