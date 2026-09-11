@@ -443,10 +443,10 @@ def test_attach_hair_bob_strand_uses_width_15():
         captured_widths.append(line_width)
 
     with patch("pipeline.gp.application.stroke_variants.bpy"), \
-         patch("pipeline.stroke_variants.add_polyline_stroke", side_effect=fake_add_polyline_stroke), \
-         patch("pipeline.stroke_variants.new_gp_layer", return_value=MagicMock()), \
-         patch("pipeline.stroke_variants.new_gp_frame", return_value=MagicMock()), \
-         patch("pipeline.stroke_variants.make_gp_material", return_value=MagicMock()):
+         patch("pipeline.gp.application.stroke_variants.add_polyline_stroke", side_effect=fake_add_polyline_stroke), \
+         patch("pipeline.gp.application.stroke_variants.new_gp_layer", return_value=MagicMock()), \
+         patch("pipeline.gp.application.stroke_variants.new_gp_frame", return_value=MagicMock()), \
+         patch("pipeline.gp.application.stroke_variants.make_gp_material", return_value=MagicMock()):
         attach_hair(mock_scene, mock_gp_obj,
                     {"style": "bob", "color": "#3D2B1A", "strand_count": 3, "highlight_color": "#5A4030"},
                     "library/hair.blend")
