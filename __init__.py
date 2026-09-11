@@ -6,21 +6,21 @@ from pipeline.modeling_operators import (
     GreebifyOperator,
     SmartUnwrapOperator,
 )
-from pipeline.rigging_operators import (
+from pipeline.animation.infrastructure.rigging_operators import (
     BuildBoneChainOperator,
     AddIKConstraintOperator,
     AddDriverOperator,
 )
-from pipeline.animation_operators import (
+from pipeline.animation.infrastructure.animation_operators import (
     InsertKeyframesOperator,
     BuildCameraRigOperator,
     DollyZoomOperator,
 )
-from pipeline.asset_operators import (
+from pipeline.asset.infrastructure.asset_operators import (
     MarkAssetOperator,
     ClearAssetOperator,
 )
-from pipeline.shot_operators import BuildShotCollectionsOperator
+from pipeline.scene.infrastructure.shot_operators import BuildShotCollectionsOperator
 
 _classes = (
     PipelineModalOperator,

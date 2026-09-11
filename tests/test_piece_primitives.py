@@ -1,7 +1,7 @@
 import pytest
-from pipeline.anatomy_profiles import resolve_anatomy
-from pipeline.gen_humanoid_template import compute_landmarks
-from pipeline.stroke_spec import StrokeSpec
+from pipeline.character.application.anatomy_profiles import resolve_anatomy
+from pipeline.character.infrastructure.gen_humanoid_template import compute_landmarks
+from pipeline.gp.domain.stroke_spec import StrokeSpec
 
 
 def _base_lm():
@@ -9,7 +9,7 @@ def _base_lm():
 
 
 def test_draw_blazer_returns_two_panels():
-    from pipeline.costume_pieces import draw_blazer, BlazerParams
+    from pipeline.costume.infrastructure.costume_pieces import draw_blazer, BlazerParams
     lm = _base_lm()
     params = BlazerParams.resolve(resolve_anatomy({"gender": "female"}), {"blazer": "#2A3447"})
     specs = draw_blazer(lm, params)
@@ -20,14 +20,14 @@ def test_draw_blazer_returns_two_panels():
 
 
 def test_draw_blazer_no_bpy_import():
-    import pipeline.costume_pieces as m
+    import pipeline.costume.infrastructure.costume_pieces as m
     import inspect
     src = inspect.getsource(m.draw_blazer)
     assert "bpy" not in src
 
 
 def test_draw_shirt_v_returns_stroke_spec():
-    from pipeline.costume_pieces import draw_shirt_v, ShirtVParams
+    from pipeline.costume.infrastructure.costume_pieces import draw_shirt_v, ShirtVParams
     lm = _base_lm()
     params = ShirtVParams.resolve(resolve_anatomy({}), {"shirt": "#B8D0E4"})
     specs = draw_shirt_v(lm, params)
@@ -36,7 +36,7 @@ def test_draw_shirt_v_returns_stroke_spec():
 
 
 def test_draw_lapels_returns_two_specs():
-    from pipeline.costume_pieces import draw_lapels, LapelParams
+    from pipeline.costume.infrastructure.costume_pieces import draw_lapels, LapelParams
     lm = _base_lm()
     params = LapelParams.resolve(resolve_anatomy({"gender": "female"}), {"blazer": "#2A3447"})
     specs = draw_lapels(lm, params)
@@ -44,7 +44,7 @@ def test_draw_lapels_returns_two_specs():
 
 
 def test_draw_trousers_slim_returns_two_legs():
-    from pipeline.costume_pieces import draw_trousers_slim, TrousersSlimParams
+    from pipeline.costume.infrastructure.costume_pieces import draw_trousers_slim, TrousersSlimParams
     lm = _base_lm()
     params = TrousersSlimParams.resolve(resolve_anatomy({"gender": "female"}), {"trousers": "#2A3447"})
     specs = draw_trousers_slim(lm, params)
@@ -52,7 +52,7 @@ def test_draw_trousers_slim_returns_two_legs():
 
 
 def test_draw_shoes_heeled_returns_two_shoes():
-    from pipeline.costume_pieces import draw_shoes_heeled, ShoesHeeledParams
+    from pipeline.costume.infrastructure.costume_pieces import draw_shoes_heeled, ShoesHeeledParams
     lm = _base_lm()
     params = ShoesHeeledParams.resolve(resolve_anatomy({}), {"shoes": "#1E2535"})
     specs = draw_shoes_heeled(lm, params)
@@ -60,7 +60,7 @@ def test_draw_shoes_heeled_returns_two_shoes():
 
 
 def test_draw_collar_points_returns_two_specs():
-    from pipeline.costume_pieces import draw_collar_points, CollarPointsParams
+    from pipeline.costume.infrastructure.costume_pieces import draw_collar_points, CollarPointsParams
     lm = _base_lm()
     params = CollarPointsParams.resolve({}, {"shirt": "#B8D0E4"})
     specs = draw_collar_points(lm, params)
@@ -68,7 +68,7 @@ def test_draw_collar_points_returns_two_specs():
 
 
 def test_draw_cuffs_returns_two_specs():
-    from pipeline.costume_pieces import draw_cuffs, CuffsParams
+    from pipeline.costume.infrastructure.costume_pieces import draw_cuffs, CuffsParams
     lm = _base_lm()
     params = CuffsParams.resolve({}, {"shirt": "#B8D0E4"})
     specs = draw_cuffs(lm, params)
@@ -77,7 +77,7 @@ def test_draw_cuffs_returns_two_specs():
 
 
 def test_draw_shirt_buttons_returns_four_specs():
-    from pipeline.costume_pieces import draw_shirt_buttons, ShirtButtonsParams
+    from pipeline.costume.infrastructure.costume_pieces import draw_shirt_buttons, ShirtButtonsParams
     lm = _base_lm()
     params = ShirtButtonsParams.resolve({}, {})
     specs = draw_shirt_buttons(lm, params)
@@ -86,7 +86,7 @@ def test_draw_shirt_buttons_returns_four_specs():
 
 
 def test_draw_lapel_pin_returns_one_spec():
-    from pipeline.costume_pieces import draw_lapel_pin, LapelPinParams
+    from pipeline.costume.infrastructure.costume_pieces import draw_lapel_pin, LapelPinParams
     lm = _base_lm()
     params = LapelPinParams.resolve({}, {"accent": "#00FFFF"})
     specs = draw_lapel_pin(lm, params)
@@ -95,7 +95,7 @@ def test_draw_lapel_pin_returns_one_spec():
 
 
 def test_all_office_pieces_registered():
-    from pipeline.draw_registry import DRAW_REGISTRY
+    from pipeline.gp.application.draw_registry import DRAW_REGISTRY
     for key in ("blazer", "shirt_v", "lapels", "collar_points",
                 "trousers_slim", "shoes_heeled", "cuffs", "shirt_buttons", "lapel_pin"):
         assert key in DRAW_REGISTRY, f"Missing registry entry: {key!r}"
@@ -109,7 +109,7 @@ def _trevor_lm():
 
 
 def test_draw_leather_jacket_returns_specs():
-    from pipeline.costume_pieces import draw_leather_jacket, LeatherJacketParams
+    from pipeline.costume.infrastructure.costume_pieces import draw_leather_jacket, LeatherJacketParams
     lm = _trevor_lm()
     params = LeatherJacketParams.resolve(resolve_anatomy({"gender": "male"}), {"jacket": "#181C14"})
     specs = draw_leather_jacket(lm, params)
@@ -118,7 +118,7 @@ def test_draw_leather_jacket_returns_specs():
 
 
 def test_draw_tshirt_returns_spec():
-    from pipeline.costume_pieces import draw_tshirt, TshirtParams
+    from pipeline.costume.infrastructure.costume_pieces import draw_tshirt, TshirtParams
     lm = _trevor_lm()
     params = TshirtParams.resolve(resolve_anatomy({"gender": "male"}), {"shirt": "#747A6A"})
     specs = draw_tshirt(lm, params)
@@ -127,7 +127,7 @@ def test_draw_tshirt_returns_spec():
 
 
 def test_draw_jeans_ripped_returns_legs_and_rips():
-    from pipeline.costume_pieces import draw_jeans_ripped, JeansRippedParams
+    from pipeline.costume.infrastructure.costume_pieces import draw_jeans_ripped, JeansRippedParams
     lm = _trevor_lm()
     params = JeansRippedParams.resolve(resolve_anatomy({"gender": "male"}), {"jeans": "#4A5575"})
     specs = draw_jeans_ripped(lm, params)
@@ -135,7 +135,7 @@ def test_draw_jeans_ripped_returns_legs_and_rips():
 
 
 def test_draw_boots_combat_returns_two_boots():
-    from pipeline.costume_pieces import draw_boots_combat, BootsCombatParams
+    from pipeline.costume.infrastructure.costume_pieces import draw_boots_combat, BootsCombatParams
     lm = _trevor_lm()
     params = BootsCombatParams.resolve(resolve_anatomy({}), {"boots": "#2A2015"})
     specs = draw_boots_combat(lm, params)
@@ -143,7 +143,7 @@ def test_draw_boots_combat_returns_two_boots():
 
 
 def test_draw_belt_holster_returns_belt_and_holster():
-    from pipeline.costume_pieces import draw_belt_holster, BeltHolsterParams
+    from pipeline.costume.infrastructure.costume_pieces import draw_belt_holster, BeltHolsterParams
     lm = _trevor_lm()
     params = BeltHolsterParams.resolve(resolve_anatomy({}), {})
     specs = draw_belt_holster(lm, params)
@@ -151,7 +151,7 @@ def test_draw_belt_holster_returns_belt_and_holster():
 
 
 def test_all_trevor_pieces_registered():
-    from pipeline.draw_registry import DRAW_REGISTRY
+    from pipeline.gp.application.draw_registry import DRAW_REGISTRY
     for key in ("leather_jacket", "tshirt", "jeans_ripped", "boots_combat", "belt_holster"):
         assert key in DRAW_REGISTRY, f"Missing registry entry: {key!r}"
 
@@ -164,7 +164,7 @@ def _neil_lm():
 
 
 def test_draw_hoodie_returns_at_least_three_specs():
-    from pipeline.costume_pieces import draw_hoodie, HoodieParams
+    from pipeline.costume.infrastructure.costume_pieces import draw_hoodie, HoodieParams
     lm = _neil_lm()
     params = HoodieParams.resolve(resolve_anatomy({"gender": "male"}), {"hoodie": "#454840"})
     specs = draw_hoodie(lm, params)
@@ -173,7 +173,7 @@ def test_draw_hoodie_returns_at_least_three_specs():
 
 
 def test_draw_glasses_thick_returns_two_lenses():
-    from pipeline.costume_pieces import draw_glasses_thick, GlassesThickParams
+    from pipeline.costume.infrastructure.costume_pieces import draw_glasses_thick, GlassesThickParams
     lm = _neil_lm()
     params = GlassesThickParams.resolve({}, {})
     specs = draw_glasses_thick(lm, params)
@@ -181,7 +181,7 @@ def test_draw_glasses_thick_returns_two_lenses():
 
 
 def test_draw_glasses_wire_thinner_than_thick():
-    from pipeline.costume_pieces import draw_glasses_thick, GlassesThickParams, draw_glasses_wire, GlassesWireParams
+    from pipeline.costume.infrastructure.costume_pieces import draw_glasses_thick, GlassesThickParams, draw_glasses_wire, GlassesWireParams
     lm = _neil_lm()
     thick_specs = draw_glasses_thick(lm, GlassesThickParams.resolve({}, {}))
     wire_specs  = draw_glasses_wire(lm,  GlassesWireParams.resolve({}, {}))
@@ -189,7 +189,7 @@ def test_draw_glasses_wire_thinner_than_thick():
 
 
 def test_draw_tie_returns_specs():
-    from pipeline.costume_pieces import draw_tie, TieParams
+    from pipeline.costume.infrastructure.costume_pieces import draw_tie, TieParams
     lm = compute_landmarks(resolve_anatomy({"head_count": 6.0, "gender": "male"}))
     params = TieParams.resolve({}, {"tie": "#444444"})
     specs = draw_tie(lm, params)
@@ -197,7 +197,7 @@ def test_draw_tie_returns_specs():
 
 
 def test_draw_cargo_trousers_has_pocket_specs():
-    from pipeline.costume_pieces import draw_cargo_trousers, CargoTrousersParams
+    from pipeline.costume.infrastructure.costume_pieces import draw_cargo_trousers, CargoTrousersParams
     lm = _neil_lm()
     params = CargoTrousersParams.resolve({}, {})
     specs = draw_cargo_trousers(lm, params)
@@ -205,7 +205,7 @@ def test_draw_cargo_trousers_has_pocket_specs():
 
 
 def test_all_neil_pieces_registered():
-    from pipeline.draw_registry import DRAW_REGISTRY
+    from pipeline.gp.application.draw_registry import DRAW_REGISTRY
     for key in ("hoodie", "jeans_slim", "shoes_canvas", "glasses_thick",
                 "cargo_trousers", "boots_tactical", "glasses_wire",
                 "tie", "dress_shirt", "trousers_wide", "shoes_dress"):
@@ -215,7 +215,7 @@ def test_all_neil_pieces_registered():
 # ── Task 10: Corp / field / bot pieces ────────────────────────────────────────
 
 def test_draw_bodysuit_seamless_returns_body_spec():
-    from pipeline.costume_pieces import draw_bodysuit_seamless, BodysuitParams
+    from pipeline.costume.infrastructure.costume_pieces import draw_bodysuit_seamless, BodysuitParams
     lm = compute_landmarks(resolve_anatomy({"head_count": 7.5, "build": "heavy"}))
     params = BodysuitParams.resolve({}, {"bodysuit": "#DC143C"})
     specs = draw_bodysuit_seamless(lm, params)
@@ -224,7 +224,7 @@ def test_draw_bodysuit_seamless_returns_body_spec():
 
 
 def test_draw_visor_head_returns_spec():
-    from pipeline.costume_pieces import draw_visor_head, VisorParams
+    from pipeline.costume.infrastructure.costume_pieces import draw_visor_head, VisorParams
     lm = compute_landmarks(resolve_anatomy({"head_count": 7.5}))
     params = VisorParams.resolve({}, {"visor": "#1A1A1A"})
     specs = draw_visor_head(lm, params)
@@ -233,7 +233,7 @@ def test_draw_visor_head_returns_spec():
 
 
 def test_draw_field_vest_returns_specs():
-    from pipeline.costume_pieces import draw_field_vest_sp, FieldVestParams
+    from pipeline.costume.infrastructure.costume_pieces import draw_field_vest_sp, FieldVestParams
     lm = compute_landmarks(resolve_anatomy({"head_count": 5.5, "gender": "female"}))
     params = FieldVestParams.resolve(resolve_anatomy({"gender": "female"}), {"vest": "#2A3447"})
     specs = draw_field_vest_sp(lm, params)
@@ -242,7 +242,7 @@ def test_draw_field_vest_returns_specs():
 
 
 def test_draw_belt_glow_returns_specs():
-    from pipeline.costume_pieces import draw_belt_glow, BeltGlowParams
+    from pipeline.costume.infrastructure.costume_pieces import draw_belt_glow, BeltGlowParams
     lm = compute_landmarks(resolve_anatomy({}))
     params = BeltGlowParams.resolve({}, {})
     specs = draw_belt_glow(lm, params)
@@ -250,7 +250,7 @@ def test_draw_belt_glow_returns_specs():
 
 
 def test_draw_crt_head_returns_specs():
-    from pipeline.bot_pieces import draw_crt_head, CrtHeadParams
+    from pipeline.costume.infrastructure.bot_pieces import draw_crt_head, CrtHeadParams
     lm = compute_landmarks(resolve_anatomy({"head_count": 5.0}))
     params = CrtHeadParams.resolve({}, {"display": "#00FFFF", "chassis": "#8B8B7A"})
     specs = draw_crt_head(lm, params)
@@ -259,7 +259,7 @@ def test_draw_crt_head_returns_specs():
 
 
 def test_draw_box_torso_returns_body_plus_panels():
-    from pipeline.bot_pieces import draw_box_torso, BoxTorsoParams
+    from pipeline.costume.infrastructure.bot_pieces import draw_box_torso, BoxTorsoParams
     lm = compute_landmarks(resolve_anatomy({"head_count": 5.0}))
     params = BoxTorsoParams.resolve({}, {"chassis": "#8B8B7A"})
     specs = draw_box_torso(lm, params)
@@ -267,7 +267,7 @@ def test_draw_box_torso_returns_body_plus_panels():
 
 
 def test_draw_wheel_base_returns_one_circle():
-    from pipeline.bot_pieces import draw_wheel_base, WheelBaseParams
+    from pipeline.costume.infrastructure.bot_pieces import draw_wheel_base, WheelBaseParams
     lm = compute_landmarks(resolve_anatomy({"head_count": 5.0}))
     params = WheelBaseParams.resolve({}, {})
     specs = draw_wheel_base(lm, params)
@@ -275,7 +275,7 @@ def test_draw_wheel_base_returns_one_circle():
 
 
 def test_all_corp_bot_pieces_registered():
-    from pipeline.draw_registry import DRAW_REGISTRY
+    from pipeline.gp.application.draw_registry import DRAW_REGISTRY
     for key in ("bodysuit_seamless", "visor_head", "field_vest",
                 "shirt_collar", "belt_glow",
                 "crt_head", "box_torso", "claw_arms", "wheel_base",

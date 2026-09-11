@@ -1,5 +1,5 @@
-from pipeline.anatomy_profiles import resolve_anatomy
-from pipeline.gen_humanoid_template import compute_landmarks
+from pipeline.character.application.anatomy_profiles import resolve_anatomy
+from pipeline.character.infrastructure.gen_humanoid_template import compute_landmarks
 
 
 def test_compute_landmarks_accepts_anatomy_dict():

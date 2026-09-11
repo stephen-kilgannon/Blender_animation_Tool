@@ -2,12 +2,12 @@ from unittest.mock import MagicMock, patch
 
 
 def test_build_bone_chain_operator_has_correct_bl_idname():
-    from pipeline.rigging_operators import BuildBoneChainOperator
+    from pipeline.animation.infrastructure.rigging_operators import BuildBoneChainOperator
     assert BuildBoneChainOperator.bl_idname == "pipeline.build_bone_chain"
 
 
 def test_build_bone_chain_operator_cancels_if_active_object_is_not_armature():
-    from pipeline.rigging_operators import BuildBoneChainOperator
+    from pipeline.animation.infrastructure.rigging_operators import BuildBoneChainOperator
     op = BuildBoneChainOperator()
     context = MagicMock()
     context.active_object.type = "MESH"
@@ -16,12 +16,12 @@ def test_build_bone_chain_operator_cancels_if_active_object_is_not_armature():
 
 
 def test_add_ik_constraint_operator_has_correct_bl_idname():
-    from pipeline.rigging_operators import AddIKConstraintOperator
+    from pipeline.animation.infrastructure.rigging_operators import AddIKConstraintOperator
     assert AddIKConstraintOperator.bl_idname == "pipeline.add_ik_constraint"
 
 
 def test_add_ik_constraint_operator_cancels_if_active_object_is_not_armature():
-    from pipeline.rigging_operators import AddIKConstraintOperator
+    from pipeline.animation.infrastructure.rigging_operators import AddIKConstraintOperator
     op = AddIKConstraintOperator()
     op.bone_name = "forearm"
     op.chain_count = 2
@@ -33,12 +33,12 @@ def test_add_ik_constraint_operator_cancels_if_active_object_is_not_armature():
 
 
 def test_add_driver_operator_has_correct_bl_idname():
-    from pipeline.rigging_operators import AddDriverOperator
+    from pipeline.animation.infrastructure.rigging_operators import AddDriverOperator
     assert AddDriverOperator.bl_idname == "pipeline.add_driver"
 
 
 def test_add_driver_operator_execute_returns_finished():
-    from pipeline.rigging_operators import AddDriverOperator
+    from pipeline.animation.infrastructure.rigging_operators import AddDriverOperator
     op = AddDriverOperator()
     op.target_path = "location[0]"
     op.source_path = "rotation_euler[2]"

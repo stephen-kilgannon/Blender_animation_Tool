@@ -1,6 +1,7 @@
 import dataclasses
 import pytest
-from pipeline.stroke_spec import StrokeSpec, GpAdapter
+from pipeline.gp.domain.stroke_spec import StrokeSpec
+from pipeline.gp.infrastructure.gp_utils import GpAdapter
 from unittest.mock import MagicMock, patch
 
 

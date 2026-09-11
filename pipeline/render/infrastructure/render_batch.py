@@ -3,7 +3,7 @@ import os
 import sys
 import bpy
 from pipeline.character.infrastructure.character_library import load_registry
-from pipeline.gen_humanoid_template import EMOTION_FRAME_MAP
+from pipeline.character.infrastructure.gen_humanoid_template import EMOTION_FRAME_MAP
 
 RENDER_DIR = os.path.abspath("renders")
 

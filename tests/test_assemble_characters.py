@@ -1,6 +1,6 @@
 ﻿import pytest
 from unittest.mock import patch, MagicMock, call
-from pipeline.assemble_characters import (
+from pipeline.character.infrastructure.assemble_characters import (
     get_template_path,
     get_output_path,
     apply_color_overrides,
@@ -47,13 +47,13 @@ def test_apply_color_overrides_sets_fill_on_matching_material():
     mock_gp_data.materials = [mock_mat]
 
     with patch("pipeline.character.infrastructure.assemble_characters.bpy"):
-        from pipeline.assemble_characters import apply_color_overrides
+        from pipeline.character.infrastructure.assemble_characters import apply_color_overrides
         apply_color_overrides(
             mock_gp_data,
             colors={"suit": "#2C2C2C"},
             slot_map={"suit": "GP.Suit"},
         )
-        from pipeline.gp_utils import hex_to_rgba
+        from pipeline.gp.infrastructure.gp_utils import hex_to_rgba
         assert mock_mat.grease_pencil.fill_color == pytest.approx(
             hex_to_rgba("#2C2C2C"), abs=1e-3
         )
@@ -70,12 +70,12 @@ def test_apply_skin_tone_sets_gp_skin_fill():
 
     apply_skin_tone(mock_gp_data, "#7A5C3A")
 
-    from pipeline.gp_utils import hex_to_rgba
+    from pipeline.gp.infrastructure.gp_utils import hex_to_rgba
     assert skin_mat.grease_pencil.fill_color == pytest.approx(hex_to_rgba("#7A5C3A"), abs=1e-3)
 
 
 def test_apply_skin_tone_skips_non_skin_materials():
-    from pipeline.assemble_characters import apply_skin_tone
+    from pipeline.character.infrastructure.assemble_characters import apply_skin_tone
 
     mock_gp_data = MagicMock()
     suit_mat = MagicMock()
@@ -134,8 +134,8 @@ def test_apply_face_scale_does_not_touch_non_face_layers():
 
 
 def test_attach_hair_bob_overrides_gp_hair_material():
-    from pipeline.stroke_variants import attach_hair
-    from pipeline.gp_utils import hex_to_rgba
+    from pipeline.gp.infrastructure.stroke_variants import attach_hair
+    from pipeline.gp.infrastructure.gp_utils import hex_to_rgba
 
     mock_scene = MagicMock()
     mock_gp_obj = MagicMock()
@@ -152,7 +152,7 @@ def test_attach_hair_bob_overrides_gp_hair_material():
 
 
 def test_attach_hair_none_is_noop():
-    from pipeline.stroke_variants import attach_hair
+    from pipeline.gp.infrastructure.stroke_variants import attach_hair
 
     mock_scene = MagicMock()
     mock_gp_obj = MagicMock()
@@ -164,7 +164,7 @@ def test_attach_hair_none_is_noop():
 
 
 def test_attach_hair_tousled_appends_library_asset():
-    from pipeline.stroke_variants import attach_hair
+    from pipeline.gp.infrastructure.stroke_variants import attach_hair
 
     mock_scene = MagicMock()
     mock_gp_obj = MagicMock()
@@ -178,8 +178,8 @@ def test_attach_hair_tousled_appends_library_asset():
 
 
 def test_attach_accessory_appends_and_overrides_color():
-    from pipeline.stroke_variants import attach_accessory
-    from pipeline.gp_utils import hex_to_rgba
+    from pipeline.gp.infrastructure.stroke_variants import attach_accessory
+    from pipeline.gp.infrastructure.gp_utils import hex_to_rgba
 
     mock_scene = MagicMock()
     mock_arm_obj = MagicMock()
@@ -204,7 +204,7 @@ def test_attach_accessory_appends_and_overrides_color():
 
 
 def test_attach_accessory_hides_when_no_armature():
-    from pipeline.stroke_variants import attach_accessory
+    from pipeline.gp.infrastructure.stroke_variants import attach_accessory
 
     mock_scene = MagicMock()
     mock_gp_obj = MagicMock()
@@ -224,7 +224,7 @@ def test_attach_accessory_hides_when_no_armature():
 
 def test_assemble_reads_hair_as_dict():
     """assemble_character must pass gen.hair dict to attach_hair, not a bare string."""
-    from pipeline.assemble_characters import assemble_character
+    from pipeline.character.infrastructure.assemble_characters import assemble_character
     cfg = {
         "archetype": "humanoid", "faction": "crew", "palette": "crew_cyan",
         "gen": {
@@ -242,7 +242,7 @@ def test_assemble_reads_hair_as_dict():
          patch("pipeline.character.infrastructure.assemble_characters.attach_accessory"), \
          patch("pipeline.character.infrastructure.assemble_characters.apply_scale_to_gp_object"), \
          patch("pipeline.character.infrastructure.assemble_characters.apply_build_variant_to_gp_object"), \
-         patch("pipeline.draw_registry.draw_look"):
+         patch("pipeline.gp.application.draw_registry.draw_look"):
         mock_gp_obj = MagicMock()
         mock_gp_obj.data.layers.find.return_value = -1
         mock_bpy.data.objects.get.return_value = mock_gp_obj
@@ -257,7 +257,7 @@ def test_assemble_reads_hair_as_dict():
 
 def test_assemble_reads_costume_colors_from_costume_block():
     """Colors must be passed to draw_look as look['colors'], sourced from costumes.<name>.colors."""
-    from pipeline.assemble_characters import assemble_character
+    from pipeline.character.infrastructure.assemble_characters import assemble_character
     cfg = {
         "archetype": "humanoid", "faction": "crew", "palette": "crew_cyan",
         "gen": {
@@ -275,7 +275,7 @@ def test_assemble_reads_costume_colors_from_costume_block():
          patch("pipeline.character.infrastructure.assemble_characters.attach_accessory"), \
          patch("pipeline.character.infrastructure.assemble_characters.apply_scale_to_gp_object"), \
          patch("pipeline.character.infrastructure.assemble_characters.apply_build_variant_to_gp_object"), \
-         patch("pipeline.draw_registry.draw_look") as mock_draw_look:
+         patch("pipeline.gp.application.draw_registry.draw_look") as mock_draw_look:
         mock_gp_obj = MagicMock()
         mock_gp_obj.data.layers.find.return_value = -1
         mock_bpy.data.objects.get.return_value = mock_gp_obj
@@ -288,7 +288,7 @@ def test_assemble_reads_costume_colors_from_costume_block():
 
 
 def test_assemble_validates_schema_on_entry():
-    from pipeline.assemble_characters import assemble_character
+    from pipeline.character.infrastructure.assemble_characters import assemble_character
     cfg = {
         "archetype": "humanoid", "faction": "crew", "palette": "crew_cyan",
         "gen": {"head_count": 6.8},  # many missing fields
@@ -302,35 +302,35 @@ def test_assemble_validates_schema_on_entry():
 
 
 def test_bot_slot_map_is_exported():
-    from pipeline.assemble_characters import BOT_SLOT_MAP
+    from pipeline.character.infrastructure.assemble_characters import BOT_SLOT_MAP
     assert isinstance(BOT_SLOT_MAP, dict)
 
 
 def test_bot_slot_map_contains_cage():
-    from pipeline.assemble_characters import BOT_SLOT_MAP
+    from pipeline.character.infrastructure.assemble_characters import BOT_SLOT_MAP
     assert BOT_SLOT_MAP.get("cage") == "GP.Cage"
 
 
 def test_humanoid_slot_map_contains_chassis():
-    from pipeline.assemble_characters import HUMANOID_SLOT_MAP
+    from pipeline.character.infrastructure.assemble_characters import HUMANOID_SLOT_MAP
     assert "chassis" in HUMANOID_SLOT_MAP
 
 
 def test_apply_color_overrides_applies_visor_via_humanoid_slot_map():
-    from pipeline.assemble_characters import HUMANOID_SLOT_MAP, apply_color_overrides
+    from pipeline.character.infrastructure.assemble_characters import HUMANOID_SLOT_MAP, apply_color_overrides
     mock_gp = MagicMock()
     visor_mat = MagicMock()
     visor_mat.name = "GP.Accent"
     mock_gp.materials = [visor_mat]
     apply_color_overrides(mock_gp, {"visor": "#DC143C"}, HUMANOID_SLOT_MAP)
-    from pipeline.gp_utils import hex_to_rgba
+    from pipeline.gp.infrastructure.gp_utils import hex_to_rgba
     assert visor_mat.grease_pencil.fill_color == pytest.approx(
         hex_to_rgba("#DC143C"), abs=1e-3
     )
 
 
 def test_humanoid_top_level_colors_applied_for_both_slots():
-    from pipeline.assemble_characters import HUMANOID_SLOT_MAP, apply_color_overrides
+    from pipeline.character.infrastructure.assemble_characters import HUMANOID_SLOT_MAP, apply_color_overrides
     mock_gp = MagicMock()
     visor_mat = MagicMock()
     visor_mat.name = "GP.Accent"
@@ -338,30 +338,30 @@ def test_humanoid_top_level_colors_applied_for_both_slots():
     chassis_mat.name = "GP.Suit"
     mock_gp.materials = [visor_mat, chassis_mat]
     apply_color_overrides(mock_gp, {"visor": "#DC143C", "chassis": "#0A0A0A"}, HUMANOID_SLOT_MAP)
-    from pipeline.gp_utils import hex_to_rgba
+    from pipeline.gp.infrastructure.gp_utils import hex_to_rgba
     assert visor_mat.grease_pencil.fill_color == pytest.approx(hex_to_rgba("#DC143C"), abs=1e-3)
     assert chassis_mat.grease_pencil.fill_color == pytest.approx(hex_to_rgba("#0A0A0A"), abs=1e-3)
 
 
 def test_humanoid_slot_map_contains_look_color_keys():
-    from pipeline.assemble_characters import HUMANOID_SLOT_MAP
+    from pipeline.character.infrastructure.assemble_characters import HUMANOID_SLOT_MAP
     for key in ("blazer", "trousers", "shoes", "vest", "tie"):
         assert key in HUMANOID_SLOT_MAP, f"Missing look color key: {key!r}"
 
 
 def test_apply_color_overrides_blazer_maps_to_gp_suit():
-    from pipeline.assemble_characters import HUMANOID_SLOT_MAP, apply_color_overrides
+    from pipeline.character.infrastructure.assemble_characters import HUMANOID_SLOT_MAP, apply_color_overrides
     mock_gp = MagicMock()
     suit_mat = MagicMock()
     suit_mat.name = "GP.Suit"
     mock_gp.materials = [suit_mat]
     apply_color_overrides(mock_gp, {"blazer": "#2A3447"}, HUMANOID_SLOT_MAP)
-    from pipeline.gp_utils import hex_to_rgba
+    from pipeline.gp.infrastructure.gp_utils import hex_to_rgba
     assert suit_mat.grease_pencil.fill_color == pytest.approx(hex_to_rgba("#2A3447"), abs=1e-3)
 
 
 def test_assemble_calls_apply_color_overrides_per_look():
-    from pipeline.assemble_characters import assemble_character
+    from pipeline.character.infrastructure.assemble_characters import assemble_character
     cfg = {
         "archetype": "humanoid", "faction": "crew", "palette": "crew_cyan",
         "gen": {
@@ -382,7 +382,7 @@ def test_assemble_calls_apply_color_overrides_per_look():
          patch("pipeline.character.infrastructure.assemble_characters.apply_scale_to_gp_object"), \
          patch("pipeline.character.infrastructure.assemble_characters.apply_build_variant_to_gp_object"), \
          patch("pipeline.character.infrastructure.assemble_characters.apply_color_overrides") as mock_override, \
-         patch("pipeline.draw_registry.draw_look"):
+         patch("pipeline.gp.application.draw_registry.draw_look"):
         mock_gp_obj = MagicMock()
         mock_gp_obj.data.layers.find.return_value = -1
         mock_bpy.data.objects.get.return_value = mock_gp_obj
@@ -396,7 +396,7 @@ def test_assemble_calls_apply_color_overrides_per_look():
 
 
 def test_assemble_sets_layers_use_lights_false():
-    from pipeline.assemble_characters import assemble_character
+    from pipeline.character.infrastructure.assemble_characters import assemble_character
     cfg = {
         "archetype": "humanoid", "faction": "crew", "palette": "crew_cyan",
         "gen": {
@@ -416,7 +416,7 @@ def test_assemble_sets_layers_use_lights_false():
          patch("pipeline.character.infrastructure.assemble_characters.attach_accessory"), \
          patch("pipeline.character.infrastructure.assemble_characters.apply_scale_to_gp_object"), \
          patch("pipeline.character.infrastructure.assemble_characters.apply_build_variant_to_gp_object"), \
-         patch("pipeline.draw_registry.draw_look"):
+         patch("pipeline.gp.application.draw_registry.draw_look"):
         mock_gp_obj = MagicMock()
         mock_gp_obj.data.layers.__iter__ = MagicMock(return_value=iter([mock_layer_a, mock_layer_b]))
         mock_gp_obj.data.layers.find.return_value = -1
@@ -428,7 +428,7 @@ def test_assemble_sets_layers_use_lights_false():
 
 
 def test_attach_hair_bob_strand_uses_width_15():
-    from pipeline.stroke_variants import attach_hair
+    from pipeline.gp.infrastructure.stroke_variants import attach_hair
 
     mock_scene = MagicMock()
     mock_gp_obj = MagicMock()
@@ -469,7 +469,7 @@ def test_apply_color_overrides_sets_suit_fill_from_blazer_key():
     gp_data = MagicMock()
     gp_data.materials = [mat]
     apply_color_overrides(gp_data, {"blazer": "#2A3447"}, HUMANOID_SLOT_MAP)
-    from pipeline.gp_utils import hex_to_rgba
+    from pipeline.gp.infrastructure.gp_utils import hex_to_rgba
     assert mat.grease_pencil.fill_color == pytest.approx(hex_to_rgba("#2A3447"), abs=1e-3)
 
 
@@ -481,7 +481,7 @@ def test_apply_color_overrides_sets_shirt_fill():
     gp_data = MagicMock()
     gp_data.materials = [mat]
     apply_color_overrides(gp_data, {"shirt": "#B8D0E4"}, HUMANOID_SLOT_MAP)
-    from pipeline.gp_utils import hex_to_rgba
+    from pipeline.gp.infrastructure.gp_utils import hex_to_rgba
     assert mat.grease_pencil.fill_color == pytest.approx(hex_to_rgba("#B8D0E4"), abs=1e-3)
 
 
@@ -521,7 +521,7 @@ def test_apply_signature_fx_uses_registry_default_size():
          patch("pipeline.character.infrastructure.assemble_characters.make_gp_material", return_value=MagicMock()), \
          patch("pipeline.character.infrastructure.assemble_characters.add_rect_stroke", side_effect=fake_rect), \
          patch("pipeline.character.infrastructure.assemble_characters.json.load", return_value=controlled_fx_types):
-        from pipeline.assemble_characters import apply_signature_fx
+        from pipeline.character.infrastructure.assemble_characters import apply_signature_fx
         apply_signature_fx(mock_gp_data, [{"type": "lapel_glow", "color": "#00FFFF"}])
 
     assert len(rect_calls) == 1, f"Expected 1 rect stroke, got {len(rect_calls)}"

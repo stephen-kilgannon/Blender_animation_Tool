@@ -3,7 +3,7 @@ import os
 import tempfile
 import pytest
 
-from pipeline.validate_colors import (
+from pipeline.asset.application.validate_colors import (
     hex_to_lab,
     delta_e,
     dominant_colors_from_image,

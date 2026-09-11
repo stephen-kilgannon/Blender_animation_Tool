@@ -1,5 +1,5 @@
 import pytest
-from pipeline.shot_expander import expand_shots
+from pipeline.scene.application.shot_expander import expand_shots
 
 
 _LAYOUTS = {

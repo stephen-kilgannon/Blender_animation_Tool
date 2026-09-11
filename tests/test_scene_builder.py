@@ -1,6 +1,6 @@
 import pytest
 from unittest.mock import MagicMock, patch
-from pipeline.scene_builder import get_character_path
+from pipeline.scene.infrastructure.scene_builder import get_character_path
 
 
 _RENDER_PROFILE = {
@@ -33,7 +33,7 @@ def test_get_character_path_returns_correct_path():
 
 
 def test_build_scene_sets_frame_end_to_duration():
-    from pipeline.scene_builder import build_scene
+    from pipeline.scene.infrastructure.scene_builder import build_scene
     mock_bpy = MagicMock()
     with patch("pipeline.scene.infrastructure.scene_builder.bpy", mock_bpy), \
          patch("pipeline.scene.infrastructure.scene_builder.os.makedirs"):
@@ -42,7 +42,7 @@ def test_build_scene_sets_frame_end_to_duration():
 
 
 def test_build_scene_saves_to_correct_output_path():
-    from pipeline.scene_builder import build_scene
+    from pipeline.scene.infrastructure.scene_builder import build_scene
     mock_bpy = MagicMock()
     with patch("pipeline.scene.infrastructure.scene_builder.bpy", mock_bpy), \
          patch("pipeline.scene.infrastructure.scene_builder.os.makedirs"):
@@ -51,7 +51,7 @@ def test_build_scene_saves_to_correct_output_path():
 
 
 def test_build_scene_sets_resolution_from_render_profile():
-    from pipeline.scene_builder import build_scene
+    from pipeline.scene.infrastructure.scene_builder import build_scene
     mock_bpy = MagicMock()
     with patch("pipeline.scene.infrastructure.scene_builder.bpy", mock_bpy), \
          patch("pipeline.scene.infrastructure.scene_builder.os.makedirs"):
@@ -61,7 +61,7 @@ def test_build_scene_sets_resolution_from_render_profile():
 
 
 def test_build_scene_sets_camera_ortho_scale_from_render_profile():
-    from pipeline.scene_builder import build_scene
+    from pipeline.scene.infrastructure.scene_builder import build_scene
     mock_bpy = MagicMock()
     with patch("pipeline.scene.infrastructure.scene_builder.bpy", mock_bpy), \
          patch("pipeline.scene.infrastructure.scene_builder.os.makedirs"):
@@ -71,7 +71,7 @@ def test_build_scene_sets_camera_ortho_scale_from_render_profile():
 
 
 def test_build_scene_sets_render_engine():
-    from pipeline.scene_builder import build_scene
+    from pipeline.scene.infrastructure.scene_builder import build_scene
     mock_bpy = MagicMock()
     with patch("pipeline.scene.infrastructure.scene_builder.bpy", mock_bpy), \
          patch("pipeline.scene.infrastructure.scene_builder.os.makedirs"):

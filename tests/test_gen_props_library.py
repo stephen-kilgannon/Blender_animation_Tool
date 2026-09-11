@@ -2,7 +2,7 @@ import pytest
 
 
 def test_all_new_prop_types_registered():
-    from pipeline.gen_props_library import PROPS
+    from pipeline.asset.infrastructure.gen_props_library import PROPS
     required = {
         "hip_pouch", "laptop_bag", "lanyard", "wallet_chain", "lapel_pin",
         "glasses", "clipboard", "compliance_shield", "tablet",
@@ -13,10 +13,10 @@ def test_all_new_prop_types_registered():
 
 
 def test_hip_pouch_has_fill():
-    from pipeline.gen_props_library import PROPS
+    from pipeline.asset.infrastructure.gen_props_library import PROPS
     assert "fill" in PROPS["hip_pouch"]
 
 
 def test_compliance_shield_has_fill():
-    from pipeline.gen_props_library import PROPS
+    from pipeline.asset.infrastructure.gen_props_library import PROPS
     assert "fill" in PROPS["compliance_shield"]

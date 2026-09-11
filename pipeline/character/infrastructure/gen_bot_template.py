@@ -2,7 +2,7 @@ import os
 import sys
 import math
 import bpy
-from pipeline.gp_utils import (
+from pipeline.gp.infrastructure.gp_utils import (
     make_gp_material, add_rect_stroke, add_polyline_stroke,
     new_gp_layer, new_gp_frame,
 )

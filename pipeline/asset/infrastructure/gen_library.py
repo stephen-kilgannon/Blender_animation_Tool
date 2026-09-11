@@ -1,6 +1,6 @@
 import sys
 import bpy
-from pipeline.gp_utils import make_gp_material, hex_to_rgba
+from pipeline.gp.infrastructure.gp_utils import make_gp_material, hex_to_rgba
 
 SHARED_MATERIALS = [
     ("crew_suit",    "#2C2C2C", "#000000"),

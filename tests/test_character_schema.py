@@ -1,5 +1,5 @@
 import pytest
-from pipeline.character_schema import validate_character
+from pipeline.character.domain.character_schema import validate_character
 
 
 def test_valid_humanoid_passes():

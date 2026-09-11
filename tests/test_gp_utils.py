@@ -1,6 +1,6 @@
 from unittest.mock import MagicMock, patch
 import pytest
-from pipeline.gp_utils import hex_to_rgba
+from pipeline.gp.infrastructure.gp_utils import hex_to_rgba
 
 
 # ── hex_to_rgba (pure Python, no mock needed) ─────────────────────────────────
@@ -60,7 +60,7 @@ def test_make_gp_material_creates_material_with_fill():
         mock_mat = MagicMock()
         mock_bpy.data.materials.new.return_value = mock_mat
 
-        from pipeline.gp_utils import make_gp_material
+        from pipeline.gp.infrastructure.gp_utils import make_gp_material
         result = make_gp_material(
             "GP.Suit",
             fill_color=(0.17, 0.17, 0.17, 1.0),
@@ -81,7 +81,7 @@ def test_make_gp_material_no_fill_leaves_fill_color_unset():
         mock_mat.grease_pencil = gp
         mock_bpy.data.materials.new.return_value = mock_mat
 
-        from pipeline.gp_utils import make_gp_material
+        from pipeline.gp.infrastructure.gp_utils import make_gp_material
         make_gp_material("GP.Outline", fill_color=None, stroke_color=(0.0, 0.0, 0.0, 1.0))
 
         assert "fill_color" not in gp._set_attrs
@@ -92,7 +92,7 @@ def test_make_gp_material_show_stroke_param_accepted():
         mock_mat = MagicMock()
         mock_bpy.data.materials.new.return_value = mock_mat
 
-        from pipeline.gp_utils import make_gp_material
+        from pipeline.gp.infrastructure.gp_utils import make_gp_material
         make_gp_material("GP.Skin.Shadow", fill_color=(0.5, 0.3, 0.2, 1.0), show_stroke=False)
         assert mock_mat.grease_pencil.color == (0.0, 0.0, 0.0, 1.0)
 
@@ -104,8 +104,8 @@ def test_add_rect_stroke_creates_4_cyclic_points():
     mock_stroke = MagicMock()
     mock_frame.drawing.strokes.__getitem__ = MagicMock(return_value=mock_stroke)
 
-    with patch("pipeline.gp_utils.bpy"):
-        from pipeline.gp_utils import add_rect_stroke
+    with patch("pipeline.gp.infrastructure.gp_utils.bpy"):
+        from pipeline.gp.infrastructure.gp_utils import add_rect_stroke
         add_rect_stroke(mock_frame, x0=-0.5, y0=-1.0, x1=0.5, y1=0.0, mat_idx=0, line_width=25)
 
     mock_frame.drawing.add_strokes.assert_called_once_with([4])
@@ -121,7 +121,7 @@ def test_make_gp_material_sets_show_fill_true():
     with patch("pipeline.gp.infrastructure.gp_utils.bpy") as mock_bpy:
         mock_mat = MagicMock()
         mock_bpy.data.materials.new.return_value = mock_mat
-        from pipeline.gp_utils import make_gp_material
+        from pipeline.gp.infrastructure.gp_utils import make_gp_material
         make_gp_material("GP.Skin", fill_color=(0.6, 0.4, 0.2, 1.0), show_stroke=True, show_fill=True)
         assert mock_mat.grease_pencil.show_fill is True
 
@@ -129,7 +129,7 @@ def test_make_gp_material_sets_show_stroke_false():
     with patch("pipeline.gp.infrastructure.gp_utils.bpy") as mock_bpy:
         mock_mat = MagicMock()
         mock_bpy.data.materials.new.return_value = mock_mat
-        from pipeline.gp_utils import make_gp_material
+        from pipeline.gp.infrastructure.gp_utils import make_gp_material
         make_gp_material("GP.Skin.Shadow", fill_color=(0.3, 0.2, 0.1, 0.8), show_stroke=False, show_fill=True)
         assert mock_mat.grease_pencil.show_stroke is False
         assert mock_mat.grease_pencil.show_fill is True
@@ -138,7 +138,7 @@ def test_make_gp_material_sets_show_stroke_true():
     with patch("pipeline.gp.infrastructure.gp_utils.bpy") as mock_bpy:
         mock_mat = MagicMock()
         mock_bpy.data.materials.new.return_value = mock_mat
-        from pipeline.gp_utils import make_gp_material
+        from pipeline.gp.infrastructure.gp_utils import make_gp_material
         make_gp_material("GP.Outline", stroke_color=(0.0, 0.0, 0.0, 1.0), show_stroke=True, show_fill=False)
         assert mock_mat.grease_pencil.show_stroke is True
         assert mock_mat.grease_pencil.show_fill is False
@@ -146,17 +146,17 @@ def test_make_gp_material_sets_show_stroke_true():
 # ── bezier_oval ───────────────────────────────────────────────────────────────
 
 def test_bezier_oval_point_count():
-    from pipeline.gp_utils import bezier_oval
+    from pipeline.gp.infrastructure.gp_utils import bezier_oval
     pts = bezier_oval(0.0, 2.5, 0.4, 0.5, n=200)
     assert len(pts) == 200
 
 def test_bezier_oval_is_closed_shape():
-    from pipeline.gp_utils import bezier_oval
+    from pipeline.gp.infrastructure.gp_utils import bezier_oval
     pts = bezier_oval(0.0, 2.5, 0.4, 0.5, n=200)
     assert pts[0] != pts[-1]
 
 def test_bezier_oval_center():
-    from pipeline.gp_utils import bezier_oval
+    from pipeline.gp.infrastructure.gp_utils import bezier_oval
     import statistics
     pts = bezier_oval(1.0, 3.0, 0.5, 0.25, n=200)
     xs = [p[0] for p in pts]
@@ -167,13 +167,13 @@ def test_bezier_oval_center():
 # ── catmull_rom ───────────────────────────────────────────────────────────────
 
 def test_catmull_rom_returns_smooth_curve():
-    from pipeline.gp_utils import catmull_rom
+    from pipeline.gp.infrastructure.gp_utils import catmull_rom
     ctrl = [(0,0,0),(1,0,0),(1,0,1),(0,0,1)]
     pts = catmull_rom(ctrl, subdivisions=10)
     assert len(pts) == 30
 
 def test_catmull_rom_passes_through_interior_points():
-    from pipeline.gp_utils import catmull_rom
+    from pipeline.gp.infrastructure.gp_utils import catmull_rom
     ctrl = [(0,0,0),(1,0,0),(2,0,0),(3,0,0)]
     pts = catmull_rom(ctrl, subdivisions=10)
     xs = [p[0] for p in pts]
@@ -188,7 +188,7 @@ def test_add_curve_stroke_uniform_radius_when_taper_zero():
     mock_pts = [MagicMock() for _ in range(n)]
     mock_stroke.points = mock_pts
     mock_frame.drawing.strokes.__getitem__ = MagicMock(return_value=mock_stroke)
-    from pipeline.gp_utils import add_curve_stroke
+    from pipeline.gp.infrastructure.gp_utils import add_curve_stroke
     pts = [(0,0,0),(1,0,0),(2,0,0)]
     add_curve_stroke(mock_frame, pts, mat_idx=0, line_width=20, cyclic=False, taper=0.0)
     r0 = mock_pts[0].radius
@@ -202,7 +202,7 @@ def test_add_curve_stroke_tapered_tip_near_zero():
     mock_pts = [MagicMock() for _ in range(n)]
     mock_stroke.points = mock_pts
     mock_frame.drawing.strokes.__getitem__ = MagicMock(return_value=mock_stroke)
-    from pipeline.gp_utils import add_curve_stroke
+    from pipeline.gp.infrastructure.gp_utils import add_curve_stroke
     pts = [(i*0.1, 0, 0) for i in range(n)]
     add_curve_stroke(mock_frame, pts, mat_idx=0, line_width=20, cyclic=False, taper=1.0)
     r_first = mock_pts[0].radius
@@ -214,7 +214,7 @@ def test_add_curve_stroke_tapered_tip_near_zero():
 # ── darken / lighten ──────────────────────────────────────────────────────────
 
 def test_darken_reduces_rgb():
-    from pipeline.gp_utils import darken
+    from pipeline.gp.infrastructure.gp_utils import darken
     result = darken((0.5, 0.4, 0.3, 1.0), 0.5)
     assert result[0] == pytest.approx(0.25)
     assert result[1] == pytest.approx(0.20)
@@ -222,7 +222,7 @@ def test_darken_reduces_rgb():
     assert result[3] == pytest.approx(1.0)
 
 def test_lighten_increases_rgb():
-    from pipeline.gp_utils import lighten
+    from pipeline.gp.infrastructure.gp_utils import lighten
     result = lighten((0.2, 0.3, 0.4, 1.0), 0.5)
     assert result[0] == pytest.approx(0.6, abs=0.01)
     assert result[1] == pytest.approx(0.65, abs=0.01)

@@ -87,7 +87,7 @@ def test_accessory_types_json_has_procedural_and_library_entries():
     assert "default_scale" in acc["tablet"]
 
 
-from pipeline.registry_loader import Registry
+from pipeline.character.infrastructure.registry_loader import Registry
 
 REG = Registry(REGISTRY_DIR)
 

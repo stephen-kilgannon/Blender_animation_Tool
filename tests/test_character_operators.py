@@ -4,12 +4,12 @@ from unittest.mock import MagicMock, patch
 # ── CreateCharacterOperator ───────────────────────────────────────────────────
 
 def test_create_character_operator_has_correct_bl_idname():
-    from pipeline.character_operators import CreateCharacterOperator
+    from pipeline.character.infrastructure.character_operators import CreateCharacterOperator
     assert CreateCharacterOperator.bl_idname == "pipeline.create_character"
 
 
 def test_create_character_operator_cancels_if_no_character_name():
-    from pipeline.character_operators import CreateCharacterOperator
+    from pipeline.character.infrastructure.character_operators import CreateCharacterOperator
     op = CreateCharacterOperator()
     op.character_name = ""
     op.registry_path = "characters/characters_registry.json"
@@ -20,7 +20,7 @@ def test_create_character_operator_cancels_if_no_character_name():
 
 
 def test_create_character_operator_cancels_if_registry_file_not_found():
-    from pipeline.character_operators import CreateCharacterOperator
+    from pipeline.character.infrastructure.character_operators import CreateCharacterOperator
     op = CreateCharacterOperator()
     op.character_name = "sasha"
     op.registry_path = "/nonexistent/registry.json"
@@ -32,7 +32,7 @@ def test_create_character_operator_cancels_if_registry_file_not_found():
 
 
 def test_create_character_operator_cancels_if_character_not_in_registry():
-    from pipeline.character_operators import CreateCharacterOperator
+    from pipeline.character.infrastructure.character_operators import CreateCharacterOperator
     op = CreateCharacterOperator()
     op.character_name = "ghost"
     op.registry_path = "characters/characters_registry.json"
@@ -45,7 +45,7 @@ def test_create_character_operator_cancels_if_character_not_in_registry():
 
 
 def test_create_character_operator_cancels_if_unknown_archetype():
-    from pipeline.character_operators import CreateCharacterOperator
+    from pipeline.character.infrastructure.character_operators import CreateCharacterOperator
     op = CreateCharacterOperator()
     op.character_name = "sasha"
     op.registry_path = "characters/characters_registry.json"
@@ -60,7 +60,7 @@ def test_create_character_operator_cancels_if_unknown_archetype():
 
 
 def test_create_character_operator_returns_finished_on_success():
-    from pipeline.character_operators import CreateCharacterOperator
+    from pipeline.character.infrastructure.character_operators import CreateCharacterOperator
     op = CreateCharacterOperator()
     op.character_name = "sasha"
     op.registry_path = "characters/characters_registry.json"
@@ -76,7 +76,7 @@ def test_create_character_operator_returns_finished_on_success():
 
 
 def test_create_character_operator_calls_wm_link_with_correct_path():
-    from pipeline.character_operators import CreateCharacterOperator
+    from pipeline.character.infrastructure.character_operators import CreateCharacterOperator
     op = CreateCharacterOperator()
     op.character_name = "sasha"
     op.registry_path = "characters/characters_registry.json"
@@ -98,12 +98,12 @@ def test_create_character_operator_calls_wm_link_with_correct_path():
 # ── ApplyFactionPaletteOperator ───────────────────────────────────────────────
 
 def test_apply_faction_palette_operator_has_correct_bl_idname():
-    from pipeline.character_operators import ApplyFactionPaletteOperator
+    from pipeline.character.infrastructure.character_operators import ApplyFactionPaletteOperator
     assert ApplyFactionPaletteOperator.bl_idname == "pipeline.apply_faction_palette"
 
 
 def test_apply_faction_palette_operator_cancels_if_no_selection():
-    from pipeline.character_operators import ApplyFactionPaletteOperator
+    from pipeline.character.infrastructure.character_operators import ApplyFactionPaletteOperator
     op = ApplyFactionPaletteOperator()
     op.palette_name = "crew_cyan"
     context = MagicMock()
@@ -113,7 +113,7 @@ def test_apply_faction_palette_operator_cancels_if_no_selection():
 
 
 def test_apply_faction_palette_operator_cancels_if_unknown_palette():
-    from pipeline.character_operators import ApplyFactionPaletteOperator
+    from pipeline.character.infrastructure.character_operators import ApplyFactionPaletteOperator
     op = ApplyFactionPaletteOperator()
     op.palette_name = "neon_pink"
     context = MagicMock()
@@ -123,7 +123,7 @@ def test_apply_faction_palette_operator_cancels_if_unknown_palette():
 
 
 def test_apply_faction_palette_operator_returns_finished():
-    from pipeline.character_operators import ApplyFactionPaletteOperator
+    from pipeline.character.infrastructure.character_operators import ApplyFactionPaletteOperator
     op = ApplyFactionPaletteOperator()
     op.palette_name = "crew_cyan"
     context = MagicMock()
@@ -138,12 +138,12 @@ def test_apply_faction_palette_operator_returns_finished():
 # ── BuildEmotionMapOperator ───────────────────────────────────────────────────
 
 def test_build_emotion_map_operator_has_correct_bl_idname():
-    from pipeline.character_operators import BuildEmotionMapOperator
+    from pipeline.character.infrastructure.character_operators import BuildEmotionMapOperator
     assert BuildEmotionMapOperator.bl_idname == "pipeline.build_emotion_map"
 
 
 def test_build_emotion_map_operator_cancels_if_no_active_object():
-    from pipeline.character_operators import BuildEmotionMapOperator
+    from pipeline.character.infrastructure.character_operators import BuildEmotionMapOperator
     op = BuildEmotionMapOperator()
     context = MagicMock()
     context.active_object = None
@@ -152,7 +152,7 @@ def test_build_emotion_map_operator_cancels_if_no_active_object():
 
 
 def test_build_emotion_map_operator_cancels_if_not_mesh():
-    from pipeline.character_operators import BuildEmotionMapOperator
+    from pipeline.character.infrastructure.character_operators import BuildEmotionMapOperator
     op = BuildEmotionMapOperator()
     context = MagicMock()
     context.active_object.type = "ARMATURE"
@@ -161,7 +161,7 @@ def test_build_emotion_map_operator_cancels_if_not_mesh():
 
 
 def test_build_emotion_map_operator_calls_setup_emotion_shape_keys():
-    from pipeline.character_operators import BuildEmotionMapOperator
+    from pipeline.character.infrastructure.character_operators import BuildEmotionMapOperator
     op = BuildEmotionMapOperator()
     context = MagicMock()
     context.active_object.type = "MESH"
@@ -174,12 +174,12 @@ def test_build_emotion_map_operator_calls_setup_emotion_shape_keys():
 # ── SetupSpriteCamerasOperator ────────────────────────────────────────────────
 
 def test_setup_sprite_cameras_operator_has_correct_bl_idname():
-    from pipeline.character_operators import SetupSpriteCamerasOperator
+    from pipeline.character.infrastructure.character_operators import SetupSpriteCamerasOperator
     assert SetupSpriteCamerasOperator.bl_idname == "pipeline.setup_sprite_cameras"
 
 
 def test_setup_sprite_cameras_operator_cancels_if_no_character_name():
-    from pipeline.character_operators import SetupSpriteCamerasOperator
+    from pipeline.character.infrastructure.character_operators import SetupSpriteCamerasOperator
     op = SetupSpriteCamerasOperator()
     op.character_name = ""
     context = MagicMock()
@@ -188,7 +188,7 @@ def test_setup_sprite_cameras_operator_cancels_if_no_character_name():
 
 
 def test_setup_sprite_cameras_operator_calls_setup_sprite_cameras():
-    from pipeline.character_operators import SetupSpriteCamerasOperator
+    from pipeline.character.infrastructure.character_operators import SetupSpriteCamerasOperator
     op = SetupSpriteCamerasOperator()
     op.character_name = "sasha"
     context = MagicMock()
@@ -201,12 +201,12 @@ def test_setup_sprite_cameras_operator_calls_setup_sprite_cameras():
 # ── LinkLibraryVFXOperator ────────────────────────────────────────────────────
 
 def test_link_library_vfx_operator_has_correct_bl_idname():
-    from pipeline.character_operators import LinkLibraryVFXOperator
+    from pipeline.character.infrastructure.character_operators import LinkLibraryVFXOperator
     assert LinkLibraryVFXOperator.bl_idname == "pipeline.link_library_vfx"
 
 
 def test_link_library_vfx_operator_cancels_if_unknown_faction():
-    from pipeline.character_operators import LinkLibraryVFXOperator
+    from pipeline.character.infrastructure.character_operators import LinkLibraryVFXOperator
     op = LinkLibraryVFXOperator()
     op.faction = "villain"
     op.library_path = "library/devsecops_library.blend"
@@ -216,7 +216,7 @@ def test_link_library_vfx_operator_cancels_if_unknown_faction():
 
 
 def test_link_library_vfx_operator_calls_link_library_vfx():
-    from pipeline.character_operators import LinkLibraryVFXOperator
+    from pipeline.character.infrastructure.character_operators import LinkLibraryVFXOperator
     op = LinkLibraryVFXOperator()
     op.faction = "crew"
     op.library_path = "library/devsecops_library.blend"
@@ -228,7 +228,7 @@ def test_link_library_vfx_operator_calls_link_library_vfx():
 
 
 def test_link_library_vfx_operator_returns_finished_for_corp():
-    from pipeline.character_operators import LinkLibraryVFXOperator
+    from pipeline.character.infrastructure.character_operators import LinkLibraryVFXOperator
     op = LinkLibraryVFXOperator()
     op.faction = "corp"
     op.library_path = "library/devsecops_library.blend"

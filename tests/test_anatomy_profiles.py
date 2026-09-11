@@ -1,4 +1,4 @@
-from pipeline.anatomy_profiles import BASE_HUMANOID, resolve_anatomy
+from pipeline.character.application.anatomy_profiles import BASE_HUMANOID, resolve_anatomy
 
 def test_base_humanoid_has_required_keys():
     required = [

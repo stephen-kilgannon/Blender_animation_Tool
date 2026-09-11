@@ -1,4 +1,4 @@
-from pipeline.validate_animation import positions_differ, compare_frames
+from pipeline.animation.infrastructure.validate_animation import positions_differ, compare_frames
 
 
 def test_positions_differ_returns_true_when_location_changes():

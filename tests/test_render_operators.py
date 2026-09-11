@@ -2,12 +2,12 @@ from unittest.mock import MagicMock, patch
 
 
 def test_create_pbr_shader_operator_has_correct_bl_idname():
-    from pipeline.render_operators import CreatePBRShaderOperator
+    from pipeline.render.infrastructure.render_operators import CreatePBRShaderOperator
     assert CreatePBRShaderOperator.bl_idname == "pipeline.create_pbr_shader"
 
 
 def test_create_pbr_shader_operator_cancels_if_no_active_object():
-    from pipeline.render_operators import CreatePBRShaderOperator
+    from pipeline.render.infrastructure.render_operators import CreatePBRShaderOperator
     op = CreatePBRShaderOperator()
     op.roughness_seed = 0
     op.color_seed = 0
@@ -18,7 +18,7 @@ def test_create_pbr_shader_operator_cancels_if_no_active_object():
 
 
 def test_create_pbr_shader_operator_calls_create_pbr_shader():
-    from pipeline.render_operators import CreatePBRShaderOperator
+    from pipeline.render.infrastructure.render_operators import CreatePBRShaderOperator
     op = CreatePBRShaderOperator()
     op.roughness_seed = 5
     op.color_seed = 3
@@ -34,12 +34,12 @@ def test_create_pbr_shader_operator_calls_create_pbr_shader():
 
 
 def test_set_render_settings_operator_has_correct_bl_idname():
-    from pipeline.render_operators import SetRenderSettingsOperator
+    from pipeline.render.infrastructure.render_operators import SetRenderSettingsOperator
     assert SetRenderSettingsOperator.bl_idname == "pipeline.set_render_settings"
 
 
 def test_set_render_settings_operator_execute_returns_finished():
-    from pipeline.render_operators import SetRenderSettingsOperator
+    from pipeline.render.infrastructure.render_operators import SetRenderSettingsOperator
     op = SetRenderSettingsOperator()
     op.engine = "CYCLES"
     op.resolution_x = 1920

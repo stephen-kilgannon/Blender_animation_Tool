@@ -1,8 +1,8 @@
 import sys
 import bpy
-from pipeline.gp_utils import make_gp_material, new_gp_layer, new_gp_frame
+from pipeline.gp.infrastructure.gp_utils import make_gp_material, new_gp_layer, new_gp_frame
 from pipeline.character.infrastructure.gen_humanoid_template import compute_landmarks, MATERIALS
-from pipeline.costume_pieces import draw_office_costume, draw_field_costume
+from pipeline.costume.infrastructure.costume_pieces import draw_office_costume, draw_field_costume
 
 ALL_PIECES = {
     "office": draw_office_costume,

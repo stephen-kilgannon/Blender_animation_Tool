@@ -1,5 +1,5 @@
 import bpy
-from pipeline.shading import create_pbr_shader
+from pipeline.asset.infrastructure.shading import create_pbr_shader
 from pipeline.render.application.render_utils import set_render_settings
 
 

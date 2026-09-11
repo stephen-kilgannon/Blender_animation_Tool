@@ -1,5 +1,5 @@
 import pytest
-from pipeline.gen_params import (
+from pipeline.character.domain.gen_params import (
     get_build_params,
     get_hair_library_name,
     get_attach_bone,
@@ -111,7 +111,7 @@ def test_get_attach_bone_unknown_raises():
 
 
 def test_get_hair_defaults_returns_strand_count_and_highlight():
-    from pipeline.gen_params import get_hair_defaults
+    from pipeline.character.domain.gen_params import get_hair_defaults
     defaults = get_hair_defaults()
     assert defaults["strand_count"] == 0
     assert defaults["highlight_color"] is None

@@ -2,7 +2,7 @@ from unittest.mock import MagicMock, patch, call
 
 
 def test_create_pbr_shader_creates_new_material():
-    from pipeline.shading import create_pbr_shader
+    from pipeline.asset.infrastructure.shading import create_pbr_shader
     obj = MagicMock()
     obj.name = "Starship"
     with patch("pipeline.asset.infrastructure.shading.bpy") as mock_bpy:
@@ -11,7 +11,7 @@ def test_create_pbr_shader_creates_new_material():
 
 
 def test_create_pbr_shader_enables_nodes():
-    from pipeline.shading import create_pbr_shader
+    from pipeline.asset.infrastructure.shading import create_pbr_shader
     obj = MagicMock()
     obj.name = "Starship"
     with patch("pipeline.asset.infrastructure.shading.bpy") as mock_bpy:
@@ -22,7 +22,7 @@ def test_create_pbr_shader_enables_nodes():
 
 
 def test_create_pbr_shader_creates_four_nodes():
-    from pipeline.shading import create_pbr_shader
+    from pipeline.asset.infrastructure.shading import create_pbr_shader
     obj = MagicMock()
     obj.name = "Starship"
     with patch("pipeline.asset.infrastructure.shading.bpy") as mock_bpy:
@@ -38,7 +38,7 @@ def test_create_pbr_shader_creates_four_nodes():
 
 
 def test_create_pbr_shader_assigns_material_to_obj():
-    from pipeline.shading import create_pbr_shader
+    from pipeline.asset.infrastructure.shading import create_pbr_shader
     obj = MagicMock()
     obj.name = "Starship"
     with patch("pipeline.asset.infrastructure.shading.bpy") as mock_bpy:
@@ -49,7 +49,7 @@ def test_create_pbr_shader_assigns_material_to_obj():
 
 
 def test_create_pbr_shader_returns_material():
-    from pipeline.shading import create_pbr_shader
+    from pipeline.asset.infrastructure.shading import create_pbr_shader
     obj = MagicMock()
     obj.name = "Starship"
     with patch("pipeline.asset.infrastructure.shading.bpy") as mock_bpy:
@@ -60,7 +60,7 @@ def test_create_pbr_shader_returns_material():
 
 
 def test_create_pbr_shader_seeds_are_applied_to_scale_inputs():
-    from pipeline.shading import create_pbr_shader
+    from pipeline.asset.infrastructure.shading import create_pbr_shader
     obj = MagicMock()
     obj.name = "AB"  # ord("A") + ord("B") = 65 + 66 = 131; 131 % 20 + 1 = 12
     with patch("pipeline.asset.infrastructure.shading.bpy") as mock_bpy:
@@ -77,7 +77,7 @@ def test_create_pbr_shader_seeds_are_applied_to_scale_inputs():
 
 
 def test_create_pbr_shader_wires_nodes_correctly():
-    from pipeline.shading import create_pbr_shader
+    from pipeline.asset.infrastructure.shading import create_pbr_shader
     obj = MagicMock()
     obj.name = "Starship"
     with patch("pipeline.asset.infrastructure.shading.bpy") as mock_bpy:

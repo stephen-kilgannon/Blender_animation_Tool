@@ -3,7 +3,7 @@ from unittest.mock import MagicMock
 
 
 def test_build_bone_chain_returns_correct_count():
-    from pipeline.rigging import build_bone_chain
+    from pipeline.animation.infrastructure.rigging import build_bone_chain
     arm = MagicMock()
     specs = [
         {"name": "bone_a", "parent": None, "head": (0.0, 0.0, 0.0), "tail": (0.0, 0.0, 1.0)},
@@ -13,7 +13,7 @@ def test_build_bone_chain_returns_correct_count():
 
 
 def test_build_bone_chain_sets_head_and_tail():
-    from pipeline.rigging import build_bone_chain
+    from pipeline.animation.infrastructure.rigging import build_bone_chain
     arm = MagicMock()
     bone_mock = MagicMock()
     arm.data.edit_bones.new.return_value = bone_mock
@@ -24,7 +24,7 @@ def test_build_bone_chain_sets_head_and_tail():
 
 
 def test_build_bone_chain_parents_child_to_parent():
-    from pipeline.rigging import build_bone_chain
+    from pipeline.animation.infrastructure.rigging import build_bone_chain
     arm = MagicMock()
     parent_bone = MagicMock()
     child_bone = MagicMock()
@@ -38,7 +38,7 @@ def test_build_bone_chain_parents_child_to_parent():
 
 
 def test_add_ik_constraint_configures_target_chain_count_and_iterations():
-    from pipeline.rigging import add_ik_constraint
+    from pipeline.animation.infrastructure.rigging import add_ik_constraint
     arm = MagicMock()
     target = MagicMock()
     pose_bone = MagicMock()
@@ -55,7 +55,7 @@ def test_add_ik_constraint_configures_target_chain_count_and_iterations():
 
 
 def test_set_bone_rotation_limits_applies_all_keys():
-    from pipeline.rigging import set_bone_rotation_limits
+    from pipeline.animation.infrastructure.rigging import set_bone_rotation_limits
     arm = MagicMock()
     bone = MagicMock()
     arm.pose.bones.__getitem__.return_value = bone
@@ -71,7 +71,7 @@ def test_set_bone_rotation_limits_applies_all_keys():
 
 
 def test_build_bone_chain_raises_if_parent_not_yet_created():
-    from pipeline.rigging import build_bone_chain
+    from pipeline.animation.infrastructure.rigging import build_bone_chain
     import pytest
     arm = MagicMock()
     specs = [
@@ -84,7 +84,7 @@ def test_build_bone_chain_raises_if_parent_not_yet_created():
 
 
 def test_set_bone_rotation_limits_raises_on_invalid_key():
-    from pipeline.rigging import set_bone_rotation_limits
+    from pipeline.animation.infrastructure.rigging import set_bone_rotation_limits
     import pytest
     arm = MagicMock()
     with pytest.raises(ValueError, match="ik_min_X"):

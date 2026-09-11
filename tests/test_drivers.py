@@ -2,7 +2,7 @@ from unittest.mock import MagicMock
 
 
 def test_add_driver_calls_driver_add_with_target_path():
-    from pipeline.drivers import add_driver
+    from pipeline.animation.infrastructure.drivers import add_driver
     target = MagicMock()
     source = MagicMock()
     add_driver(target, "location[0]", source, "location[0]", "var")
@@ -10,7 +10,7 @@ def test_add_driver_calls_driver_add_with_target_path():
 
 
 def test_add_driver_sets_type_to_scripted():
-    from pipeline.drivers import add_driver
+    from pipeline.animation.infrastructure.drivers import add_driver
     target = MagicMock()
     source = MagicMock()
     add_driver(target, "location[0]", source, "location[0]", "var")
@@ -18,7 +18,7 @@ def test_add_driver_sets_type_to_scripted():
 
 
 def test_add_driver_sets_expression():
-    from pipeline.drivers import add_driver
+    from pipeline.animation.infrastructure.drivers import add_driver
     target = MagicMock()
     source = MagicMock()
     expr = "var * 3.14"
@@ -27,7 +27,7 @@ def test_add_driver_sets_expression():
 
 
 def test_add_driver_creates_variable_with_single_prop_type():
-    from pipeline.drivers import add_driver
+    from pipeline.animation.infrastructure.drivers import add_driver
     target = MagicMock()
     source = MagicMock()
     add_driver(target, "location[0]", source, "location[0]", "var")
@@ -37,7 +37,7 @@ def test_add_driver_creates_variable_with_single_prop_type():
 
 
 def test_add_driver_links_source_id_and_data_path_to_variable_target():
-    from pipeline.drivers import add_driver
+    from pipeline.animation.infrastructure.drivers import add_driver
     target = MagicMock()
     source = MagicMock()
     add_driver(target, "location[0]", source, "rotation_euler[2]", "var")

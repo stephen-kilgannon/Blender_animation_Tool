@@ -1,7 +1,7 @@
 ﻿# tests/test_costume_pieces.py
 import pytest
 from unittest.mock import MagicMock
-from pipeline.gen_humanoid_template import compute_landmarks
+from pipeline.character.infrastructure.gen_humanoid_template import compute_landmarks
 
 
 def _mock_frame_with_stroke():
@@ -12,7 +12,7 @@ def _mock_frame_with_stroke():
 
 
 def test_draw_office_blazer_creates_strokes():
-    from pipeline.costume_pieces import draw_office_blazer
+    from pipeline.costume.infrastructure.costume_pieces import draw_office_blazer
     mock_frame = MagicMock()
     lm = compute_landmarks({"head_count": 6.8})
     draw_office_blazer(mock_frame, lm, suit_mat_idx=0, out_mat_idx=0)
@@ -20,7 +20,7 @@ def test_draw_office_blazer_creates_strokes():
 
 
 def test_draw_office_trousers_creates_closed_stroke():
-    from pipeline.costume_pieces import draw_office_trousers
+    from pipeline.costume.infrastructure.costume_pieces import draw_office_trousers
     mock_frame = MagicMock()
     lm = compute_landmarks({"head_count": 6.8})
     draw_office_trousers(mock_frame, lm, suit_mat_idx=0, out_mat_idx=0)
@@ -28,7 +28,7 @@ def test_draw_office_trousers_creates_closed_stroke():
 
 
 def test_draw_office_shoes_creates_two_strokes():
-    from pipeline.costume_pieces import draw_office_shoes
+    from pipeline.costume.infrastructure.costume_pieces import draw_office_shoes
     mock_frame = MagicMock()
     lm = compute_landmarks({"head_count": 6.8})
     draw_office_shoes(mock_frame, lm, suit_mat_idx=0, out_mat_idx=0)
@@ -36,7 +36,7 @@ def test_draw_office_shoes_creates_two_strokes():
 
 
 def test_draw_office_lapel_pin_creates_stroke():
-    from pipeline.costume_pieces import draw_office_lapel_pin
+    from pipeline.costume.infrastructure.costume_pieces import draw_office_lapel_pin
     mock_frame = MagicMock()
     lm = compute_landmarks({"head_count": 6.8})
     draw_office_lapel_pin(mock_frame, lm, glow_mat_idx=0)
@@ -44,7 +44,7 @@ def test_draw_office_lapel_pin_creates_stroke():
 
 
 def test_draw_office_tablet_creates_strokes():
-    from pipeline.costume_pieces import draw_office_tablet
+    from pipeline.costume.infrastructure.costume_pieces import draw_office_tablet
     mock_frame = MagicMock()
     lm = compute_landmarks({"head_count": 6.8})
     draw_office_tablet(mock_frame, lm, glow_mat_idx=0, out_mat_idx=0)
@@ -52,7 +52,7 @@ def test_draw_office_tablet_creates_strokes():
 
 
 def test_draw_office_costume_calls_all_pieces():
-    from pipeline.costume_pieces import draw_office_costume
+    from pipeline.costume.infrastructure.costume_pieces import draw_office_costume
     mock_frame = MagicMock()
     mock_gp_data = MagicMock()
     mock_gp_data.materials = []
@@ -62,7 +62,7 @@ def test_draw_office_costume_calls_all_pieces():
 
 
 def test_draw_field_vest_creates_strokes():
-    from pipeline.costume_pieces import draw_field_vest
+    from pipeline.costume.infrastructure.costume_pieces import draw_field_vest
     mock_frame = MagicMock()
     lm = compute_landmarks({"head_count": 6.8})
     draw_field_vest(mock_frame, lm, suit_mat_idx=0, out_mat_idx=0)
@@ -70,7 +70,7 @@ def test_draw_field_vest_creates_strokes():
 
 
 def test_draw_field_trousers_wider_than_office():
-    from pipeline.costume_pieces import draw_field_trousers
+    from pipeline.costume.infrastructure.costume_pieces import draw_field_trousers
     mock_frame = MagicMock()
     lm = compute_landmarks({"head_count": 6.8})
     draw_field_trousers(mock_frame, lm, suit_mat_idx=0, out_mat_idx=0)
@@ -78,7 +78,7 @@ def test_draw_field_trousers_wider_than_office():
 
 
 def test_draw_field_belt_creates_strokes():
-    from pipeline.costume_pieces import draw_field_belt
+    from pipeline.costume.infrastructure.costume_pieces import draw_field_belt
     mock_frame = MagicMock()
     lm = compute_landmarks({"head_count": 6.8})
     draw_field_belt(mock_frame, lm, suit_mat_idx=0, glow_mat_idx=0, out_mat_idx=0)
@@ -86,7 +86,7 @@ def test_draw_field_belt_creates_strokes():
 
 
 def test_draw_field_costume_calls_all_pieces():
-    from pipeline.costume_pieces import draw_field_costume
+    from pipeline.costume.infrastructure.costume_pieces import draw_field_costume
     mock_frame = MagicMock()
     mock_gp_data = MagicMock()
     mock_gp_data.materials = []
@@ -96,7 +96,7 @@ def test_draw_field_costume_calls_all_pieces():
 
 
 def test_draw_office_collar_points_creates_two_strokes():
-    from pipeline.costume_pieces import draw_office_collar_points
+    from pipeline.costume.infrastructure.costume_pieces import draw_office_collar_points
     mock_frame = MagicMock()
     lm = compute_landmarks({"head_count": 6.8})
     draw_office_collar_points(mock_frame, lm, shirt_mat_idx=0)
@@ -104,7 +104,7 @@ def test_draw_office_collar_points_creates_two_strokes():
 
 
 def test_draw_office_costume_includes_collar_points():
-    from pipeline.costume_pieces import draw_office_costume
+    from pipeline.costume.infrastructure.costume_pieces import draw_office_costume
     mock_frame = MagicMock()
     mock_gp_data = MagicMock()
     mock_gp_data.materials = []
@@ -115,7 +115,7 @@ def test_draw_office_costume_includes_collar_points():
 
 
 def test_draw_office_hip_pockets_creates_four_strokes():
-    from pipeline.costume_pieces import draw_office_hip_pockets
+    from pipeline.costume.infrastructure.costume_pieces import draw_office_hip_pockets
     mock_frame = MagicMock()
     lm = compute_landmarks({"head_count": 6.8})
     draw_office_hip_pockets(mock_frame, lm, out_mat_idx=0)
@@ -124,7 +124,7 @@ def test_draw_office_hip_pockets_creates_four_strokes():
 
 
 def test_draw_office_shirt_buttons_creates_four_strokes():
-    from pipeline.costume_pieces import draw_office_shirt_buttons
+    from pipeline.costume.infrastructure.costume_pieces import draw_office_shirt_buttons
     mock_frame = MagicMock()
     lm = compute_landmarks({"head_count": 6.8})
     draw_office_shirt_buttons(mock_frame, lm, out_mat_idx=0)
@@ -132,7 +132,7 @@ def test_draw_office_shirt_buttons_creates_four_strokes():
 
 
 def test_draw_office_shirt_detail_cuffs_are_filled_rectangles():
-    from pipeline.costume_pieces import draw_office_shirt_detail
+    from pipeline.costume.infrastructure.costume_pieces import draw_office_shirt_detail
     mock_frame = MagicMock()
     lm = compute_landmarks({"head_count": 6.8})
     # shirt body + left cuff + right cuff + 4 buttons = 7 strokes minimum
@@ -141,7 +141,7 @@ def test_draw_office_shirt_detail_cuffs_are_filled_rectangles():
 
 
 def test_draw_blazer_specs_have_layer_field():
-    from pipeline.costume_pieces import draw_blazer, BlazerParams
+    from pipeline.costume.infrastructure.costume_pieces import draw_blazer, BlazerParams
     lm = compute_landmarks({"head_count": 5.0})
     color = (0.1, 0.1, 0.1, 1.0)
     params = BlazerParams(suit_color=color)
@@ -150,7 +150,7 @@ def test_draw_blazer_specs_have_layer_field():
 
 
 def test_draw_blazer_specs_no_fill_color():
-    from pipeline.costume_pieces import draw_blazer, BlazerParams
+    from pipeline.costume.infrastructure.costume_pieces import draw_blazer, BlazerParams
     lm = compute_landmarks({"head_count": 5.0})
     color = (0.1, 0.1, 0.1, 1.0)
     params = BlazerParams(suit_color=color)

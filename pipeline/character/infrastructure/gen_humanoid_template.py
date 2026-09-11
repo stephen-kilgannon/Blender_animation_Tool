@@ -3,7 +3,7 @@ import sys
 import math
 import json
 import bpy
-from pipeline.gp_utils import (
+from pipeline.gp.infrastructure.gp_utils import (
     make_gp_material, add_polyline_stroke, add_curve_stroke,
     bezier_oval, bezier_oval_side, catmull_rom,
     new_gp_layer, new_gp_frame, hex_to_rgba, darken,
@@ -1074,7 +1074,7 @@ def _draw_quarter(layers, mi, lm, frame_num=QUARTER_FRAME, anatomy=None):
 
 def build_humanoid_template(output_path: str, head_count: float = 5.0,
                              anatomy: dict = None) -> None:
-    from pipeline.anatomy_profiles import resolve_anatomy, BASE_HUMANOID
+    from pipeline.character.application.anatomy_profiles import resolve_anatomy, BASE_HUMANOID
     if anatomy is None:
         anatomy = BASE_HUMANOID.copy()
         anatomy["head_count"] = head_count

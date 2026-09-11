@@ -35,7 +35,7 @@ def test_unregister_does_not_raise():
 
 def test_character_operators_are_registered():
     from pipeline import _classes
-    from pipeline.character_operators import (
+    from pipeline.character.infrastructure.character_operators import (
         CreateCharacterOperator,
         ApplyFactionPaletteOperator,
         BuildEmotionMapOperator,

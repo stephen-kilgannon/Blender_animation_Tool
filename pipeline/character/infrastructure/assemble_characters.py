@@ -3,16 +3,16 @@ import os
 import shutil
 import sys
 import bpy
-from pipeline.gp_utils import hex_to_rgba, new_gp_layer, new_gp_frame, make_gp_material, add_rect_stroke
-from pipeline.stroke_variants import (
+from pipeline.gp.infrastructure.gp_utils import hex_to_rgba, new_gp_layer, new_gp_frame, make_gp_material, add_rect_stroke
+from pipeline.gp.infrastructure.stroke_variants import (
     apply_scale_to_gp_object,
     apply_build_variant_to_gp_object,
     attach_hair,
     attach_accessory,
 )
-from pipeline.character_library import load_registry
-from pipeline.character_schema import validate_character
-from pipeline.registry_loader import Registry as _Registry
+from pipeline.character.infrastructure.character_library import load_registry
+from pipeline.character.domain.character_schema import validate_character
+from pipeline.character.infrastructure.registry_loader import Registry as _Registry
 
 _REGISTRY = None
 
@@ -187,7 +187,7 @@ def assemble_character(name: str, cfg: dict, library_dir: str, output_dir: str) 
         gen.setdefault("body_template", None)
         gen.setdefault("silhouette",    "clean_severe")
     else:
-        from pipeline.anatomy_profiles import resolve_anatomy
+        from pipeline.character.application.anatomy_profiles import resolve_anatomy
         anatomy = resolve_anatomy(gen)
 
     body_template = gen.get("body_template")
@@ -239,8 +239,8 @@ def assemble_character(name: str, cfg: dict, library_dir: str, output_dir: str) 
         if top_colors:
             apply_color_overrides(gp_obj.data, top_colors, HUMANOID_SLOT_MAP)
 
-        from pipeline.gen_humanoid_template import compute_landmarks, LAYERS as _CANONICAL_LAYERS
-        from pipeline.draw_registry import draw_look as _draw_look
+        from pipeline.character.infrastructure.gen_humanoid_template import compute_landmarks, LAYERS as _CANONICAL_LAYERS
+        from pipeline.gp.application.draw_registry import draw_look as _draw_look
         # Template body geometry is always at head_count=5.0 (the default build).
         # apply_scale_to_gp_object does not rescale local stroke coords, so costume
         # placement must use the same 5.0-head coordinate system as the template.
@@ -271,7 +271,7 @@ def assemble_character(name: str, cfg: dict, library_dir: str, output_dir: str) 
                 layers_dict["color"] = layers_dict.get("torso")
                 _draw_look(layers_dict, lm, anatomy, look, gp_obj.data)
 
-        from pipeline.gen_humanoid_template import apply_fill_ids as _apply_fill_ids
+        from pipeline.character.infrastructure.gen_humanoid_template import apply_fill_ids as _apply_fill_ids
         _apply_fill_ids(gp_obj.data)
 
         for hair_name in ("fill.hair", "fill.hair.shadow", "fill.hair.hi"):

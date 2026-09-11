@@ -1,6 +1,6 @@
 import sys, os
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from pipeline.gen_humanoid_template import compute_landmarks
+from pipeline.character.infrastructure.gen_humanoid_template import compute_landmarks
 
 
 def test_arm_o_derived_from_anatomy():
@@ -44,6 +44,6 @@ def test_arm_o_uses_default_when_anatomy_omits_torso_hw_s():
 
 
 def test_direct_import_from_body_geometry():
-    from pipeline.body.geometry import compute_landmarks as cl
+    from pipeline.character.domain.body.geometry import compute_landmarks as cl
     lm = cl({"torso_hw_s": 0.50})
     assert abs(lm["arm_o"] - 0.55) < 1e-9

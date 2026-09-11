@@ -1,5 +1,6 @@
-from pipeline.stroke_spec import StrokeSpec, GpAdapter
-from pipeline.costume_pieces import (
+from pipeline.gp.domain.stroke_spec import StrokeSpec
+from pipeline.gp.infrastructure.gp_utils import GpAdapter
+from pipeline.costume.infrastructure.costume_pieces import (
     BlazerParams,        draw_blazer,
     ShirtVParams,        draw_shirt_v,
     LapelParams,         draw_lapels,
@@ -31,7 +32,7 @@ from pipeline.costume_pieces import (
     ShirtCollarParams,   draw_shirt_collar,
     BeltGlowParams,      draw_belt_glow,
 )
-from pipeline.bot_pieces import (
+from pipeline.costume.infrastructure.bot_pieces import (
     CrtHeadParams,      draw_crt_head,
     BoxTorsoParams,     draw_box_torso,
     ClawArmsParams,     draw_claw_arms,

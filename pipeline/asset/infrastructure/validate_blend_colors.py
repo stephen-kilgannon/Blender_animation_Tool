@@ -3,7 +3,7 @@ import sys
 import json
 
 import bpy
-from pipeline.gp_utils import hex_to_rgba
+from pipeline.gp.infrastructure.gp_utils import hex_to_rgba
 
 
 SLOT_MAP = {

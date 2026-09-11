@@ -23,7 +23,7 @@ ALL_CHARACTERS = [
 
 @pytest.mark.parametrize("name", ALL_CHARACTERS)
 def test_all_characters_load_from_real_registry(name):
-    from pipeline.character_library import load_registry, get_character_config
+    from pipeline.character.infrastructure.character_library import load_registry, get_character_config
     registry = load_registry(REGISTRY_PATH)
     config = get_character_config(registry, name)
     assert "archetype" in config
@@ -34,7 +34,7 @@ def test_all_characters_load_from_real_registry(name):
 
 @pytest.mark.parametrize("name", ALL_CHARACTERS)
 def test_all_characters_resolve_to_valid_template(name):
-    from pipeline.character_library import load_registry, get_character_config, get_template_name
+    from pipeline.character.infrastructure.character_library import load_registry, get_character_config, get_template_name
     registry = load_registry(REGISTRY_PATH)
     config = get_character_config(registry, name)
     template = get_template_name(config["archetype"])
@@ -43,7 +43,7 @@ def test_all_characters_resolve_to_valid_template(name):
 
 @pytest.mark.parametrize("name", ALL_CHARACTERS)
 def test_all_characters_palette_has_primary_secondary_accent(name):
-    from pipeline.character_library import load_registry, get_character_config, get_palette_colors
+    from pipeline.character.infrastructure.character_library import load_registry, get_character_config, get_palette_colors
     registry = load_registry(REGISTRY_PATH)
     config = get_character_config(registry, name)
     colors = get_palette_colors(config["palette"])
@@ -54,7 +54,7 @@ def test_all_characters_palette_has_primary_secondary_accent(name):
 
 @pytest.mark.parametrize("name", ALL_CHARACTERS)
 def test_all_characters_faction_maps_to_vfx_group(name):
-    from pipeline.character_library import load_registry, get_character_config, FACTION_VFX
+    from pipeline.character.infrastructure.character_library import load_registry, get_character_config, FACTION_VFX
     registry = load_registry(REGISTRY_PATH)
     config = get_character_config(registry, name)
     faction = config["faction"]
@@ -65,7 +65,7 @@ def test_all_characters_faction_maps_to_vfx_group(name):
 
 @pytest.mark.parametrize("name", ALL_CHARACTERS)
 def test_create_character_operator_returns_finished_for_all_characters(name):
-    from pipeline.character_operators import CreateCharacterOperator
+    from pipeline.character.infrastructure.character_operators import CreateCharacterOperator
     op = CreateCharacterOperator()
     op.character_name = name
     op.registry_path = REGISTRY_PATH
@@ -88,7 +88,7 @@ def test_create_character_operator_returns_finished_for_all_characters(name):
     ("auditor",     "humanoid_template.blend"),
 ])
 def test_create_character_operator_links_correct_template(name, expected_template):
-    from pipeline.character_operators import CreateCharacterOperator
+    from pipeline.character.infrastructure.character_operators import CreateCharacterOperator
     op = CreateCharacterOperator()
     op.character_name = name
     op.registry_path = REGISTRY_PATH
@@ -106,7 +106,7 @@ def test_create_character_operator_links_correct_template(name, expected_templat
 
 @pytest.mark.parametrize("palette_name", ["crew_cyan", "corp_grey"])
 def test_apply_faction_palette_returns_finished_for_real_palettes(palette_name):
-    from pipeline.character_operators import ApplyFactionPaletteOperator
+    from pipeline.character.infrastructure.character_operators import ApplyFactionPaletteOperator
     op = ApplyFactionPaletteOperator()
     op.palette_name = palette_name
     context = MagicMock()
@@ -120,7 +120,7 @@ def test_apply_faction_palette_returns_finished_for_real_palettes(palette_name):
     ("corp", "laser_grid_red"),
 ])
 def test_link_library_vfx_operator_delegates_correctly_for_real_factions(faction, expected_vfx):
-    from pipeline.character_operators import LinkLibraryVFXOperator
+    from pipeline.character.infrastructure.character_operators import LinkLibraryVFXOperator
     op = LinkLibraryVFXOperator()
     op.faction = faction
     op.library_path = "library/devsecops_library.blend"
@@ -139,8 +139,8 @@ def test_full_character_pipeline_walkthrough(name):
     Run the 4-operator pipeline for each character using real registry data:
     CreateCharacter → BuildEmotionMap (humanoids) → SetupSpriteCameras → LinkLibraryVFX
     """
-    from pipeline.character_library import load_registry, get_character_config
-    from pipeline.character_operators import (
+    from pipeline.character.infrastructure.character_library import load_registry, get_character_config
+    from pipeline.character.infrastructure.character_operators import (
         CreateCharacterOperator,
         BuildEmotionMapOperator,
         SetupSpriteCamerasOperator,
@@ -175,7 +175,7 @@ def test_full_character_pipeline_walkthrough(name):
         assert op3.execute(MagicMock()) == {"FINISHED"}, f"SetupSpriteCameras failed for '{name}'"
 
     # Step 4: Link faction VFX using real faction from registry
-    from pipeline.character_library import FACTION_VFX
+    from pipeline.character.infrastructure.character_library import FACTION_VFX
     op4 = LinkLibraryVFXOperator()
     op4.faction = config["faction"]
     op4.library_path = "library/devsecops_library.blend"

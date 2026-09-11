@@ -1,5 +1,5 @@
 import pytest
-from pipeline.gen_humanoid_template import compute_landmarks
+from pipeline.character.infrastructure.gen_humanoid_template import compute_landmarks
 
 
 def test_ankle_above_floor_at_5_heads():
@@ -75,22 +75,22 @@ def test_all_required_tuple_keys_present():
 
 
 def test_emotion_frame_map_present_in_template_module():
-    from pipeline.gen_humanoid_template import EMOTION_FRAME_MAP
+    from pipeline.character.infrastructure.gen_humanoid_template import EMOTION_FRAME_MAP
     assert isinstance(EMOTION_FRAME_MAP, dict)
 
 
 def test_emotion_frame_map_has_6_entries():
-    from pipeline.gen_humanoid_template import EMOTION_FRAME_MAP
+    from pipeline.character.infrastructure.gen_humanoid_template import EMOTION_FRAME_MAP
     assert len(EMOTION_FRAME_MAP) == 6
 
 
 def test_emotion_frame_map_neutral_is_frame_1():
-    from pipeline.gen_humanoid_template import EMOTION_FRAME_MAP
+    from pipeline.character.infrastructure.gen_humanoid_template import EMOTION_FRAME_MAP
     assert EMOTION_FRAME_MAP["Neutral"] == 1
 
 
 def test_emotion_frame_map_all_states_present():
-    from pipeline.gen_humanoid_template import EMOTION_FRAME_MAP
+    from pipeline.character.infrastructure.gen_humanoid_template import EMOTION_FRAME_MAP
     expected = {"Neutral", "Angry", "Stressed", "Happy", "Focused", "Defeated"}
     assert set(EMOTION_FRAME_MAP.keys()) == expected
 
@@ -162,7 +162,7 @@ def test_fill_hand_creates_cyclic_oval():
 
 
 def test_fill_hand_both_sides_called_in_draw_front():
-    from pipeline.gen_humanoid_template import compute_landmarks, LAYERS
+    from pipeline.character.infrastructure.gen_humanoid_template import compute_landmarks, LAYERS
     from pipeline.character.infrastructure.gen_humanoid_template import _draw_front
     from unittest.mock import MagicMock, patch, call
 
@@ -349,7 +349,7 @@ def test_load_materials_glow_has_no_stroke():
 
 
 def test_layers_list_has_per_part_names():
-    from pipeline.gen_humanoid_template import LAYERS
+    from pipeline.character.infrastructure.gen_humanoid_template import LAYERS
     layer_names = [l[0] for l in LAYERS]
     for expected in ("head", "hair", "neck", "torso",
                      "arm_l", "arm_r", "hand_l", "hand_r",
@@ -360,7 +360,7 @@ def test_layers_list_has_per_part_names():
 
 
 def test_layers_all_regular_blend_mode():
-    from pipeline.gen_humanoid_template import LAYERS
+    from pipeline.character.infrastructure.gen_humanoid_template import LAYERS
     for name, blend, opacity in LAYERS:
         assert blend == "REGULAR", f"Layer {name!r} uses {blend!r}, expected REGULAR"
 
@@ -380,7 +380,7 @@ def test_build_humanoid_sets_show_fill_on_material():
         mock_layer.return_value = MagicMock()
         mock_mkmat.return_value = MagicMock()
 
-        from pipeline.gen_humanoid_template import build_humanoid_template
+        from pipeline.character.infrastructure.gen_humanoid_template import build_humanoid_template
         build_humanoid_template("test.blend")
 
         for call in mock_mkmat.call_args_list:
@@ -402,7 +402,7 @@ def test_fill_head_uses_high_pt_oval():
 
 def test_draw_front_accepts_canonical_layers_dict():
     from unittest.mock import MagicMock, patch
-    from pipeline.gen_humanoid_template import compute_landmarks, LAYERS
+    from pipeline.character.infrastructure.gen_humanoid_template import compute_landmarks, LAYERS
     from pipeline.character.infrastructure.gen_humanoid_template import _draw_front
     lm = compute_landmarks({"head_count": 5.0})
     all_mats = [

@@ -1,8 +1,8 @@
 from __future__ import annotations
 import math
 from dataclasses import dataclass
-from pipeline.stroke_spec import StrokeSpec
-from pipeline.gp_utils import hex_to_rgba
+from pipeline.gp.domain.stroke_spec import StrokeSpec
+from pipeline.gp.infrastructure.gp_utils import hex_to_rgba
 
 
 def _oval_pts(cx: float, cz: float, rx: float, rz: float, n: int = 16) -> list[tuple]:

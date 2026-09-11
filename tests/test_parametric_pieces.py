@@ -1,5 +1,5 @@
 import pytest
-import pipeline.costume_pieces as cp
+import pipeline.costume.infrastructure.costume_pieces as cp
 
 
 def test_no_module_level_torso_constant():

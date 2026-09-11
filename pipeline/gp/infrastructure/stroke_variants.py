@@ -1,8 +1,8 @@
 import bpy
 import json as _json
 import os as _os
-from pipeline.gen_params import get_build_params, get_attach_bone
-from pipeline.gp_utils import hex_to_rgba, new_gp_layer, new_gp_frame, add_polyline_stroke, make_gp_material
+from pipeline.character.domain.gen_params import get_build_params, get_attach_bone
+from pipeline.gp.infrastructure.gp_utils import hex_to_rgba, new_gp_layer, new_gp_frame, add_polyline_stroke, make_gp_material
 
 
 def _load_hair_styles():

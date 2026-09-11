@@ -1,5 +1,5 @@
 import bpy
-from pipeline.character_library import (
+from pipeline.character.infrastructure.character_library import (
     load_registry,
     get_character_config,
     get_template_name,

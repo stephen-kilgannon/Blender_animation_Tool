@@ -1,8 +1,8 @@
 from __future__ import annotations
 from dataclasses import dataclass
 from typing import Optional
-from pipeline.gp_utils import add_polyline_stroke, hex_to_rgba, catmull_rom
-from pipeline.stroke_spec import StrokeSpec
+from pipeline.gp.infrastructure.gp_utils import add_polyline_stroke, hex_to_rgba, catmull_rom
+from pipeline.gp.domain.stroke_spec import StrokeSpec
 
 def _get_mat_idx(gp_data, mat_name: str) -> int:
     for i, mat in enumerate(gp_data.materials):

@@ -13,7 +13,7 @@ def test_load_registry_reads_json():
         json.dump(data, f)
         path = f.name
     try:
-        from pipeline.character_library import load_registry
+        from pipeline.character.infrastructure.character_library import load_registry
         result = load_registry(path)
         assert result == data
     finally:
@@ -21,7 +21,7 @@ def test_load_registry_reads_json():
 
 
 def test_load_registry_raises_on_missing_file():
-    from pipeline.character_library import load_registry
+    from pipeline.character.infrastructure.character_library import load_registry
     with pytest.raises(FileNotFoundError):
         load_registry("/nonexistent/path/registry.json")
 
@@ -29,7 +29,7 @@ def test_load_registry_raises_on_missing_file():
 # ── get_character_config ───────────────────────────────────────────────────────
 
 def test_get_character_config_returns_correct_entry():
-    from pipeline.character_library import get_character_config
+    from pipeline.character.infrastructure.character_library import get_character_config
     registry = {
         "sasha": {"archetype": "humanoid", "faction": "crew", "palette": "crew_cyan"},
         "steve": {"archetype": "bot", "faction": "crew", "palette": "crew_cyan"},
@@ -39,7 +39,7 @@ def test_get_character_config_returns_correct_entry():
 
 
 def test_get_character_config_raises_on_unknown_name():
-    from pipeline.character_library import get_character_config
+    from pipeline.character.infrastructure.character_library import get_character_config
     with pytest.raises(KeyError, match="unknown_char"):
         get_character_config({}, "unknown_char")
 
@@ -47,17 +47,17 @@ def test_get_character_config_raises_on_unknown_name():
 # ── get_template_name ─────────────────────────────────────────────────────────
 
 def test_get_template_name_humanoid():
-    from pipeline.character_library import get_template_name
+    from pipeline.character.infrastructure.character_library import get_template_name
     assert get_template_name("humanoid") == "humanoid_template.blend"
 
 
 def test_get_template_name_bot():
-    from pipeline.character_library import get_template_name
+    from pipeline.character.infrastructure.character_library import get_template_name
     assert get_template_name("bot") == "bot_template.blend"
 
 
 def test_get_template_name_raises_on_unknown_archetype():
-    from pipeline.character_library import get_template_name
+    from pipeline.character.infrastructure.character_library import get_template_name
     with pytest.raises(ValueError, match="vehicle"):
         get_template_name("vehicle")
 
@@ -65,7 +65,7 @@ def test_get_template_name_raises_on_unknown_archetype():
 # ── get_palette_colors ────────────────────────────────────────────────────────
 
 def test_get_palette_colors_crew_cyan_has_primary():
-    from pipeline.character_library import get_palette_colors
+    from pipeline.character.infrastructure.character_library import get_palette_colors
     colors = get_palette_colors("crew_cyan")
     assert "primary" in colors
     assert colors["primary"] == (0.0, 1.0, 1.0, 1.0)
@@ -73,21 +73,21 @@ def test_get_palette_colors_crew_cyan_has_primary():
 
 def test_get_palette_colors_crew_cyan_secondary_is_navy():
     # World.md crew palette: Cyan, Navy, Construction Orange — not sky blue
-    from pipeline.character_library import get_palette_colors
+    from pipeline.character.infrastructure.character_library import get_palette_colors
     colors = get_palette_colors("crew_cyan")
     assert "secondary" in colors
     assert colors["secondary"] == (0.0, 0.188, 0.376, 1.0)  # navy #003060
 
 
 def test_get_palette_colors_crew_cyan_accent_is_construction_orange():
-    from pipeline.character_library import get_palette_colors
+    from pipeline.character.infrastructure.character_library import get_palette_colors
     colors = get_palette_colors("crew_cyan")
     assert "accent" in colors
     assert colors["accent"] == (1.0, 0.420, 0.0, 1.0)
 
 
 def test_get_palette_colors_corp_grey_has_primary():
-    from pipeline.character_library import get_palette_colors
+    from pipeline.character.infrastructure.character_library import get_palette_colors
     colors = get_palette_colors("corp_grey")
     assert "primary" in colors
     assert colors["primary"] == (0.173, 0.173, 0.173, 1.0)
@@ -95,7 +95,7 @@ def test_get_palette_colors_corp_grey_has_primary():
 
 def test_get_palette_colors_corp_grey_secondary_is_crimson():
     # baddies/profile.md + World.md: enforcer visor is red; corp palette = Magenta + Crimson
-    from pipeline.character_library import get_palette_colors
+    from pipeline.character.infrastructure.character_library import get_palette_colors
     colors = get_palette_colors("corp_grey")
     assert "secondary" in colors
     assert colors["secondary"] == (0.863, 0.078, 0.235, 1.0)  # crimson #DC143C
@@ -103,14 +103,14 @@ def test_get_palette_colors_corp_grey_secondary_is_crimson():
 
 def test_get_palette_colors_corp_grey_accent_is_magenta():
     # cryptolocker cage + syndicate accent = corp magenta
-    from pipeline.character_library import get_palette_colors
+    from pipeline.character.infrastructure.character_library import get_palette_colors
     colors = get_palette_colors("corp_grey")
     assert "accent" in colors
     assert colors["accent"] == (1.0, 0.0, 0.502, 1.0)
 
 
 def test_get_palette_colors_raises_on_unknown_palette():
-    from pipeline.character_library import get_palette_colors
+    from pipeline.character.infrastructure.character_library import get_palette_colors
     with pytest.raises(KeyError, match="neon_pink"):
         get_palette_colors("neon_pink")
 
@@ -118,7 +118,7 @@ def test_get_palette_colors_raises_on_unknown_palette():
 # ── setup_emotion_shape_keys ──────────────────────────────────────────────────
 
 def test_setup_emotion_shape_keys_adds_basis_if_no_shape_keys():
-    from pipeline.character_library import setup_emotion_shape_keys
+    from pipeline.character.infrastructure.character_library import setup_emotion_shape_keys
     obj = MagicMock()
     obj.data.shape_keys = None
     setup_emotion_shape_keys(obj)
@@ -126,7 +126,7 @@ def test_setup_emotion_shape_keys_adds_basis_if_no_shape_keys():
 
 
 def test_setup_emotion_shape_keys_adds_all_six_emotion_states():
-    from pipeline.character_library import setup_emotion_shape_keys, EMOTION_STATES
+    from pipeline.character.infrastructure.character_library import setup_emotion_shape_keys, EMOTION_STATES
     obj = MagicMock()
     obj.data.shape_keys = MagicMock()
     setup_emotion_shape_keys(obj)
@@ -136,7 +136,7 @@ def test_setup_emotion_shape_keys_adds_all_six_emotion_states():
 
 
 def test_setup_emotion_shape_keys_returns_emotion_state_names():
-    from pipeline.character_library import setup_emotion_shape_keys, EMOTION_STATES
+    from pipeline.character.infrastructure.character_library import setup_emotion_shape_keys, EMOTION_STATES
     obj = MagicMock()
     obj.data.shape_keys = MagicMock()
     result = setup_emotion_shape_keys(obj)
@@ -146,7 +146,7 @@ def test_setup_emotion_shape_keys_returns_emotion_state_names():
 # ── setup_sprite_cameras ──────────────────────────────────────────────────────
 
 def test_setup_sprite_cameras_creates_three_cameras():
-    from pipeline.character_library import setup_sprite_cameras
+    from pipeline.character.infrastructure.character_library import setup_sprite_cameras
     scene = MagicMock()
     with patch("pipeline.character.infrastructure.character_library.bpy") as mock_bpy:
         mock_bpy.data.cameras.new.return_value = MagicMock()
@@ -158,7 +158,7 @@ def test_setup_sprite_cameras_creates_three_cameras():
 
 
 def test_setup_sprite_cameras_returns_three_names():
-    from pipeline.character_library import setup_sprite_cameras, SPRITE_ANGLES
+    from pipeline.character.infrastructure.character_library import setup_sprite_cameras, SPRITE_ANGLES
     scene = MagicMock()
     with patch("pipeline.character.infrastructure.character_library.bpy") as mock_bpy:
         mock_bpy.data.cameras.new.return_value = MagicMock()
@@ -174,7 +174,7 @@ def test_setup_sprite_cameras_returns_three_names():
 
 
 def test_setup_sprite_cameras_sets_resolution_and_frame_end():
-    from pipeline.character_library import setup_sprite_cameras
+    from pipeline.character.infrastructure.character_library import setup_sprite_cameras
     scene = MagicMock()
     with patch("pipeline.character.infrastructure.character_library.bpy") as mock_bpy:
         mock_bpy.data.cameras.new.return_value = MagicMock()
@@ -188,7 +188,7 @@ def test_setup_sprite_cameras_sets_resolution_and_frame_end():
 # ── link_library_vfx ──────────────────────────────────────────────────────────
 
 def test_link_library_vfx_returns_correct_vfx_name_for_crew():
-    from pipeline.character_library import link_library_vfx
+    from pipeline.character.infrastructure.character_library import link_library_vfx
     scene = MagicMock()
     with patch("pipeline.character.infrastructure.character_library.bpy") as mock_bpy:
         data_from = MagicMock()
@@ -200,7 +200,7 @@ def test_link_library_vfx_returns_correct_vfx_name_for_crew():
 
 
 def test_link_library_vfx_returns_correct_vfx_name_for_corp():
-    from pipeline.character_library import link_library_vfx
+    from pipeline.character.infrastructure.character_library import link_library_vfx
     scene = MagicMock()
     with patch("pipeline.character.infrastructure.character_library.bpy") as mock_bpy:
         data_from = MagicMock()
@@ -212,7 +212,7 @@ def test_link_library_vfx_returns_correct_vfx_name_for_corp():
 
 
 def test_link_library_vfx_skips_assignment_if_group_absent():
-    from pipeline.character_library import link_library_vfx
+    from pipeline.character.infrastructure.character_library import link_library_vfx
     scene = MagicMock()
     with patch("pipeline.character.infrastructure.character_library.bpy") as mock_bpy:
         data_from = MagicMock()

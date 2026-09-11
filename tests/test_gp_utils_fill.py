@@ -21,7 +21,7 @@ def _make_mock_frame(stroke):
 
 
 def test_add_polyline_stroke_fill_color_param_accepted_but_ignored():
-    from pipeline.gp_utils import add_polyline_stroke
+    from pipeline.gp.infrastructure.gp_utils import add_polyline_stroke
 
     stroke = _make_mock_stroke(3)
     frame = _make_mock_frame(stroke)
@@ -34,7 +34,7 @@ def test_add_polyline_stroke_fill_color_param_accepted_but_ignored():
 
 
 def test_add_polyline_stroke_no_fill_color_leaves_fill_id_unset():
-    from pipeline.gp_utils import add_polyline_stroke
+    from pipeline.gp.infrastructure.gp_utils import add_polyline_stroke
 
     stroke = _make_mock_stroke(3)
     frame = _make_mock_frame(stroke)
@@ -46,7 +46,7 @@ def test_add_polyline_stroke_no_fill_color_leaves_fill_id_unset():
 
 
 def test_add_rect_stroke_fill_color_param_accepted_but_ignored():
-    from pipeline.gp_utils import add_rect_stroke
+    from pipeline.gp.infrastructure.gp_utils import add_rect_stroke
 
     stroke = _make_mock_stroke(4)
     frame = _make_mock_frame(stroke)
@@ -59,7 +59,7 @@ def test_add_rect_stroke_fill_color_param_accepted_but_ignored():
 
 
 def test_add_rect_stroke_no_fill_color_leaves_fill_id_unset():
-    from pipeline.gp_utils import add_rect_stroke
+    from pipeline.gp.infrastructure.gp_utils import add_rect_stroke
 
     stroke = _make_mock_stroke(4)
     frame = _make_mock_frame(stroke)

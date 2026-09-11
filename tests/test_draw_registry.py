@@ -1,7 +1,7 @@
 from unittest.mock import MagicMock, patch
 from dataclasses import dataclass
-from pipeline.draw_registry import draw_look, DRAW_REGISTRY
-from pipeline.stroke_spec import StrokeSpec
+from pipeline.gp.application.draw_registry import draw_look, DRAW_REGISTRY
+from pipeline.gp.domain.stroke_spec import StrokeSpec
 
 @dataclass(frozen=True)
 class _MockParams:
@@ -21,7 +21,7 @@ def test_draw_look_dispatches_registered_piece():
         calls.append(True)
         return []
 
-    with patch.dict("pipeline.draw_registry.DRAW_REGISTRY",
+    with patch.dict("pipeline.gp.application.draw_registry.DRAW_REGISTRY",
                     {"test_piece": (_MockParams, tracking_fn)}):
         mock_gp_data = MagicMock()
         mock_gp_data.materials = []
@@ -48,7 +48,7 @@ def test_draw_look_supports_dict_piece_entry():
         calls.append(True)
         return []
 
-    with patch.dict("pipeline.draw_registry.DRAW_REGISTRY", {"p": (_P, fn)}):
+    with patch.dict("pipeline.gp.application.draw_registry.DRAW_REGISTRY", {"p": (_P, fn)}):
         draw_look(_mock_layers(), {}, {},
                   {"pieces": [{"type": "p", "params": {"custom_key": 42}}]},
                   MagicMock())
@@ -60,7 +60,7 @@ def test_draw_registry_is_dict():
     assert isinstance(DRAW_REGISTRY, dict)
 
 def test_draw_look_accepts_layers_dict():
-    from pipeline.draw_registry import draw_look
+    from pipeline.gp.application.draw_registry import draw_look
     import inspect
     sig = inspect.signature(draw_look)
     params = list(sig.parameters.keys())

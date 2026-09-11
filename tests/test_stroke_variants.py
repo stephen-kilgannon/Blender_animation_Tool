@@ -1,6 +1,6 @@
 from unittest.mock import MagicMock, patch
 import pytest
-from pipeline.stroke_variants import (
+from pipeline.gp.infrastructure.stroke_variants import (
     compute_head_bounds,
     scale_stroke_points_to_head_count,
     shoulder_x_for_build,
@@ -23,20 +23,20 @@ def test_scale_stroke_points_to_head_count_scales_body():
 
 
 def test_shoulder_x_for_build_athletic_wider_than_lean():
-    from pipeline.stroke_variants import shoulder_x_for_build
+    from pipeline.gp.infrastructure.stroke_variants import shoulder_x_for_build
     athletic_x = shoulder_x_for_build("athletic", base_x=0.55)
     lean_x = shoulder_x_for_build("lean", base_x=0.55)
     assert athletic_x > lean_x
 
 
 def test_shoulder_x_for_build_unknown_raises():
-    from pipeline.stroke_variants import shoulder_x_for_build
+    from pipeline.gp.infrastructure.stroke_variants import shoulder_x_for_build
     with pytest.raises(ValueError):
         shoulder_x_for_build("invisible", base_x=0.55)
 
 
 def test_attach_hair_bob_with_strands_draws_extra_strokes():
-    from pipeline.stroke_variants import attach_hair
+    from pipeline.gp.infrastructure.stroke_variants import attach_hair
     mock_scene = MagicMock()
     mock_gp_obj = MagicMock()
     mock_mat = MagicMock()
@@ -64,7 +64,7 @@ def test_attach_hair_bob_with_strands_draws_extra_strokes():
 
 
 def test_attach_hair_bob_without_strands_skips_overlay():
-    from pipeline.stroke_variants import attach_hair
+    from pipeline.gp.infrastructure.stroke_variants import attach_hair
     mock_scene = MagicMock()
     mock_gp_obj = MagicMock()
     mock_mat = MagicMock()
@@ -108,7 +108,7 @@ def test_attach_hair_bob_reads_strand_width_from_registry():
         mock_mat.grease_pencil = MagicMock()
         mock_gp_obj = MagicMock()
         mock_gp_obj.data.materials = [mock_mat]
-        from pipeline.stroke_variants import attach_hair
+        from pipeline.gp.infrastructure.stroke_variants import attach_hair
         attach_hair(None, mock_gp_obj, {"style": "bob", "color": "#3D2B1A"}, "unused")
 
     assert any(c.get("line_width") == 99 for c in polyline_calls), \
