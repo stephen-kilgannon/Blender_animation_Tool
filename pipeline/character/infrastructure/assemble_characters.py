@@ -305,9 +305,7 @@ def assemble_character(name: str, cfg: dict, library_dir: str, output_dir: str) 
     scene.render.resolution_x = 512
     scene.render.resolution_y = 512
     scene.frame_end = 60
-    # Template geometry is always at 5.0-scale (apply_scale_to_gp_object is a no-op).
-    # Using the registry head_count here would mismatch the actual geometry size.
-    _add_sprite_cameras(scene, name, 5.0)
+    _add_sprite_cameras(scene, name, gp_obj)
 
     # Grey background matching reference (#737373)
     world = bpy.context.scene.world
@@ -324,12 +322,26 @@ def assemble_character(name: str, cfg: dict, library_dir: str, output_dir: str) 
     print(f"[assemble] {name} → {output_path}")
 
 
-def _add_sprite_cameras(scene, char_name: str, head_count: float = 5.0) -> None:
-    center_z = head_count / 2.0
-    ortho_scale = head_count * 1.2
+_FRAME_FILL = 0.85
+
+
+def compute_ortho_scale(gp_height: float) -> float:
+    return gp_height / _FRAME_FILL
+
+
+def _add_sprite_cameras(scene, char_name: str, gp_obj) -> None:
+    gp_height = 5.0
+    center_z = 2.5
+    if gp_obj is not None:
+        bb = gp_obj.bound_box
+        zs = [v[2] for v in bb]
+        if zs:
+            gp_height = max(zs) - min(zs)
+            center_z = (max(zs) + min(zs)) / 2.0
+    ortho_scale = compute_ortho_scale(gp_height)
     positions_rots = {
-        "front":   ((0.0,   -6.0, center_z), (1.5708, 0.0, 0.0)),
-        "side":    ((6.0,    0.0, center_z), (1.5708, 0.0, 1.5708)),
+        "front":   ((0.0,    -6.0,  center_z), (1.5708, 0.0, 0.0)),
+        "side":    ((6.0,     0.0,  center_z), (1.5708, 0.0, 1.5708)),
         "quarter": ((4.243, -4.243, center_z), (1.5708, 0.0, 0.7854)),
     }
     for angle_name, (loc, rot) in positions_rots.items():

@@ -502,6 +502,50 @@ def test_add_gp_effects_adds_glow():
 
 
 
+def test_compute_ortho_scale_5unit_character():
+    from pipeline.character.infrastructure.assemble_characters import compute_ortho_scale
+    assert abs(compute_ortho_scale(5.0) - 5.0 / 0.85) < 0.01
+
+
+def test_compute_ortho_scale_sasha_height():
+    from pipeline.character.infrastructure.assemble_characters import compute_ortho_scale
+    # Sasha measured world height: 5.093 units
+    assert abs(compute_ortho_scale(5.09) - 5.09 / 0.85) < 0.01
+
+
+def test_compute_ortho_scale_increases_with_height():
+    from pipeline.character.infrastructure.assemble_characters import compute_ortho_scale
+    assert compute_ortho_scale(7.0) > compute_ortho_scale(5.0)
+
+
+def test_add_sprite_cameras_uses_gp_obj_bounding_box():
+    from pipeline.character.infrastructure.assemble_characters import _add_sprite_cameras
+    mock_gp = MagicMock()
+    # 8-point bounding box: z spans 0.0 to 5.0
+    mock_gp.bound_box = [
+        (0, 0, 0), (1, 0, 0), (1, 1, 0), (0, 1, 0),
+        (0, 0, 5), (1, 0, 5), (1, 1, 5), (0, 1, 5),
+    ]
+    mock_scene = MagicMock()
+    with patch("pipeline.character.infrastructure.assemble_characters.bpy") as mock_bpy:
+        mock_cam = MagicMock()
+        mock_bpy.context.active_object = mock_cam
+        _add_sprite_cameras(mock_scene, "test_char", mock_gp)
+    # ortho_scale should be 5.0 / 0.85 ≈ 5.88
+    assert abs(mock_cam.data.ortho_scale - 5.0 / 0.85) < 0.01
+
+
+def test_add_sprite_cameras_fallback_when_gp_obj_none():
+    from pipeline.character.infrastructure.assemble_characters import _add_sprite_cameras
+    mock_scene = MagicMock()
+    with patch("pipeline.character.infrastructure.assemble_characters.bpy") as mock_bpy:
+        mock_cam = MagicMock()
+        mock_bpy.context.active_object = mock_cam
+        _add_sprite_cameras(mock_scene, "test_char", None)
+    # fallback height 5.0 → ortho_scale 5.0 / 0.85 ≈ 5.88
+    assert abs(mock_cam.data.ortho_scale - 5.0 / 0.85) < 0.01
+
+
 def test_apply_signature_fx_uses_registry_default_size():
     from unittest.mock import MagicMock, patch
     import json as _json
