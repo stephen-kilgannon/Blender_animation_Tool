@@ -2,6 +2,10 @@
 
 One-sentence summaries of significant commits.
 
+## 2026-09-11 (DDD pipeline migration — animation context)
+
+**9ca1d70** - refactor: migrate animation context to DDD layers — AnimationClip dataclass extracted into pipeline/animation/domain/types.py; gen_animation_clips and validate_animation move to animation/infrastructure/ (both import bpy); fcurves, rigging, rigging_operators, drivers, camera_rig, animation_operators move to infrastructure/; flat files become re-export shims and patch targets updated to canonical paths.
+
 ## 2026-09-11 (DDD pipeline migration — render context)
 
 **7c7bb0c** - refactor: migrate render context to DDD layers — RenderProfile/RenderJob dataclasses extracted into pipeline/render/domain/types.py; render_utils moves to pipeline/render/application/; render_batch, render_scenes, render_operators move to pipeline/render/infrastructure/; flat files become re-export shims and all patch targets updated to canonical paths.
