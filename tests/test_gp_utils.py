@@ -56,7 +56,7 @@ class _TrackedGP:
 
 
 def test_make_gp_material_creates_material_with_fill():
-    with patch("pipeline.gp_utils.bpy") as mock_bpy:
+    with patch("pipeline.gp.infrastructure.gp_utils.bpy") as mock_bpy:
         mock_mat = MagicMock()
         mock_bpy.data.materials.new.return_value = mock_mat
 
@@ -75,7 +75,7 @@ def test_make_gp_material_creates_material_with_fill():
 
 
 def test_make_gp_material_no_fill_leaves_fill_color_unset():
-    with patch("pipeline.gp_utils.bpy") as mock_bpy:
+    with patch("pipeline.gp.infrastructure.gp_utils.bpy") as mock_bpy:
         gp = _TrackedGP()
         mock_mat = MagicMock()
         mock_mat.grease_pencil = gp
@@ -88,7 +88,7 @@ def test_make_gp_material_no_fill_leaves_fill_color_unset():
 
 
 def test_make_gp_material_show_stroke_param_accepted():
-    with patch("pipeline.gp_utils.bpy") as mock_bpy:
+    with patch("pipeline.gp.infrastructure.gp_utils.bpy") as mock_bpy:
         mock_mat = MagicMock()
         mock_bpy.data.materials.new.return_value = mock_mat
 
@@ -118,7 +118,7 @@ def test_add_rect_stroke_creates_4_cyclic_points():
 # ── make_gp_material show_fill flag ──────────────────────────────────────────
 
 def test_make_gp_material_sets_show_fill_true():
-    with patch("pipeline.gp_utils.bpy") as mock_bpy:
+    with patch("pipeline.gp.infrastructure.gp_utils.bpy") as mock_bpy:
         mock_mat = MagicMock()
         mock_bpy.data.materials.new.return_value = mock_mat
         from pipeline.gp_utils import make_gp_material
@@ -126,7 +126,7 @@ def test_make_gp_material_sets_show_fill_true():
         assert mock_mat.grease_pencil.show_fill is True
 
 def test_make_gp_material_sets_show_stroke_false():
-    with patch("pipeline.gp_utils.bpy") as mock_bpy:
+    with patch("pipeline.gp.infrastructure.gp_utils.bpy") as mock_bpy:
         mock_mat = MagicMock()
         mock_bpy.data.materials.new.return_value = mock_mat
         from pipeline.gp_utils import make_gp_material
@@ -135,7 +135,7 @@ def test_make_gp_material_sets_show_stroke_false():
         assert mock_mat.grease_pencil.show_fill is True
 
 def test_make_gp_material_sets_show_stroke_true():
-    with patch("pipeline.gp_utils.bpy") as mock_bpy:
+    with patch("pipeline.gp.infrastructure.gp_utils.bpy") as mock_bpy:
         mock_mat = MagicMock()
         mock_bpy.data.materials.new.return_value = mock_mat
         from pipeline.gp_utils import make_gp_material

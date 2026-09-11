@@ -144,7 +144,7 @@ def test_attach_hair_bob_overrides_gp_hair_material():
     mock_gp_obj.data.materials = [hair_mat]
     mock_gp_obj.parent = None
 
-    with patch("pipeline.stroke_variants.bpy"):
+    with patch("pipeline.gp.application.stroke_variants.bpy"):
         attach_hair(mock_scene, mock_gp_obj, {"style": "bob", "color": "#3D2B1A"}, "library/hair.blend")
 
     expected = hex_to_rgba("#3D2B1A")
@@ -158,7 +158,7 @@ def test_attach_hair_none_is_noop():
     mock_gp_obj = MagicMock()
     mock_gp_obj.data.materials = []
 
-    with patch("pipeline.stroke_variants.bpy") as mock_bpy:
+    with patch("pipeline.gp.application.stroke_variants.bpy") as mock_bpy:
         attach_hair(mock_scene, mock_gp_obj, {"style": "none", "color": "#000000"}, "lib")
         mock_bpy.ops.wm.append.assert_not_called()
 
@@ -171,7 +171,7 @@ def test_attach_hair_tousled_appends_library_asset():
     mock_gp_obj.parent = None
     mock_gp_obj.data.materials = []
 
-    with patch("pipeline.stroke_variants.bpy") as mock_bpy:
+    with patch("pipeline.gp.application.stroke_variants.bpy") as mock_bpy:
         mock_bpy.data.objects = {}
         attach_hair(mock_scene, mock_gp_obj, {"style": "tousled", "color": "#2A1A0A"}, "lib/hair.blend")
         mock_bpy.ops.wm.append.assert_called_once()
@@ -192,7 +192,7 @@ def test_attach_accessory_appends_and_overrides_color():
     prop_obj = MagicMock()
     prop_obj.data.materials = [prop_mat]
 
-    with patch("pipeline.stroke_variants.bpy") as mock_bpy:
+    with patch("pipeline.gp.application.stroke_variants.bpy") as mock_bpy:
         mock_bpy.data.objects = {"prop.hip_pouch": prop_obj}
         attach_accessory(mock_scene, mock_gp_obj,
                          {"type": "hip_pouch", "color": "#535C38", "attach": "belt_right"},
@@ -213,7 +213,7 @@ def test_attach_accessory_hides_when_no_armature():
     prop_obj = MagicMock()
     prop_obj.data.materials = []
 
-    with patch("pipeline.stroke_variants.bpy") as mock_bpy:
+    with patch("pipeline.gp.application.stroke_variants.bpy") as mock_bpy:
         mock_bpy.data.objects = {"prop.hip_pouch": prop_obj}
         attach_accessory(mock_scene, mock_gp_obj,
                          {"type": "hip_pouch", "color": "#535C38", "attach": "belt_right"},
@@ -442,7 +442,7 @@ def test_attach_hair_bob_strand_uses_width_15():
     def fake_add_polyline_stroke(frame, points, mat_idx=0, line_width=10, cyclic=False, fill_color=None):
         captured_widths.append(line_width)
 
-    with patch("pipeline.stroke_variants.bpy"), \
+    with patch("pipeline.gp.application.stroke_variants.bpy"), \
          patch("pipeline.stroke_variants.add_polyline_stroke", side_effect=fake_add_polyline_stroke), \
          patch("pipeline.stroke_variants.new_gp_layer", return_value=MagicMock()), \
          patch("pipeline.stroke_variants.new_gp_frame", return_value=MagicMock()), \

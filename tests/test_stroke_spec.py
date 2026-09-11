@@ -39,7 +39,7 @@ def test_gp_adapter_routes_to_correct_layer():
     mock_mat.name = "GP.Suit"
     mock_gp_data.materials = [mock_mat]
 
-    with patch("pipeline.stroke_spec.add_curve_stroke") as mock_add:
+    with patch("pipeline.gp.infrastructure.gp_utils.add_curve_stroke") as mock_add:
         GpAdapter().apply(layers, [spec], mock_gp_data)
         mock_add.assert_called_once()
         args = mock_add.call_args[0]
@@ -56,7 +56,7 @@ def test_gp_adapter_routes_shadow_spec_to_shadow_layer():
     mock_mat.name = "GP.Skin.Shadow"
     mock_gp_data.materials = [mock_mat]
 
-    with patch("pipeline.stroke_spec.add_curve_stroke") as mock_add:
+    with patch("pipeline.gp.infrastructure.gp_utils.add_curve_stroke") as mock_add:
         GpAdapter().apply(layers, [spec], mock_gp_data)
         args = mock_add.call_args[0]
         assert args[0] is shadow_frame
@@ -71,7 +71,7 @@ def test_gp_adapter_passes_taper_to_add_curve_stroke():
     mock_mat.name = "GP.Outline"
     mock_gp_data.materials = [mock_mat]
 
-    with patch("pipeline.stroke_spec.add_curve_stroke") as mock_add:
+    with patch("pipeline.gp.infrastructure.gp_utils.add_curve_stroke") as mock_add:
         GpAdapter().apply(layers, [spec], mock_gp_data)
         _, kwargs = mock_add.call_args
         assert kwargs["taper"] == 1.0
@@ -86,7 +86,7 @@ def test_gp_adapter_falls_back_to_color_layer_for_unknown_layer():
     mock_mat.name = "GP.Suit"
     mock_gp_data.materials = [mock_mat]
 
-    with patch("pipeline.stroke_spec.add_curve_stroke") as mock_add:
+    with patch("pipeline.gp.infrastructure.gp_utils.add_curve_stroke") as mock_add:
         GpAdapter().apply(layers, [spec], mock_gp_data)
         args = mock_add.call_args[0]
         assert args[0] is color_frame
@@ -100,6 +100,6 @@ def test_gp_adapter_skips_spec_when_no_valid_layer():
     mock_mat.name = "GP.Suit"
     mock_gp_data.materials = [mock_mat]
 
-    with patch("pipeline.stroke_spec.add_curve_stroke") as mock_add:
+    with patch("pipeline.gp.infrastructure.gp_utils.add_curve_stroke") as mock_add:
         GpAdapter().apply(layers, [spec], mock_gp_data)
         mock_add.assert_not_called()

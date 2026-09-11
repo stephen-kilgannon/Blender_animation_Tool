@@ -3,7 +3,7 @@ from unittest.mock import patch, MagicMock
 
 def test_build_template_saves_file():
     with patch("pipeline.gen_heavy_mech_template.bpy") as mock_bpy, \
-         patch("pipeline.gp_utils.bpy") as mock_gp_bpy:
+         patch("pipeline.gp.infrastructure.gp_utils.bpy") as mock_gp_bpy:
         mock_bpy.context.active_object = MagicMock()
         mock_bpy.data.collections.new.return_value = MagicMock()
         mock_gp_bpy.data.materials.new.return_value = MagicMock()
