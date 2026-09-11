@@ -5,8 +5,8 @@
     "palette": "crew_cyan",
     "anatomy": {
       "build": "lean", "gender": "female", "head_count": 6.8,
-      "torso_hw_s": 0.44, "hip_hw": 0.68, "waist_pinch": 0.80,
-      "arm_w": 0.20, "leg_w": 0.30, "neck_frac": 0.072, "shoulder_slope": 0.04
+      "torso_hw_s": 0.50, "hip_hw": 0.72, "waist_pinch": 0.80,
+      "arm_w": 0.26, "leg_w": 0.32, "neck_frac": 0.072, "shoulder_slope": 0.04
     },
     "face": {"preset": "oval_sharp", "scale": 1.15, "eye_rx": 0.125, "brow_weight": 35, "jaw_taper": 0.68},
     "skin": {"tone": "#B89870", "shadow_intensity": 0.65},
@@ -24,11 +24,15 @@
     "looks": {
       "office": {
         "pieces": [
-          {"type": "blazer",       "params": {"lapel_width": 0.14, "button_count": 2, "waist_suppression": 0.75, "cuff_visible": true}},
-          {"type": "shirt_v",      "params": {"collar_spread": 0.10, "visible_buttons": 3}},
-          {"type": "trousers_slim","params": {"leg_taper": 0.90, "centre_crease": true}},
-          {"type": "shoes_heeled", "params": {"heel_height": 0.12}},
-          "lapels", "collar_points", "cuffs", "shirt_buttons", "lapel_pin"
+          {"type": "blazer",        "params": {"lapel_width": 0.14, "button_count": 2, "waist_suppression": 0.75, "cuff_visible": true}},
+          {"type": "shirt_v",       "params": {"collar_spread": 0.10, "visible_buttons": 3}},
+          "lapels",
+          "collar_points",
+          "shirt_buttons",
+          "cuffs",
+          "lapel_pin",
+          {"type": "trousers_slim", "params": {"leg_taper": 0.90, "centre_crease": true}},
+          {"type": "shoes_heeled",  "params": {"heel_height": 0.12}}
         ],
         "colors": {"blazer": "#2A3447", "shirt": "#B8D0E4", "trousers": "#2A3447", "shoes": "#1E2535", "accent": "#00FFFF"}
       },

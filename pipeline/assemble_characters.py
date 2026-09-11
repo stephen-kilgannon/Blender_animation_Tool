@@ -91,16 +91,18 @@ def get_output_path(name: str, base_dir: str) -> str:
     return f"{base_dir}/{name}/{name}.blend"
 
 
+_FILL_VARIANTS = {"GP.Suit": "GP.Suit.Fill"}
+
 def apply_color_overrides(gp_data, colors: dict, slot_map: dict) -> None:
     for color_key, hex_val in colors.items():
         mat_name = slot_map.get(color_key)
         if mat_name is None:
             continue
         rgba = hex_to_rgba(hex_val)
+        targets = {mat_name, _FILL_VARIANTS.get(mat_name)}
         for mat in gp_data.materials:
-            if mat and mat.name == mat_name:
+            if mat and mat.name in targets:
                 mat.grease_pencil.fill_color = rgba
-                break
 
 
 def apply_skin_tone(gp_data, skin_tone: str) -> None:
@@ -225,8 +227,6 @@ def assemble_character(name: str, cfg: dict, library_dir: str, output_dir: str) 
         props_lib = os.path.join(library_dir, "props_library.blend")
 
         apply_scale_to_gp_object(gp_obj, head_count)
-        if not body_template:
-            apply_build_variant_to_gp_object(gp_obj, build)
 
         attach_hair(bpy.context.scene, gp_obj, hair_config, hair_lib)
         for acc_config in accessories:

@@ -65,7 +65,7 @@ def apply_build_variant_to_gp_object(gp_obj, build: str) -> None:
             for stroke in frame.drawing.strokes:
                 for pt in stroke.points:
                     x, y, z = pt.position[0], pt.position[1], pt.position[2]
-                    if 1.5 <= z <= 3.3:
+                    if 1.5 <= z <= 3.6:
                         pt.position = (x * scale, y, z)
 
 

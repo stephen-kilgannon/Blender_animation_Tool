@@ -4,7 +4,7 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from dataclasses import dataclass
 from typing import Optional
-from pipeline.gp_utils import add_polyline_stroke, hex_to_rgba
+from pipeline.gp_utils import add_polyline_stroke, hex_to_rgba, catmull_rom
 from pipeline.stroke_spec import StrokeSpec
 
 def _get_mat_idx(gp_data, mat_name: str) -> int:
@@ -32,8 +32,8 @@ def _draw_jacket_body(frame, lm: dict, suit_mat_idx: int, suit_fill=None,
     _, hl_z     = lm["hip_left"]
     _, hr_z     = lm["hip_right"]
 
-    sh_neck_hw = (torso_hw_s + arm_w) * 0.82
     arm_o      = torso_hw_s + 0.05
+    sh_neck_hw = arm_o * 0.88
     sh_peak_z  = neck_z - 0.20
 
     add_polyline_stroke(frame, [
@@ -509,19 +509,20 @@ class BlazerParams:
 
 
 def draw_blazer(lm: dict, params: BlazerParams) -> list[StrokeSpec]:
-    neck_z   = lm["neck_bot"]
-    armpit_z = lm["armpit_left"][1]
-    waist_z  = lm["waist_left"][1]
-    hip_z    = lm["hip_left"][1]
-    sh_neck  = (params.torso_hw_s + params.arm_w) * 0.82
-    arm_o    = params.torso_hw_s + 0.05
+    neck_z    = lm["neck_bot"]
+    armpit_z  = lm["armpit_left"][1]
+    waist_z   = lm["waist_left"][1]
+    hip_z     = lm["hip_left"][1]
+
+    arm_o     = params.torso_hw_s + 0.05
+    sh_neck   = arm_o * 0.88
     sh_peak_z = neck_z - 0.20
     waist_hw  = params.jacket_waist_hw * params.waist_suppression
 
-    pts = [
-        ( 0.0,       0.01, neck_z),
-        ( sh_neck,   0.01, neck_z),
-        ( arm_o,     0.01, sh_peak_z),
+    ctrl = [
+        ( 0.0,             0.01, neck_z),
+        ( sh_neck,         0.01, neck_z),
+        ( arm_o,           0.01, sh_peak_z),
         ( arm_o - 0.01,    0.01, armpit_z),
         ( waist_hw,        0.01, waist_z + 0.08),
         ( params.hip_hw,   0.01, hip_z),
@@ -531,8 +532,10 @@ def draw_blazer(lm: dict, params: BlazerParams) -> list[StrokeSpec]:
         (-arm_o,           0.01, sh_peak_z),
         (-sh_neck,         0.01, neck_z),
     ]
+    body_pts = catmull_rom(ctrl + [ctrl[0]], subdivisions=12)
+
     return [
-        StrokeSpec(points=pts, material="GP.Suit", layer="color", line_width=1, cyclic=True),
+        StrokeSpec(points=body_pts, material="GP.Suit", layer="color", line_width=1, cyclic=True),
     ]
 
 
@@ -559,13 +562,13 @@ def draw_shirt_v(lm: dict, params: ShirtVParams) -> list[StrokeSpec]:
     waist_z  = lm["waist_left"][1]
     button_z = waist_z + 0.10
     pts = [
-        (-0.08, 0.02, neck_z),
-        ( 0.08, 0.02, neck_z),
-        ( 0.37, 0.02, button_z + 0.12),
-        ( 0.33, 0.02, button_z),
-        ( 0.0,  0.02, button_z - 0.10),
-        (-0.33, 0.02, button_z),
-        (-0.37, 0.02, button_z + 0.12),
+        (-0.08, 0.0, neck_z),
+        ( 0.08, 0.0, neck_z),
+        ( 0.16, 0.0, button_z + 0.12),
+        ( 0.12, 0.0, button_z),
+        ( 0.0,  0.0, button_z - 0.08),
+        (-0.12, 0.0, button_z),
+        (-0.16, 0.0, button_z + 0.12),
     ]
     return [StrokeSpec(points=pts, material="GP.Shirt", layer="color", line_width=1, cyclic=True)]
 
@@ -585,24 +588,24 @@ class LapelParams:
 
 def draw_lapels(lm: dict, params: LapelParams) -> list[StrokeSpec]:
     neck_z   = lm["neck_bot"]
-    sr_x     = lm["shoulder_right"][0]
-    sl_x     = lm["shoulder_left"][0]
     waist_z  = lm["waist_left"][1]
     button_z = waist_z + 0.10
 
+    # Narrow notch lapel: runs from collar notch diagonally to the first button.
+    # Width ≈ 0.10–0.15 — matches a fitted business blazer, not a wide-shoulder tuxedo.
     right_lapel = [
-        ( 0.08,        0.03, neck_z),
-        ( sr_x * 0.60, 0.03, neck_z - 0.04),
-        ( sr_x * 0.62, 0.03, neck_z - 0.36),
-        ( 0.38,        0.03, button_z + 0.12),
-        ( 0.34,        0.03, button_z + 0.02),
+        ( 0.09, 0.0, neck_z),
+        ( 0.21, 0.0, neck_z - 0.10),
+        ( 0.24, 0.0, neck_z - 0.28),
+        ( 0.22, 0.0, button_z + 0.18),
+        ( 0.14, 0.0, button_z + 0.05),
     ]
     left_lapel = [
-        (-0.08,        0.03, neck_z),
-        ( sl_x * 0.60, 0.03, neck_z - 0.04),
-        ( sl_x * 0.62, 0.03, neck_z - 0.36),
-        (-0.38,        0.03, button_z + 0.12),
-        (-0.34,        0.03, button_z + 0.02),
+        (-0.09, 0.0, neck_z),
+        (-0.21, 0.0, neck_z - 0.10),
+        (-0.24, 0.0, neck_z - 0.28),
+        (-0.22, 0.0, button_z + 0.18),
+        (-0.14, 0.0, button_z + 0.05),
     ]
     return [
         StrokeSpec(points=right_lapel, material="GP.Suit", layer="color", line_width=2, cyclic=True),
@@ -1271,7 +1274,7 @@ def draw_dress_shirt(lm: dict, params: DressShirtParams) -> list[StrokeSpec]:
     armpit_z = lm["armpit_left"][1]
     hip_z    = lm["hip_left"][1]
     arm_o    = params.torso_hw_s + 0.04
-    sh_neck  = (params.torso_hw_s + params.arm_w) * 0.82
+    sh_neck  = arm_o * 0.88
 
     body_pts = [
         ( 0.0,              0.0, neck_z),

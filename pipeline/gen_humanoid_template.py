@@ -74,12 +74,12 @@ EMOTION_FRAME_MAP = {
 }
 
 _EMOTION_SPECS = {
-    "Neutral":  {"inner_dz":  0.00, "outer_dz":  0.00, "openness": 1.3, "mouth": "parted"},
-    "Angry":    {"inner_dz": -0.22, "outer_dz":  0.14, "openness": 0.4, "mouth": "grimace"},
-    "Stressed": {"inner_dz":  0.18, "outer_dz": -0.12, "openness": 1.6, "mouth": "open_o"},
-    "Happy":    {"inner_dz":  0.08, "outer_dz":  0.16, "openness": 1.2, "mouth": "smile"},
-    "Focused":  {"inner_dz": -0.10, "outer_dz":  0.06, "openness": 0.7, "mouth": "closed"},
-    "Defeated": {"inner_dz": -0.06, "outer_dz": -0.18, "openness": 0.5, "mouth": "frown"},
+    "Neutral":  {"inner_dz":  0.00, "outer_dz":  0.00, "openness": 1.6, "mouth": "parted"},
+    "Angry":    {"inner_dz": -0.22, "outer_dz":  0.14, "openness": 0.6, "mouth": "grimace"},
+    "Stressed": {"inner_dz":  0.18, "outer_dz": -0.12, "openness": 2.4, "mouth": "open_o"},
+    "Happy":    {"inner_dz":  0.08, "outer_dz":  0.16, "openness": 2.0, "mouth": "smile"},
+    "Focused":  {"inner_dz": -0.10, "outer_dz":  0.06, "openness": 1.2, "mouth": "closed"},
+    "Defeated": {"inner_dz": -0.06, "outer_dz": -0.18, "openness": 0.8, "mouth": "frown"},
 }
 
 
@@ -372,13 +372,12 @@ def _fill_torso(frame, lm, mat_idx):
 def _fill_shirt_front(frame, lm, mat_idx):
     neck = lm["neck_bot"]
     waist_z = lm["waist_left"][1]
-
     _stroke(frame, [
-        (-0.07, 0, neck),
-        ( 0.07, 0, neck),
-        ( 0.37, 0, waist_z + 0.14),
-        ( 0.0,  0, waist_z - 0.08),
-        (-0.37, 0, waist_z + 0.14),
+        (-0.08, 0, neck),
+        ( 0.08, 0, neck),
+        ( 0.16, 0, waist_z + 0.08),
+        ( 0.0,  0, waist_z - 0.05),
+        (-0.16, 0, waist_z + 0.08),
     ], mat_idx, 1)
 
 
@@ -386,25 +385,21 @@ def _fill_arm(frame, lm, mat_idx, side: int):
     _, az = lm["armpit_left" if side == -1 else "armpit_right"]
     ex, ez = lm["elbow_left" if side == -1 else "elbow_right"]
     wx, wz = lm["wrist_left" if side == -1 else "wrist_right"]
-    sh_peak_z = lm["neck_bot"] - 0.20
-    arm_o_b = lm.get("torso_hw_s", TORSO_HW_S)  # narrower than blazer arm_o so cap stays hidden
-    sp_o = side * arm_o_b
-    sp_i = side * (arm_o_b - 0.18)
-    ao   = sp_o
-    ai   = sp_i
-    ei   = side * (abs(ex) - 0.10)
-    eo   = side * (abs(ex) + 0.10)
-    wi   = side * (abs(wx) - 0.08)
-    wo   = side * (abs(wx) + 0.08)
+    arm_o_b = lm.get("torso_hw_s", TORSO_HW_S) + 0.05
+    ao = side * arm_o_b
+    ai = side * (arm_o_b - 0.18)
+    ei = side * (abs(ex) - 0.10)
+    eo = side * (abs(ex) + 0.10)
+    wi = side * (abs(wx) - 0.08)
+    wo = side * (abs(wx) + 0.08)
+    # Start at armpit — blazer body fill covers shoulder cap above this
     ctrl = [
-        (sp_i, 0, sh_peak_z),
-        (sp_o, 0, sh_peak_z),
-        (ao,   0, az),
-        (eo,   0, ez),
-        (wo,   0, wz + 0.05),
-        (wi,   0, wz + 0.05),
-        (ei,   0, ez),
-        (ai,   0, az),
+        (ai, 0, az + 0.06),
+        (ao, 0, az + 0.06),
+        (eo, 0, ez),
+        (wo, 0, wz + 0.05),
+        (wi, 0, wz + 0.05),
+        (ei, 0, ez),
     ]
     pts = catmull_rom(ctrl + [ctrl[0]], subdivisions=16)
     add_curve_stroke(frame, pts, mat_idx=mat_idx, line_width=2, cyclic=True, taper=0.0)
@@ -1044,16 +1039,15 @@ def _draw_front(layers, mi, lm, frame_num=FRONT_FRAME, anatomy=None):
     shadow_f = new_gp_frame(layers["shadow"], frame_number=frame_num)
     line_f   = new_gp_frame(layers["line"],   frame_number=frame_num)
 
-    # Torso suit fill is provided by the costume blazer (drawn in assemble at
-    # un-sheared coords); drawing it here too produced a two-tone doubling seam
-    # because the body fill is build-sheared but the costume is not.
-    _fill_shirt_front(torso_f, lm, mi["GP.Shirt"])
-    _fill_arm(arm_l_f, lm, mi["GP.Suit"], -1)
-    _fill_arm(arm_r_f, lm, mi["GP.Suit"],  1)
-    _fill_leg(leg_l_f, lm, mi["GP.Suit"], -1)
-    _fill_leg(leg_r_f, lm, mi["GP.Suit"],  1)
-    _fill_shoe(shoe_l_f, lm, mi["GP.Suit"], -1)
-    _fill_shoe(shoe_r_f, lm, mi["GP.Suit"],  1)
+    # Front torso fill comes from costume pieces at assembly (draw_shirt_v + draw_blazer).
+    # GP.Shirt (mat idx 3) renders on top of GP.Suit (mat idx 4) in GP v3, so drawing
+    # shirt_front here would cover the blazer regardless of stroke order.
+    _fill_arm(arm_l_f, lm, mi["GP.Suit.Fill"], -1)
+    _fill_arm(arm_r_f, lm, mi["GP.Suit.Fill"],  1)
+    _fill_leg(leg_l_f, lm, mi["GP.Suit.Fill"], -1)
+    _fill_leg(leg_r_f, lm, mi["GP.Suit.Fill"],  1)
+    _fill_shoe(shoe_l_f, lm, mi["GP.Suit.Fill"], -1)
+    _fill_shoe(shoe_r_f, lm, mi["GP.Suit.Fill"],  1)
     _fill_hair_bob(hair_f, lm, mi["GP.Hair"])
     _fill_hair_highlight(hair_f, lm, mi["GP.Hair.Hi"])
     _fill_head(head_f, lm, mi["GP.Skin"])
@@ -1102,10 +1096,10 @@ def _draw_side(layers, mi, lm, frame_num=SIDE_FRAME):
     line_f   = new_gp_frame(layers["line"],   frame_number=frame_num)
     face_f   = new_gp_frame(layers["face"],   frame_number=frame_num)
 
-    _fill_torso_side(torso_f, lm, mi["GP.Suit"])
-    _fill_arm_side(arm_l_f, lm, mi["GP.Suit"])
-    _fill_leg_side(leg_l_f, lm, mi["GP.Suit"])
-    _fill_shoe_side(shoe_l_f, lm, mi["GP.Suit"])
+    _fill_torso_side(torso_f, lm, mi["GP.Suit.Fill"])
+    _fill_arm_side(arm_l_f, lm, mi["GP.Suit.Fill"])
+    _fill_leg_side(leg_l_f, lm, mi["GP.Suit.Fill"])
+    _fill_shoe_side(shoe_l_f, lm, mi["GP.Suit.Fill"])
     _fill_head_side(head_f, lm, mi["GP.Skin"])
     _fill_neck_side(neck_f, lm, mi["GP.Skin"])
     _fill_hair_side(hair_f, lm, mi["GP.Hair"])
@@ -1134,16 +1128,16 @@ def _draw_quarter(layers, mi, lm, frame_num=QUARTER_FRAME, anatomy=None):
     line_f   = new_gp_frame(layers["line"],   frame_number=frame_num)
     face_f   = new_gp_frame(layers["face"],   frame_number=frame_num)
 
-    _fill_torso_quarter(torso_f, lm, mi["GP.Suit"])
+    _fill_torso_quarter(torso_f, lm, mi["GP.Suit.Fill"])
     _fill_shirt_quarter(torso_f, lm, mi["GP.Shirt"])
     _fill_hair_quarter(hair_f, lm, mi["GP.Hair"])
     _fill_head_quarter(head_f, lm, mi["GP.Skin"])
-    _fill_arm(arm_l_f, lm, mi["GP.Suit"], -1)
-    _fill_arm(arm_r_f, lm, mi["GP.Suit"],  1)
-    _fill_leg(leg_l_f, lm, mi["GP.Suit"], -1)
-    _fill_leg(leg_r_f, lm, mi["GP.Suit"],  1)
-    _fill_shoe(shoe_l_f, lm, mi["GP.Suit"], -1)
-    _fill_shoe(shoe_r_f, lm, mi["GP.Suit"],  1)
+    _fill_arm(arm_l_f, lm, mi["GP.Suit.Fill"], -1)
+    _fill_arm(arm_r_f, lm, mi["GP.Suit.Fill"],  1)
+    _fill_leg(leg_l_f, lm, mi["GP.Suit.Fill"], -1)
+    _fill_leg(leg_r_f, lm, mi["GP.Suit.Fill"],  1)
+    _fill_shoe(shoe_l_f, lm, mi["GP.Suit.Fill"], -1)
+    _fill_shoe(shoe_r_f, lm, mi["GP.Suit.Fill"],  1)
     _fill_neck(neck_f, lm, mi["GP.Skin"])
 
     _outline_quarter(line_f, lm, mi["GP.Outline"])
