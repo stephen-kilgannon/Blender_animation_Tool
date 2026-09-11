@@ -1,6 +1,6 @@
 import pytest
 from unittest.mock import MagicMock, patch
-from pipeline.gen_animation_clips import build_keyframes, build_clip_keyframes, _parse_prop
+from pipeline.animation.infrastructure.gen_animation_clips import build_keyframes, build_clip_keyframes, _parse_prop
 
 
 def test_build_keyframes_returns_correct_frame_count():
@@ -77,16 +77,16 @@ def test_parse_prop_no_dot_returns_zero_index():
 
 
 def test_create_action_for_clip_calls_actions_new_with_clip_name():
-    from pipeline.gen_animation_clips import create_action_for_clip
+    from pipeline.animation.infrastructure.gen_animation_clips import create_action_for_clip
     mock_bpy = MagicMock()
     keyframes_by_prop = {"location.z": [(0, 0.0), (12, 0.04), (24, 0.0)]}
-    with patch("pipeline.gen_animation_clips.bpy", mock_bpy):
+    with patch("pipeline.animation.infrastructure.gen_animation_clips.bpy", mock_bpy):
         create_action_for_clip("sasha_idle", keyframes_by_prop)
     mock_bpy.data.actions.new.assert_called_once_with(name="sasha_idle")
 
 
 def test_generate_animations_library_saves_to_output_path():
-    from pipeline.gen_animation_clips import generate_animations_library
+    from pipeline.animation.infrastructure.gen_animation_clips import generate_animations_library
     registry = {
         "presets": {
             "breathing": {"tracks": [{"prop": "location.z", "amplitude": 0.04, "frequency": 0.8}]}
@@ -101,8 +101,8 @@ def test_generate_animations_library_saves_to_output_path():
         },
     }
     mock_bpy = MagicMock()
-    with patch("pipeline.gen_animation_clips.bpy", mock_bpy), \
-         patch("pipeline.gen_animation_clips.os.makedirs"):
+    with patch("pipeline.animation.infrastructure.gen_animation_clips.bpy", mock_bpy), \
+         patch("pipeline.animation.infrastructure.gen_animation_clips.os.makedirs"):
         generate_animations_library(registry, "library/animations_library.blend")
     mock_bpy.ops.wm.save_as_mainfile.assert_called_once_with(
         filepath="library/animations_library.blend"
@@ -110,10 +110,10 @@ def test_generate_animations_library_saves_to_output_path():
 
 
 def test_create_action_for_clip_creates_fcurve_with_correct_data_path():
-    from pipeline.gen_animation_clips import create_action_for_clip
+    from pipeline.animation.infrastructure.gen_animation_clips import create_action_for_clip
     mock_bpy = MagicMock()
     keyframes_by_prop = {"location.z": [(0, 0.0), (12, 0.04), (24, 0.0)]}
-    with patch("pipeline.gen_animation_clips.bpy", mock_bpy):
+    with patch("pipeline.animation.infrastructure.gen_animation_clips.bpy", mock_bpy):
         create_action_for_clip("sasha_idle", keyframes_by_prop)
     channelbag = (
         mock_bpy.data.actions.new.return_value

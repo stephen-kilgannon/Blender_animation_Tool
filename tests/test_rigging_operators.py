@@ -49,7 +49,7 @@ def test_add_driver_operator_execute_returns_finished():
     context.active_object = target_obj
     context.selected_objects = [target_obj, source_obj]
 
-    with patch("pipeline.rigging_operators.add_driver", return_value=MagicMock()):
+    with patch("pipeline.animation.infrastructure.rigging_operators.add_driver", return_value=MagicMock()):
         result = op.execute(context)
 
     assert result == {"FINISHED"}

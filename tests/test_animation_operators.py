@@ -52,7 +52,7 @@ def test_dolly_zoom_operator_execute_returns_finished():
     camera.type = "CAMERA"
     context.active_object = camera
 
-    with patch("pipeline.animation_operators.add_dolly_zoom", return_value=2):
+    with patch("pipeline.animation.infrastructure.animation_operators.add_dolly_zoom", return_value=2):
         result = op.execute(context)
 
     assert result == {"FINISHED"}
