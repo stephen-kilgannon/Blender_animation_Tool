@@ -356,23 +356,25 @@ def _fill_hair_highlight(frame, lm, mat_idx):
 
 
 def _fill_torso(frame, lm, mat_idx):
-    top = lm["neck_bot"]
-    armpit_z = lm["armpit_left"][1]
-    waist_z  = lm["waist_left"][1]
-    hip_z    = lm["hip_left"][1]
-    sh_neck  = (TORSO_HW_S + 0.05) * 0.88  # collar narrower than shoulder peak → no catmull overshoot
-    waist_hw = JACKET_WAIST_HW - 0.02
+    top       = lm["neck_bot"]
+    armpit_z  = lm["armpit_left"][1]
+    waist_z   = lm["waist_left"][1]
+    hip_z     = lm["hip_left"][1]
+    sh_neck   = lm["sh_neck"]
+    arm_o     = lm["arm_o"]
+    sh_peak_z = lm["sh_peak_z"]
+    waist_hw  = JACKET_WAIST_HW - 0.02
     ctrl = [
-        (-sh_neck,           0, top),
-        (-TORSO_HW_S - 0.05, 0, top - 0.20),
-        (-TORSO_HW_S - 0.04, 0, armpit_z),
-        (-waist_hw,          0, waist_z + 0.08),
-        (-HIP_HW,            0, hip_z),
-        ( HIP_HW,            0, hip_z),
-        ( waist_hw,          0, waist_z + 0.08),
-        ( TORSO_HW_S + 0.04, 0, armpit_z),
-        ( TORSO_HW_S + 0.05, 0, top - 0.20),
-        ( sh_neck,           0, top),
+        (-sh_neck,      0, top),
+        (-arm_o,        0, sh_peak_z),
+        (-(arm_o-0.01), 0, armpit_z),
+        (-waist_hw,     0, waist_z + 0.08),
+        (-HIP_HW,       0, hip_z),
+        ( HIP_HW,       0, hip_z),
+        ( waist_hw,     0, waist_z + 0.08),
+        ( arm_o-0.01,   0, armpit_z),
+        ( arm_o,        0, sh_peak_z),
+        ( sh_neck,      0, top),
     ]
     pts = catmull_rom(ctrl + [ctrl[0]], subdivisions=20)
     add_curve_stroke(frame, pts, mat_idx=mat_idx, line_width=3, cyclic=True, taper=0.0)
@@ -595,11 +597,9 @@ def _outline_front(frame, lm, mat_idx):
     floor = lm["floor"]
     armpit_z = lm["armpit_left"][1]
 
-    twhs    = lm.get("torso_hw_s", TORSO_HW_S)
-    arm_w_a = lm.get("arm_w_anat", ARM_W)
-    arm_o   = twhs + 0.05
-    sh_neck = arm_o * 0.88
-    sh_peak_z = top - 0.20
+    arm_o     = lm["arm_o"]
+    sh_neck   = lm["sh_neck"]
+    sh_peak_z = lm["sh_peak_z"]
     body_pts = catmull_rom([
         (-sh_neck,         0, top),
         (-arm_o,           0, sh_peak_z),
@@ -926,22 +926,20 @@ def _fill_torso_quarter(frame, lm, mat_idx):
     hip_z = lm["hip_left"][1]
     armpit_z = lm["armpit_left"][1]
 
-    twhs    = lm.get("torso_hw_s", TORSO_HW_S)
-    arm_w_a = lm.get("arm_w_anat", ARM_W)
-    arm_o_q = twhs + 0.05
-    sh_neck = arm_o_q * 0.88
-    sh_peak_z = top - 0.20
+    arm_o     = lm["arm_o"]
+    sh_neck   = lm["sh_neck"]
+    sh_peak_z = lm["sh_peak_z"]
     _stroke(frame, [
-        (-sh_neck,          0, top),
-        (-arm_o_q,          0, sh_peak_z),
-        (-(arm_o_q - 0.01), 0, armpit_z),
-        (-JACKET_WAIST_HW,  0, waist_z + 0.08),
-        (-HIP_HW,           0, hip_z),
-        ( HIP_HW,           0, hip_z),
-        ( JACKET_WAIST_HW,  0, waist_z + 0.08),
-        ( arm_o_q - 0.01,   0, armpit_z),
-        ( arm_o_q,          0, sh_peak_z),
-        ( sh_neck,          0, top),
+        (-sh_neck,      0, top),
+        (-arm_o,        0, sh_peak_z),
+        (-(arm_o-0.01), 0, armpit_z),
+        (-JACKET_WAIST_HW, 0, waist_z + 0.08),
+        (-HIP_HW,       0, hip_z),
+        ( HIP_HW,       0, hip_z),
+        ( JACKET_WAIST_HW, 0, waist_z + 0.08),
+        ( arm_o-0.01,   0, armpit_z),
+        ( arm_o,        0, sh_peak_z),
+        ( sh_neck,      0, top),
     ], mat_idx, 1)
 
 
@@ -962,11 +960,9 @@ def _outline_quarter(frame, lm, mat_idx):
     floor = lm["floor"]
     armpit_z = lm["armpit_left"][1]
 
-    twhs    = lm.get("torso_hw_s", TORSO_HW_S)
-    arm_w_a = lm.get("arm_w_anat", ARM_W)
-    arm_o   = twhs + 0.05
-    sh_neck = arm_o * 0.88
-    sh_peak_z = top - 0.20
+    arm_o     = lm["arm_o"]
+    sh_neck   = lm["sh_neck"]
+    sh_peak_z = lm["sh_peak_z"]
 
     _stroke(frame, [
         (-sh_neck,         0, top),
