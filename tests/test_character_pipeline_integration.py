@@ -71,7 +71,7 @@ def test_create_character_operator_returns_finished_for_all_characters(name):
     op.registry_path = REGISTRY_PATH
     op.library_dir = "library/"
     context = MagicMock()
-    with patch("pipeline.character_operators.bpy"):
+    with patch("pipeline.character.infrastructure.character_operators.bpy"):
         result = op.execute(context)
     assert result == {"FINISHED"}, f"Expected FINISHED for '{name}', got {result}"
 
@@ -94,7 +94,7 @@ def test_create_character_operator_links_correct_template(name, expected_templat
     op.registry_path = REGISTRY_PATH
     op.library_dir = "library/"
     context = MagicMock()
-    with patch("pipeline.character_operators.bpy") as mock_bpy:
+    with patch("pipeline.character.infrastructure.character_operators.bpy") as mock_bpy:
         op.execute(context)
     filepath = mock_bpy.ops.wm.link.call_args.kwargs["filepath"]
     assert expected_template in filepath, (
@@ -125,7 +125,7 @@ def test_link_library_vfx_operator_delegates_correctly_for_real_factions(faction
     op.faction = faction
     op.library_path = "library/devsecops_library.blend"
     context = MagicMock()
-    with patch("pipeline.character_operators.link_library_vfx", return_value=expected_vfx) as mock_link:
+    with patch("pipeline.character.infrastructure.character_operators.link_library_vfx", return_value=expected_vfx) as mock_link:
         result = op.execute(context)
     assert result == {"FINISHED"}
     mock_link.assert_called_once_with(context.scene, faction, "library/devsecops_library.blend")
@@ -155,7 +155,7 @@ def test_full_character_pipeline_walkthrough(name):
     op.character_name = name
     op.registry_path = REGISTRY_PATH
     op.library_dir = "library/"
-    with patch("pipeline.character_operators.bpy"):
+    with patch("pipeline.character.infrastructure.character_operators.bpy"):
         assert op.execute(MagicMock()) == {"FINISHED"}, f"CreateCharacter failed for '{name}'"
 
     # Step 2: Build emotion map — humanoid characters only (bots use screen expressions)
@@ -164,14 +164,14 @@ def test_full_character_pipeline_walkthrough(name):
         ctx2 = MagicMock()
         ctx2.active_object.type = "MESH"
         emotion_states = ["Neutral", "Angry", "Stressed", "Happy", "Focused", "Defeated"]
-        with patch("pipeline.character_operators.setup_emotion_shape_keys", return_value=emotion_states):
+        with patch("pipeline.character.infrastructure.character_operators.setup_emotion_shape_keys", return_value=emotion_states):
             assert op2.execute(ctx2) == {"FINISHED"}, f"BuildEmotionMap failed for '{name}'"
 
     # Step 3: Setup sprite cameras
     op3 = SetupSpriteCamerasOperator()
     op3.character_name = name
     cam_names = [f"{name}_front_cam", f"{name}_side_cam", f"{name}_quarter_cam"]
-    with patch("pipeline.character_operators.setup_sprite_cameras", return_value=cam_names):
+    with patch("pipeline.character.infrastructure.character_operators.setup_sprite_cameras", return_value=cam_names):
         assert op3.execute(MagicMock()) == {"FINISHED"}, f"SetupSpriteCameras failed for '{name}'"
 
     # Step 4: Link faction VFX using real faction from registry
@@ -180,5 +180,5 @@ def test_full_character_pipeline_walkthrough(name):
     op4.faction = config["faction"]
     op4.library_path = "library/devsecops_library.blend"
     expected_vfx = FACTION_VFX[config["faction"]]
-    with patch("pipeline.character_operators.link_library_vfx", return_value=expected_vfx):
+    with patch("pipeline.character.infrastructure.character_operators.link_library_vfx", return_value=expected_vfx):
         assert op4.execute(MagicMock()) == {"FINISHED"}, f"LinkLibraryVFX failed for '{name}'"

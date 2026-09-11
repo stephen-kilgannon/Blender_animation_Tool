@@ -26,7 +26,7 @@ def test_create_character_operator_cancels_if_registry_file_not_found():
     op.registry_path = "/nonexistent/registry.json"
     op.library_dir = "library/"
     context = MagicMock()
-    with patch("pipeline.character_operators.load_registry", side_effect=FileNotFoundError("not found")):
+    with patch("pipeline.character.infrastructure.character_operators.load_registry", side_effect=FileNotFoundError("not found")):
         result = op.execute(context)
     assert result == {"CANCELLED"}
 
@@ -38,8 +38,8 @@ def test_create_character_operator_cancels_if_character_not_in_registry():
     op.registry_path = "characters/characters_registry.json"
     op.library_dir = "library/"
     context = MagicMock()
-    with patch("pipeline.character_operators.load_registry", return_value={}):
-        with patch("pipeline.character_operators.get_character_config", side_effect=KeyError("ghost")):
+    with patch("pipeline.character.infrastructure.character_operators.load_registry", return_value={}):
+        with patch("pipeline.character.infrastructure.character_operators.get_character_config", side_effect=KeyError("ghost")):
             result = op.execute(context)
     assert result == {"CANCELLED"}
 
@@ -52,9 +52,9 @@ def test_create_character_operator_cancels_if_unknown_archetype():
     op.library_dir = "library/"
     context = MagicMock()
     config = {"archetype": "tank", "faction": "corp", "palette": "corp_grey"}
-    with patch("pipeline.character_operators.load_registry", return_value={"sasha": config}):
-        with patch("pipeline.character_operators.get_character_config", return_value=config):
-            with patch("pipeline.character_operators.get_template_name", side_effect=ValueError("Unknown archetype: 'tank'")):
+    with patch("pipeline.character.infrastructure.character_operators.load_registry", return_value={"sasha": config}):
+        with patch("pipeline.character.infrastructure.character_operators.get_character_config", return_value=config):
+            with patch("pipeline.character.infrastructure.character_operators.get_template_name", side_effect=ValueError("Unknown archetype: 'tank'")):
                 result = op.execute(context)
     assert result == {"CANCELLED"}
 
@@ -67,10 +67,10 @@ def test_create_character_operator_returns_finished_on_success():
     op.library_dir = "library/"
     context = MagicMock()
     config = {"archetype": "humanoid", "faction": "crew", "palette": "crew_cyan"}
-    with patch("pipeline.character_operators.load_registry", return_value={"sasha": config}):
-        with patch("pipeline.character_operators.get_character_config", return_value=config):
-            with patch("pipeline.character_operators.get_template_name", return_value="humanoid_template.blend"):
-                with patch("pipeline.character_operators.bpy") as mock_bpy:
+    with patch("pipeline.character.infrastructure.character_operators.load_registry", return_value={"sasha": config}):
+        with patch("pipeline.character.infrastructure.character_operators.get_character_config", return_value=config):
+            with patch("pipeline.character.infrastructure.character_operators.get_template_name", return_value="humanoid_template.blend"):
+                with patch("pipeline.character.infrastructure.character_operators.bpy") as mock_bpy:
                     result = op.execute(context)
     assert result == {"FINISHED"}
 
@@ -83,10 +83,10 @@ def test_create_character_operator_calls_wm_link_with_correct_path():
     op.library_dir = "library/"
     context = MagicMock()
     config = {"archetype": "humanoid", "faction": "crew", "palette": "crew_cyan"}
-    with patch("pipeline.character_operators.load_registry", return_value={"sasha": config}):
-        with patch("pipeline.character_operators.get_character_config", return_value=config):
-            with patch("pipeline.character_operators.get_template_name", return_value="humanoid_template.blend"):
-                with patch("pipeline.character_operators.bpy") as mock_bpy:
+    with patch("pipeline.character.infrastructure.character_operators.load_registry", return_value={"sasha": config}):
+        with patch("pipeline.character.infrastructure.character_operators.get_character_config", return_value=config):
+            with patch("pipeline.character.infrastructure.character_operators.get_template_name", return_value="humanoid_template.blend"):
+                with patch("pipeline.character.infrastructure.character_operators.bpy") as mock_bpy:
                     op.execute(context)
     mock_bpy.ops.wm.link.assert_called_once_with(
         filepath="library/humanoid_template.blend",
@@ -165,7 +165,7 @@ def test_build_emotion_map_operator_calls_setup_emotion_shape_keys():
     op = BuildEmotionMapOperator()
     context = MagicMock()
     context.active_object.type = "MESH"
-    with patch("pipeline.character_operators.setup_emotion_shape_keys", return_value=["Neutral", "Angry", "Stressed", "Happy", "Focused", "Defeated"]) as mock_setup:
+    with patch("pipeline.character.infrastructure.character_operators.setup_emotion_shape_keys", return_value=["Neutral", "Angry", "Stressed", "Happy", "Focused", "Defeated"]) as mock_setup:
         result = op.execute(context)
     assert result == {"FINISHED"}
     mock_setup.assert_called_once_with(context.active_object)
@@ -192,7 +192,7 @@ def test_setup_sprite_cameras_operator_calls_setup_sprite_cameras():
     op = SetupSpriteCamerasOperator()
     op.character_name = "sasha"
     context = MagicMock()
-    with patch("pipeline.character_operators.setup_sprite_cameras", return_value=["sasha_front_cam", "sasha_side_cam", "sasha_quarter_cam"]) as mock_setup:
+    with patch("pipeline.character.infrastructure.character_operators.setup_sprite_cameras", return_value=["sasha_front_cam", "sasha_side_cam", "sasha_quarter_cam"]) as mock_setup:
         result = op.execute(context)
     assert result == {"FINISHED"}
     mock_setup.assert_called_once_with(context.scene, "sasha")
@@ -221,7 +221,7 @@ def test_link_library_vfx_operator_calls_link_library_vfx():
     op.faction = "crew"
     op.library_path = "library/devsecops_library.blend"
     context = MagicMock()
-    with patch("pipeline.character_operators.link_library_vfx", return_value="data_steam_blue") as mock_link:
+    with patch("pipeline.character.infrastructure.character_operators.link_library_vfx", return_value="data_steam_blue") as mock_link:
         result = op.execute(context)
     assert result == {"FINISHED"}
     mock_link.assert_called_once_with(context.scene, "crew", "library/devsecops_library.blend")
@@ -233,6 +233,6 @@ def test_link_library_vfx_operator_returns_finished_for_corp():
     op.faction = "corp"
     op.library_path = "library/devsecops_library.blend"
     context = MagicMock()
-    with patch("pipeline.character_operators.link_library_vfx", return_value="laser_grid_red"):
+    with patch("pipeline.character.infrastructure.character_operators.link_library_vfx", return_value="laser_grid_red"):
         result = op.execute(context)
     assert result == {"FINISHED"}

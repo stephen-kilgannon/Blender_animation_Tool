@@ -1,0 +1,380 @@
+import json
+import os
+import shutil
+import sys
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+import bpy
+from pipeline.gp_utils import hex_to_rgba, new_gp_layer, new_gp_frame, make_gp_material, add_rect_stroke
+from pipeline.stroke_variants import (
+    apply_scale_to_gp_object,
+    apply_build_variant_to_gp_object,
+    attach_hair,
+    attach_accessory,
+)
+from pipeline.character_library import load_registry
+from pipeline.character_schema import validate_character
+from pipeline.registry_loader import Registry as _Registry
+
+_REGISTRY = None
+
+def _get_registry() -> _Registry:
+    global _REGISTRY
+    if _REGISTRY is None:
+        import os as _os
+        registry_dir = _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "..", "..", "..", "registry")
+        _REGISTRY = _Registry(registry_dir)
+    return _REGISTRY
+
+HUMANOID_SLOT_MAP = {
+    "suit":       "GP.Suit",
+    "jacket":     "GP.Suit",
+    "jumpsuit":   "GP.Suit",
+    "hoodie":     "GP.Suit",
+    "chassis":    "GP.Suit",
+    "undershirt": "GP.Shirt",
+    "shirt":      "GP.Shirt",
+    "blazer":     "GP.Suit",
+    "trousers":   "GP.Suit",
+    "jeans":      "GP.Suit",
+    "boots":      "GP.Suit",
+    "shoes":      "GP.Suit",
+    "vest":       "GP.Suit",
+    "tie":        "GP.Accent",
+    "sneakers":   "GP.Accent",
+    "glow":       "GP.Glow",
+    "display":    "GP.Glow",
+    "accent":     "GP.Accent",
+    "visor":      "GP.Accent",
+    "cage":       "GP.Accent",
+    "terminal":   "GP.Glow",
+    "secondary":  "GP.Accent",
+    # new look color keys
+    "bodysuit":   "GP.Suit",
+    "scan_line":  "GP.Accent",
+}
+
+BOT_SLOT_MAP = {
+    "head_casing": "GP.Chassis",
+    "torso_casing": "GP.Chassis",
+    "arm_casing":   "GP.Chassis",
+    "chassis":      "GP.Chassis",
+    "secondary":    "GP.Accent",
+    "display":      "GP.Screen",
+    "cage":         "GP.Cage",
+}
+
+TEMPLATE_MAP = {
+    "humanoid":          "humanoid_template.blend",
+    "humanoid_template": "humanoid_template.blend",
+    "bot:companion":     "bot_template.blend",
+    "bot:heavy_mech":    "heavy_mech_template.blend",
+}
+
+_ANGLE_OFFSETS = (0, 9, 19)
+
+_LOOK_FRAME_OFFSET = {"default": 0, "office": 0, "field": 30}
+_VIEW_FRAMES = {"front": 1, "side": 10, "quarter": 20}
+
+
+def get_template_path(archetype: str, library_dir: str, body_template: str = None,
+                      bot_class: str = None) -> str:
+    if archetype == "bot":
+        key = f"bot:{bot_class}" if bot_class else "bot:companion"
+    else:
+        key = body_template if body_template else archetype
+    if key not in TEMPLATE_MAP:
+        raise ValueError(f"Unknown template key: {key!r}. Valid: {list(TEMPLATE_MAP)}")
+    return f"{library_dir}/{TEMPLATE_MAP[key]}"
+
+
+def get_output_path(name: str, base_dir: str) -> str:
+    return f"{base_dir}/{name}/{name}.blend"
+
+
+_FILL_VARIANTS = {"GP.Suit": "GP.Suit.Fill"}
+
+def apply_color_overrides(gp_data, colors: dict, slot_map: dict) -> None:
+    for color_key, hex_val in colors.items():
+        mat_name = slot_map.get(color_key)
+        if mat_name is None:
+            continue
+        rgba = hex_to_rgba(hex_val)
+        targets = {mat_name, _FILL_VARIANTS.get(mat_name)}
+        for mat in gp_data.materials:
+            if mat and mat.name in targets:
+                mat.grease_pencil.fill_color = rgba
+
+
+def apply_skin_tone(gp_data, skin_tone: str) -> None:
+    rgba = hex_to_rgba(skin_tone)
+    for mat in gp_data.materials:
+        if mat and mat.name == "GP.Skin":
+            mat.grease_pencil.fill_color = rgba
+            break
+
+
+def apply_face_scale(gp_data, face_scale: float) -> None:
+    if face_scale == 1.0:
+        return
+    for layer in gp_data.layers:
+        if layer.name != "face" and not layer.name.startswith("face."):
+            continue
+        for frame in layer.frames:
+            for stroke in frame.drawing.strokes:
+                for pt in stroke.points:
+                    x, y, z = pt.position
+                    pt.position = (x * face_scale, y, z)
+
+
+def apply_signature_fx(gp_data, fx_list: list) -> None:
+    if not fx_list:
+        return
+    fx_types_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..", "registry", "fx_types.json")
+    with open(fx_types_path, encoding="utf-8") as f:
+        fx_types = json.load(f)
+
+    fx_layer = new_gp_layer(gp_data, "fx")
+    frame    = new_gp_frame(fx_layer, 1)
+
+    for fx in fx_list:
+        fx_type   = fx["type"]
+        color_hex = fx["color"]
+        rgba      = hex_to_rgba(color_hex)
+        fx_def    = fx_types.get(fx_type, {})
+        size      = fx.get("size", fx_def.get("default_size", 0.05))
+
+        fx_fill = rgba if fx_def.get("show_fill", False) else None
+        mat_name = f"GP.FX.{fx_type}"
+        mat = make_gp_material(
+            mat_name,
+            fill_color   = fx_fill,
+            stroke_color = rgba,
+            show_stroke  = fx_def.get("show_stroke", False),
+        )
+        gp_data.materials.append(mat)
+        mat_idx = len(gp_data.materials) - 1
+        add_rect_stroke(frame, -size, -size, size, size, mat_idx=mat_idx, line_width=5,
+                        fill_color=fx_fill)
+
+
+
+def _add_gp_effects(gp_obj) -> None:
+    # Subtle glow only — rim effects made 2D characters look dark/alien
+    fx = gp_obj.shader_effects
+    glow = fx.new(name="Glow", type="FX_GLOW")
+    glow.threshold = 0.9
+    glow.size = (4, 4)
+
+
+
+def assemble_character(name: str, cfg: dict, library_dir: str, output_dir: str) -> None:
+    validate_character(name, cfg)
+
+    archetype = cfg["archetype"]
+    gen = cfg.get("gen", {})
+
+    if "anatomy" in cfg:
+        _reg = _get_registry()
+        anatomy = _reg.resolve_anatomy(cfg)
+        gen = gen.copy()
+        gen.setdefault("head_count",    cfg["anatomy"].get("head_count", 5.0))
+        gen.setdefault("build",         cfg["anatomy"].get("build", "athletic"))
+        gen.setdefault("gender",        cfg["anatomy"].get("gender", "neutral"))
+        gen.setdefault("hair",          cfg.get("hair", {"style": "none", "color": "#000000"}))
+        gen.setdefault("accessories",   cfg.get("accessories", []))
+        gen.setdefault("signature_fx",  cfg.get("fx", []))
+        gen.setdefault("skin_tone",     cfg.get("skin", {}).get("tone", "#C49D6C"))
+        gen.setdefault("face_scale",    cfg.get("face", {}).get("scale", 1.0))
+        gen.setdefault("body_template", None)
+        gen.setdefault("silhouette",    "clean_severe")
+    else:
+        from pipeline.anatomy_profiles import resolve_anatomy
+        anatomy = resolve_anatomy(gen)
+
+    body_template = gen.get("body_template")
+    bot_class = gen.get("bot_class")
+    template_path = get_template_path(archetype, library_dir, body_template, bot_class)
+    output_path = get_output_path(name, output_dir)
+
+    os.makedirs(os.path.dirname(output_path), exist_ok=True)
+    shutil.copy(template_path, output_path)
+    bpy.ops.wm.open_mainfile(filepath=output_path)
+
+    collection_name = "HUM_Template" if archetype == "humanoid" else "BOT_Template"
+    bpy.ops.wm.append(
+        filepath=template_path + f"/Collection/{collection_name}",
+        directory=template_path + "/Collection/",
+        filename=collection_name,
+    )
+
+    gp_name = "HUM.GP" if archetype == "humanoid" else "BOT.GP"
+    gp_obj = bpy.data.objects.get(gp_name)
+    for suffix in (".001", ".002", ".003"):
+        dup = bpy.data.objects.get(f"{gp_name}{suffix}")
+        if dup:
+            bpy.data.objects.remove(dup, do_unlink=True)
+
+    if gp_obj:
+        for layer in gp_obj.data.layers:
+            layer.use_lights = False
+
+    if gp_obj and archetype == "humanoid":
+        head_count = gen["head_count"]
+        build = gen["build"]
+        hair_config = gen["hair"]
+        accessories = gen["accessories"]
+        hair_lib = os.path.join(library_dir, "hair_library.blend")
+        props_lib = os.path.join(library_dir, "props_library.blend")
+
+        apply_scale_to_gp_object(gp_obj, head_count)
+
+        attach_hair(bpy.context.scene, gp_obj, hair_config, hair_lib)
+        for acc_config in accessories:
+            attach_accessory(bpy.context.scene, gp_obj, acc_config, props_lib)
+
+        apply_skin_tone(gp_obj.data, gen["skin_tone"])
+        apply_face_scale(gp_obj.data, gen["face_scale"])
+        apply_signature_fx(gp_obj.data, gen.get("signature_fx", []))
+
+        top_colors = cfg.get("colors", {})
+        if top_colors:
+            apply_color_overrides(gp_obj.data, top_colors, HUMANOID_SLOT_MAP)
+
+        from pipeline.gen_humanoid_template import compute_landmarks, LAYERS as _CANONICAL_LAYERS
+        from pipeline.draw_registry import draw_look as _draw_look
+        # Template body geometry is always at head_count=5.0 (the default build).
+        # apply_scale_to_gp_object does not rescale local stroke coords, so costume
+        # placement must use the same 5.0-head coordinate system as the template.
+        lm = compute_landmarks({**anatomy, "head_count": 5.0})
+
+        if "looks" in cfg:
+            looks = cfg["looks"]
+        elif "look" in cfg:
+            looks = {"default": cfg["look"]}
+        elif "costumes" in cfg:
+            looks = {k: {"pieces": v.get("pieces", []), "colors": v.get("colors", {})}
+                     for k, v in cfg["costumes"].items()}
+        else:
+            looks = {}
+
+        for look_name, look in looks.items():
+            apply_color_overrides(gp_obj.data, look.get("colors", {}), HUMANOID_SLOT_MAP)
+
+            offset = _LOOK_FRAME_OFFSET.get(look_name, 0)
+            for view, base_frame in _VIEW_FRAMES.items():
+                frame_num = base_frame + offset
+                layers_dict = {}
+                for layer_name, _, _ in _CANONICAL_LAYERS:
+                    layer_obj = gp_obj.data.layers.get(layer_name)
+                    if layer_obj is None:
+                        layer_obj = new_gp_layer(gp_obj.data, layer_name)
+                    layers_dict[layer_name] = new_gp_frame(layer_obj, frame_num)
+                layers_dict["color"] = layers_dict.get("torso")
+                _draw_look(layers_dict, lm, anatomy, look, gp_obj.data)
+
+        from pipeline.gen_humanoid_template import apply_fill_ids as _apply_fill_ids
+        _apply_fill_ids(gp_obj.data)
+
+        for hair_name in ("fill.hair", "fill.hair.shadow", "fill.hair.hi"):
+            hair_layer = gp_obj.data.layers.get(hair_name)
+            if hair_layer is None:
+                continue
+            face_idx = gp_obj.data.layers.find("face.base")
+            if face_idx < 0:
+                continue
+            cur = gp_obj.data.layers.find(hair_name)
+            moves = 0
+            while cur < face_idx - 1 and moves < len(gp_obj.data.layers):
+                gp_obj.data.layers.move(hair_layer, 'UP')
+                cur = gp_obj.data.layers.find(hair_name)
+                moves += 1
+
+        _add_gp_effects(gp_obj)
+
+    elif gp_obj and archetype == "bot":
+        bot_colors = cfg.get("colors", {})
+        apply_color_overrides(gp_obj.data, bot_colors, BOT_SLOT_MAP)
+        apply_signature_fx(gp_obj.data, gen.get("signature_fx", []))
+
+    scene = bpy.context.scene
+    scene.render.resolution_x = 512
+    scene.render.resolution_y = 512
+    scene.frame_end = 60
+    # Template geometry is always at 5.0-scale (apply_scale_to_gp_object is a no-op).
+    # Using the registry head_count here would mismatch the actual geometry size.
+    _add_sprite_cameras(scene, name, 5.0)
+
+    # Grey background matching reference (#737373)
+    world = bpy.context.scene.world
+    if world is None:
+        world = bpy.data.worlds.new("World")
+        bpy.context.scene.world = world
+    world.use_nodes = False
+    world.color = (0.200, 0.200, 0.200)  # linear ~#737373
+
+    # Standard (no tone mapping) — AgX crushes flat GP fills to near-black
+    scene.view_settings.view_transform = "Standard"
+
+    bpy.ops.wm.save_as_mainfile(filepath=output_path)
+    print(f"[assemble] {name} → {output_path}")
+
+
+def _add_sprite_cameras(scene, char_name: str, head_count: float = 5.0) -> None:
+    center_z = head_count / 2.0
+    ortho_scale = head_count * 1.2
+    positions_rots = {
+        "front":   ((0.0,   -6.0, center_z), (1.5708, 0.0, 0.0)),
+        "side":    ((6.0,    0.0, center_z), (1.5708, 0.0, 1.5708)),
+        "quarter": ((4.243, -4.243, center_z), (1.5708, 0.0, 0.7854)),
+    }
+    for angle_name, (loc, rot) in positions_rots.items():
+        bpy.ops.object.camera_add(rotation=rot, location=loc)
+        cam = bpy.context.active_object
+        cam.name = f"{char_name}_{angle_name}_cam"
+        cam.data.type = "ORTHO"
+        cam.data.ortho_scale = ortho_scale
+
+
+def main(registry_path: str, library_dir: str, output_dir: str) -> None:
+    registry = load_registry(registry_path)
+    for name, cfg in registry.items():
+        assemble_character(name, cfg, library_dir, output_dir)
+
+
+if __name__ == "__main__":
+    args = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
+
+    registry_dir = "registry"
+    skip = set()
+    if "--registry-dir" in args:
+        idx = args.index("--registry-dir")
+        if idx + 1 < len(args):
+            registry_dir = args[idx + 1]
+            skip = {idx, idx + 1}
+        else:
+            skip = {idx}
+
+    character_filter = None
+    char_skip = set()
+    if "--character" in args:
+        idx = args.index("--character")
+        if idx + 1 < len(args):
+            character_filter = args[idx + 1]
+            char_skip = {idx, idx + 1}
+        else:
+            char_skip = {idx}
+
+    positional = [a for i, a in enumerate(args) if i not in skip | char_skip and not a.startswith("--")]
+    reg_path = positional[0] if len(positional) > 0 else os.path.join(registry_dir, "characters.json")
+    lib      = positional[1] if len(positional) > 1 else "library"
+    out      = positional[2] if len(positional) > 2 else "characters"
+
+    if character_filter:
+        registry = load_registry(reg_path)
+        cfg = registry.get(character_filter)
+        if cfg is None:
+            print(f"[assemble] Character not found: {character_filter}")
+            sys.exit(1)
+        assemble_character(character_filter, cfg, lib, out)
+    else:
+        main(reg_path, lib, out)

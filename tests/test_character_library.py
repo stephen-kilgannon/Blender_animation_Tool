@@ -148,7 +148,7 @@ def test_setup_emotion_shape_keys_returns_emotion_state_names():
 def test_setup_sprite_cameras_creates_three_cameras():
     from pipeline.character_library import setup_sprite_cameras
     scene = MagicMock()
-    with patch("pipeline.character_library.bpy") as mock_bpy:
+    with patch("pipeline.character.infrastructure.character_library.bpy") as mock_bpy:
         mock_bpy.data.cameras.new.return_value = MagicMock()
         mock_cam_obj = MagicMock()
         mock_cam_obj.name = "test_front_cam"
@@ -160,7 +160,7 @@ def test_setup_sprite_cameras_creates_three_cameras():
 def test_setup_sprite_cameras_returns_three_names():
     from pipeline.character_library import setup_sprite_cameras, SPRITE_ANGLES
     scene = MagicMock()
-    with patch("pipeline.character_library.bpy") as mock_bpy:
+    with patch("pipeline.character.infrastructure.character_library.bpy") as mock_bpy:
         mock_bpy.data.cameras.new.return_value = MagicMock()
         mock_objs = []
         for angle in SPRITE_ANGLES:
@@ -176,7 +176,7 @@ def test_setup_sprite_cameras_returns_three_names():
 def test_setup_sprite_cameras_sets_resolution_and_frame_end():
     from pipeline.character_library import setup_sprite_cameras
     scene = MagicMock()
-    with patch("pipeline.character_library.bpy") as mock_bpy:
+    with patch("pipeline.character.infrastructure.character_library.bpy") as mock_bpy:
         mock_bpy.data.cameras.new.return_value = MagicMock()
         mock_bpy.data.objects.new.return_value = MagicMock()
         setup_sprite_cameras(scene, "sasha")
@@ -190,7 +190,7 @@ def test_setup_sprite_cameras_sets_resolution_and_frame_end():
 def test_link_library_vfx_returns_correct_vfx_name_for_crew():
     from pipeline.character_library import link_library_vfx
     scene = MagicMock()
-    with patch("pipeline.character_library.bpy") as mock_bpy:
+    with patch("pipeline.character.infrastructure.character_library.bpy") as mock_bpy:
         data_from = MagicMock()
         data_from.node_groups = ["data_steam_blue"]
         data_to = MagicMock()
@@ -202,7 +202,7 @@ def test_link_library_vfx_returns_correct_vfx_name_for_crew():
 def test_link_library_vfx_returns_correct_vfx_name_for_corp():
     from pipeline.character_library import link_library_vfx
     scene = MagicMock()
-    with patch("pipeline.character_library.bpy") as mock_bpy:
+    with patch("pipeline.character.infrastructure.character_library.bpy") as mock_bpy:
         data_from = MagicMock()
         data_from.node_groups = ["laser_grid_red"]
         data_to = MagicMock()
@@ -214,7 +214,7 @@ def test_link_library_vfx_returns_correct_vfx_name_for_corp():
 def test_link_library_vfx_skips_assignment_if_group_absent():
     from pipeline.character_library import link_library_vfx
     scene = MagicMock()
-    with patch("pipeline.character_library.bpy") as mock_bpy:
+    with patch("pipeline.character.infrastructure.character_library.bpy") as mock_bpy:
         data_from = MagicMock()
         data_from.node_groups = []
         data_to = MagicMock()

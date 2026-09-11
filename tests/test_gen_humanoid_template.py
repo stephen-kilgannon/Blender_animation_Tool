@@ -144,7 +144,7 @@ def test_fill_hair_bob_uses_polyline_not_oval():
     from unittest.mock import MagicMock, patch
     lm = compute_landmarks({"head_count": 5.0})
     frame = MagicMock()
-    with patch("pipeline.gen_humanoid_template.add_polyline_stroke") as mock_poly:
+    with patch("pipeline.character.application.gen_humanoid_template.add_polyline_stroke") as mock_poly:
         _fill_hair_bob(frame, lm, mat_idx=0)
         assert mock_poly.call_count >= 1, "Expected at least one polyline stroke"
 
@@ -154,7 +154,7 @@ def test_fill_hand_creates_cyclic_oval():
     from unittest.mock import MagicMock, patch
     lm = compute_landmarks({"head_count": 5.0})
     frame = MagicMock()
-    with patch("pipeline.gen_humanoid_template.add_curve_stroke") as mock_curve:
+    with patch("pipeline.character.application.gen_humanoid_template.add_curve_stroke") as mock_curve:
         _fill_hand(frame, lm, mat_idx=0, side=1)
         assert mock_curve.call_count == 1
         _, call_kwargs = mock_curve.call_args
@@ -175,24 +175,24 @@ def test_fill_hand_both_sides_called_in_draw_front():
     ]
     mi = {name: i for i, name in enumerate(all_mats)}
 
-    with patch("pipeline.gen_humanoid_template.new_gp_frame") as mock_frame, \
-         patch("pipeline.gen_humanoid_template._fill_hand") as mock_hand, \
-         patch("pipeline.gen_humanoid_template._fill_head"), \
-         patch("pipeline.gen_humanoid_template._fill_neck"), \
-         patch("pipeline.gen_humanoid_template._fill_hair_bob"), \
-         patch("pipeline.gen_humanoid_template._fill_suit_shadow"), \
-         patch("pipeline.gen_humanoid_template._fill_hair_shadow"), \
-         patch("pipeline.gen_humanoid_template._fill_skin_shadow"), \
-         patch("pipeline.gen_humanoid_template._outline_front"), \
-         patch("pipeline.gen_humanoid_template._fill_torso"), \
-         patch("pipeline.gen_humanoid_template._fill_shirt_front"), \
-         patch("pipeline.gen_humanoid_template._fill_arm"), \
-         patch("pipeline.gen_humanoid_template._fill_leg"), \
-         patch("pipeline.gen_humanoid_template._fill_shoe"), \
-         patch("pipeline.gen_humanoid_template._brows"), \
-         patch("pipeline.gen_humanoid_template._eyes"), \
-         patch("pipeline.gen_humanoid_template._nose"), \
-         patch("pipeline.gen_humanoid_template._mouth"):
+    with patch("pipeline.character.application.gen_humanoid_template.new_gp_frame") as mock_frame, \
+         patch("pipeline.character.application.gen_humanoid_template._fill_hand") as mock_hand, \
+         patch("pipeline.character.application.gen_humanoid_template._fill_head"), \
+         patch("pipeline.character.application.gen_humanoid_template._fill_neck"), \
+         patch("pipeline.character.application.gen_humanoid_template._fill_hair_bob"), \
+         patch("pipeline.character.application.gen_humanoid_template._fill_suit_shadow"), \
+         patch("pipeline.character.application.gen_humanoid_template._fill_hair_shadow"), \
+         patch("pipeline.character.application.gen_humanoid_template._fill_skin_shadow"), \
+         patch("pipeline.character.application.gen_humanoid_template._outline_front"), \
+         patch("pipeline.character.application.gen_humanoid_template._fill_torso"), \
+         patch("pipeline.character.application.gen_humanoid_template._fill_shirt_front"), \
+         patch("pipeline.character.application.gen_humanoid_template._fill_arm"), \
+         patch("pipeline.character.application.gen_humanoid_template._fill_leg"), \
+         patch("pipeline.character.application.gen_humanoid_template._fill_shoe"), \
+         patch("pipeline.character.application.gen_humanoid_template._brows"), \
+         patch("pipeline.character.application.gen_humanoid_template._eyes"), \
+         patch("pipeline.character.application.gen_humanoid_template._nose"), \
+         patch("pipeline.character.application.gen_humanoid_template._mouth"):
         mock_frame.return_value = MagicMock()
         mod._draw_front(layers, mi, lm)
         assert mock_hand.call_count == 2  # left (side=-1) and right (side=1)
@@ -205,7 +205,7 @@ def test_fill_head_stops_below_crown():
     captured = []
     def capture(frame, pts, **kw):
         captured.extend(pts)
-    with patch("pipeline.gen_humanoid_template.add_curve_stroke", side_effect=capture):
+    with patch("pipeline.character.application.gen_humanoid_template.add_curve_stroke", side_effect=capture):
         _fill_head(MagicMock(), lm, mat_idx=0)
     max_z = max(p[2] for p in captured)
     assert max_z <= lm["chin_z"] + HEAD_H * 0.90, (
@@ -220,7 +220,7 @@ def test_fill_hair_bob_wider_than_head():
     captured = []
     def capture(frame, pts, **kw):
         captured.extend(pts)
-    with patch("pipeline.gen_humanoid_template.add_polyline_stroke", side_effect=capture):
+    with patch("pipeline.character.application.gen_humanoid_template.add_polyline_stroke", side_effect=capture):
         _fill_hair_bob(MagicMock(), lm, mat_idx=0)
     max_x = max(abs(p[0]) for p in captured)
     assert max_x > HEAD_W / 2 + 0.10, (
@@ -234,7 +234,7 @@ def test_fill_arm_reaches_wrist():
     lm = compute_landmarks({"head_count": 6.8})
     captured = []
     def capture(frame, pts, **kw): captured.extend(pts)
-    with patch("pipeline.gen_humanoid_template.add_curve_stroke", side_effect=capture):
+    with patch("pipeline.character.application.gen_humanoid_template.add_curve_stroke", side_effect=capture):
         _fill_arm(MagicMock(), lm, mat_idx=0, side=1)
     min_z = min(p[2] for p in captured)
     assert min_z <= lm["wrist_right"][1] + 0.05
@@ -246,9 +246,9 @@ def test_outline_front_arm_reaches_wrist():
     lm = compute_landmarks({"head_count": 6.8})
     captured = []
     def capture(frame, pts, **kw): captured.extend(pts)
-    with patch("pipeline.gen_humanoid_template.add_polyline_stroke", side_effect=capture), \
-         patch("pipeline.gen_humanoid_template.new_gp_layer") as ml, \
-         patch("pipeline.gen_humanoid_template.new_gp_frame") as mf:
+    with patch("pipeline.character.application.gen_humanoid_template.add_polyline_stroke", side_effect=capture), \
+         patch("pipeline.character.application.gen_humanoid_template.new_gp_layer") as ml, \
+         patch("pipeline.character.application.gen_humanoid_template.new_gp_frame") as mf:
         ml.return_value = MagicMock()
         mf.return_value = MagicMock()
         _outline_front(MagicMock(), lm, mat_idx=0)
@@ -265,7 +265,7 @@ def test_outline_front_head_uses_at_least_20_points():
         zs = [p[2] for p in pts]
         if min(zs) > lm["chin_z"] - 0.05 and max(zs) < lm["top"] + 0.15:
             point_counts.append(len(pts))
-    with patch("pipeline.gen_humanoid_template.add_polyline_stroke", side_effect=capture):
+    with patch("pipeline.character.application.gen_humanoid_template.add_polyline_stroke", side_effect=capture):
         _outline_front(MagicMock(), lm, mat_idx=0)
     assert any(c >= 20 for c in point_counts), (
         f"Head outline should use >=20 points for smooth oval; got counts={point_counts}"
@@ -278,7 +278,7 @@ def test_fill_hair_bob_smooth_has_14_or_more_points():
     lm = compute_landmarks({"head_count": 6.8})
     captured = []
     def capture(frame, pts, **kw): captured.extend(pts)
-    with patch("pipeline.gen_humanoid_template.add_polyline_stroke", side_effect=capture):
+    with patch("pipeline.character.application.gen_humanoid_template.add_polyline_stroke", side_effect=capture):
         _fill_hair_bob(MagicMock(), lm, mat_idx=0)
     assert len(captured) >= 14, f"Bob should have >=14 pts for smooth shape, got {len(captured)}"
 
@@ -290,7 +290,7 @@ def test_fill_torso_nips_at_waist():
     waist_z = lm["waist_left"][1]
     captured = []
     def capture(frame, pts, **kw): captured.extend(pts)
-    with patch("pipeline.gen_humanoid_template.add_curve_stroke", side_effect=capture):
+    with patch("pipeline.character.application.gen_humanoid_template.add_curve_stroke", side_effect=capture):
         _fill_torso(MagicMock(), lm, mat_idx=0)
     waist_pts = [p for p in captured if abs(p[2] - waist_z) < 0.10]
     assert waist_pts, "No points at waist level -- torso must have a waist nip vertex"
@@ -306,7 +306,7 @@ def test_fill_shirt_front_v_width_exceeds_collar():
     lm = compute_landmarks({"head_count": 6.8})
     captured = []
     def capture(frame, pts, **kw): captured.extend(pts)
-    with patch("pipeline.gen_humanoid_template.add_polyline_stroke", side_effect=capture):
+    with patch("pipeline.character.application.gen_humanoid_template.add_polyline_stroke", side_effect=capture):
         _fill_shirt_front(MagicMock(), lm, mat_idx=0)
     max_x = max(abs(p[0]) for p in captured)
     assert max_x > 0.20, f"Shirt V max_x={max_x:.3f} must exceed 0.20 for visible lapels"
@@ -320,7 +320,7 @@ def test_outline_front_has_lapel_fold_lines():
     def capture(frame, pts, **kw):
         if not kw.get("cyclic", True):
             open_count[0] += 1
-    with patch("pipeline.gen_humanoid_template.add_polyline_stroke", side_effect=capture):
+    with patch("pipeline.character.application.gen_humanoid_template.add_polyline_stroke", side_effect=capture):
         _outline_front(MagicMock(), lm, mat_idx=0)
     assert open_count[0] >= 2, f"Expected >=2 lapel fold lines (non-cyclic), got {open_count[0]}"
 
@@ -367,13 +367,13 @@ def test_layers_all_regular_blend_mode():
 
 def test_build_humanoid_sets_show_fill_on_material():
     from unittest.mock import MagicMock, patch
-    with patch("pipeline.gen_humanoid_template.bpy") as mock_bpy, \
-         patch("pipeline.gen_humanoid_template.make_gp_material") as mock_mkmat, \
-         patch("pipeline.gen_humanoid_template.new_gp_layer") as mock_layer, \
-         patch("pipeline.gen_humanoid_template.new_gp_frame"), \
-         patch("pipeline.gen_humanoid_template._draw_front"), \
-         patch("pipeline.gen_humanoid_template._draw_side"), \
-         patch("pipeline.gen_humanoid_template._draw_quarter"):
+    with patch("pipeline.character.application.gen_humanoid_template.bpy") as mock_bpy, \
+         patch("pipeline.character.application.gen_humanoid_template.make_gp_material") as mock_mkmat, \
+         patch("pipeline.character.application.gen_humanoid_template.new_gp_layer") as mock_layer, \
+         patch("pipeline.character.application.gen_humanoid_template.new_gp_frame"), \
+         patch("pipeline.character.application.gen_humanoid_template._draw_front"), \
+         patch("pipeline.character.application.gen_humanoid_template._draw_side"), \
+         patch("pipeline.character.application.gen_humanoid_template._draw_quarter"):
         mock_gp_obj = MagicMock()
         mock_gp_obj.data.materials.__len__ = MagicMock(return_value=0)
         mock_bpy.context.active_object = mock_gp_obj
@@ -395,7 +395,7 @@ def test_fill_head_uses_high_pt_oval():
     recorded = []
     def fake_curve(frame, pts, **kw):
         recorded.append(len(pts))
-    with patch("pipeline.gen_humanoid_template.add_curve_stroke", side_effect=fake_curve):
+    with patch("pipeline.character.application.gen_humanoid_template.add_curve_stroke", side_effect=fake_curve):
         _fill_head(MagicMock(), lm, mat_idx=0)
     assert any(n >= 100 for n in recorded), f"Head fill needs >=100 pts, got {recorded}"
 
@@ -413,11 +413,11 @@ def test_draw_front_accepts_canonical_layers_dict():
     mi = {name: i for i, name in enumerate(all_mats)}
     layers = {name: MagicMock() for name, _, _ in mod.LAYERS}
 
-    with patch("pipeline.gen_humanoid_template.new_gp_frame") as mock_frame, \
-         patch("pipeline.gen_humanoid_template.add_polyline_stroke"), \
-         patch("pipeline.gen_humanoid_template.add_curve_stroke"), \
-         patch("pipeline.gen_humanoid_template.bezier_oval", return_value=[(0,0,0)]*200), \
-         patch("pipeline.gen_humanoid_template.catmull_rom", return_value=[(0,0,0)]*12):
+    with patch("pipeline.character.application.gen_humanoid_template.new_gp_frame") as mock_frame, \
+         patch("pipeline.character.application.gen_humanoid_template.add_polyline_stroke"), \
+         patch("pipeline.character.application.gen_humanoid_template.add_curve_stroke"), \
+         patch("pipeline.character.application.gen_humanoid_template.bezier_oval", return_value=[(0,0,0)]*200), \
+         patch("pipeline.character.application.gen_humanoid_template.catmull_rom", return_value=[(0,0,0)]*12):
         mock_frame.return_value = MagicMock()
         # Should not raise KeyError on old layer names like "fill.suit"
         mod._draw_front(layers, mi, lm)
