@@ -4,7 +4,7 @@ One-sentence summaries of significant commits.
 
 ## 2026-09-11 (DDD pipeline migration — gp/ and shared/ contexts)
 
-**TBD** - refactor: migrate gp and shared contexts to DDD layers — stroke_spec, gp_utils, stroke_variants, draw_registry move into pipeline/gp/domain+application+infrastructure; context, handlers, depsgraph move into pipeline/shared/infrastructure; flat files become re-export shims so existing imports keep working.
+**058bc76** - refactor: migrate gp and shared contexts to DDD layers — stroke_spec, gp_utils, stroke_variants, draw_registry move into pipeline/gp/domain+application+infrastructure; context, handlers, depsgraph move into pipeline/shared/infrastructure; flat files become re-export shims so existing imports keep working.
 
 ## 2026-07-03 (9 invocable Claude Code skills for the GP pipeline)
 
