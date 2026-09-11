@@ -157,6 +157,11 @@ def compute_landmarks(anatomy: dict) -> dict:
     elbow_z    = (armpit_z + wrist_z) / 2
     shoe_top   = body_h * SHOE_FRAC_
 
+    # Derived shoulder geometry — computed once here, used by all draw functions
+    torso_hw_s_resolved = anatomy.get("torso_hw_s", TORSO_HW_S)
+    arm_o_val  = torso_hw_s_resolved + 0.05
+    sh_neck_val = arm_o_val * 0.88
+
     return {
         "top":       top,
         "chin_z":    chin,
@@ -194,6 +199,10 @@ def compute_landmarks(anatomy: dict) -> dict:
         "wrist_right":    ( wrist_x,    wrist_z),
         "torso_hw_s":     anatomy.get("torso_hw_s", TORSO_HW_S),
         "arm_w_anat":     anatomy.get("arm_w",      ARM_W),
+        "arm_o":          arm_o_val,
+        "sh_neck":        sh_neck_val,
+        "sh_peak_z":      neck_bot - 0.20,
+        "sh_peak_z_side": neck_bot - 0.18,
     }
 
 
