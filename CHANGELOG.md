@@ -4,7 +4,7 @@ One-sentence summaries of significant commits.
 
 ## 2026-09-11 (DDD pipeline migration — render context)
 
-**<pending>** - refactor: migrate render context to DDD layers — RenderProfile/RenderJob dataclasses extracted into pipeline/render/domain/types.py; render_utils moves to pipeline/render/application/; render_batch, render_scenes, render_operators move to pipeline/render/infrastructure/; flat files become re-export shims and all patch targets updated to canonical paths.
+**7c7bb0c** - refactor: migrate render context to DDD layers — RenderProfile/RenderJob dataclasses extracted into pipeline/render/domain/types.py; render_utils moves to pipeline/render/application/; render_batch, render_scenes, render_operators move to pipeline/render/infrastructure/; flat files become re-export shims and all patch targets updated to canonical paths.
 
 ## 2026-09-11 (DDD pipeline migration — scene context)
 
