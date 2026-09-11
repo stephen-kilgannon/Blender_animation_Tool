@@ -66,3 +66,10 @@ class DollyZoomOperator(bpy.types.Operator):
             f"over frames {self.start_frame}–{self.end_frame}",
         )
         return {"FINISHED"}
+
+
+_classes = (
+    InsertKeyframesOperator,
+    BuildCameraRigOperator,
+    DollyZoomOperator,
+)

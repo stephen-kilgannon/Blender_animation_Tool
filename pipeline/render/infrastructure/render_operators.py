@@ -51,3 +51,9 @@ class SetRenderSettingsOperator(bpy.types.Operator):
             f"frames {self.frame_start}-{self.frame_end}",
         )
         return {"FINISHED"}
+
+
+_classes = (
+    CreatePBRShaderOperator,
+    SetRenderSettingsOperator,
+)

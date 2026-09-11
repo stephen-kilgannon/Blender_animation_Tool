@@ -11,3 +11,6 @@ class BuildShotCollectionsOperator(bpy.types.Operator):
         build_shot_collections(context.scene)
         self.report({"INFO"}, "Created .anim, .fx, .lighting collections")
         return {"FINISHED"}
+
+
+_classes = (BuildShotCollectionsOperator,)

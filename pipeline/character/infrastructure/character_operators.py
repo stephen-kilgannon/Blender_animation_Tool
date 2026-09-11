@@ -125,3 +125,12 @@ class LinkLibraryVFXOperator(bpy.types.Operator):
         vfx_name = link_library_vfx(context.scene, self.faction, self.library_path)
         self.report({"INFO"}, f"Linked VFX node group '{vfx_name}' from library")
         return {"FINISHED"}
+
+
+_classes = (
+    CreateCharacterOperator,
+    ApplyFactionPaletteOperator,
+    BuildEmotionMapOperator,
+    SetupSpriteCamerasOperator,
+    LinkLibraryVFXOperator,
+)

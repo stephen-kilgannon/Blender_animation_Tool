@@ -34,3 +34,9 @@ class ClearAssetOperator(bpy.types.Operator):
         clear_asset(obj)
         self.report({"INFO"}, f"Cleared asset status from {obj.name}")
         return {"FINISHED"}
+
+
+_classes = (
+    MarkAssetOperator,
+    ClearAssetOperator,
+)

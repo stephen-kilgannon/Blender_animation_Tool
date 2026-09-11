@@ -90,3 +90,10 @@ class AddDriverOperator(bpy.types.Operator):
         add_driver(target_obj, self.target_path, source_obj, self.source_path, self.expression)
         self.report({"INFO"}, f"Driver: {source_obj.name}.{self.source_path} → {self.expression}")
         return {"FINISHED"}
+
+
+_classes = (
+    BuildBoneChainOperator,
+    AddIKConstraintOperator,
+    AddDriverOperator,
+)
