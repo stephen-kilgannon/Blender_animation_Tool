@@ -4,7 +4,7 @@ One-sentence summaries of significant commits.
 
 ## 2026-09-11 (DDD pipeline migration — thin __init__ / migration complete)
 
-**TBD** - refactor: replace pipeline/__init__.py with thin DDD shell — each bounded context infrastructure operators module now exposes _classes; __init__.py imports one module per context, completing the 8-task domain-driven design migration.
+**e5e2aaa** - refactor: replace pipeline/__init__.py with thin DDD shell — each bounded context infrastructure operators module now exposes _classes; __init__.py imports one module per context, completing the 8-task domain-driven design migration.
 
 ## 2026-09-11 (DDD pipeline migration — asset context)
 
