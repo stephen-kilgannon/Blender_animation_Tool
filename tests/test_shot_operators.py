@@ -10,6 +10,6 @@ def test_build_shot_collections_operator_execute_returns_finished():
     from pipeline.shot_operators import BuildShotCollectionsOperator
     op = BuildShotCollectionsOperator()
     context = MagicMock()
-    with patch("pipeline.shot_operators.build_shot_collections"):
+    with patch("pipeline.scene.infrastructure.shot_operators.build_shot_collections"):
         result = op.execute(context)
     assert result == {"FINISHED"}

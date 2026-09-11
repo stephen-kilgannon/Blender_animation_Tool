@@ -35,8 +35,8 @@ def test_get_character_path_returns_correct_path():
 def test_build_scene_sets_frame_end_to_duration():
     from pipeline.scene_builder import build_scene
     mock_bpy = MagicMock()
-    with patch("pipeline.scene_builder.bpy", mock_bpy), \
-         patch("pipeline.scene_builder.os.makedirs"):
+    with patch("pipeline.scene.infrastructure.scene_builder.bpy", mock_bpy), \
+         patch("pipeline.scene.infrastructure.scene_builder.os.makedirs"):
         build_scene(_make_concrete_shot(duration_frames=120), "characters", "library/animations_library.blend", "scenes")
     assert mock_bpy.context.scene.frame_end == 120
 
@@ -44,8 +44,8 @@ def test_build_scene_sets_frame_end_to_duration():
 def test_build_scene_saves_to_correct_output_path():
     from pipeline.scene_builder import build_scene
     mock_bpy = MagicMock()
-    with patch("pipeline.scene_builder.bpy", mock_bpy), \
-         patch("pipeline.scene_builder.os.makedirs"):
+    with patch("pipeline.scene.infrastructure.scene_builder.bpy", mock_bpy), \
+         patch("pipeline.scene.infrastructure.scene_builder.os.makedirs"):
         build_scene(_make_concrete_shot(name="office_scene_01"), "characters", "library/animations_library.blend", "scenes")
     mock_bpy.ops.wm.save_as_mainfile.assert_called_once_with(filepath="scenes/office_scene_01.blend")
 
@@ -53,8 +53,8 @@ def test_build_scene_saves_to_correct_output_path():
 def test_build_scene_sets_resolution_from_render_profile():
     from pipeline.scene_builder import build_scene
     mock_bpy = MagicMock()
-    with patch("pipeline.scene_builder.bpy", mock_bpy), \
-         patch("pipeline.scene_builder.os.makedirs"):
+    with patch("pipeline.scene.infrastructure.scene_builder.bpy", mock_bpy), \
+         patch("pipeline.scene.infrastructure.scene_builder.os.makedirs"):
         build_scene(_make_concrete_shot(), "characters", "library/animations_library.blend", "scenes")
     assert mock_bpy.context.scene.render.resolution_x == 512
     assert mock_bpy.context.scene.render.resolution_y == 512
@@ -63,8 +63,8 @@ def test_build_scene_sets_resolution_from_render_profile():
 def test_build_scene_sets_camera_ortho_scale_from_render_profile():
     from pipeline.scene_builder import build_scene
     mock_bpy = MagicMock()
-    with patch("pipeline.scene_builder.bpy", mock_bpy), \
-         patch("pipeline.scene_builder.os.makedirs"):
+    with patch("pipeline.scene.infrastructure.scene_builder.bpy", mock_bpy), \
+         patch("pipeline.scene.infrastructure.scene_builder.os.makedirs"):
         build_scene(_make_concrete_shot(), "characters", "library/animations_library.blend", "scenes")
     cam_data = mock_bpy.data.cameras.new.return_value
     assert cam_data.ortho_scale == 8.0
@@ -73,7 +73,7 @@ def test_build_scene_sets_camera_ortho_scale_from_render_profile():
 def test_build_scene_sets_render_engine():
     from pipeline.scene_builder import build_scene
     mock_bpy = MagicMock()
-    with patch("pipeline.scene_builder.bpy", mock_bpy), \
-         patch("pipeline.scene_builder.os.makedirs"):
+    with patch("pipeline.scene.infrastructure.scene_builder.bpy", mock_bpy), \
+         patch("pipeline.scene.infrastructure.scene_builder.os.makedirs"):
         build_scene(_make_concrete_shot(), "characters", "library/animations_library.blend", "scenes")
     assert mock_bpy.context.scene.render.engine == "BLENDER_EEVEE"

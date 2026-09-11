@@ -1,6 +1,6 @@
 import os
 import tempfile
-from pipeline.inspect_scenes import scenes_in_dir, check_has_animation, format_report, _count_fcurves
+from pipeline.scene.infrastructure.inspect_scenes import scenes_in_dir, check_has_animation, format_report, _count_fcurves
 
 
 def test_scenes_in_dir_finds_blend_files():

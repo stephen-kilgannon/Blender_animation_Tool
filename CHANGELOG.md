@@ -2,6 +2,10 @@
 
 One-sentence summaries of significant commits.
 
+## 2026-09-11 (DDD pipeline migration — scene context)
+
+**TBD** - refactor: migrate scene context to DDD layers — Shot/Layout/Scene dataclasses extracted into pipeline/scene/domain/types.py; shot_expander and shot_utils move to pipeline/scene/application/; scene_builder, shot_builder, inspect_scenes, kitsu, shot_operators move to pipeline/scene/infrastructure/; flat files become re-export shims and all patch targets updated to canonical paths.
+
 ## 2026-09-11 (DDD pipeline migration — costume context)
 
 **62ac52f** - refactor: migrate costume context to DDD layers — CostumePiece ABC moves to pipeline/costume/domain/base.py; costume_pieces and bot_pieces move to pipeline/costume/infrastructure/; gen_costume_library moves to pipeline/costume/application/; flat files become re-export shims and domain test added.

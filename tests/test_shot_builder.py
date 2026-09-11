@@ -17,7 +17,7 @@ def test_build_shot_collections_returns_scene():
 
 def test_link_asset_calls_wm_link_with_correct_args():
     from pipeline.shot_builder import link_asset
-    with patch("pipeline.shot_builder.bpy") as mock_bpy:
+    with patch("pipeline.scene.infrastructure.shot_builder.bpy") as mock_bpy:
         link_asset("starship.blend", "Object", "Ship_Hull")
         mock_bpy.ops.wm.link.assert_called_once_with(
             filepath="starship.blend",
@@ -28,6 +28,6 @@ def test_link_asset_calls_wm_link_with_correct_args():
 
 def test_link_asset_returns_name():
     from pipeline.shot_builder import link_asset
-    with patch("pipeline.shot_builder.bpy"):
+    with patch("pipeline.scene.infrastructure.shot_builder.bpy"):
         result = link_asset("starship.blend", "Object", "Ship_Hull")
     assert result == "Ship_Hull"
