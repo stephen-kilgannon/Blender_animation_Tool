@@ -4,6 +4,8 @@ One-sentence summaries of significant commits.
 
 ## 2026-09-12 (character quality improvement planning)
 
+**36c2a4e** - feat: reshape hair highlight from diagonal scratch to crown crescent for volume read — primary 5-point crescent (line_width=18) follows crown arc; secondary 3-point accent (line_width=10) for specular pop; increase hair outline from 28→32px; new test verifies both strokes (655 total pass).
+
 **54e236f** - test: update test_draw_blazer_returns_two_panels to expect gorge lines — test now verifies 4 specs (2 cyclic jacket panels + 2 non-cyclic gorge lines) instead of 2 (654 total pass).
 
 **fc73546** - feat: add gorge line to draw_blazer for lapel read clarity — 2-point diagonal strokes position using lapel_width parameter; new test confirms ≥2 gorge line strokes emitted (24 total pass).
