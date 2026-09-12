@@ -1,6 +1,6 @@
 # Character Pipeline Operators
 
-The character pipeline automates per-character Blender file setup for the DevSecOps show. The single source of truth is `characters/characters_registry.json` — adding a new character is just adding a JSON entry and running **Create Character**.
+The character pipeline automates per-character Blender file setup for the DevSecOps show. Each character has its own self-contained source-of-truth file at `registry/characters/<name>.json` — adding a new character is just adding a JSON file and running **Create Character**.
 
 ---
 
@@ -13,8 +13,8 @@ Reads the character registry, locates the correct rig template, and links it int
 **How to use:**
 1. Open **Operator Search** (`F3`) and run **Create Character**.
 2. In the operator panel set:
-   - **Character Name** — must exactly match the key in `characters_registry.json` (e.g. `sasha`, `steve`, `enforcer`)
-   - **Registry Path** — path to `characters/characters_registry.json` (defaults to the project-relative path)
+   - **Character Name** — must exactly match the filename under `registry/characters/` (e.g. `sasha`, `steve`, `enforcer`)
+   - **Registry Path** — path to the `registry/characters/` directory (defaults to the project-relative path)
    - **Library Dir** — path to the `library/` folder containing the template blend files
 
 The operator reads the registry entry for the named character, determines the archetype (`humanoid` or `bot`), and calls `wm.link` to bring in the template collection. The linked collection is named after the character.

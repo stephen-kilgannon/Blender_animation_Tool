@@ -1,6 +1,6 @@
 # Artist Guide
 
-Workflow-oriented reference for using the Sci-Fi Pipeline Toolkit operators in Blender 5.0.
+Workflow-oriented reference for using the Sci-Fi Pipeline Toolkit operators in Blender 5.1.
 
 ## Contents
 

@@ -1,6 +1,6 @@
 # DEVSECOPS: The Animated Series — Pipeline Toolkit
 
-A Blender 5.0 Python extension that procedurally generates all assets for a 2D satirical sci-fi animated show. Every character, prop, and library file is built entirely from Python — no manual modelling required.
+A Blender 5.1 Python extension that procedurally generates all assets for a 2D satirical sci-fi animated show. Every character, prop, and library file is built entirely from Python — no manual modelling required.
 
 ---
 
@@ -26,8 +26,8 @@ This project generates 9 Grease Pencil characters in Blender's 2D animation styl
 
 ## Requirements
 
-- **Blender 5.0** — [Download here](https://www.blender.org/download/)
-- **Python 3.11+** — Used to run the build orchestrator (Blender 5.0 ships its own Python for scripts; this is for running `build_all.py` outside Blender)
+- **Blender 5.1** — [Download here](https://www.blender.org/download/)
+- **Python 3.11+** — Used to run the build orchestrator (Blender 5.1 ships its own Python for scripts; this is for running `build_all.py` outside Blender)
 
 ---
 
@@ -48,12 +48,12 @@ The build pipeline calls Blender headlessly. Set the `BLENDER_BIN` environment v
 
 **Windows (Command Prompt):**
 ```bat
-set BLENDER_BIN=C:\Program Files\Blender Foundation\Blender 5.0\blender.exe
+set BLENDER_BIN=C:\Program Files\Blender Foundation\Blender 5.1\blender.exe
 ```
 
 **Windows (PowerShell):**
 ```powershell
-$env:BLENDER_BIN = "C:\Program Files\Blender Foundation\Blender 5.0\blender.exe"
+$env:BLENDER_BIN = "C:\Program Files\Blender Foundation\Blender 5.1\blender.exe"
 ```
 
 **macOS / Linux:**
@@ -100,12 +100,12 @@ Open any character's `.blend` file directly with Blender:
 
 **Windows (PowerShell):**
 ```powershell
-& "C:\Program Files\Blender Foundation\Blender 5.0\blender.exe" "characters\sasha\sasha.blend"
+& "C:\Program Files\Blender Foundation\Blender 5.1\blender.exe" "characters\sasha\sasha.blend"
 ```
 
 **macOS:**
 ```bash
-/Applications/Blender.app/Contents/MacOS/Blender characters/sasha/sasha.blend
+/Applications/Blender.app/Contents/MacOS/Blender "characters/sasha/sasha.blend"
 ```
 
 Replace `sasha` with any character name: `trevor`, `neil`, `lynx`, `steve`, `enforcer`, `cryptolocker`, `syndicate`, `auditor`.
@@ -123,7 +123,7 @@ When Blender first opens the file, the character may appear as flat black outlin
 | **Numpad 1** | Switch to front orthographic view |
 | **Z**, then click **Material Preview** | Show Grease Pencil fill colors (suit, skin, hair, accents) |
 
-The character will now show their full color scheme as defined in `characters/characters_registry.json`.
+The character will now show their full color scheme as defined in their registry file under `registry/characters/`.
 
 ---
 
@@ -140,7 +140,7 @@ For any change that affects generated visuals (geometry, rigging, shading, camer
 PowerShell launch reminder:
 
 ```powershell
-& "C:\Program Files\Blender Foundation\Blender 5.0\blender.exe" "characters\sasha\sasha.blend"
+& "C:\Program Files\Blender Foundation\Blender 5.1\blender.exe" "characters\sasha\sasha.blend"
 ```
 
 A build change is complete only when both are true:
@@ -154,11 +154,11 @@ A build change is complete only when both are true:
 
 To re-assemble just one character without running the full build:
 
-```bash
-$env:BLENDER_BIN = "C:\Program Files\Blender Foundation\Blender 5.0\blender.exe"
+```powershell
+$b = "C:\Program Files\Blender Foundation\Blender 5.1\blender.exe"
 
-& $env:BLENDER_BIN --background --python pipeline/assemble_characters.py `
-  -- characters/characters_registry.json library characters --character sasha
+& $b --factory-startup --background --python pipeline/assemble_characters.py `
+  -- registry/characters library characters --character sasha
 ```
 
 ## Iterative quality loop (build -> render -> validate -> review)
@@ -166,7 +166,7 @@ $env:BLENDER_BIN = "C:\Program Files\Blender Foundation\Blender 5.0\blender.exe"
 Use the loop runner to enforce iteration with measurable gates and Blender visual review:
 
 ```powershell
-$env:BLENDER_BIN = "C:\Program Files\Blender Foundation\Blender 5.0\blender.exe"
+$env:BLENDER_BIN = "C:\Program Files\Blender Foundation\Blender 5.1\blender.exe"
 
 python pipeline/iterate_quality.py `
   --character sasha `
@@ -186,32 +186,72 @@ What this does per iteration:
 
 ## Adding or modifying a character
 
-All character definitions live in a single file:
+Each character has its own self-contained JSON file — the single source of truth for everything about that character:
 
 ```
-characters/characters_registry.json
+registry/characters/<name>.json
 ```
 
-Each entry specifies the archetype (`humanoid` or `bot`), faction, color palette, and procedural generation parameters (proportions, hair, accessories). **No Python changes are needed** to add a new character — add a JSON entry and re-run the build.
+The registry follows a **Domain-Driven Design (DDD)** layout:
 
-Example entry:
+```
+registry/
+  characters/          ← one .json per character (9 files)
+    sasha.json
+    trevor.json
+    neil.json
+    lynx.json
+    steve.json
+    enforcer.json
+    cryptolocker.json
+    syndicate.json
+    auditor.json
+  scenes/              ← shot lists, layouts, animations
+    shots.json
+    layouts.json
+    animations.json
+  render/              ← render profiles
+    render_profiles.json
+  materials.json       ← pipeline-level material config
+```
+
+Each character JSON specifies archetype, faction, anatomy, skin tone, hair, color palette, accessories, signature FX, and looks/costumes. **No Python changes are needed** to add a new character — add a JSON file under `registry/characters/` and re-run the build.
+
+Example entry (humanoid):
 ```json
-"sasha": {
+{
   "archetype": "humanoid",
   "faction": "crew",
+  "anatomy": {
+    "head_count": 5.5,
+    "build": "lean",
+    "face_width": 0.78
+  },
+  "skin": { "tone": "#C49D6C" },
+  "hair": {
+    "mode": "procedural",
+    "color": "#3D2B1A",
+    "cap_top_z": 5.05,
+    "cap_bottom_z": 4.15,
+    "cap_half_w": 0.38,
+    "strand_count": 3
+  },
   "colors": {
     "suit": "#2C2C2C",
     "undershirt": "#A2CFFE",
     "glow": "#00FFFF"
   },
-  "gen": {
-    "head_count": 5.5,
-    "build": "athletic",
-    "hair": "power_bob",
-    "accessories": ["executive_tablet", "lapel_pin_cyan"]
-  }
+  "accessories": [
+    { "type": "executive_tablet" }
+  ],
+  "fx": [
+    { "type": "lapel_glow", "color": "#00FFFF", "attach": "chest_left", "default_size": 0.08 }
+  ]
 }
 ```
+
+Hair modes: `"none"`, `"procedural"` (geometry params inline), `"library"` (appends a library asset).  
+FX attach points: `chest_left`, `chest_right`, `torso_front`, `face_centre`, `forearm_left`, `forearm_right`, `body_centre`.
 
 ---
 
@@ -250,7 +290,7 @@ The operators then appear in the **N-panel** (press **N** in the viewport) under
 # Install dev dependencies
 .venv\Scripts\python.exe -m pip install -r requirements-dev.txt
 
-# Run the full test suite (445 tests)
+# Run the full test suite (638 tests)
 .venv\Scripts\python.exe -m pytest tests/ -v
 ```
 

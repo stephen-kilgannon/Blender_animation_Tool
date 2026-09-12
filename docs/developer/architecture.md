@@ -5,18 +5,24 @@
 ```
 scifi_pipeline/
 ├── blender_manifest.toml        # Extension metadata, wheels, permissions
-├── registry/                    # Single source of truth — all visual properties in JSON
-│   ├── characters.json          # 9 characters: anatomy, face, hair, accessories, looks
-│   ├── base_anatomy.json        # Base humanoid proportions + build/gender/face presets
-│   ├── materials.json           # GP material slot definitions (fill/stroke colors)
-│   ├── hair_styles.json         # Geometry params per hair style
-│   ├── fx_types.json            # FX type geometry definitions
-│   ├── pose_library.json        # Named stance definitions
-│   ├── accessory_types.json     # Geometry params per accessory type
-│   ├── shots.json               # Shot templates with slot-based cast + vary blocks
-│   ├── layouts.json             # Named stage layouts with character slot positions
-│   ├── render_profiles.json     # Camera, resolution, world, engine profiles
-│   └── animations.json          # Animation clip definitions
+├── registry/                    # Domain-Driven Design registry — all data in JSON
+│   ├── characters/              # One .json per character (9 files, each self-contained)
+│   │   ├── sasha.json
+│   │   ├── trevor.json
+│   │   ├── neil.json
+│   │   ├── lynx.json
+│   │   ├── steve.json
+│   │   ├── enforcer.json
+│   │   ├── cryptolocker.json
+│   │   ├── syndicate.json
+│   │   └── auditor.json
+│   ├── scenes/                  # Scene-domain registries
+│   │   ├── shots.json           # Shot templates with slot-based cast + vary blocks
+│   │   ├── layouts.json         # Named stage layouts with character slot positions
+│   │   └── animations.json      # Animation clip definitions
+│   ├── render/                  # Render-domain registries
+│   │   └── render_profiles.json # Camera, resolution, world, engine profiles
+│   └── materials.json           # Pipeline-level GP material slot config
 ├── characters/                  # Per-character reference material + generated .blend
 │   └── {name}/
 │       ├── character_spec.md    # Design target: proportions, wardrobe, expressions
@@ -28,6 +34,32 @@ scifi_pipeline/
 ├── pipeline/                    # All Python — generators, assemblers, renderers
 └── tests/                       # pytest suite — pure Python, no Blender required
 ```
+
+## DDD Registry Structure
+
+Each character JSON under `registry/characters/` is the **single source of truth** for that character. Nothing is shared via external lookup tables — all geometry params, hair config, anatomy, and FX are inline in the character file.
+
+Character JSON top-level keys:
+
+| Key | Description |
+|-----|-------------|
+| `archetype` | `"humanoid"` or `"bot"` |
+| `faction` | `"crew"` or `"corp"` |
+| `anatomy` | Head count, build variant, face dimensions |
+| `skin` | Skin tone hex |
+| `hair` | Mode + all geometry params inline |
+| `colors` | GP material slot overrides (hex) |
+| `accessories` | List of accessory configs |
+| `fx` | Signature FX list with attach-point + size |
+| `looks` / `costumes` | Per-look color overrides and pieces |
+
+Hair modes:
+- `"none"` — no hair layer
+- `"procedural"` — GP strokes drawn from inline params (`cap_top_z`, `strand_count`, etc.)
+- `"library"` — appends a named asset from `library/hair_library.blend`
+
+FX attach points (defined in `pipeline/character/domain/body/geometry.py`):
+`chest_left`, `chest_right`, `chest`, `torso_front`, `face_centre`, `forearm_left`, `forearm_right`, `body_centre`
 
 ## Pipeline Layers
 
@@ -67,32 +99,50 @@ pipeline/character_operators.py
 
 ### Phase 2 — Procedural GP Character Generation (headless)
 
-Headless scripts that generate and assemble Grease Pencil characters from `registry/characters.json`. All geometry is drawn procedurally — no hand-authored meshes.
+Headless scripts that generate and assemble Grease Pencil characters from `registry/characters/`. All geometry is drawn procedurally — no hand-authored meshes.
+
+Domain-layer modules under `pipeline/character/`:
 
 ```
-pipeline/registry_loader.py       # Registry class: resolve_anatomy, resolve_pose
-pipeline/anatomy_profiles.py      # BASE_HUMANOID — head-count proportions
-pipeline/gen_params.py            # Anatomical landmark computation
-pipeline/gp_utils.py              # make_gp_material, add_polyline_stroke, add_rect_stroke,
-                                  # propagate_fill_colors, hex_to_rgba
-pipeline/stroke_spec.py           # StrokeSpec dataclass + GpAdapter
-pipeline/stroke_variants.py       # Hair and accessory attachment
-pipeline/costume_pieces.py        # Costume piece drawers (blazer, trousers, shoes, …)
-pipeline/draw_registry.py         # draw_look() — dispatches costume piece drawers
-pipeline/bot_pieces.py            # Bot-specific piece drawers
-pipeline/character_schema.py      # Schema validation for registry character entries
+pipeline/character/
+  domain/
+    body/
+      geometry.py           # compute_landmarks() — all body proportions + attach points
+    character_schema.py     # Schema validation for character registry entries
+  application/
+    anatomy_profiles.py     # resolve_anatomy() — build variant → anatomy dict
+  infrastructure/
+    registry_loader.py      # Registry class: loads registry/characters/*.json
+    character_library.py    # load_registry(), palette constants
+    gen_humanoid_template.py # Builds library/humanoid_template.blend
+    assemble_characters.py  # Main assembler: template → per-character .blend
+```
 
-pipeline/gen_humanoid_template.py # Builds library/humanoid_template.blend
-pipeline/gen_bot_template.py      # Builds library/bot_template.blend
-pipeline/gen_heavy_mech_template.py
-pipeline/gen_library.py           # Shared GP library (shared materials/FX)
-pipeline/gen_hair_library.py      # Hair style geometry library
-pipeline/gen_props_library.py     # Props geometry library
-pipeline/gen_costume_library.py   # Costume piece geometry library
+GP utility modules under `pipeline/gp/`:
 
-pipeline/assemble_characters.py   # Main assembler: template → per-character .blend
-pipeline/render_batch.py          # Headless renderer: turnarounds + silhouettes + emotions
-pipeline/build_all.py             # Full pipeline runner (all steps in order)
+```
+pipeline/gp/
+  infrastructure/
+    gp_utils.py             # make_gp_material, add_polyline_stroke, add_rect_stroke,
+                            # propagate_fill_colors, hex_to_rgba
+    stroke_variants.py      # Hair and accessory attachment
+  application/
+    draw_registry.py        # draw_look() — dispatches costume piece drawers
+    costume_pieces.py       # Costume piece drawers (blazer, trousers, shoes, …)
+    bot_pieces.py           # Bot-specific piece drawers
+```
+
+Top-level pipeline entry points:
+
+```
+pipeline/gen_humanoid_template.py  # CLI wrapper → builds library/humanoid_template.blend
+pipeline/gen_bot_template.py       # CLI wrapper → builds library/bot_template.blend
+pipeline/gen_library.py            # Shared GP library
+pipeline/gen_hair_library.py       # Hair style geometry library
+pipeline/gen_props_library.py      # Props geometry library
+pipeline/assemble_characters.py    # CLI wrapper → per-character .blend files
+pipeline/render_batch.py           # Headless renderer: turnarounds + silhouettes + emotions
+pipeline/build_all.py              # Full pipeline runner (all steps in order)
 ```
 
 ### Phase 3 — Scene Assembly + Rendering (headless)
@@ -141,12 +191,13 @@ def unregister():
 
 ## GP Fill Rendering (GP v3)
 
-Blender 5.1 uses GP v3 (`bpy.data.grease_pencils`, object type `GREASEPENCIL`). Fills are not controlled by `MaterialGPencilStyle.show_fill` (deprecated, no-op). Instead:
+Blender 5.1 uses GP v3 (`bpy.data.grease_pencils`, object type `GREASEPENCIL`). Fill colors are set on the material:
 
-- `stroke.fill_id = 1` — marks stroke as filled (0 = no fill)
-- `stroke.fill_color = (r, g, b, a)` — per-stroke fill RGBA in linear space
+- `mat.grease_pencil.fill_color = (r, g, b, a)` — sets the material's fill color (linear space)
+- `stroke.fill_id = 1` — marks a stroke as filled (0 = no fill)
+- `stroke.fill_color` — no-op in GP v3; use the material approach above
 
-`gp_utils.propagate_fill_colors(gp_data)` reads `mat.grease_pencil.fill_color` (used as metadata store) and propagates values into per-stroke properties before saving. Called at end of `assemble_characters.py` before `save_as_mainfile`.
+Color space: always `Standard` view transform — AgX crushes flat GP fills to near-black.
 
 ## Blender Import Paths
 
@@ -157,5 +208,6 @@ import bl_ext.user_default.scifi_pipeline.pipeline.character_library
 
 Outside Blender (tests, headless scripts with `sys.path.insert`):
 ```python
-from pipeline.gp_utils import hex_to_rgba
+from pipeline.character.domain.body.geometry import compute_landmarks
+from pipeline.gp.infrastructure.gp_utils import hex_to_rgba
 ```

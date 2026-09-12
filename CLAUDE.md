@@ -1,6 +1,6 @@
 # DevSecOps Pipeline
 
-Blender 5.1 Python extension for 2D animated show. 9 Grease Pencil characters generated procedurally from `registry/characters.json`. This tool is both developer and artist: all assets generated via code.
+Blender 5.1 Python extension for 2D animated show. 9 Grease Pencil characters generated procedurally from per-character JSON files under `registry/characters/`. This tool is both developer and artist: all assets generated via code.
 
 ## Critical Agent Expectations
 
@@ -164,7 +164,7 @@ Third-party dependencies are bundled as `.whl` files in `wheels/` and declared i
 
 ## Characters
 
-9 characters: sasha, trevor, neil, lynx, steve (crew) + enforcer, cryptolocker, syndicate, auditor (corp). All defined in `registry/characters.json`. Adding a new character = adding a JSON entry only, no Python changes needed.
+9 characters: sasha, trevor, neil, lynx, steve (crew) + enforcer, cryptolocker, syndicate, auditor (corp). Each character has its own self-contained file under `registry/characters/<name>.json` — anatomy, hair, skin, colors, accessories, FX, and looks are all inline (DDD pattern, no shared lookup tables). Adding a new character = adding a JSON file only, no Python changes needed.
 
 ## Phase Status
 

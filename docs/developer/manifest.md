@@ -2,7 +2,7 @@
 
 ## blender_manifest.toml Schema
 
-The manifest is the sole source of truth for extension metadata. Blender 5.0 validates it on install.
+The manifest is the sole source of truth for extension metadata. Blender 5.1 validates it on install.
 
 ```toml
 schema_version = "1.0.0"      # manifest format version — always "1.0.0"
@@ -33,7 +33,7 @@ To bundle a package:
 
 ### [permissions]
 
-Blender 5.0 requires extensions to declare any sensitive capability at install time. Users see these descriptions in the install confirmation dialog. The two capabilities used by this extension:
+Blender 5.1 requires extensions to declare any sensitive capability at install time. Users see these descriptions in the install confirmation dialog. The two capabilities used by this extension:
 
 | Key | When required |
 |---|---|

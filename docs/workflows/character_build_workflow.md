@@ -62,7 +62,7 @@ Trigger this process when working on anything that affects visual output:
 $b = "C:\Program Files\Blender Foundation\Blender 5.1\blender.exe"
 
 # 1. Build character
-& $b --factory-startup --background --python pipeline/assemble_characters.py -- registry/characters.json library characters --character <name>
+& $b --factory-startup --background --python pipeline/assemble_characters.py -- registry/characters library characters --character <name>
 
 # 2. Render evidence set
 & $b --factory-startup --background --python pipeline/render_batch.py -- --character <name>
@@ -109,14 +109,14 @@ View the reference mockup alongside your renders:
 
 ```powershell
 $b = "C:\Program Files\Blender Foundation\Blender 5.1\blender.exe"
-& $b --factory-startup --background --python pipeline/validate_blend_colors.py -- registry/characters.json characters validation_blend --character <character>
+& $b --factory-startup --background --python pipeline/validate_blend_colors.py -- registry/characters characters validation_blend --character <character>
 ```
 
 **Pass threshold:** ≥ 95% accuracy
 
 ## Parameter Adjustment Strategy
 
-Based on visual findings, update `registry/characters.json`:
+Based on visual findings, update `registry/characters/<name>.json`:
 
 | Issue | Parameter | Adjustment |
 |-------|-----------|------------|

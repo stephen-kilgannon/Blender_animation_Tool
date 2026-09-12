@@ -53,7 +53,7 @@ tests/
 │
 ├── # GP character pipeline tests (Phase 2)
 ├── test_registry_loader.py             # Registry class, resolve_anatomy, resolve_pose
-├── test_character_registry.py          # registry/characters.json schema validation
+├── test_character_registry.py          # registry/characters/*.json schema validation
 ├── test_character_schema.py            # character_schema.py field validation
 ├── test_anatomy_profiles.py            # BASE_HUMANOID proportions
 ├── test_compute_landmarks.py           # gen_humanoid_template landmark computation
