@@ -538,8 +538,8 @@ def draw_blazer(lm: dict, params: BlazerParams) -> list[StrokeSpec]:
     left_pts  = catmull_rom(left_ctrl  + [left_ctrl[0]],  subdivisions=12)
 
     return [
-        StrokeSpec(points=right_pts, material="GP.Suit", layer="color", line_width=1, cyclic=True),
-        StrokeSpec(points=left_pts,  material="GP.Suit", layer="color", line_width=1, cyclic=True),
+        StrokeSpec(points=right_pts, material="GP.Suit", layer="color", line_width=16, cyclic=True),
+        StrokeSpec(points=left_pts,  material="GP.Suit", layer="color", line_width=16, cyclic=True),
     ]
 
 
@@ -612,8 +612,8 @@ def draw_lapels(lm: dict, params: LapelParams) -> list[StrokeSpec]:
         (-0.14, 0.0, button_z + 0.05),
     ]
     return [
-        StrokeSpec(points=right_lapel, material="GP.Suit", layer="color", line_width=2, cyclic=True),
-        StrokeSpec(points=left_lapel,  material="GP.Suit", layer="color", line_width=2, cyclic=True),
+        StrokeSpec(points=right_lapel, material="GP.Suit", layer="color", line_width=14, cyclic=True),
+        StrokeSpec(points=left_lapel,  material="GP.Suit", layer="color", line_width=14, cyclic=True),
     ]
 
 
@@ -1019,7 +1019,7 @@ def draw_hoodie(lm: dict, params: HoodieParams) -> list[StrokeSpec]:
     cord_l = [(-0.06, 0.02, neck_z - 0.02), (-0.10, 0.02, waist_z + 0.06)]
     cord_r = [( 0.06, 0.02, neck_z - 0.02), ( 0.10, 0.02, waist_z + 0.06)]
     return [
-        StrokeSpec(points=body_pts,   material="GP.Suit", layer="color", line_width=1,  cyclic=True),
+        StrokeSpec(points=body_pts,   material="GP.Suit", layer="color", line_width=16, cyclic=True),
         StrokeSpec(points=pocket_pts, material="GP.Suit", layer="color", line_width=10, cyclic=True),
         StrokeSpec(points=cord_l, material="GP.Outline", layer="color", line_width=8, cyclic=False),
         StrokeSpec(points=cord_r, material="GP.Outline", layer="color", line_width=8, cyclic=False),

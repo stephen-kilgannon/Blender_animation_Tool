@@ -182,3 +182,30 @@ def test_draw_blazer_specs_no_fill_color():
     for spec in specs:
         assert not hasattr(spec, "fill_color"), f"StrokeSpec {spec.material} still has fill_color"
 
+
+def test_blazer_major_seams_at_least_14px():
+    from pipeline.costume.infrastructure.costume_pieces import draw_blazer, BlazerParams
+    lm = compute_landmarks({"head_count": 6.8})
+    params = BlazerParams.resolve({}, {}, {})
+    specs = draw_blazer(lm, params)
+    widths = [s.line_width for s in specs]
+    assert any(w >= 14 for w in widths), f"No stroke >=14px in blazer draw: {widths}"
+
+
+def test_lapels_stroke_at_least_12px():
+    from pipeline.costume.infrastructure.costume_pieces import draw_lapels, LapelParams
+    lm = compute_landmarks({"head_count": 6.8})
+    params = LapelParams.resolve({}, {}, {})
+    specs = draw_lapels(lm, params)
+    widths = [s.line_width for s in specs]
+    assert any(w >= 12 for w in widths), f"No stroke >=12px in lapels draw: {widths}"
+
+
+def test_hoodie_body_at_least_14px():
+    from pipeline.costume.infrastructure.costume_pieces import draw_hoodie, HoodieParams
+    lm = compute_landmarks({"head_count": 6.8})
+    params = HoodieParams.resolve({}, {}, {})
+    specs = draw_hoodie(lm, params)
+    widths = [s.line_width for s in specs]
+    assert any(w >= 14 for w in widths), f"No stroke >=14px in hoodie draw: {widths}"
+
