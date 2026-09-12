@@ -111,3 +111,24 @@ def test_attach_hair_bob_reads_strand_width_from_registry():
 
     assert any(c.get("line_width") == 99 for c in polyline_calls), \
         f"Expected strand_width=99 passed inline, got: {polyline_calls}"
+
+
+def test_head_bounds_uses_5_head_template():
+    bounds = compute_head_bounds(body_top=5.0, head_height=1.0)
+    assert bounds["chin"] == pytest.approx(4.0)
+
+
+def test_scale_6_8_expands_body():
+    """A 6.8-head target applied to a 5.0-head template must INCREASE body height."""
+    bounds = compute_head_bounds(body_top=5.0, head_height=1.0)
+    pts = [(0.0, 0.0, 2.0)]
+    scaled = scale_stroke_points_to_head_count(pts, bounds, target_head_count=6.8)
+    assert scaled[0][2] > 2.0, f"Body point must move up for 6.8 heads, got z={scaled[0][2]}"
+
+
+def test_scale_6_8_does_not_move_head_points():
+    """Head points (z >= chin=4.0) must not be scaled."""
+    bounds = compute_head_bounds(body_top=5.0, head_height=1.0)
+    pts = [(0.0, 0.0, 4.5)]
+    scaled = scale_stroke_points_to_head_count(pts, bounds, target_head_count=6.8)
+    assert scaled[0][2] == pytest.approx(4.5)

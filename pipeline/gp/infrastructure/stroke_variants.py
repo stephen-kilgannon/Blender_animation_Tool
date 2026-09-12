@@ -41,7 +41,7 @@ def shoulder_x_for_build(build: str, base_x: float) -> float:
 
 def apply_scale_to_gp_object(gp_obj, target_head_count: float) -> None:
     gp_data = gp_obj.data
-    bounds = compute_head_bounds(body_top=6.8, head_height=1.0)
+    bounds = compute_head_bounds(body_top=5.0, head_height=1.0)
     for layer in gp_data.layers:
         for frame in layer.frames:
             for stroke in frame.drawing.strokes:
