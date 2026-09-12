@@ -537,10 +537,25 @@ def draw_blazer(lm: dict, params: BlazerParams) -> list[StrokeSpec]:
     right_pts = catmull_rom(right_ctrl + [right_ctrl[0]], subdivisions=12)
     left_pts  = catmull_rom(left_ctrl  + [left_ctrl[0]],  subdivisions=12)
 
-    return [
+    collar_z = neck_z - 0.08
+    notch_x = params.lapel_width * 0.5
+    tip_x = params.lapel_width + 0.04
+    tip_z = collar_z - 0.12
+
+    specs = [
         StrokeSpec(points=right_pts, material="GP.Suit", layer="color", line_width=16, cyclic=True),
         StrokeSpec(points=left_pts,  material="GP.Suit", layer="color", line_width=16, cyclic=True),
     ]
+
+    for side in (1, -1):
+        gorge_pts = [
+            (side * notch_x, 0.01, collar_z),
+            (side * tip_x,   0.01, tip_z),
+        ]
+        specs.append(StrokeSpec(points=gorge_pts, material="GP.Suit", layer="color",
+                                line_width=12, cyclic=False))
+
+    return specs
 
 
 @dataclass(frozen=True)

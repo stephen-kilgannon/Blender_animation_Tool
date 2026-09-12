@@ -209,3 +209,14 @@ def test_hoodie_body_at_least_14px():
     widths = [s.line_width for s in specs]
     assert any(w >= 14 for w in widths), f"No stroke >=14px in hoodie draw: {widths}"
 
+
+def test_blazer_draws_gorge_line():
+    """draw_blazer must emit at least 2 short diagonal strokes (gorge lines, one per side)."""
+    from pipeline.costume.infrastructure.costume_pieces import draw_blazer, BlazerParams
+    lm = compute_landmarks({"head_count": 6.8})
+    params = BlazerParams.resolve({}, {}, {})
+    specs = draw_blazer(lm, params)
+    # Gorge lines are 2-point strokes; at least 2 must appear in the output
+    two_pt_strokes = [s for s in specs if len(s.points) == 2]
+    assert len(two_pt_strokes) >= 2, f"Expected ≥2 gorge line strokes, got {len(two_pt_strokes)}"
+
