@@ -1051,10 +1051,9 @@ def _draw_quarter(layers, mi, lm, frame_num=QUARTER_FRAME, anatomy=None):
 
 def build_humanoid_template(output_path: str, head_count: float = 5.0,
                              anatomy: dict = None) -> None:
-    from pipeline.character.application.anatomy_profiles import resolve_anatomy, BASE_HUMANOID
+    from pipeline.character.application.anatomy_profiles import resolve_anatomy
     if anatomy is None:
-        anatomy = BASE_HUMANOID.copy()
-        anatomy["head_count"] = head_count
+        anatomy = resolve_anatomy({"head_count": head_count})
 
     bpy.ops.wm.read_factory_settings(use_empty=True)
 

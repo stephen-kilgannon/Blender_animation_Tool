@@ -3,20 +3,50 @@
   "faction": "crew",
   "palette": "crew_cyan",
   "anatomy": {
-    "build": "lean",
-    "gender": "male",
-    "head_count": 6.5
+    "head_count": 6.5,
+    "head_w": 0.8,
+    "head_h": 1.0,
+    "neck_frac": 0.066,
+    "torso_h_frac": 0.31,
+    "torso_to_waist_frac": 0.208,
+    "waist_to_hip_frac": 0.102,
+    "hip_to_crotch_frac": 0.064,
+    "thigh_frac": 0.192,
+    "shin_frac": 0.192,
+    "armpit_drop_frac": 0.093,
+    "shoe_frac": 0.093,
+    "torso_hw_s": 0.46,
+    "torso_hw_w": 0.42,
+    "arm_w": 0.22,
+    "jacket_waist_hw": 0.46,
+    "hip_hw": 0.58,
+    "leg_w": 0.34,
+    "waist_pinch": 0.95,
+    "shoulder_slope": 0.03,
+    "eye_rx": 0.175,
+    "eye_rz": 0.09,
+    "brow_weight": 24,
+    "jaw_taper": 0.82,
+    "face_width": 0.84,
+    "shoulder_scale": 0.88,
+    "build": "lean"
   },
   "face": {
-    "preset": "round_soft",
     "scale": 1.0
   },
   "skin": {
     "tone": "#C8A882"
   },
   "pose": {
-    "preset": "neutral_a",
-    "shoulder_lean": 0.04
+    "weight_shift": 0.0,
+    "hip_tilt": 0.0,
+    "shoulder_lean": 0.04,
+    "head_tilt": 0.0,
+    "spine_curve": 0.0,
+    "arm_spread_l": 0.15,
+    "arm_spread_r": 0.15,
+    "elbow_bend_l": 0.0,
+    "elbow_bend_r": 0.0
   },
   "hands": {
     "left": {
@@ -27,21 +57,33 @@
     }
   },
   "hair": {
-    "style": "tousled",
+    "mode": "library",
+    "library_object": "tousled",
+    "scale": 1.0,
+    "offset_z": 0.0,
     "color": "#2A1A0A"
   },
   "accessories": [
     {
+      "mode": "library",
+      "library_object": "glasses",
+      "default_scale": 1.0,
       "type": "glasses",
       "color": "#1A1A1A",
       "attach": "face"
     },
     {
+      "mode": "library",
+      "library_object": "lanyard",
+      "default_scale": 1.0,
       "type": "lanyard",
       "color": "#C8A882",
       "attach": "neck"
     },
     {
+      "mode": "library",
+      "library_object": "laptop_bag",
+      "default_scale": 1.0,
       "type": "laptop_bag",
       "color": "#3A3A3A",
       "attach": "belt_left"
@@ -49,6 +91,11 @@
   ],
   "fx": [
     {
+      "shape": "rect",
+      "attach": "torso_front",
+      "default_size": 0.1,
+      "show_fill": true,
+      "show_stroke": false,
       "type": "screen_glow",
       "color": "#00FFFF"
     }

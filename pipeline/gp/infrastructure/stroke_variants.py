@@ -5,11 +5,6 @@ from pipeline.character.domain.gen_params import get_build_params, get_attach_bo
 from pipeline.gp.infrastructure.gp_utils import hex_to_rgba, new_gp_layer, new_gp_frame, add_polyline_stroke, make_gp_material
 
 
-def _load_hair_styles():
-    path = _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "..", "..", "..", "registry", "hair_styles.json")
-    with open(path, encoding="utf-8") as f:
-        return _json.load(f)
-
 
 def compute_head_bounds(body_top: float, head_height: float) -> dict:
     chin = body_top - head_height
@@ -81,29 +76,27 @@ def _override_first_material_fill(gp_obj, color_hex: str) -> None:
 
 
 def attach_hair(scene, gp_obj, hair_config: dict, hair_library_path: str) -> None:
-    style = hair_config["style"]
-    color = hair_config["color"]
+    mode  = hair_config.get("mode", "none")
+    color = hair_config.get("color", "#000000")
 
-    if style == "none":
+    if mode == "none":
         return
 
-    if style == "bob":
-        hair_styles = _load_hair_styles()
-        style_def = hair_styles["bob"]
+    if mode == "procedural":
         rgba = hex_to_rgba(color)
         for mat in gp_obj.data.materials:
             if mat and mat.name == "GP.Hair":
                 mat.grease_pencil.fill_color = rgba
 
-        strand_count    = hair_config.get("strand_count", style_def.get("strand_count", 0))
+        strand_count    = hair_config.get("strand_count", 0)
         highlight_hex   = hair_config.get("highlight_color")
-        cap_top_z       = style_def["cap_top_z"]
-        cap_bottom_z    = style_def["cap_bottom_z"]
-        cap_half_w      = style_def["cap_half_w"]
-        inward_curve    = style_def["inward_curve"]
-        strand_width    = style_def["strand_width"]
-        highlight_width = style_def["highlight_width"]
-        highlight_pts   = style_def["highlight_pts"]
+        cap_top_z       = hair_config["cap_top_z"]
+        cap_bottom_z    = hair_config["cap_bottom_z"]
+        cap_half_w      = hair_config["cap_half_w"]
+        inward_curve    = hair_config["inward_curve"]
+        strand_width    = hair_config["strand_width"]
+        highlight_width = hair_config["highlight_width"]
+        highlight_pts   = hair_config["highlight_pts"]
 
         if strand_count or highlight_hex:
             overlay_layer = new_gp_layer(gp_obj.data, "detail.hair")
@@ -132,17 +125,18 @@ def attach_hair(scene, gp_obj, hair_config: dict, hair_library_path: str) -> Non
                                     mat_idx=hl_idx, line_width=highlight_width, cyclic=False)
         return
 
+    library_object = hair_config.get("library_object", "")
     for layer in gp_obj.data.layers:
         if layer.name == "fill.hair":
             for frame in layer.frames:
                 frame.drawing.remove_strokes()
 
     bpy.ops.wm.append(
-        filepath=hair_library_path + "/Collection/" + style,
+        filepath=hair_library_path + "/Collection/" + library_object,
         directory=hair_library_path + "/Collection/",
-        filename=style,
+        filename=library_object,
     )
-    hair_name = f"hair.{style}"
+    hair_name = f"hair.{library_object}"
     if hair_name in bpy.data.objects:
         hair_obj = bpy.data.objects[hair_name]
         arm_obj = _get_armature(gp_obj)

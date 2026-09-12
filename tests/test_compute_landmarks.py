@@ -32,11 +32,11 @@ def test_compute_landmarks_head_rx_uses_anatomy_face_width():
 
 def test_face_shape_oval_sharp_narrower_head_rx():
     lm_default = compute_landmarks(resolve_anatomy({}))
-    lm_sharp   = compute_landmarks(resolve_anatomy({"face_shape": "oval_sharp"}))
+    lm_sharp   = compute_landmarks(resolve_anatomy({"anatomy": {"face_width": 0.72}}))
     assert lm_sharp["head_rx"] < lm_default["head_rx"]
 
 
 def test_face_shape_square_jaw_wider_head_rx():
     lm_default = compute_landmarks(resolve_anatomy({}))
-    lm_square  = compute_landmarks(resolve_anatomy({"face_shape": "square_jaw"}))
+    lm_square  = compute_landmarks(resolve_anatomy({"anatomy": {"face_width": 0.88}}))
     assert lm_square["head_rx"] > lm_default["head_rx"]

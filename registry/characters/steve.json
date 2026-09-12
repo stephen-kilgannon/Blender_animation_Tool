@@ -17,6 +17,11 @@
     "detail_stickers": true,
     "signature_fx": [
       {
+        "shape": "rect",
+        "attach": "torso_front",
+        "default_size": 0.1,
+        "show_fill": true,
+        "show_stroke": false,
         "type": "screen_glow",
         "color": "#00FFFF"
       }

@@ -15,10 +15,20 @@
     "detail_stickers": false,
     "signature_fx": [
       {
+        "shape": "rect",
+        "attach": "body_centre",
+        "default_size": 0.6,
+        "show_fill": false,
+        "show_stroke": true,
         "type": "cage",
         "color": "#FF00FF"
       },
       {
+        "shape": "rect",
+        "attach": "torso_front",
+        "default_size": 0.1,
+        "show_fill": true,
+        "show_stroke": false,
         "type": "terminal_data",
         "color": "#00FF00"
       }

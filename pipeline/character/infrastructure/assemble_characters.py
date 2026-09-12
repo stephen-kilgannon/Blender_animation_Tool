@@ -128,9 +128,6 @@ def apply_face_scale(gp_data, face_scale: float) -> None:
 def apply_signature_fx(gp_data, fx_list: list, lm: dict = None) -> None:
     if not fx_list:
         return
-    fx_types_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..", "registry", "fx_types.json")
-    with open(fx_types_path, encoding="utf-8") as f:
-        fx_types = json.load(f)
 
     fx_layer = new_gp_layer(gp_data, "fx")
     frame    = new_gp_frame(fx_layer, 1)
@@ -143,16 +140,15 @@ def apply_signature_fx(gp_data, fx_list: list, lm: dict = None) -> None:
         fx_type   = fx["type"]
         color_hex = fx["color"]
         rgba      = hex_to_rgba(color_hex)
-        fx_def    = fx_types.get(fx_type, {})
-        size      = fx.get("size", fx_def.get("default_size", 0.05))
+        size      = fx.get("size", fx.get("default_size", 0.05))
 
-        fx_fill = rgba if fx_def.get("show_fill", False) else None
+        fx_fill = rgba if fx.get("show_fill", False) else None
         mat_name = f"GP.FX.{fx_type}"
         mat = make_gp_material(
             mat_name,
             fill_color   = fx_fill,
             stroke_color = rgba,
-            show_stroke  = fx_def.get("show_stroke", False),
+            show_stroke  = fx.get("show_stroke", False),
         )
         gp_data.materials.append(mat)
         mat_idx = len(gp_data.materials) - 1
@@ -183,7 +179,7 @@ def assemble_character(name: str, cfg: dict, library_dir: str, output_dir: str) 
         gen.setdefault("head_count",    cfg["anatomy"].get("head_count", 5.0))
         gen.setdefault("build",         cfg["anatomy"].get("build", "athletic"))
         gen.setdefault("gender",        cfg["anatomy"].get("gender", "neutral"))
-        gen.setdefault("hair",          cfg.get("hair", {"style": "none", "color": "#000000"}))
+        gen.setdefault("hair",          cfg.get("hair", {"mode": "none", "color": "#000000"}))
         gen.setdefault("accessories",   cfg.get("accessories", []))
         gen.setdefault("signature_fx",  cfg.get("fx", []))
         gen.setdefault("skin_tone",     cfg.get("skin", {}).get("tone", "#C49D6C"))

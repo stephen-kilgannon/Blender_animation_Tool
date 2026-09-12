@@ -145,7 +145,12 @@ def test_attach_hair_bob_overrides_gp_hair_material():
     mock_gp_obj.parent = None
 
     with patch("pipeline.gp.infrastructure.stroke_variants.bpy"):
-        attach_hair(mock_scene, mock_gp_obj, {"style": "bob", "color": "#3D2B1A"}, "library/hair.blend")
+        attach_hair(mock_scene, mock_gp_obj, {
+            "mode": "procedural", "color": "#3D2B1A",
+            "cap_top_z": 5.05, "cap_bottom_z": 4.15, "cap_half_w": 0.38,
+            "inward_curve": 0.05, "strand_count": 0, "strand_width": 15,
+            "highlight_width": 15, "highlight_pts": [],
+        }, "library/hair.blend")
 
     expected = hex_to_rgba("#3D2B1A")
     assert hair_mat.grease_pencil.fill_color == pytest.approx(expected, abs=1e-3)
@@ -173,7 +178,7 @@ def test_attach_hair_tousled_appends_library_asset():
 
     with patch("pipeline.gp.infrastructure.stroke_variants.bpy") as mock_bpy:
         mock_bpy.data.objects = {}
-        attach_hair(mock_scene, mock_gp_obj, {"style": "tousled", "color": "#2A1A0A"}, "lib/hair.blend")
+        attach_hair(mock_scene, mock_gp_obj, {"mode": "library", "library_object": "tousled", "color": "#2A1A0A"}, "lib/hair.blend")
         mock_bpy.ops.wm.append.assert_called_once()
 
 
@@ -590,10 +595,9 @@ def test_apply_signature_fx_uses_registry_default_size():
     with patch("pipeline.character.infrastructure.assemble_characters.new_gp_layer", return_value=MagicMock()), \
          patch("pipeline.character.infrastructure.assemble_characters.new_gp_frame", return_value=MagicMock()), \
          patch("pipeline.character.infrastructure.assemble_characters.make_gp_material", return_value=MagicMock()), \
-         patch("pipeline.character.infrastructure.assemble_characters.add_rect_stroke", side_effect=fake_rect), \
-         patch("pipeline.character.infrastructure.assemble_characters.json.load", return_value=controlled_fx_types):
+         patch("pipeline.character.infrastructure.assemble_characters.add_rect_stroke", side_effect=fake_rect):
         from pipeline.character.infrastructure.assemble_characters import apply_signature_fx
-        apply_signature_fx(mock_gp_data, [{"type": "lapel_glow", "color": "#00FFFF"}])
+        apply_signature_fx(mock_gp_data, [{"type": "lapel_glow", "color": "#00FFFF", "default_size": 0.99}])
 
     assert len(rect_calls) == 1, f"Expected 1 rect stroke, got {len(rect_calls)}"
     x1, y1, x2, y2 = rect_calls[0]

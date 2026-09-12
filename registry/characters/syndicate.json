@@ -3,19 +3,50 @@
   "faction": "corp",
   "palette": "corp_grey",
   "anatomy": {
-    "build": "lean",
-    "gender": "female",
-    "head_count": 6.7
+    "head_count": 6.7,
+    "head_w": 0.8,
+    "head_h": 1.0,
+    "neck_frac": 0.066,
+    "torso_h_frac": 0.31,
+    "torso_to_waist_frac": 0.208,
+    "waist_to_hip_frac": 0.102,
+    "hip_to_crotch_frac": 0.064,
+    "thigh_frac": 0.192,
+    "shin_frac": 0.192,
+    "armpit_drop_frac": 0.093,
+    "shoe_frac": 0.093,
+    "torso_hw_s": 0.44,
+    "torso_hw_w": 0.42,
+    "arm_w": 0.22,
+    "jacket_waist_hw": 0.46,
+    "hip_hw": 0.68,
+    "leg_w": 0.3,
+    "waist_pinch": 0.8,
+    "shoulder_slope": 0.03,
+    "eye_rx": 0.165,
+    "eye_rz": 0.09,
+    "brow_weight": 35,
+    "jaw_taper": 0.68,
+    "face_width": 0.78,
+    "shoulder_scale": 0.88,
+    "build": "lean"
   },
   "face": {
-    "preset": "oval_sharp",
     "scale": 1.0
   },
   "skin": {
     "tone": "#C8956A"
   },
   "pose": {
-    "preset": "command"
+    "weight_shift": 0.0,
+    "hip_tilt": 0.02,
+    "shoulder_lean": 0.0,
+    "head_tilt": 0.0,
+    "spine_curve": 0.05,
+    "arm_spread_l": 0.1,
+    "arm_spread_r": 0.1,
+    "elbow_bend_l": 0.0,
+    "elbow_bend_r": 0.0
   },
   "hands": {
     "left": {
@@ -26,11 +57,17 @@
     }
   },
   "hair": {
-    "style": "styled",
+    "mode": "library",
+    "library_object": "styled",
+    "scale": 1.0,
+    "offset_z": 0.0,
     "color": "#1A1A1A"
   },
   "accessories": [
     {
+      "mode": "library",
+      "library_object": "pitch_device",
+      "default_scale": 1.0,
       "type": "pitch_device",
       "color": "#2A2A2A",
       "attach": "hand_right"
@@ -38,6 +75,11 @@
   ],
   "fx": [
     {
+      "shape": "ellipse",
+      "attach": "body_centre",
+      "default_size": 0.5,
+      "show_fill": true,
+      "show_stroke": false,
       "type": "aura",
       "color": "#FF00FF"
     }
