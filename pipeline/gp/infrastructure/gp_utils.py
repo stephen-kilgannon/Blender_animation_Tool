@@ -40,6 +40,8 @@ def make_gp_material(
     gp.show_fill = show_fill
     if fill_color is not None:
         gp.fill_color = fill_color
+    else:
+        gp.fill_color = (0.0, 0.0, 0.0, 0.0)
     gp.color = stroke_color
     return mat
 

@@ -239,13 +239,13 @@ def _fill_hair_highlight(frame, lm, mat_idx):
         ( 0.00, 0, chin + 1.01),  # crown peak
         ( 0.20, 0, chin + 0.99),  # right crown
         ( 0.40, 0, chin + 0.94),  # right arch drop
-    ], mat_idx, 18, cyclic=False)
+    ], mat_idx, 18, cyclic=True)
     # Secondary: narrow accent near the part line — reads as specular pop
     _stroke(frame, [
         (-0.06, 0, chin + 0.97),
         ( 0.08, 0, chin + 0.98),
         ( 0.18, 0, chin + 0.96),
-    ], mat_idx, 10, cyclic=False)
+    ], mat_idx, 10, cyclic=True)
 
 
 def _fill_torso(frame, lm, mat_idx):

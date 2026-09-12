@@ -74,7 +74,7 @@ def test_make_gp_material_creates_material_with_fill():
         assert result == mock_mat
 
 
-def test_make_gp_material_no_fill_leaves_fill_color_unset():
+def test_make_gp_material_no_fill_sets_transparent_fill():
     with patch("pipeline.gp.infrastructure.gp_utils.bpy") as mock_bpy:
         gp = _TrackedGP()
         mock_mat = MagicMock()
@@ -84,7 +84,7 @@ def test_make_gp_material_no_fill_leaves_fill_color_unset():
         from pipeline.gp.infrastructure.gp_utils import make_gp_material
         make_gp_material("GP.Outline", fill_color=None, stroke_color=(0.0, 0.0, 0.0, 1.0))
 
-        assert "fill_color" not in gp._set_attrs
+        assert gp.fill_color == (0.0, 0.0, 0.0, 0.0)
 
 
 def test_make_gp_material_show_stroke_param_accepted():
