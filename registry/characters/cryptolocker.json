@@ -1,0 +1,41 @@
+{
+  "archetype": "bot",
+  "faction": "corp",
+  "palette": "corp_grey",
+  "colors": {
+    "chassis": "#1A1A1A",
+    "secondary": "#3A3A3A",
+    "cage": "#FF00FF"
+  },
+  "gen": {
+    "bot_class": "heavy_mech",
+    "display_type": "industrial_lock",
+    "locomotion": "tank_quad",
+    "antenna_style": "none",
+    "detail_stickers": false,
+    "signature_fx": [
+      {
+        "type": "cage",
+        "color": "#FF00FF"
+      },
+      {
+        "type": "terminal_data",
+        "color": "#00FF00"
+      }
+    ]
+  },
+  "looks": {
+    "default": {
+      "pieces": [
+        "box_torso",
+        "wheel_base",
+        "chest_display"
+      ],
+      "colors": {
+        "chassis": "#1A0A2A",
+        "display": "#FF00FF",
+        "accent": "#FF00FF"
+      }
+    }
+  }
+}

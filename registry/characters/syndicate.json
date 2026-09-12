@@ -1,0 +1,62 @@
+{
+  "archetype": "humanoid",
+  "faction": "corp",
+  "palette": "corp_grey",
+  "anatomy": {
+    "build": "lean",
+    "gender": "female",
+    "head_count": 6.7
+  },
+  "face": {
+    "preset": "oval_sharp",
+    "scale": 1.0
+  },
+  "skin": {
+    "tone": "#C8956A"
+  },
+  "pose": {
+    "preset": "command"
+  },
+  "hands": {
+    "left": {
+      "preset": "open_relaxed"
+    },
+    "right": {
+      "preset": "open_relaxed"
+    }
+  },
+  "hair": {
+    "style": "styled",
+    "color": "#1A1A1A"
+  },
+  "accessories": [
+    {
+      "type": "pitch_device",
+      "color": "#2A2A2A",
+      "attach": "hand_right"
+    }
+  ],
+  "fx": [
+    {
+      "type": "aura",
+      "color": "#FF00FF"
+    }
+  ],
+  "looks": {
+    "default": {
+      "pieces": [
+        "blazer",
+        "shirt_v",
+        "lapels",
+        "trousers_slim",
+        "shoes_heeled"
+      ],
+      "colors": {
+        "blazer": "#111111",
+        "shirt": "#222222",
+        "trousers": "#111111",
+        "shoes": "#0A0A0A"
+      }
+    }
+  }
+}

@@ -1,0 +1,62 @@
+{
+  "archetype": "humanoid",
+  "faction": "crew",
+  "palette": "crew_cyan",
+  "anatomy": {
+    "build": "broad_athletic",
+    "gender": "male",
+    "head_count": 7.0
+  },
+  "face": {
+    "preset": "square_jaw",
+    "scale": 1.0
+  },
+  "skin": {
+    "tone": "#B8926A"
+  },
+  "pose": {
+    "preset": "relaxed"
+  },
+  "hands": {
+    "left": {
+      "preset": "open_relaxed"
+    },
+    "right": {
+      "preset": "open_relaxed"
+    }
+  },
+  "hair": {
+    "style": "tousled",
+    "color": "#2A1A0A"
+  },
+  "accessories": [
+    {
+      "type": "hip_pouch",
+      "color": "#535C38",
+      "attach": "belt_right"
+    }
+  ],
+  "fx": [
+    {
+      "type": "screen_glow",
+      "color": "#00FFFF"
+    }
+  ],
+  "looks": {
+    "default": {
+      "pieces": [
+        "leather_jacket",
+        "tshirt",
+        "jeans_ripped",
+        "boots_combat",
+        "belt_holster"
+      ],
+      "colors": {
+        "jacket": "#181C14",
+        "shirt": "#747A6A",
+        "jeans": "#4A5575",
+        "boots": "#2A2015"
+      }
+    }
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "archetype": "bot",
+  "faction": "crew",
+  "palette": "crew_cyan",
+  "colors": {
+    "head_casing": "#C8B89A",
+    "torso_casing": "#606060",
+    "arm_casing": "#C8B89A",
+    "display": "#00FFFF",
+    "wheel": "#2A2A2A"
+  },
+  "gen": {
+    "bot_class": "companion",
+    "display_type": "crt_boxy",
+    "locomotion": "gyro_single",
+    "antenna_style": "dual_bent",
+    "detail_stickers": true,
+    "signature_fx": [
+      {
+        "type": "screen_glow",
+        "color": "#00FFFF"
+      }
+    ]
+  },
+  "looks": {
+    "default": {
+      "pieces": [
+        "crt_head",
+        "box_torso",
+        "claw_arms",
+        "wheel_base",
+        "antenna",
+        "chest_display",
+        "stickers"
+      ],
+      "colors": {
+        "chassis": "#8B8B7A",
+        "display": "#00FFFF",
+        "accent": "#00FFFF"
+      }
+    }
+  }
+}

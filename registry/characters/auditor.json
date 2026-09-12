@@ -1,0 +1,82 @@
+{
+  "archetype": "humanoid",
+  "faction": "corp",
+  "palette": "corp_grey",
+  "anatomy": {
+    "build": "average",
+    "gender": "male",
+    "head_count": 6.6
+  },
+  "face": {
+    "preset": "narrow_aged",
+    "scale": 1.0
+  },
+  "skin": {
+    "tone": "#C8956A"
+  },
+  "pose": {
+    "preset": "neutral_a",
+    "shoulder_lean": 0.06
+  },
+  "hands": {
+    "left": {
+      "preset": "open_relaxed"
+    },
+    "right": {
+      "preset": "open_relaxed"
+    }
+  },
+  "hair": {
+    "style": "none",
+    "color": "#1A1A1A"
+  },
+  "accessories": [
+    {
+      "type": "glasses",
+      "color": "#1A1A1A",
+      "attach": "face"
+    },
+    {
+      "type": "clipboard",
+      "color": "#D4D4D4",
+      "attach": "hand_right"
+    },
+    {
+      "type": "compliance_shield",
+      "color": "#FF00FF",
+      "attach": "forearm_left"
+    },
+    {
+      "type": "id_badge",
+      "color": "#7A7A7A",
+      "attach": "chest_left"
+    }
+  ],
+  "fx": [
+    {
+      "type": "shield",
+      "color": "#FF00FF"
+    },
+    {
+      "type": "denied_stamp",
+      "color": "#DC143C"
+    }
+  ],
+  "looks": {
+    "default": {
+      "pieces": [
+        "dress_shirt",
+        "tie",
+        "trousers_wide",
+        "shoes_dress",
+        "glasses_wire"
+      ],
+      "colors": {
+        "shirt": "#8A8A7A",
+        "tie": "#444444",
+        "trousers": "#3A3A3A",
+        "shoes": "#1A1A1A"
+      }
+    }
+  }
+}

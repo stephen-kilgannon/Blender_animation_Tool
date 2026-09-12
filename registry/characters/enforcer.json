@@ -1,0 +1,58 @@
+{
+  "archetype": "humanoid",
+  "faction": "corp",
+  "palette": "corp_grey",
+  "anatomy": {
+    "build": "heavy",
+    "gender": "neutral",
+    "head_count": 6.8
+  },
+  "face": {
+    "preset": "blank_visor",
+    "scale": 1.0
+  },
+  "skin": {
+    "tone": "#0A0A0A"
+  },
+  "pose": {
+    "preset": "neutral_a"
+  },
+  "hands": {
+    "left": {
+      "preset": "open_relaxed"
+    },
+    "right": {
+      "preset": "open_relaxed"
+    }
+  },
+  "hair": {
+    "style": "visor",
+    "color": "#0A0A0A"
+  },
+  "accessories": [
+    {
+      "type": "armor_plating",
+      "color": "#1A1A1A",
+      "attach": "full_body"
+    }
+  ],
+  "fx": [
+    {
+      "type": "scanning_line",
+      "color": "#DC143C"
+    }
+  ],
+  "looks": {
+    "default": {
+      "pieces": [
+        "bodysuit_seamless",
+        "visor_head"
+      ],
+      "colors": {
+        "bodysuit": "#DC143C",
+        "visor": "#1A1A1A",
+        "scan_line": "#DC143C"
+      }
+    }
+  }
+}

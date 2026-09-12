@@ -1,0 +1,71 @@
+{
+  "archetype": "humanoid",
+  "faction": "crew",
+  "palette": "crew_cyan",
+  "anatomy": {
+    "build": "lean",
+    "gender": "male",
+    "head_count": 6.5
+  },
+  "face": {
+    "preset": "round_soft",
+    "scale": 1.0
+  },
+  "skin": {
+    "tone": "#C8A882"
+  },
+  "pose": {
+    "preset": "neutral_a",
+    "shoulder_lean": 0.04
+  },
+  "hands": {
+    "left": {
+      "preset": "open_relaxed"
+    },
+    "right": {
+      "preset": "open_relaxed"
+    }
+  },
+  "hair": {
+    "style": "tousled",
+    "color": "#2A1A0A"
+  },
+  "accessories": [
+    {
+      "type": "glasses",
+      "color": "#1A1A1A",
+      "attach": "face"
+    },
+    {
+      "type": "lanyard",
+      "color": "#C8A882",
+      "attach": "neck"
+    },
+    {
+      "type": "laptop_bag",
+      "color": "#3A3A3A",
+      "attach": "belt_left"
+    }
+  ],
+  "fx": [
+    {
+      "type": "screen_glow",
+      "color": "#00FFFF"
+    }
+  ],
+  "looks": {
+    "default": {
+      "pieces": [
+        "hoodie",
+        "jeans_slim",
+        "shoes_canvas",
+        "glasses_thick"
+      ],
+      "colors": {
+        "hoodie": "#454840",
+        "jeans": "#1C2040",
+        "shoes": "#F0EDE8"
+      }
+    }
+  }
+}
