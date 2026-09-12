@@ -4,6 +4,8 @@ One-sentence summaries of significant commits.
 
 ## 2026-09-12 (character quality improvement planning)
 
+**f49be54** - feat: apply three-tier line weight system to costume fill strokes — blazer body 1→16px, lapels 2→14px, hoodie body 1→16px; 3 new tests confirm ≥14/12/14px minimums (653 total pass).
+
 **82e4180** - feat: refine brow arch with 5-point control curve and reduce nose nostril line_width from 15 to 10px for better facial proportions; 2 new tests pass (55 total).
 
 **57b18a6** - feat: add catchlight (12-pt bezier oval at upper-right of iris) to _eyes, raise sclera/iris/pupil/lid stroke weights (8/4/3/28px) for cel-shaded clarity, fix iris material from GP.Hair to GP.Eye.Pupil; 1 new test, 53 total pass.
