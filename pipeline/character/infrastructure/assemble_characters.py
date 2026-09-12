@@ -19,9 +19,7 @@ _REGISTRY = None
 def _get_registry() -> _Registry:
     global _REGISTRY
     if _REGISTRY is None:
-        import os as _os
-        registry_dir = _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "..", "..", "..", "registry")
-        _REGISTRY = _Registry(registry_dir)
+        _REGISTRY = _Registry()
     return _REGISTRY
 
 HUMANOID_SLOT_MAP = {
@@ -142,6 +140,12 @@ def apply_signature_fx(gp_data, fx_list: list, lm: dict = None) -> None:
         rgba      = hex_to_rgba(color_hex)
         size      = fx.get("size", fx.get("default_size", 0.05))
 
+        cx, cz = 0.0, 0.0
+        if attach and lm is not None:
+            pos = lm.get(attach)
+            if isinstance(pos, tuple):
+                cx, cz = pos[0], pos[1]
+
         fx_fill = rgba if fx.get("show_fill", False) else None
         mat_name = f"GP.FX.{fx_type}"
         mat = make_gp_material(
@@ -152,8 +156,8 @@ def apply_signature_fx(gp_data, fx_list: list, lm: dict = None) -> None:
         )
         gp_data.materials.append(mat)
         mat_idx = len(gp_data.materials) - 1
-        add_rect_stroke(frame, -size, -size, size, size, mat_idx=mat_idx, line_width=5,
-                        fill_color=fx_fill)
+        add_rect_stroke(frame, cx - size, cz - size, cx + size, cz + size,
+                        mat_idx=mat_idx, line_width=5, fill_color=fx_fill)
 
 
 
