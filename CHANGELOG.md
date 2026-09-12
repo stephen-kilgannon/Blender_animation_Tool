@@ -4,6 +4,8 @@ One-sentence summaries of significant commits.
 
 ## 2026-09-12 (character fill pipeline quality)
 
+**aff2d73** - docs: update all markdown files to reflect DDD registry structure — README, architecture.md, CLAUDE.md, workflow doc, artist/developer docs, and .claude/skills all updated to use registry/characters/<name>.json paths, Blender 5.1, and 638-test count.
+
 **c5b8b70** - refactor: inline all blueprint data (hair_styles, pose_library, base_anatomy, fx_types, accessory_types) into per-character JSON files; each character is now the single self-contained DDD source of truth; 5 blueprint files deleted; 638 tests passing.
 
 **14587e7** - refactor: organise registry into DDD domain folders — scenes/ (shots, layouts, animations) and render/ (render_profiles); update all pipeline callers.
