@@ -13,10 +13,14 @@ def test_draw_blazer_returns_two_panels():
     lm = _base_lm()
     params = BlazerParams.resolve(resolve_anatomy({"gender": "female"}), {"blazer": "#2A3447"})
     specs = draw_blazer(lm, params)
-    assert len(specs) == 2
+    assert len(specs) == 4  # 2 jacket panels + 2 gorge lines
     assert all(isinstance(s, StrokeSpec) for s in specs)
     assert all(s.material == "GP.Suit" for s in specs)
-    assert all(s.cyclic for s in specs)
+    # First 2 specs are jacket panels (cyclic), last 2 are gorge lines (non-cyclic)
+    cyclic_specs = [s for s in specs if s.cyclic]
+    non_cyclic_specs = [s for s in specs if not s.cyclic]
+    assert len(cyclic_specs) == 2  # jacket body panels
+    assert len(non_cyclic_specs) == 2  # gorge lines
 
 
 def test_draw_blazer_no_bpy_import():
