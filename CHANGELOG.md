@@ -4,6 +4,10 @@ One-sentence summaries of significant commits.
 
 ## 2026-09-12 (character quality improvement planning)
 
+**6507c95** - fix: GP v3 fill_id=-1 makes all fills use material fill_color (was rendering near-black with default fill_id=0); adds emotion_cam bust-crop camera for head+shoulders emotion renders instead of full-body front cam.
+
+
+
 **36c2a4e** - feat: reshape hair highlight from diagonal scratch to crown crescent for volume read — primary 5-point crescent (line_width=18) follows crown arc; secondary 3-point accent (line_width=10) for specular pop; increase hair outline from 28→32px; new test verifies both strokes (655 total pass).
 
 **54e236f** - test: update test_draw_blazer_returns_two_panels to expect gorge lines — test now verifies 4 specs (2 cyclic jacket panels + 2 non-cyclic gorge lines) instead of 2 (654 total pass).
