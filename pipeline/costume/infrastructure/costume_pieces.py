@@ -1074,7 +1074,8 @@ class ShoesCanvasParams:
 
     @classmethod
     def resolve(cls, anatomy: dict, colors: dict, overrides: dict = {}) -> "ShoesCanvasParams":
-        return cls(shoe_color=hex_to_rgba(colors.get("shoes", "#F0EDE8")))
+        color_hex = colors.get("sneakers", colors.get("shoes", "#F0EDE8"))
+        return cls(shoe_color=hex_to_rgba(color_hex))
 
 
 def draw_shoes_canvas(lm: dict, params: ShoesCanvasParams) -> list[StrokeSpec]:
@@ -1087,14 +1088,14 @@ def draw_shoes_canvas(lm: dict, params: ShoesCanvasParams) -> list[StrokeSpec]:
             (al_x - 0.10, 0.02, al_z - 0.14),
             (al_x + 0.10, 0.02, al_z - 0.14),
             (al_x + 0.10, 0.02, al_z + 0.04),
-        ], material="GP.Suit", layer="color", line_width=18, cyclic=True),
+        ], material="GP.Accent", layer="color", line_width=18, cyclic=True),
         StrokeSpec(points=[
             (ar_x + 0.16, 0.02, ar_z + 0.04),
             (ar_x + 0.16, 0.02, ar_z - 0.10),
             (ar_x + 0.10, 0.02, ar_z - 0.14),
             (ar_x - 0.10, 0.02, ar_z - 0.14),
             (ar_x - 0.10, 0.02, ar_z + 0.04),
-        ], material="GP.Suit", layer="color", line_width=18, cyclic=True),
+        ], material="GP.Accent", layer="color", line_width=18, cyclic=True),
     ]
 
 

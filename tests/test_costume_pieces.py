@@ -123,6 +123,30 @@ def test_draw_office_hip_pockets_creates_four_strokes():
     assert mock_frame.drawing.add_strokes.call_count == 4
 
 
+def test_draw_shoes_canvas_uses_gp_accent_material():
+    from pipeline.costume.infrastructure.costume_pieces import ShoesCanvasParams, draw_shoes_canvas
+    lm = compute_landmarks({"head_count": 6.8})
+    params = ShoesCanvasParams()
+    specs = draw_shoes_canvas(lm, params)
+    materials = {s.material for s in specs}
+    assert "GP.Accent" in materials, f"Expected GP.Accent in shoe materials, got {materials}"
+    assert "GP.Suit" not in materials, f"GP.Suit must not be used for canvas shoes"
+
+
+def test_shoes_canvas_params_resolve_uses_sneakers_key():
+    from pipeline.costume.infrastructure.costume_pieces import ShoesCanvasParams
+    from pipeline.gp.infrastructure.gp_utils import hex_to_rgba
+    params = ShoesCanvasParams.resolve({}, {"sneakers": "#F0EDE8"})
+    assert params.shoe_color == hex_to_rgba("#F0EDE8"), "sneakers key must override shoe_color"
+
+
+def test_shoes_canvas_params_resolve_falls_back_to_shoes_key():
+    from pipeline.costume.infrastructure.costume_pieces import ShoesCanvasParams
+    from pipeline.gp.infrastructure.gp_utils import hex_to_rgba
+    params = ShoesCanvasParams.resolve({}, {"shoes": "#FF0000"})
+    assert params.shoe_color == hex_to_rgba("#FF0000"), "shoes key must be used when sneakers absent"
+
+
 def test_draw_office_shirt_buttons_creates_four_strokes():
     from pipeline.costume.infrastructure.costume_pieces import draw_office_shirt_buttons
     mock_frame = MagicMock()
