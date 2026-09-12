@@ -4,6 +4,8 @@ One-sentence summaries of significant commits.
 
 ## 2026-09-12 (character quality improvement planning)
 
+**fb4e5b2** - fix: remove GP v2 fill_id=1 hack from assemble_characters.py and gen_humanoid_template.py; Neil costume now renders dark olive/indigo instead of white/grey; 2 new tests (643 total pass).
+
 **3f07d77** - fix: correct template head count in apply_scale_to_gp_object (body_top 6.8 → 5.0); add 3 tests validating scaling math; all 10 tests pass.
 
 **7f64aa5** - Add 17-task character quality improvement implementation plan covering scale bug fix, Neil costume diagnosis, drawing code upgrades (catchlight, line weights, gorge line, hair crescent), and per-character tuning loop for all 9 characters.
