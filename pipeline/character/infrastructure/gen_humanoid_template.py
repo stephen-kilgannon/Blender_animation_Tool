@@ -109,10 +109,10 @@ def _bob_pts(chin: float) -> list:
         ( 0.52, 0, chin + 0.50),   # cheek
         ( 0.48, 0, chin + 0.28),   # cheek-jaw
         ( 0.42, 0, chin + 0.06),   # jaw
-        ( 0.30, 0, chin - 0.06),   # bob tip right (chin length)
-        ( 0.12, 0, chin - 0.03),   # under chin right
-        (-0.12, 0, chin - 0.03),   # under chin left
-        (-0.30, 0, chin - 0.06),   # bob tip left
+        ( 0.30, 0, chin),          # bob tip right (chin length — at chin so body-scale doesn't misplace it)
+        ( 0.12, 0, chin),          # under chin right
+        (-0.12, 0, chin),          # under chin left
+        (-0.30, 0, chin),          # bob tip left
         (-0.42, 0, chin + 0.06),   # jaw left
         (-0.48, 0, chin + 0.28),   # cheek-jaw left
         (-0.52, 0, chin + 0.50),   # cheek left

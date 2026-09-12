@@ -509,13 +509,13 @@ def test_add_gp_effects_adds_glow():
 
 def test_compute_ortho_scale_5unit_character():
     from pipeline.character.infrastructure.assemble_characters import compute_ortho_scale
-    assert abs(compute_ortho_scale(5.0) - 5.0 / 0.85) < 0.01
+    assert abs(compute_ortho_scale(5.0) - 5.0 / 0.97) < 0.01
 
 
 def test_compute_ortho_scale_sasha_height():
     from pipeline.character.infrastructure.assemble_characters import compute_ortho_scale
     # Sasha measured world height: 5.093 units
-    assert abs(compute_ortho_scale(5.09) - 5.09 / 0.85) < 0.01
+    assert abs(compute_ortho_scale(5.09) - 5.09 / 0.97) < 0.01
 
 
 def test_compute_ortho_scale_increases_with_height():
@@ -538,8 +538,8 @@ def test_add_sprite_cameras_uses_gp_obj_bounding_box():
         _add_sprite_cameras(mock_scene, "test_char", mock_gp)
     # 4 cameras added: front, side, quarter, emotion
     assert mock_bpy.ops.object.camera_add.call_count == 4
-    # Last camera is the emotion camera: ortho_scale = 5.0 * 0.40 / 0.85
-    assert abs(mock_cam.data.ortho_scale - 5.0 * 0.40 / 0.85) < 0.01
+    # Last camera is the emotion camera: ortho_scale = 5.0 * 0.40 / 0.97
+    assert abs(mock_cam.data.ortho_scale - 5.0 * 0.40 / 0.97) < 0.01
 
 
 def test_add_sprite_cameras_fallback_when_gp_obj_none():
@@ -551,8 +551,8 @@ def test_add_sprite_cameras_fallback_when_gp_obj_none():
         _add_sprite_cameras(mock_scene, "test_char", None)
     # 4 cameras added: front, side, quarter, emotion
     assert mock_bpy.ops.object.camera_add.call_count == 4
-    # Last camera is the emotion camera: ortho_scale = 5.0 * 0.40 / 0.85 ≈ 2.35
-    assert abs(mock_cam.data.ortho_scale - 5.0 * 0.40 / 0.85) < 0.01
+    # Last camera is the emotion camera: ortho_scale = 5.0 * 0.40 / 0.97
+    assert abs(mock_cam.data.ortho_scale - 5.0 * 0.40 / 0.97) < 0.01
 
 
 def test_signature_fx_skips_attached_fx_when_no_lm():

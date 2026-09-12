@@ -35,6 +35,16 @@ def render_pass(scene, camera_name: str, filepath: str) -> None:
 def override_all_fills_black(gp_objects: list) -> list:
     saved = []
     for gp_obj in gp_objects:
+        gp_data = getattr(gp_obj, "data", None)
+        if gp_data is not None and hasattr(gp_data, "layers"):
+            for layer in gp_data.layers:
+                if layer.name == "fx":
+                    prev = getattr(layer, "hide", False)
+                    saved.append(("layer_hide", layer, prev))
+                    try:
+                        layer.hide = True
+                    except AttributeError:
+                        pass
         for mat_slot in gp_obj.material_slots:
             mat = mat_slot.material
             if mat is None:
@@ -42,20 +52,27 @@ def override_all_fills_black(gp_objects: list) -> list:
             gp = getattr(mat, "grease_pencil", None)
             if gp is None:
                 continue
-            saved.append((gp, "stroke_color", tuple(gp.color)))
+            saved.append(("mat", gp, "stroke_color", tuple(gp.color)))
             gp.color = (0.0, 0.0, 0.0, 1.0)
-            if gp.show_fill:
-                saved.append((gp, "fill_color", tuple(gp.fill_color)))
-                gp.fill_color = (0.0, 0.0, 0.0, 1.0)
+            saved.append(("mat", gp, "fill_color", tuple(gp.fill_color)))
+            gp.fill_color = (0.0, 0.0, 0.0, 1.0)
     return saved
 
 
 def restore_fills(saved: list) -> None:
-    for gp, kind, colour in saved:
-        if kind == "stroke_color":
-            gp.color = colour
+    for item in saved:
+        if item[0] == "layer_hide":
+            _, layer, prev = item
+            try:
+                layer.hide = prev
+            except AttributeError:
+                pass
         else:
-            gp.fill_color = colour
+            _, gp, kind, colour = item
+            if kind == "stroke_color":
+                gp.color = colour
+            else:
+                gp.fill_color = colour
 
 
 _ANGLE_OFFSETS = {"front": 0, "side": 9, "quarter": 19}

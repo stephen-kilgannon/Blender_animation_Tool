@@ -317,7 +317,7 @@ def assemble_character(name: str, cfg: dict, library_dir: str, output_dir: str) 
     print(f"[assemble] {name} → {output_path}")
 
 
-_FRAME_FILL = 0.85
+_FRAME_FILL = 0.97
 
 
 def compute_ortho_scale(gp_height: float) -> float:
