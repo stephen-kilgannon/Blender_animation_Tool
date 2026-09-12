@@ -4,6 +4,8 @@ One-sentence summaries of significant commits.
 
 ## 2026-09-12 (character quality improvement planning)
 
+**fc73546** - feat: add gorge line to draw_blazer for lapel read clarity — 2-point diagonal strokes position using lapel_width parameter; new test confirms ≥2 gorge line strokes emitted (24 total pass).
+
 **f49be54** - feat: apply three-tier line weight system to costume fill strokes — blazer body 1→16px, lapels 2→14px, hoodie body 1→16px; 3 new tests confirm ≥14/12/14px minimums (653 total pass).
 
 **82e4180** - feat: refine brow arch with 5-point control curve and reduce nose nostril line_width from 15 to 10px for better facial proportions; 2 new tests pass (55 total).
