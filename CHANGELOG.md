@@ -2,6 +2,14 @@
 
 One-sentence summaries of significant commits.
 
+## 2026-09-12 (character quality improvement planning)
+
+**3f07d77** - fix: correct template head count in apply_scale_to_gp_object (body_top 6.8 → 5.0); add 3 tests validating scaling math; all 10 tests pass.
+
+**7f64aa5** - Add 17-task character quality improvement implementation plan covering scale bug fix, Neil costume diagnosis, drawing code upgrades (catchlight, line weights, gorge line, hair crescent), and per-character tuning loop for all 9 characters.
+
+**a2e492b** - Add character quality improvement design spec covering two-stream architecture (bug-fix + drawing upgrades) converging on per-character MCP visual tuning loop.
+
 ## 2026-09-12 (character fill pipeline quality)
 
 **aff2d73** - docs: update all markdown files to reflect DDD registry structure — README, architecture.md, CLAUDE.md, workflow doc, artist/developer docs, and .claude/skills all updated to use registry/characters/<name>.json paths, Blender 5.1, and 638-test count.
