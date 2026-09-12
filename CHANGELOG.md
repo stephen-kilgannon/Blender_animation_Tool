@@ -4,6 +4,8 @@ One-sentence summaries of significant commits.
 
 ## 2026-09-12 (character quality improvement planning)
 
+**860305a** - fix: three GP v3 calibration bugs for sasha — (1) hair spike artifacts eliminated by clamping _bob_pts bottom points to z=chin so they stay in head-zone and avoid 1.45x body-scaling misfire; (2) cyan lapel pin in silhouette suppressed by hiding the 'fx' GP layer during silhouette render passes; (3) camera framing tightened via _FRAME_FILL 0.85→0.97, improving character width from ~18% to ~25% of frame; 655 tests pass.
+
 **6507c95** - fix: GP v3 fill_id=-1 makes all fills use material fill_color (was rendering near-black with default fill_id=0); adds emotion_cam bust-crop camera for head+shoulders emotion renders instead of full-body front cam.
 
 
