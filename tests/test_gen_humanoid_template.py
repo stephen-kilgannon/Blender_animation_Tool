@@ -511,3 +511,24 @@ def test_nose_nostril_line_width_is_10():
     nostril_width = captured[1]  # second call is the nostril arc
     assert nostril_width == 10, f"Expected nostril line_width=10, got {nostril_width}"
 
+
+def test_fill_hair_highlight_draws_crescent_with_secondary_accent():
+    from pipeline.character.infrastructure.gen_humanoid_template import _fill_hair_highlight, compute_landmarks
+    from unittest.mock import MagicMock, patch
+    lm = compute_landmarks({"head_count": 5.0})
+    frame = MagicMock()
+    captured = []
+    def capture_calls(frame, pts, mat_idx, line_width, **kw):
+        captured.append((len(pts), line_width))
+    with patch("pipeline.character.infrastructure.gen_humanoid_template.add_polyline_stroke", side_effect=capture_calls):
+        _fill_hair_highlight(frame, lm, mat_idx=0)
+    assert len(captured) == 2, f"Expected 2 strokes (primary crescent + secondary accent), got {len(captured)}"
+    # Primary crescent: 5 points, line_width=18
+    primary_pts, primary_lw = captured[0]
+    assert primary_pts == 5, f"Expected primary crescent to have 5 points, got {primary_pts}"
+    assert primary_lw == 18, f"Expected primary crescent line_width=18, got {primary_lw}"
+    # Secondary accent: 3 points, line_width=10
+    secondary_pts, secondary_lw = captured[1]
+    assert secondary_pts == 3, f"Expected secondary accent to have 3 points, got {secondary_pts}"
+    assert secondary_lw == 10, f"Expected secondary accent line_width=10, got {secondary_lw}"
+

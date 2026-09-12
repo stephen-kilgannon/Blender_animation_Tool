@@ -232,15 +232,20 @@ def _fill_hair_shadow(frame, lm, mat_idx):
 
 def _fill_hair_highlight(frame, lm, mat_idx):
     chin = lm["chin_z"]
+    # Primary crescent: follows crown arc from left temple to right — reads as volume
     _stroke(frame, [
-        (-0.10, 0, chin + 0.96),
-        ( 0.12, 0, chin + 0.98),
-        ( 0.38, 0, chin + 0.96),
-        ( 0.54, 0, chin + 0.88),
-        ( 0.50, 0, chin + 0.72),
-        ( 0.10, 0, chin + 0.80),
-        (-0.10, 0, chin + 0.80),
-    ], mat_idx, 1)
+        (-0.32, 0, chin + 0.92),  # left temple start
+        (-0.14, 0, chin + 0.99),  # left crown
+        ( 0.00, 0, chin + 1.01),  # crown peak
+        ( 0.20, 0, chin + 0.99),  # right crown
+        ( 0.40, 0, chin + 0.94),  # right arch drop
+    ], mat_idx, 18, cyclic=False)
+    # Secondary: narrow accent near the part line — reads as specular pop
+    _stroke(frame, [
+        (-0.06, 0, chin + 0.97),
+        ( 0.08, 0, chin + 0.98),
+        ( 0.18, 0, chin + 0.96),
+    ], mat_idx, 10, cyclic=False)
 
 
 def _fill_torso(frame, lm, mat_idx):
@@ -477,7 +482,7 @@ def _mouth(frame, lm, mat_idx, shape="parted"):
 def _outline_hair_bob_front(frame, lm, mat_idx):
     pts = _bob_pts(lm["chin_z"])
     # Trace the full outer hair silhouette (crown → temple → chin → temple → crown).
-    _stroke(frame, pts, mat_idx, 28, cyclic=True)
+    _stroke(frame, pts, mat_idx, 32, cyclic=True)
 
 
 def _outline_front(frame, lm, mat_idx):
