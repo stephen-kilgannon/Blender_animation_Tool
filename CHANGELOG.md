@@ -4,6 +4,12 @@ One-sentence summaries of significant commits.
 
 ## 2026-09-12 (character fill pipeline quality)
 
+**c5b8b70** - refactor: inline all blueprint data (hair_styles, pose_library, base_anatomy, fx_types, accessory_types) into per-character JSON files; each character is now the single self-contained DDD source of truth; 5 blueprint files deleted; 638 tests passing.
+
+**14587e7** - refactor: organise registry into DDD domain folders — scenes/ (shots, layouts, animations) and render/ (render_profiles); update all pipeline callers.
+
+**71aea77** - feat: registry loader supports per-character directory; split monolith characters.json into 9 individual files under registry/characters/; delete monolith.
+
 **1e4d83a** - fix: apply_signature_fx now accepts lm parameter and skips FX entries with an attach field when lm=None, preventing the lapel_glow rect from rendering at world origin (teal floor artifact); call site moved to after compute_landmarks so lm is available.
 
 **fddbcc7** - fix: remove az+0.06 offset from _fill_arm control points so arm fill starts flush at the armpit z-coordinate, eliminating shoulder wing artifacts on both sides.
