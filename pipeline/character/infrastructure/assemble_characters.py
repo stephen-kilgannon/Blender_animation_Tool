@@ -386,7 +386,7 @@ if __name__ == "__main__":
             char_skip = {idx}
 
     positional = [a for i, a in enumerate(args) if i not in skip | char_skip and not a.startswith("--")]
-    reg_path = positional[0] if len(positional) > 0 else os.path.join(registry_dir, "characters.json")
+    reg_path = positional[0] if len(positional) > 0 else os.path.join(registry_dir, "characters")
     lib      = positional[1] if len(positional) > 1 else "library"
     out      = positional[2] if len(positional) > 2 else "characters"
 

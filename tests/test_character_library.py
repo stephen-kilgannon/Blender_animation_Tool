@@ -1,5 +1,6 @@
 import json
 import os
+import pathlib
 import tempfile
 from unittest.mock import MagicMock, patch
 import pytest
@@ -24,6 +25,37 @@ def test_load_registry_raises_on_missing_file():
     from pipeline.character.infrastructure.character_library import load_registry
     with pytest.raises(FileNotFoundError):
         load_registry("/nonexistent/path/registry.json")
+
+
+def test_load_registry_from_directory(tmp_path):
+    from pipeline.character.infrastructure.character_library import load_registry
+    d = tmp_path / "chars"
+    d.mkdir()
+    (d / "alpha.json").write_text(json.dumps({"archetype": "humanoid"}))
+    (d / "beta.json").write_text(json.dumps({"archetype": "bot"}))
+    result = load_registry(str(d))
+    assert result == {
+        "alpha": {"archetype": "humanoid"},
+        "beta":  {"archetype": "bot"},
+    }
+
+
+def test_load_registry_directory_sorted_by_name(tmp_path):
+    from pipeline.character.infrastructure.character_library import load_registry
+    d = tmp_path / "chars"
+    d.mkdir()
+    (d / "zebra.json").write_text(json.dumps({"archetype": "humanoid"}))
+    (d / "alpha.json").write_text(json.dumps({"archetype": "bot"}))
+    result = load_registry(str(d))
+    assert list(result.keys()) == ["alpha", "zebra"]
+
+
+def test_load_registry_file_path_still_works(tmp_path):
+    from pipeline.character.infrastructure.character_library import load_registry
+    f = tmp_path / "characters.json"
+    f.write_text(json.dumps({"sasha": {"archetype": "humanoid"}}))
+    result = load_registry(str(f))
+    assert result == {"sasha": {"archetype": "humanoid"}}
 
 
 # ── get_character_config ───────────────────────────────────────────────────────
