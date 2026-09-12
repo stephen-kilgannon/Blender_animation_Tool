@@ -4,6 +4,8 @@ One-sentence summaries of significant commits.
 
 ## 2026-09-12 (character quality improvement planning)
 
+**35406ff** - fix: raise ValueError for unknown costume pieces instead of silently skipping; draw_look now fails loudly during assembly when costume piece names don't exist in DRAW_REGISTRY; tests updated (647 total pass).
+
 **67c2d72** - fix: draw_shoes_canvas changed from material="GP.Suit" to "GP.Accent" so Neil's sneaker color (#F0EDE8) reaches shoe strokes via HUMANOID_SLOT_MAP; ShoesCanvasParams.resolve now prefers "sneakers" key; 3 new tests (646 total pass).
 
 **fb4e5b2** - fix: remove GP v2 fill_id=1 hack from assemble_characters.py and gen_humanoid_template.py; Neil costume now renders dark olive/indigo instead of white/grey; 2 new tests (643 total pass).
