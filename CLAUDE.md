@@ -28,11 +28,9 @@ See [vision.md](vision.md) for the full show premise, character backgrounds, and
 - `output/` — Rendered PNG frame sequences (gitignored)
 
 **Key files:**
-- `registry/characters.json` — Single source of truth for all 9 characters
-- `layouts_registry.json` — Named stage layouts with character slot positions
-- `render_profiles.json` — Named render profiles (camera, resolution, world, engine)
-- `shots_registry.json` — Shot templates with slot-based cast + vary expansion blocks
-- `animations_registry.json` — Animation clip definitions
+- `registry/characters/<name>.json` — Per-character source of truth (9 files; each is self-contained)
+- `registry/scenes/` — Scene-domain registries (shots, layouts, animations)
+- `registry/render/` — Render profiles
 - `pipeline/shot_expander.py` — Expands shot templates into concrete shot dicts (pure Python)
 - `pipeline/__init__.py` — Operator registration (follow `_classes` tuple pattern)
 - `tests/conftest.py` — bpy mock fixtures for testing
@@ -83,12 +81,12 @@ $b = "C:\Program Files\Blender Foundation\Blender 5.1\blender.exe"
 
 # Individual steps — run from repo/worktree root:
 & $b --factory-startup --background --python pipeline/gen_humanoid_template.py -- library/humanoid_template.blend
-& $b --factory-startup --background --python pipeline/assemble_characters.py -- registry/characters.json library characters
+& $b --factory-startup --background --python pipeline/assemble_characters.py -- registry/characters library characters
 & $b --factory-startup --background --python pipeline/render_batch.py -- --character sasha
 & $b --factory-startup --background --python pipeline/render_batch.py -- --all
 
 # Scene pipeline (Phase 3):
-& $b --factory-startup --background --python pipeline/scene_builder.py -- shots_registry.json layouts_registry.json render_profiles.json animations_registry.json characters library/animations_library.blend scenes
+& $b --factory-startup --background --python pipeline/scene_builder.py -- registry/scenes/shots.json registry/scenes/layouts.json registry/render/render_profiles.json registry/scenes/animations.json characters library/animations_library.blend scenes
 & $b --factory-startup --background --python pipeline/render_scenes.py -- --all --scenes-dir scenes --output-dir output
 ```
 
@@ -96,7 +94,7 @@ $b = "C:\Program Files\Blender Foundation\Blender 5.1\blender.exe"
 ```powershell
 $b = "C:\Program Files\Blender Foundation\Blender 5.1\blender.exe"
 & $b --factory-startup --background --python pipeline/gen_humanoid_template.py -- library/humanoid_template.blend
-& $b --factory-startup --background --python pipeline/assemble_characters.py -- registry/characters.json library characters --character sasha
+& $b --factory-startup --background --python pipeline/assemble_characters.py -- registry/characters library characters --character sasha
 & $b --factory-startup --background --python pipeline/render_batch.py -- --character sasha
 ```
 

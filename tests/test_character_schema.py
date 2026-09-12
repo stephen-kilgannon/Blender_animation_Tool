@@ -174,8 +174,8 @@ def test_new_schema_invalid_build_raises():
 
 
 def test_new_schema_all_9_characters_in_registry_pass():
-    import json, os
-    path = os.path.join(os.path.dirname(__file__), "..", "registry", "characters.json")
-    registry = json.load(open(path))
-    for name, cfg in registry.items():
-        validate_character(name, cfg)
+    import json, os, pathlib
+    chars_dir = pathlib.Path(os.path.dirname(__file__)) / ".." / "registry" / "characters"
+    for f in sorted(chars_dir.glob("*.json")):
+        cfg = json.loads(f.read_text())
+        validate_character(f.stem, cfg)
