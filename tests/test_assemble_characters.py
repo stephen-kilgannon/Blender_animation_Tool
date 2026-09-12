@@ -604,3 +604,63 @@ def test_apply_signature_fx_uses_registry_default_size():
     assert abs(x1 - (-0.99)) < 0.001, f"Expected -0.99 from registry default_size, got {x1}"
     assert abs(x2 - 0.99) < 0.001, f"Expected 0.99 from registry default_size, got {x2}"
 
+
+def test_apply_color_overrides_updates_gp_suit_and_fill_variant():
+    import pipeline.character.infrastructure.assemble_characters as ac
+    mat_suit = MagicMock()
+    mat_suit.name = "GP.Suit"
+    mat_suit.grease_pencil = MagicMock()
+    mat_fill = MagicMock()
+    mat_fill.name = "GP.Suit.Fill"
+    mat_fill.grease_pencil = MagicMock()
+    gp_data = MagicMock()
+    gp_data.materials = [mat_suit, mat_fill]
+
+    ac.apply_color_overrides(gp_data, {"hoodie": "#454840"}, ac.HUMANOID_SLOT_MAP)
+
+    from pipeline.gp.infrastructure.gp_utils import hex_to_rgba
+    expected = hex_to_rgba("#454840")
+    assert mat_suit.grease_pencil.fill_color == expected
+    assert mat_fill.grease_pencil.fill_color == expected
+
+
+def test_assemble_does_not_set_fill_id_on_strokes():
+    from pipeline.character.infrastructure.assemble_characters import assemble_character
+    cfg = {
+        "archetype": "humanoid", "faction": "crew", "palette": "crew_cyan",
+        "gen": {
+            "head_count": 6.8, "build": "athletic", "face_scale": 1.0,
+            "body_template": "humanoid_template", "skin_tone": "#B89870",
+            "hair": {"style": "bob", "color": "#3D2B1A"},
+            "silhouette": "clean_severe", "accessories": [], "signature_fx": [],
+        },
+        "looks": {"office": {"pieces": [], "colors": {"blazer": "#2A3447"}}},
+    }
+    mock_stroke = MagicMock()
+    mock_stroke.material_index = 0
+    mock_frame = MagicMock()
+    mock_frame.drawing.strokes = [mock_stroke]
+    mock_layer = MagicMock()
+    mock_layer.frames = [mock_frame]
+    mock_mat = MagicMock()
+    mock_mat.grease_pencil.show_fill = True
+
+    with patch("pipeline.character.infrastructure.assemble_characters.bpy") as mock_bpy, \
+         patch("pipeline.character.infrastructure.assemble_characters.shutil"), \
+         patch("pipeline.character.infrastructure.assemble_characters.os.makedirs"), \
+         patch("pipeline.character.infrastructure.assemble_characters.attach_hair"), \
+         patch("pipeline.character.infrastructure.assemble_characters.attach_accessory"), \
+         patch("pipeline.character.infrastructure.assemble_characters.apply_scale_to_gp_object"), \
+         patch("pipeline.character.infrastructure.assemble_characters.apply_build_variant_to_gp_object"), \
+         patch("pipeline.gp.application.draw_registry.draw_look"):
+        mock_gp_obj = MagicMock()
+        mock_gp_obj.data.layers.__iter__ = MagicMock(side_effect=lambda: iter([mock_layer]))
+        mock_gp_obj.data.layers.find.return_value = -1
+        mock_gp_obj.data.materials = [mock_mat]
+        mock_bpy.data.objects.get.return_value = mock_gp_obj
+        assemble_character("sasha", cfg, "library", "characters")
+
+    assert mock_stroke.fill_id != 1, (
+        "stroke.fill_id must not be set to 1; GP v2 fill_id hack must be removed from assemble_characters.py"
+    )
+

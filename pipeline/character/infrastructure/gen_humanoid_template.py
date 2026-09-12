@@ -1094,15 +1094,6 @@ def build_humanoid_template(output_path: str, head_count: float = 5.0,
     _draw_side(layers, mi, lm, frame_num=FIELD_SIDE_FRAME)
     _draw_quarter(layers, mi, lm, frame_num=FIELD_QUARTER_FRAME, anatomy=anatomy)
 
-    for _layer in gp_data.layers:
-        for _frm in _layer.frames:
-            for _s in _frm.drawing.strokes:
-                _idx = _s.material_index
-                if _idx < len(gp_data.materials):
-                    _mat = gp_data.materials[_idx]
-                    if _mat and getattr(_mat.grease_pencil, "show_fill", False):
-                        _s.fill_id = 1
-
     bpy.ops.wm.save_as_mainfile(filepath=output_path)
     print(f"[gen_humanoid_template] Saved: {output_path}")
 
