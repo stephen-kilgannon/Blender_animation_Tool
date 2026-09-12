@@ -4,6 +4,8 @@ One-sentence summaries of significant commits.
 
 ## 2026-09-12 (character quality improvement planning)
 
+**54e236f** - test: update test_draw_blazer_returns_two_panels to expect gorge lines — test now verifies 4 specs (2 cyclic jacket panels + 2 non-cyclic gorge lines) instead of 2 (654 total pass).
+
 **fc73546** - feat: add gorge line to draw_blazer for lapel read clarity — 2-point diagonal strokes position using lapel_width parameter; new test confirms ≥2 gorge line strokes emitted (24 total pass).
 
 **f49be54** - feat: apply three-tier line weight system to costume fill strokes — blazer body 1→16px, lapels 2→14px, hoodie body 1→16px; 3 new tests confirm ≥14/12/14px minimums (653 total pass).
