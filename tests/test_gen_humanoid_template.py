@@ -483,3 +483,31 @@ def test_fill_arm_does_not_overshoot_armpit():
         f"_fill_arm top z={top_z:.4f} overshoots armpit z={armpit_z:.4f} — wing artifact"
     )
 
+
+def test_brows_has_five_control_points():
+    from pipeline.character.infrastructure.gen_humanoid_template import _brows
+    from unittest.mock import MagicMock, patch
+    lm = {"brow_z": 5.5}
+    frame = MagicMock()
+    with patch("pipeline.character.infrastructure.gen_humanoid_template.add_polyline_stroke") as mock:
+        _brows(frame, lm, mat_idx=0)
+    assert mock.call_count == 2, f"Expected 2 brow calls (left + right), got {mock.call_count}"
+    for call in mock.call_args_list:
+        pts = call.args[1]
+        assert len(pts) == 5, f"Expected 5 brow points, got {len(pts)}: {pts}"
+
+
+def test_nose_nostril_line_width_is_10():
+    from pipeline.character.infrastructure.gen_humanoid_template import _nose
+    from unittest.mock import MagicMock, patch
+    lm = {"nose_z": 5.0}
+    frame = MagicMock()
+    captured = []
+    def capture_calls(frame, pts, mat_idx, line_width, **kw):
+        captured.append(line_width)
+    with patch("pipeline.character.infrastructure.gen_humanoid_template.add_polyline_stroke", side_effect=capture_calls):
+        _nose(frame, lm, mat_idx=0)
+    assert len(captured) == 2, f"Expected 2 nose calls, got {len(captured)}"
+    nostril_width = captured[1]  # second call is the nostril arc
+    assert nostril_width == 10, f"Expected nostril line_width=10, got {nostril_width}"
+

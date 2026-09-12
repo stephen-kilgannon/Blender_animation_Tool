@@ -400,6 +400,7 @@ def _brows(frame, lm, mat_idx, inner_dz=0.0, outer_dz=0.0, line_width=30):
         mid_dz = (inner_dz + outer_dz) * 0.4
         pts = [
             (ex - side * 0.12, 0, bz + outer_dz),
+            (ex - side * 0.06, 0, bz + mid_dz * 0.4),
             (ex - side * 0.02, 0, bz + mid_dz * 0.6),
             (ex,               0, bz + mid_dz),
             (ex + side * 0.11, 0, bz + inner_dz),
@@ -414,7 +415,7 @@ def _nose(frame, lm, mat_idx):
         mat_idx=mat_idx, line_width=15, cyclic=False)
     add_polyline_stroke(frame,
         [(-0.07, 0, nz + 0.05), (-0.03, 0, nz), (0.03, 0, nz), (0.07, 0, nz + 0.05)],
-        mat_idx=mat_idx, line_width=15, cyclic=False)
+        mat_idx=mat_idx, line_width=10, cyclic=False)
 
 
 def _mouth(frame, lm, mat_idx, shape="parted"):
