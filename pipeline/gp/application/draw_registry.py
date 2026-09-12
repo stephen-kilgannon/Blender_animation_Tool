@@ -95,8 +95,10 @@ def draw_look(layers: dict, lm: dict, anatomy: dict, look: dict, gp_data) -> Non
             piece_params = entry.get("params", {})
 
         if piece_name not in DRAW_REGISTRY:
-            print(f"[draw_registry] Unknown piece: {piece_name!r} — skipped")
-            continue
+            raise ValueError(
+                f"Unknown costume piece {piece_name!r}. "
+                f"Valid pieces: {sorted(DRAW_REGISTRY)}"
+            )
 
         param_class, draw_fn = DRAW_REGISTRY[piece_name]
         resolved = param_class.resolve(anatomy, colors, piece_params)

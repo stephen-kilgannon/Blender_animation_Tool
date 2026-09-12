@@ -1,5 +1,6 @@
 from unittest.mock import MagicMock, patch
 from dataclasses import dataclass
+import pytest
 from pipeline.gp.application.draw_registry import draw_look, DRAW_REGISTRY
 from pipeline.gp.domain.stroke_spec import StrokeSpec
 
@@ -29,9 +30,15 @@ def test_draw_look_dispatches_registered_piece():
 
     assert len(calls) == 1
 
-def test_draw_look_skips_unknown_piece(capsys):
-    draw_look(_mock_layers(), {}, {}, {"pieces": ["does_not_exist"]}, MagicMock())
-    assert "Unknown piece" in capsys.readouterr().out
+def test_draw_look_skips_unknown_piece():
+    look = {"pieces": ["does_not_exist"], "colors": {}}
+    with pytest.raises(ValueError, match="Unknown costume piece"):
+        draw_look(_mock_layers(), {}, {}, look, MagicMock())
+
+def test_draw_look_raises_on_unknown_piece():
+    look = {"pieces": ["not_a_real_piece"], "colors": {}}
+    with pytest.raises(ValueError, match="Unknown costume piece"):
+        draw_look({}, {}, {}, look, MagicMock())
 
 def test_draw_look_supports_dict_piece_entry():
     calls = []
