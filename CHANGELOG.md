@@ -4,6 +4,8 @@ One-sentence summaries of significant commits.
 
 ## 2026-09-12 (character quality improvement planning)
 
+**67c2d72** - fix: draw_shoes_canvas changed from material="GP.Suit" to "GP.Accent" so Neil's sneaker color (#F0EDE8) reaches shoe strokes via HUMANOID_SLOT_MAP; ShoesCanvasParams.resolve now prefers "sneakers" key; 3 new tests (646 total pass).
+
 **fb4e5b2** - fix: remove GP v2 fill_id=1 hack from assemble_characters.py and gen_humanoid_template.py; Neil costume now renders dark olive/indigo instead of white/grey; 2 new tests (643 total pass).
 
 **3f07d77** - fix: correct template head count in apply_scale_to_gp_object (body_top 6.8 → 5.0); add 3 tests validating scaling math; all 10 tests pass.
