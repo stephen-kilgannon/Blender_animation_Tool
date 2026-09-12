@@ -536,8 +536,10 @@ def test_add_sprite_cameras_uses_gp_obj_bounding_box():
         mock_cam = MagicMock()
         mock_bpy.context.active_object = mock_cam
         _add_sprite_cameras(mock_scene, "test_char", mock_gp)
-    # ortho_scale should be 5.0 / 0.85 ≈ 5.88
-    assert abs(mock_cam.data.ortho_scale - 5.0 / 0.85) < 0.01
+    # 4 cameras added: front, side, quarter, emotion
+    assert mock_bpy.ops.object.camera_add.call_count == 4
+    # Last camera is the emotion camera: ortho_scale = 5.0 * 0.40 / 0.85
+    assert abs(mock_cam.data.ortho_scale - 5.0 * 0.40 / 0.85) < 0.01
 
 
 def test_add_sprite_cameras_fallback_when_gp_obj_none():
@@ -547,8 +549,10 @@ def test_add_sprite_cameras_fallback_when_gp_obj_none():
         mock_cam = MagicMock()
         mock_bpy.context.active_object = mock_cam
         _add_sprite_cameras(mock_scene, "test_char", None)
-    # fallback height 5.0 → ortho_scale 5.0 / 0.85 ≈ 5.88
-    assert abs(mock_cam.data.ortho_scale - 5.0 / 0.85) < 0.01
+    # 4 cameras added: front, side, quarter, emotion
+    assert mock_bpy.ops.object.camera_add.call_count == 4
+    # Last camera is the emotion camera: ortho_scale = 5.0 * 0.40 / 0.85 ≈ 2.35
+    assert abs(mock_cam.data.ortho_scale - 5.0 * 0.40 / 0.85) < 0.01
 
 
 def test_signature_fx_skips_attached_fx_when_no_lm():

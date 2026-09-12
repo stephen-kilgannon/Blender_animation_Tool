@@ -104,6 +104,7 @@ def add_curve_stroke(
     stroke.material_index = mat_idx
     stroke.cyclic = cyclic
     stroke.fill_opacity = 1.0
+    stroke.fill_id = -1
     base_radius = line_width / 1000.0
     n = len(points)
     for i, co in enumerate(points):
@@ -124,6 +125,7 @@ def add_rect_stroke(frame, x0: float, y0: float, x1: float, y1: float,
     stroke.material_index = mat_idx
     stroke.cyclic = True
     stroke.fill_opacity = 1.0
+    stroke.fill_id = -1
     radius = line_width / 1000.0
     coords = [(x0, z, y0), (x1, z, y0), (x1, z, y1), (x0, z, y1)]
     for i, co in enumerate(coords):
@@ -141,6 +143,7 @@ def add_polyline_stroke(frame, points: list, mat_idx: int = 0,
     stroke.material_index = mat_idx
     stroke.cyclic = cyclic
     stroke.fill_opacity = 1.0
+    stroke.fill_id = -1
     radius = line_width / 1000.0
     for i, co in enumerate(points):
         stroke.points[i].position = co

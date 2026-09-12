@@ -126,9 +126,12 @@ def render_character(name: str, blend_path: str, cfg: dict = None) -> None:
         restore_fills(saved)
 
     scene.frame_set(1)
+    emotion_cam = f"{name}_emotion_cam"
+    if bpy.data.objects.get(emotion_cam) is None:
+        emotion_cam = f"{name}_front_cam"
     for emotion, frame_num in EMOTION_FRAME_MAP.items():
         scene.frame_set(frame_num)
-        render_pass(scene, f"{name}_front_cam",
+        render_pass(scene, emotion_cam,
                     os.path.join(out_dir, f"emotion_{emotion.lower()}.png"))
 
     scene.frame_set(1)
