@@ -1,5 +1,34 @@
 import pytest
+from unittest.mock import MagicMock, patch
 from pipeline.character.infrastructure.gen_humanoid_template import compute_landmarks
+
+
+def _make_mock_frame():
+    frame = MagicMock()
+    frame.drawing = MagicMock()
+    frame.drawing.strokes = MagicMock()
+    frame.drawing.strokes.new = MagicMock(return_value=MagicMock())
+    return frame
+
+
+def test_eyes_draws_catchlight():
+    """_eyes must draw a catchlight (small oval, 12 pts) per eye — 2 catchlights total."""
+    from pipeline.character.infrastructure.gen_humanoid_template import _eyes, bezier_oval
+    mi = {
+        "GP.Hair": 0, "GP.Eye.White": 1, "GP.Eye.Pupil": 2, "GP.Outline": 3,
+        "GP.Eye.Iris": 4,
+    }
+    lm = {"eye_z": 5.2}
+    frame = _make_mock_frame()
+    with patch("pipeline.character.infrastructure.gen_humanoid_template.add_polyline_stroke") as mock_stroke, \
+         patch("pipeline.character.infrastructure.gen_humanoid_template.add_curve_stroke"):
+        _eyes(frame, lm, mi)
+    catchlight_calls = [
+        c for c in mock_stroke.call_args_list
+        if c.kwargs.get("mat_idx") == mi["GP.Eye.White"]
+        and len(c.args[1]) == 12
+    ]
+    assert len(catchlight_calls) == 2, f"Expected 2 catchlights, got {len(catchlight_calls)}"
 
 
 def test_ankle_above_floor_at_5_heads():

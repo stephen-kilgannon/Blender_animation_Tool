@@ -371,14 +371,18 @@ def _eyes(frame, lm, mi, openness=1.0, rx_sclera=0.155, rz_sclera=0.090):
     ey = lm["eye_z"]
     rx_iris,  rz_iris  = rx_sclera * 0.72, rz_sclera * 0.78
     rx_pupil, rz_pupil = rx_sclera * 0.34, rz_sclera * 0.38
-    mat_fill   = mi["GP.Hair"]
     mat_white  = mi["GP.Eye.White"]
+    mat_iris   = mi["GP.Eye.Pupil"]
     mat_pupil  = mi["GP.Eye.Pupil"]
     mat_out    = mi["GP.Outline"]
     for ex in (-0.195, 0.195):
-        _stroke(frame, _almond_pts(ex, ey, rx_sclera, rz_sclera), mat_white, 1)
-        _stroke(frame, _almond_pts(ex, ey, rx_iris,   rz_iris),   mat_fill, 1)
-        _stroke(frame, bezier_oval(ex, ey, rx_pupil, rz_pupil, n=24), mat_pupil, 1)
+        _stroke(frame, _almond_pts(ex, ey, rx_sclera, rz_sclera), mat_white, 8)
+        _stroke(frame, _almond_pts(ex, ey, rx_iris, rz_iris), mat_iris, 4)
+        _stroke(frame, bezier_oval(ex, ey, rx_pupil, rz_pupil, n=24), mat_pupil, 3)
+        cl_x = ex + rx_sclera * 0.28
+        cl_z = ey + rz_sclera * 0.52
+        add_polyline_stroke(frame, bezier_oval(cl_x, cl_z, rx_sclera * 0.18, rz_sclera * 0.22, n=12),
+                            mat_idx=mat_white, line_width=2, cyclic=True)
         h = rz_sclera * openness
         _stroke(frame, [
             (ex - rx_sclera,        0, ey),
@@ -386,7 +390,7 @@ def _eyes(frame, lm, mi, openness=1.0, rx_sclera=0.155, rz_sclera=0.090):
             (ex,                    0, ey + h),
             (ex + rx_sclera * 0.30, 0, ey + h * 0.95),
             (ex + rx_sclera,        0, ey),
-        ], mat_out, 22, cyclic=False)
+        ], mat_out, 28, cyclic=False)
 
 
 def _brows(frame, lm, mat_idx, inner_dz=0.0, outer_dz=0.0, line_width=30):

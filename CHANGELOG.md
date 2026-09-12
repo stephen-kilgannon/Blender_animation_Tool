@@ -4,6 +4,8 @@ One-sentence summaries of significant commits.
 
 ## 2026-09-12 (character quality improvement planning)
 
+**TBD** - feat: add catchlight (12-pt bezier oval at upper-right of iris) to _eyes, raise sclera/iris/pupil/lid stroke weights (8/4/3/28px) for cel-shaded clarity, fix iris material from GP.Hair to GP.Eye.Pupil; 1 new test, 53 total pass.
+
 **35406ff** - fix: raise ValueError for unknown costume pieces instead of silently skipping; draw_look now fails loudly during assembly when costume piece names don't exist in DRAW_REGISTRY; tests updated (647 total pass).
 
 **67c2d72** - fix: draw_shoes_canvas changed from material="GP.Suit" to "GP.Accent" so Neil's sneaker color (#F0EDE8) reaches shoe strokes via HUMANOID_SLOT_MAP; ShoesCanvasParams.resolve now prefers "sneakers" key; 3 new tests (646 total pass).
