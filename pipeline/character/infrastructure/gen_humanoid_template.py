@@ -12,12 +12,12 @@ from pipeline.character.domain.body.geometry import compute_landmarks  # noqa: F
 
 HEAD_H = 1.0
 HEAD_W = 0.80
-TORSO_HW_S = 0.50
-TORSO_HW_W = 0.42
-ARM_W = 0.22
-JACKET_WAIST_HW = 0.38
-LEG_W = 0.34
-HIP_HW = 0.62
+TORSO_HW_S = 0.75
+TORSO_HW_W = 0.58
+ARM_W = 0.28
+JACKET_WAIST_HW = 0.54
+LEG_W = 0.38
+HIP_HW = 0.82
 
 # Segment fractions of body_h = head_count - HEAD_H
 # Calibrated from pixel measurement of front.jpeg reference (5.5-head character).

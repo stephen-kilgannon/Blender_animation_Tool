@@ -2,6 +2,11 @@
   "archetype": "bot",
   "faction": "corp",
   "palette": "corp_grey",
+  "anatomy": {
+    "torso_hw_s": 0.90,
+    "hip_hw": 0.90,
+    "arm_w": 0.34
+  },
   "colors": {
     "chassis": "#1A1A1A",
     "secondary": "#3A3A3A",

@@ -2,6 +2,11 @@
   "archetype": "bot",
   "faction": "crew",
   "palette": "crew_cyan",
+  "anatomy": {
+    "torso_hw_s": 0.70,
+    "hip_hw": 0.80,
+    "arm_w": 0.28
+  },
   "colors": {
     "head_casing": "#C8B89A",
     "torso_casing": "#606060",

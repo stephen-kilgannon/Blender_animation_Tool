@@ -40,3 +40,15 @@ def test_face_shape_square_jaw_wider_head_rx():
     lm_default = compute_landmarks(resolve_anatomy({}))
     lm_square  = compute_landmarks(resolve_anatomy({"anatomy": {"face_width": 0.88}}))
     assert lm_square["head_rx"] > lm_default["head_rx"]
+
+
+def test_default_shoulder_width_is_proportional_to_head():
+    """Shoulder half-width must be >= 1.8× head half-width so character doesn't look like a needle."""
+    from pipeline.character.domain.body.geometry import compute_landmarks
+    lm = compute_landmarks({"head_count": 6.8})
+    shoulder_half = abs(lm["shoulder_left"][0])
+    head_half = lm.get("head_rx", 0.40)
+    assert shoulder_half >= head_half * 1.8, (
+        f"Shoulders too narrow: shoulder_half={shoulder_half:.3f}, "
+        f"head_half={head_half:.3f}, ratio={shoulder_half/head_half:.2f}"
+    )

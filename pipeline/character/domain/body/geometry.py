@@ -3,8 +3,8 @@ from typing import TypedDict
 
 
 # Constants copied from gen_humanoid_template.py — compute_landmarks() uses these
-TORSO_HW_S = 0.50
-ARM_W      = 0.22
+TORSO_HW_S = 0.75
+ARM_W      = 0.28
 
 
 class BodyGeometry(TypedDict):
@@ -76,7 +76,8 @@ def compute_landmarks(anatomy: dict) -> BodyGeometry:
     neck_bot = chin - body_h * NECK_FRAC_
     torso_bot= neck_bot - body_h * TORSO_H_FRAC_
 
-    shoulder_x = hw * 1.4
+    torso_hw_s_resolved = anatomy.get("torso_hw_s", TORSO_HW_S)
+    shoulder_x = torso_hw_s_resolved
     shoulder_z = neck_bot
     armpit_z   = neck_bot - body_h * ARMPIT_DROP_FRAC_
     waist_x    = hw * 1.07
@@ -96,7 +97,6 @@ def compute_landmarks(anatomy: dict) -> BodyGeometry:
     shoe_top   = body_h * SHOE_FRAC_
 
     # Derived shoulder geometry — computed once here, used by all draw functions
-    torso_hw_s_resolved = anatomy.get("torso_hw_s", TORSO_HW_S)
     arm_o_val  = torso_hw_s_resolved + 0.05
     sh_neck_val = arm_o_val * 0.88
 
