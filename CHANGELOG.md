@@ -2,6 +2,10 @@
 
 One-sentence summaries of significant commits.
 
+## 2026-09-13 (Character Drawing Quality Redesign)
+
+**42d28a2** - docs: 10-task implementation plan for character drawing quality overhaul — render resolution, body width, stroke weights, shadow shapes, face feature params, hair volume, costume curves, side-view depth, JSON extension, MCP tuning loop; targets ≥7.0 silhouette/turnaround/emotion and ≥8.0 technical across all 9 characters.
+
 ## 2026-09-13 (Tasks 10-17 per-character color tuning)
 
 **3be1649** - fix: color tuning for 8 remaining characters — critical bodysuit red→black fix on Enforcer; correct color override ordering (hoodie/jacket/blazer wins over shared-material entries like jeans/boots/trousers) for Neil, Trevor, Lynx, Syndicate, Auditor; fix spec-matching colors (Auditor trousers #3A3A3A→#7A7A7A, Lynx trousers #2A2E2A→#3A3E36, Syndicate suit #111111→#2A2A2A); add undershirt entries to suppress GP.Shirt default light-blue in side-view for Neil, Lynx, Enforcer; reduce Syndicate aura FX 0.5→0.3 so charcoal suit reads through in all turnaround views.
