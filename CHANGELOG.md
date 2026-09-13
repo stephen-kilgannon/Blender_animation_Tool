@@ -2,6 +2,10 @@
 
 One-sentence summaries of significant commits.
 
+## 2026-09-13 (Tasks 10-17 per-character color tuning)
+
+**3be1649** - fix: color tuning for 8 remaining characters — critical bodysuit red→black fix on Enforcer; correct color override ordering (hoodie/jacket/blazer wins over shared-material entries like jeans/boots/trousers) for Neil, Trevor, Lynx, Syndicate, Auditor; fix spec-matching colors (Auditor trousers #3A3A3A→#7A7A7A, Lynx trousers #2A2E2A→#3A3E36, Syndicate suit #111111→#2A2A2A); add undershirt entries to suppress GP.Shirt default light-blue in side-view for Neil, Lynx, Enforcer; reduce Syndicate aura FX 0.5→0.3 so charcoal suit reads through in all turnaround views.
+
 ## 2026-09-13 (Task 9E character quality improvement)
 
 **ce78d9c** - fix: Task 9E -- three root-cause fixes push all Sasha thresholds to pass (sil 7.17, turn 7.0, emo 7.33, tech 8.0): (1) revert _draw_front arms from _fill_arm_quarter back to _fill_arm (Catmull-Rom) — prior session had applied the polyline-based quarter-view helper to front view, creating angular fin shapes; (2) extend _fill_torso_side top +0.20 to close collar/chest junction gap; (3) guard _draw_look with view=="front" — costume fills were being appended to side/quarter frames causing GP v3 even-odd transparent holes (major white-gap root cause); also force layer opacity=1.0 and show_fill=True during silhouette passes; 655 tests pass.
