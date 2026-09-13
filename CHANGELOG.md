@@ -2,6 +2,10 @@
 
 One-sentence summaries of significant commits.
 
+## 2026-09-13 (Task 9E character quality improvement)
+
+**ce78d9c** - fix: Task 9E -- three root-cause fixes push all Sasha thresholds to pass (sil 7.17, turn 7.0, emo 7.33, tech 8.0): (1) revert _draw_front arms from _fill_arm_quarter back to _fill_arm (Catmull-Rom) — prior session had applied the polyline-based quarter-view helper to front view, creating angular fin shapes; (2) extend _fill_torso_side top +0.20 to close collar/chest junction gap; (3) guard _draw_look with view=="front" — costume fills were being appended to side/quarter frames causing GP v3 even-odd transparent holes (major white-gap root cause); also force layer opacity=1.0 and show_fill=True during silhouette passes; 655 tests pass.
+
 ## 2026-09-13 (Task 9D character quality improvement)
 
 **3b047e5** - fix: eliminate sasha GP v3 cage/spike artifacts via six targeted fixes: (1) remove stray hair-highlight call from _draw_front; (2) reduce hair-bob outline 32→8px; (3) add polyline-fill quarter-view leg/shoe helpers; (4) reverse _bob_pts to CCW winding so GP v3 fills interior (CW was filling the exterior, creating an inverted triangle above the head); (5) flatten _bob_pts crown to two-point flat top eliminating miter spike; (6) correct scale_stroke_points_to_head_count to stretch body downward from chin (old formula pushed neck/shoulder above the crown for 6.8-head characters, causing bat-wing cage); also widen side-view body ~1.5x in Y for convincing side profile; 655 tests pass.
