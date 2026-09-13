@@ -45,6 +45,12 @@ def override_all_fills_black(gp_objects: list) -> list:
                         layer.hide = True
                     except AttributeError:
                         pass
+                prev_opacity = getattr(layer, "opacity", 1.0)
+                saved.append(("layer_opacity", layer, prev_opacity))
+                try:
+                    layer.opacity = 1.0
+                except AttributeError:
+                    pass
         for mat_slot in gp_obj.material_slots:
             mat = mat_slot.material
             if mat is None:
@@ -56,6 +62,12 @@ def override_all_fills_black(gp_objects: list) -> list:
             gp.color = (0.0, 0.0, 0.0, 1.0)
             saved.append(("mat", gp, "fill_color", tuple(gp.fill_color)))
             gp.fill_color = (0.0, 0.0, 0.0, 1.0)
+            prev_show_fill = getattr(gp, "show_fill", True)
+            saved.append(("mat_show_fill", gp, prev_show_fill))
+            try:
+                gp.show_fill = True
+            except AttributeError:
+                pass
     return saved
 
 
@@ -65,6 +77,18 @@ def restore_fills(saved: list) -> None:
             _, layer, prev = item
             try:
                 layer.hide = prev
+            except AttributeError:
+                pass
+        elif item[0] == "layer_opacity":
+            _, layer, prev = item
+            try:
+                layer.opacity = prev
+            except AttributeError:
+                pass
+        elif item[0] == "mat_show_fill":
+            _, gp, prev = item
+            try:
+                gp.show_fill = prev
             except AttributeError:
                 pass
         else:
