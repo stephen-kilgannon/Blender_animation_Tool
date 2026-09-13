@@ -2,6 +2,10 @@
 
 One-sentence summaries of significant commits.
 
+## 2026-09-13 (Task 9D character quality improvement)
+
+**3b047e5** - fix: eliminate sasha GP v3 cage/spike artifacts via six targeted fixes: (1) remove stray hair-highlight call from _draw_front; (2) reduce hair-bob outline 32→8px; (3) add polyline-fill quarter-view leg/shoe helpers; (4) reverse _bob_pts to CCW winding so GP v3 fills interior (CW was filling the exterior, creating an inverted triangle above the head); (5) flatten _bob_pts crown to two-point flat top eliminating miter spike; (6) correct scale_stroke_points_to_head_count to stretch body downward from chin (old formula pushed neck/shoulder above the crown for 6.8-head characters, causing bat-wing cage); also widen side-view body ~1.5x in Y for convincing side profile; 655 tests pass.
+
 ## 2026-09-12 (character quality improvement planning)
 
 **8af2215** - fix: GP.Outline fill now transparent (not opaque-black) when fill_color is None, preventing outline strokes from covering all color layers; hair highlight arcs set cyclic=True to close into proper crescent shapes instead of spike artifacts — characters now render with visible skin, suit, and hair colors (Task 9C).
