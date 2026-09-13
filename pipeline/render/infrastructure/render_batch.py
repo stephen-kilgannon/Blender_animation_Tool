@@ -8,11 +8,11 @@ from pipeline.character.infrastructure.gen_humanoid_template import EMOTION_FRAM
 RENDER_DIR = os.path.abspath("renders")
 
 
-def setup_render(scene) -> None:
+def _set_render_settings(scene) -> None:
     scene.render.engine = "BLENDER_EEVEE"
     scene.render.image_settings.file_format = "PNG"
-    scene.render.resolution_x = 512
-    scene.render.resolution_y = 512
+    scene.render.resolution_x = 1024
+    scene.render.resolution_y = 1024
     scene.view_settings.view_transform = "Standard"
     scene.view_settings.look = "None"
     world = bpy.data.worlds.new("RenderWorld")
@@ -131,7 +131,7 @@ def _adjust_cameras_for_bot(char_name: str, bot_class: str) -> None:
 def render_character(name: str, blend_path: str, cfg: dict = None) -> None:
     bpy.ops.wm.open_mainfile(filepath=blend_path)
     scene = bpy.context.scene
-    setup_render(scene)
+    _set_render_settings(scene)
     bot_class = (cfg or {}).get("gen", {}).get("bot_class")
     if bot_class:
         _adjust_cameras_for_bot(name, bot_class)
