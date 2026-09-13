@@ -101,24 +101,28 @@ def _bob_pts(chin: float) -> list:
     # (hair layer below head), so the face oval masks the interior — only the
     # curtain framing the face and the crown above the forehead show. Curtain
     # sits well outside the face oval so hair reads clearly on both sides.
+    # Points wind COUNTER-CLOCKWISE (CCW) in the XZ plane so GP v3 fills the
+    # interior of the polygon; CW winding fills the exterior and creates a
+    # massive inverted-fill artifact above the head.
     return [
-        ( 0.00, 0, chin + 1.00),   # crown peak (just above head)
-        ( 0.22, 0, chin + 0.98),   # crown right
-        ( 0.42, 0, chin + 0.90),   # arch drop
-        ( 0.52, 0, chin + 0.72),   # temple — MAX WIDTH (wider than head_w/2+0.10=0.50)
-        ( 0.52, 0, chin + 0.50),   # cheek
-        ( 0.48, 0, chin + 0.28),   # cheek-jaw
-        ( 0.42, 0, chin + 0.06),   # jaw
-        ( 0.30, 0, chin),          # bob tip right (chin length — at chin so body-scale doesn't misplace it)
-        ( 0.12, 0, chin),          # under chin right
-        (-0.12, 0, chin),          # under chin left
-        (-0.30, 0, chin),          # bob tip left
-        (-0.42, 0, chin + 0.06),   # jaw left
-        (-0.48, 0, chin + 0.28),   # cheek-jaw left
-        (-0.52, 0, chin + 0.50),   # cheek left
-        (-0.52, 0, chin + 0.72),   # temple left
-        (-0.42, 0, chin + 0.90),   # arch drop left
         (-0.22, 0, chin + 0.98),   # crown left
+        (-0.42, 0, chin + 0.90),   # arch drop left
+        (-0.52, 0, chin + 0.72),   # temple left — MAX WIDTH
+        (-0.52, 0, chin + 0.50),   # cheek left
+        (-0.48, 0, chin + 0.28),   # cheek-jaw left
+        (-0.42, 0, chin + 0.06),   # jaw left
+        (-0.30, 0, chin),          # bob tip left (chin length)
+        (-0.12, 0, chin),          # under chin left
+        ( 0.12, 0, chin),          # under chin right
+        ( 0.30, 0, chin),          # bob tip right
+        ( 0.42, 0, chin + 0.06),   # jaw right
+        ( 0.48, 0, chin + 0.28),   # cheek-jaw right
+        ( 0.52, 0, chin + 0.50),   # cheek right
+        ( 0.52, 0, chin + 0.72),   # temple right — MAX WIDTH
+        ( 0.42, 0, chin + 0.90),   # arch drop right
+        ( 0.22, 0, chin + 0.98),   # crown right
+        ( 0.08, 0, chin + 1.00),   # crown right cap (flat top)
+        (-0.08, 0, chin + 1.00),   # crown left cap (flat top — avoids miter spike at cyclic join)
     ]
 
 
@@ -482,7 +486,7 @@ def _mouth(frame, lm, mat_idx, shape="parted"):
 def _outline_hair_bob_front(frame, lm, mat_idx):
     pts = _bob_pts(lm["chin_z"])
     # Trace the full outer hair silhouette (crown → temple → chin → temple → crown).
-    _stroke(frame, pts, mat_idx, 32, cyclic=True)
+    _stroke(frame, pts, mat_idx, 8, cyclic=True)
 
 
 def _outline_front(frame, lm, mat_idx):
@@ -642,19 +646,18 @@ def _fill_head_side(frame, lm, mat_idx):
 
 def _fill_neck_side(frame, lm, mat_idx):
     _stroke(frame, [
-        (0, -0.08, lm["neck_bot"]), (0, 0.08, lm["neck_bot"]),
-        (0, 0.08, lm["chin_z"]),    (0, -0.08, lm["chin_z"]),
+        (0, -0.12, lm["neck_bot"]), (0, 0.12, lm["neck_bot"]),
+        (0,  0.12, lm["chin_z"]),   (0, -0.12, lm["chin_z"]),
     ], mat_idx, 1)
 
 
 def _fill_shirt_collar_side(frame, lm, mat_idx):
     neck_bot = lm["neck_bot"]
-    # Collar band sits at top of torso only — avoids neck gap artifacts
     _stroke(frame, [
-        (0, -0.08, neck_bot + 0.16),
-        (0,  0.04, neck_bot + 0.16),
-        (0,  0.04, neck_bot),
-        (0, -0.08, neck_bot),
+        (0, -0.12, neck_bot + 0.16),
+        (0,  0.06, neck_bot + 0.16),
+        (0,  0.06, neck_bot),
+        (0, -0.12, neck_bot),
     ], mat_idx, 1)
 
 
@@ -664,18 +667,18 @@ def _fill_torso_side(frame, lm, mat_idx):
     hip_z = lm["hip_left"][1]
     armpit_z = lm["armpit_left"][1]
     sh_peak_z = top - 0.18
-
+    # Y values ~1.5× wider than original for a convincing side-profile depth
     _stroke(frame, [
-        (0, -0.17, top),           # shoulder front
-        (0, -0.20, sh_peak_z),     # chest slight bulge
-        (0, -0.19, armpit_z),      # tucks back
-        (0, -0.17, waist_z),       # waist front
-        (0, -0.16, hip_z),         # hip front
-        (0,  0.23, hip_z),         # hip back
-        (0,  0.21, waist_z),       # waist back
-        (0,  0.24, armpit_z),      # armpit back
-        (0,  0.23, sh_peak_z),     # back shoulder bulge
-        (0,  0.15, top),           # neck back
+        (0, -0.26, top),           # shoulder front
+        (0, -0.30, sh_peak_z),     # chest bulge
+        (0, -0.28, armpit_z),      # armpit tucks back
+        (0, -0.26, waist_z),       # waist front
+        (0, -0.24, hip_z),         # hip front
+        (0,  0.35, hip_z),         # hip back
+        (0,  0.32, waist_z),       # waist back
+        (0,  0.36, armpit_z),      # back armpit
+        (0,  0.35, sh_peak_z),     # back shoulder
+        (0,  0.22, top),           # neck back
     ], mat_idx, 1)
 
 
@@ -687,8 +690,8 @@ def _fill_leg_side(frame, lm, mat_idx):
     top = lm["hip_left"][1]
     bot = lm["shoe_top"]
     _stroke(frame, [
-        (0, -0.16, top), (0, 0.23, top),   # matches jacket hip values
-        (0,  0.18, bot), (0, -0.14, bot),
+        (0, -0.24, top), (0, 0.35, top),
+        (0,  0.27, bot), (0, -0.21, bot),
     ], mat_idx, 1)
 
 
@@ -696,24 +699,57 @@ def _fill_shoe_side(frame, lm, mat_idx):
     floor = lm["floor"]
     top = lm["shoe_top"]
     _stroke(frame, [
-        (0, -0.14, top),
-        (0,  0.18, top),
-        (0,  0.18, floor + 0.14),
-        (0,  0.22, floor + 0.12),
-        (0,  0.22, floor),
-        (0,  0.06, floor),
-        (0, -0.28, floor + 0.02),
-        (0, -0.30, floor + 0.07),
-        (0, -0.18, top - 0.03),
+        (0, -0.21, top),
+        (0,  0.27, top),
+        (0,  0.27, floor + 0.14),
+        (0,  0.33, floor + 0.12),
+        (0,  0.33, floor),
+        (0,  0.09, floor),
+        (0, -0.42, floor + 0.02),
+        (0, -0.45, floor + 0.07),
+        (0, -0.27, top - 0.03),
+    ], mat_idx, 1)
+
+
+def _fill_leg_quarter(frame, lm, mat_idx, side):
+    hip_z = lm["hip_left"][1]
+    ax, az = lm["ankle_left" if side == -1 else "ankle_right"]
+    kx, kz = lm["knee_left" if side == -1 else "knee_right"]
+    hi = side * 0.05
+    ho = side * (0.05 + LEG_W)
+    ki = side * (abs(kx) - 0.08)
+    ko = side * (abs(kx) + 0.14)
+    ai = side * (abs(ax) - 0.07)
+    ao = side * (abs(ax) + 0.12)
+    _stroke(frame, [
+        (hi, 0, hip_z),
+        (ho, 0, hip_z),
+        (ko, 0, kz),
+        (ao, 0, az),
+        (ai, 0, az),
+        (ki, 0, kz),
+    ], mat_idx, 1)
+
+
+def _fill_shoe_quarter(frame, lm, mat_idx, side):
+    ax, az = lm["ankle_left" if side == -1 else "ankle_right"]
+    floor = lm["floor"]
+    toe_x  = side * (abs(ax) + 0.13)
+    heel_x = side * (abs(ax) - 0.12)
+    _stroke(frame, [
+        (heel_x, 0, az),
+        (toe_x,  0, az),
+        (toe_x,  0, floor),
+        (heel_x, 0, floor),
     ], mat_idx, 1)
 
 
 def _outline_side(frame, lm, mat_idx):
     _stroke(frame, bezier_oval_side(0.05, lm["head_cz"], 0.38, HEAD_H / 2, n=200), mat_idx, 25)
-    # Neck
+    # Neck — widened to match fills
     _stroke(frame, [
-        (0, -0.10, lm["neck_bot"]), (0, 0.10, lm["neck_bot"]),
-        (0,  0.10, lm["chin_z"]),   (0, -0.10, lm["chin_z"]),
+        (0, -0.15, lm["neck_bot"]), (0, 0.15, lm["neck_bot"]),
+        (0,  0.15, lm["chin_z"]),   (0, -0.15, lm["chin_z"]),
     ], mat_idx, 18)
     top = lm["neck_bot"]
     waist_z = lm["waist_left"][1]
@@ -722,34 +758,35 @@ def _outline_side(frame, lm, mat_idx):
     shoe_top = lm["shoe_top"]
     armpit_z = lm["armpit_left"][1]
     sh_peak_z = top - 0.18
+    # Body outline — Y values ~1.5× wider to match fills
     _stroke(frame, [
-        (0, -0.17, top),
-        (0, -0.20, sh_peak_z),
-        (0, -0.19, armpit_z),
-        (0, -0.17, waist_z),
-        (0, -0.16, hip_z),
-        (0,  0.23, hip_z),
-        (0,  0.21, waist_z),
-        (0,  0.24, armpit_z),
-        (0,  0.23, sh_peak_z),
-        (0,  0.15, top),
+        (0, -0.26, top),
+        (0, -0.30, sh_peak_z),
+        (0, -0.28, armpit_z),
+        (0, -0.26, waist_z),
+        (0, -0.24, hip_z),
+        (0,  0.35, hip_z),
+        (0,  0.32, waist_z),
+        (0,  0.36, armpit_z),
+        (0,  0.35, sh_peak_z),
+        (0,  0.22, top),
     ], mat_idx, 25)
     # Legs — top values match jacket hip exactly to avoid shelf
     _stroke(frame, [
-        (0, -0.16, hip_z), (0, 0.23, hip_z),
-        (0,  0.18, shoe_top), (0, -0.14, shoe_top),
+        (0, -0.24, hip_z), (0, 0.35, hip_z),
+        (0,  0.27, shoe_top), (0, -0.21, shoe_top),
     ], mat_idx, 25)
     # Shoe — heeled pump
     _stroke(frame, [
-        (0, -0.14, shoe_top),
-        (0,  0.18, shoe_top),
-        (0,  0.18, floor + 0.14),
-        (0,  0.22, floor + 0.12),
-        (0,  0.22, floor),
-        (0,  0.06, floor),
-        (0, -0.28, floor + 0.02),
-        (0, -0.30, floor + 0.07),
-        (0, -0.18, shoe_top - 0.03),
+        (0, -0.21, shoe_top),
+        (0,  0.27, shoe_top),
+        (0,  0.27, floor + 0.14),
+        (0,  0.33, floor + 0.12),
+        (0,  0.33, floor),
+        (0,  0.09, floor),
+        (0, -0.42, floor + 0.02),
+        (0, -0.45, floor + 0.07),
+        (0, -0.27, shoe_top - 0.03),
     ], mat_idx, 25)
 
 
@@ -952,7 +989,6 @@ def _draw_front(layers, mi, lm, frame_num=FRONT_FRAME, anatomy=None):
     _fill_shoe(shoe_l_f, lm, mi["GP.Suit.Fill"], -1)
     _fill_shoe(shoe_r_f, lm, mi["GP.Suit.Fill"],  1)
     _fill_hair_bob(hair_f, lm, mi["GP.Hair"])
-    _fill_hair_highlight(hair_f, lm, mi["GP.Hair.Hi"])
     _fill_head(head_f, lm, mi["GP.Skin"])
     _fill_neck(neck_f, lm, mi["GP.Skin"])
     _fill_hand(hand_l_f, lm, mi["GP.Skin"], -1)
@@ -1037,10 +1073,10 @@ def _draw_quarter(layers, mi, lm, frame_num=QUARTER_FRAME, anatomy=None):
     _fill_head_quarter(head_f, lm, mi["GP.Skin"])
     _fill_arm(arm_l_f, lm, mi["GP.Suit.Fill"], -1)
     _fill_arm(arm_r_f, lm, mi["GP.Suit.Fill"],  1)
-    _fill_leg(leg_l_f, lm, mi["GP.Suit.Fill"], -1)
-    _fill_leg(leg_r_f, lm, mi["GP.Suit.Fill"],  1)
-    _fill_shoe(shoe_l_f, lm, mi["GP.Suit.Fill"], -1)
-    _fill_shoe(shoe_r_f, lm, mi["GP.Suit.Fill"],  1)
+    _fill_leg_quarter(leg_l_f, lm, mi["GP.Suit.Fill"], -1)
+    _fill_leg_quarter(leg_r_f, lm, mi["GP.Suit.Fill"],  1)
+    _fill_shoe_quarter(shoe_l_f, lm, mi["GP.Suit.Fill"], -1)
+    _fill_shoe_quarter(shoe_r_f, lm, mi["GP.Suit.Fill"],  1)
     _fill_neck(neck_f, lm, mi["GP.Skin"])
 
     _outline_quarter(line_f, lm, mi["GP.Outline"])

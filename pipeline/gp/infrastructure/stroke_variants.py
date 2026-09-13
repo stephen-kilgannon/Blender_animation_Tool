@@ -30,7 +30,10 @@ def scale_stroke_points_to_head_count(
         if z >= chin:
             result.append((x, y, z))
         else:
-            result.append((x, y, z * scale))
+            # Scale from chin downward: chin stays fixed, floor stretches down for
+            # taller characters (6.8 heads → body 5.8 units below chin, floor at -1.8).
+            # Previous formula (z * scale) pushed neck/shoulder ABOVE the head crown.
+            result.append((x, y, chin + (z - chin) * scale))
     return result
 
 

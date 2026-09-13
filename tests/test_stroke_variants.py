@@ -119,11 +119,21 @@ def test_head_bounds_uses_5_head_template():
 
 
 def test_scale_6_8_expands_body():
-    """A 6.8-head target applied to a 5.0-head template must INCREASE body height."""
+    """A 6.8-head target applied to a 5.0-head template must stretch body downward.
+    Chin stays fixed at 4.0; floor moves below 0 so total body height increases.
+    A mid-body point moves DOWN (further from chin) for a taller character.
+    """
     bounds = compute_head_bounds(body_top=5.0, head_height=1.0)
     pts = [(0.0, 0.0, 2.0)]
     scaled = scale_stroke_points_to_head_count(pts, bounds, target_head_count=6.8)
-    assert scaled[0][2] > 2.0, f"Body point must move up for 6.8 heads, got z={scaled[0][2]}"
+    assert scaled[0][2] < 2.0, (
+        f"For 6.8 heads body stretches downward from chin=4.0, "
+        f"so z=2.0 must decrease; got z={scaled[0][2]}"
+    )
+    # Verify floor at z=0 moves to chin - (chin-0)*scale = 4.0 - 4.0*(5.8/4.0) = -1.8
+    floor_pts = [(0.0, 0.0, 0.0)]
+    floor_scaled = scale_stroke_points_to_head_count(floor_pts, bounds, target_head_count=6.8)
+    assert floor_scaled[0][2] == pytest.approx(4.0 - 4.0 * (5.8 / 4.0), abs=1e-6)
 
 
 def test_scale_6_8_does_not_move_head_points():
