@@ -94,10 +94,10 @@
         "belt_holster"
       ],
       "colors": {
-        "jacket": "#181C14",
         "shirt": "#747A6A",
         "jeans": "#4A5575",
-        "boots": "#2A2015"
+        "boots": "#2A2015",
+        "jacket": "#181C14"
       }
     }
   }

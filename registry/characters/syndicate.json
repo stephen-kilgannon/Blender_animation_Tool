@@ -77,7 +77,7 @@
     {
       "shape": "ellipse",
       "attach": "body_centre",
-      "default_size": 0.5,
+      "default_size": 0.3,
       "show_fill": true,
       "show_stroke": false,
       "type": "aura",
@@ -94,10 +94,10 @@
         "shoes_heeled"
       ],
       "colors": {
-        "blazer": "#111111",
         "shirt": "#222222",
-        "trousers": "#111111",
-        "shoes": "#0A0A0A"
+        "trousers": "#2A2A2A",
+        "shoes": "#0A0A0A",
+        "blazer": "#2A2A2A"
       }
     }
   }

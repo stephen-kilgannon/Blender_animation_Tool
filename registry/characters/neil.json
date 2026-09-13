@@ -109,9 +109,10 @@
         "glasses_thick"
       ],
       "colors": {
-        "hoodie": "#454840",
         "jeans": "#1C2040",
-        "sneakers": "#F0EDE8"
+        "sneakers": "#F0EDE8",
+        "undershirt": "#454840",
+        "hoodie": "#454840"
       }
     }
   }

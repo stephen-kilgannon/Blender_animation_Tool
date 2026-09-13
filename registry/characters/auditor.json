@@ -124,10 +124,10 @@
         "glasses_wire"
       ],
       "colors": {
-        "shirt": "#8A8A7A",
         "tie": "#444444",
-        "trousers": "#3A3A3A",
-        "shoes": "#1A1A1A"
+        "shoes": "#1A1A1A",
+        "shirt": "#8A8A7A",
+        "trousers": "#7A7A7A"
       }
     }
   }

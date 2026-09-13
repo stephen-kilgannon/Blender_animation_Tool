@@ -100,9 +100,10 @@
         "boots_tactical"
       ],
       "colors": {
-        "hoodie": "#0A0A0A",
-        "trousers": "#2A2E2A",
-        "boots": "#1A1A1A"
+        "boots": "#151515",
+        "trousers": "#3A3E36",
+        "undershirt": "#0D0D0D",
+        "hoodie": "#0D0D0D"
       }
     }
   }

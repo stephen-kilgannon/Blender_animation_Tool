@@ -88,9 +88,10 @@
         "visor_head"
       ],
       "colors": {
-        "bodysuit": "#DC143C",
+        "undershirt": "#0A0A0A",
         "visor": "#1A1A1A",
-        "scan_line": "#DC143C"
+        "scan_line": "#DC143C",
+        "bodysuit": "#0A0A0A"
       }
     }
   }
