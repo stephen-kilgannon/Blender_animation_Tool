@@ -4,6 +4,10 @@ One-sentence summaries of significant commits.
 
 ## 2026-09-18 (Character Drawing Quality Redesign)
 
+**b685017** - fix: smooth brow curve + open_o mouth + brow dz clamping — _brows() linear interpolation eliminates M-shape zigzag on Happy/Defeated; _mouth(open_o) replaces noisy bezier_oval(n=60) with two clean arcs; sasha.json Stressed/Happy dz values reduced to keep brows visible on face.
+
+**4f90f84** - fix: frames.remove() takes frame_number int not GreasePencilFrame object — corrects TypeError in apply_emotion_specs() that crashed assemble step when redrawing per-character emotion overrides.
+
 **05a5c29** - fix: tighten emotion camera crop to face-only region (top 22% of character height) — changes emotion_center_z from max_z - gp_height * 0.20 to max_z - gp_height * 0.12, and emotion_ortho_scale from gp_height * 0.40 / _FRAME_FILL to gp_height * 0.22 / _FRAME_FILL; new crop shows neck-to-crown with small margin instead of mid-torso-to-crown; updates three related tests to verify new ortho_scale values.
 
 **218ed25** - feat: expand sasha.json with full face and per-emotion spec overrides — adds eye_x, iris_color, lip_color, highlight_color, brow_arch to face block; adds emotions block with per-emotion inner_dz, outer_dz, openness, mouth, brow_arch, brow_weight for all six emotion states (Neutral, Angry, Stressed, Happy, Focused, Defeated); adds test_sasha_json_has_face_and_emotions_blocks() to validate structure.
