@@ -395,7 +395,7 @@ def _eyes(frame, lm, mi, openness=1.0, rx_sclera=0.155, rz_sclera=0.090):
             (ex,                    0, ey + h),
             (ex + rx_sclera * 0.30, 0, ey + h * 0.95),
             (ex + rx_sclera,        0, ey),
-        ], mat_out, 28, cyclic=False)
+        ], mat_out, 16, cyclic=False)
 
 
 def _brows(frame, lm, mat_idx, inner_dz=0.0, outer_dz=0.0, line_width=30):

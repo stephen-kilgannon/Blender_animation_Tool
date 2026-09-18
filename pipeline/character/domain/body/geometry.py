@@ -109,7 +109,7 @@ def compute_landmarks(anatomy: dict) -> BodyGeometry:
         "floor":     0.0,
         "head_cz":   chin + HEAD_H_ * 0.5,
         "eye_z":     chin + HEAD_H_ * 0.39,
-        "brow_z":    chin + HEAD_H_ * 0.49,
+        "brow_z":    chin + HEAD_H_ * 0.62,
         "nose_z":    chin + HEAD_H_ * 0.20,
         "mouth_z":   chin + HEAD_H_ * 0.09,
         "head_top":       (0.0,         top),
