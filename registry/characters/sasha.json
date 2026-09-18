@@ -32,7 +32,20 @@
     "build": "lean"
   },
   "face": {
-    "scale": 1.15
+    "scale":           1.15,
+    "eye_x":           0.195,
+    "iris_color":      "#6E8E7A",
+    "lip_color":       "#7A5548",
+    "highlight_color": "#C4A882",
+    "brow_arch":       0.06
+  },
+  "emotions": {
+    "Neutral":  {"inner_dz":  0.04, "outer_dz": -0.02, "openness": 0.90, "mouth": "parted",  "brow_arch": 0.06, "brow_weight": 20},
+    "Angry":    {"inner_dz": -0.30, "outer_dz":  0.18, "openness": 0.48, "mouth": "grimace", "brow_arch": 0.00, "brow_weight": 28},
+    "Stressed": {"inner_dz":  0.22, "outer_dz":  0.10, "openness": 1.60, "mouth": "open_o",  "brow_arch": 0.04, "brow_weight": 18},
+    "Happy":    {"inner_dz":  0.06, "outer_dz":  0.20, "openness": 1.35, "mouth": "smile",   "brow_arch": 0.08, "brow_weight": 18},
+    "Focused":  {"inner_dz": -0.18, "outer_dz":  0.04, "openness": 1.05, "mouth": "parted",  "brow_arch": 0.02, "brow_weight": 26},
+    "Defeated": {"inner_dz": -0.04, "outer_dz": -0.22, "openness": 0.75, "mouth": "frown",   "brow_arch": 0.00, "brow_weight": 18}
   },
   "skin": {
     "tone": "#B89870",

@@ -656,3 +656,22 @@ def test_resolve_emotion_spec_no_override_returns_base():
     result = _resolve_emotion_spec("Happy", {})
     from pipeline.character.infrastructure.gen_humanoid_template import _EMOTION_SPECS
     assert result == _EMOTION_SPECS["Happy"]
+
+
+def test_sasha_json_has_face_and_emotions_blocks():
+    import json, os
+    path = os.path.join(
+        os.path.dirname(os.path.abspath(__file__)),
+        "..", "registry", "characters", "sasha.json"
+    )
+    with open(path) as f:
+        cfg = json.load(f)
+    assert "face" in cfg, "sasha.json missing 'face' block"
+    assert "emotions" in cfg, "sasha.json missing 'emotions' block"
+    face = cfg["face"]
+    assert "iris_color"  in face, "face block missing iris_color"
+    assert "lip_color"   in face, "face block missing lip_color"
+    assert "brow_arch"   in face, "face block missing brow_arch"
+    emo = cfg["emotions"]
+    expected = {"Neutral", "Angry", "Stressed", "Happy", "Focused", "Defeated"}
+    assert set(emo.keys()) == expected, f"emotions keys mismatch: {set(emo.keys())}"
