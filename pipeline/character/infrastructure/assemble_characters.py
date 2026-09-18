@@ -414,8 +414,8 @@ def _add_sprite_cameras(scene, char_name: str, gp_obj) -> None:
         cam.data.ortho_scale = ortho_scale
 
     max_z = center_z + gp_height / 2.0
-    emotion_center_z = max_z - gp_height * 0.20
-    emotion_ortho_scale = gp_height * 0.40 / _FRAME_FILL
+    emotion_center_z = max_z - gp_height * 0.12
+    emotion_ortho_scale = gp_height * 0.22 / _FRAME_FILL
     bpy.ops.object.camera_add(rotation=(1.5708, 0.0, 0.0), location=(0.0, -6.0, emotion_center_z))
     emo_cam = bpy.context.active_object
     emo_cam.name = f"{char_name}_emotion_cam"

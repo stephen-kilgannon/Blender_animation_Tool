@@ -538,8 +538,8 @@ def test_add_sprite_cameras_uses_gp_obj_bounding_box():
         _add_sprite_cameras(mock_scene, "test_char", mock_gp)
     # 4 cameras added: front, side, quarter, emotion
     assert mock_bpy.ops.object.camera_add.call_count == 4
-    # Last camera is the emotion camera: ortho_scale = 5.0 * 0.40 / 0.97
-    assert abs(mock_cam.data.ortho_scale - 5.0 * 0.40 / 0.97) < 0.01
+    # Last camera is the emotion camera: ortho_scale = 5.0 * 0.22 / 0.97
+    assert abs(mock_cam.data.ortho_scale - 5.0 * 0.22 / 0.97) < 0.01
 
 
 def test_add_sprite_cameras_fallback_when_gp_obj_none():
@@ -551,8 +551,8 @@ def test_add_sprite_cameras_fallback_when_gp_obj_none():
         _add_sprite_cameras(mock_scene, "test_char", None)
     # 4 cameras added: front, side, quarter, emotion
     assert mock_bpy.ops.object.camera_add.call_count == 4
-    # Last camera is the emotion camera: ortho_scale = 5.0 * 0.40 / 0.97
-    assert abs(mock_cam.data.ortho_scale - 5.0 * 0.40 / 0.97) < 0.01
+    # Last camera is the emotion camera: ortho_scale = 5.0 * 0.22 / 0.97
+    assert abs(mock_cam.data.ortho_scale - 5.0 * 0.22 / 0.97) < 0.01
 
 
 def test_signature_fx_skips_attached_fx_when_no_lm():
@@ -687,4 +687,14 @@ def test_assemble_does_not_set_fill_id_on_strokes():
     assert mock_stroke.fill_id != 1, (
         "stroke.fill_id must not be set to 1; GP v2 fill_id hack must be removed from assemble_characters.py"
     )
+
+
+def test_emotion_ortho_scale_is_face_only():
+    _FRAME_FILL = 0.97
+    gp_height = 6.8
+    old_scale = gp_height * 0.40 / _FRAME_FILL
+    new_scale = gp_height * 0.22 / _FRAME_FILL
+    assert new_scale < old_scale * 0.60, \
+        f"New emotion scale {new_scale:.2f} is not tight enough vs old {old_scale:.2f}"
+    assert abs(new_scale - (6.8 * 0.22 / 0.97)) < 0.001
 

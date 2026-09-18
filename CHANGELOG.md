@@ -4,6 +4,8 @@ One-sentence summaries of significant commits.
 
 ## 2026-09-18 (Character Drawing Quality Redesign)
 
+**206cea2** - fix: tighten emotion camera crop to face-only region (top 22% of character height) — changes emotion_center_z from max_z - gp_height * 0.20 to max_z - gp_height * 0.12, and emotion_ortho_scale from gp_height * 0.40 / _FRAME_FILL to gp_height * 0.22 / _FRAME_FILL; new crop shows neck-to-crown with small margin instead of mid-torso-to-crown; updates three related tests to verify new ortho_scale values.
+
 **218ed25** - feat: expand sasha.json with full face and per-emotion spec overrides — adds eye_x, iris_color, lip_color, highlight_color, brow_arch to face block; adds emotions block with per-emotion inner_dz, outer_dz, openness, mouth, brow_arch, brow_weight for all six emotion states (Neutral, Angry, Stressed, Happy, Focused, Defeated); adds test_sasha_json_has_face_and_emotions_blocks() to validate structure.
 
 **dc3f804** - feat: apply per-character iris and lip colour overrides at assemble time — adds apply_face_materials() to read iris_color, lip_color, and highlight_color from character's face config block and apply as fill colours to GP.Eye.Iris, GP.Lip, and GP.Skin.Highlight materials.
