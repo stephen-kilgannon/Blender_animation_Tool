@@ -4,6 +4,8 @@ One-sentence summaries of significant commits.
 
 ## 2026-09-18 (Character Drawing Quality Redesign)
 
+**218ed25** - feat: expand sasha.json with full face and per-emotion spec overrides — adds eye_x, iris_color, lip_color, highlight_color, brow_arch to face block; adds emotions block with per-emotion inner_dz, outer_dz, openness, mouth, brow_arch, brow_weight for all six emotion states (Neutral, Angry, Stressed, Happy, Focused, Defeated); adds test_sasha_json_has_face_and_emotions_blocks() to validate structure.
+
 **dc3f804** - feat: apply per-character iris and lip colour overrides at assemble time — adds apply_face_materials() to read iris_color, lip_color, and highlight_color from character's face config block and apply as fill colours to GP.Eye.Iris, GP.Lip, and GP.Skin.Highlight materials.
 
 **eae1131** - feat: per-character emotion spec overrides applied at assemble time — adds _resolve_emotion_spec() to merge base emotion specs with per-character JSON overrides, and apply_emotion_specs() that clears and redraws face layer frames at assemble time for any emotion listed in a character's emotions_cfg.
