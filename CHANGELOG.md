@@ -2,6 +2,12 @@
 
 One-sentence summaries of significant commits.
 
+## 2026-09-18 (Character Drawing Quality Redesign)
+
+**39eb947** - fix: remove blazer peplum flare — replace params.hip_hw with waist_hw in draw_blazer penultimate control points, keeping hem at waist width instead of flaring outward.
+
+**5e53868** - fix: replace catmull_rom arm fill with trapezoid geometry — eliminates shoulder wings by using 4-point polyline instead of 6-point overshooting curve, and uses anatomy arm_w parameter instead of hard-coded 0.18 for proper arm width.
+
 ## 2026-09-13 (Character Drawing Quality Redesign)
 
 **42d28a2** - docs: 10-task implementation plan for character drawing quality overhaul — render resolution, body width, stroke weights, shadow shapes, face feature params, hair volume, costume curves, side-view depth, JSON extension, MCP tuning loop; targets ≥7.0 silhouette/turnaround/emotion and ≥8.0 technical across all 9 characters.
