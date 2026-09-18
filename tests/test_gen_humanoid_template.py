@@ -597,3 +597,36 @@ def test_eyes_draws_lower_lid():
     assert stroke_count[0] >= 12, \
         f"Expected ≥12 strokes (6 per eye), got {stroke_count[0]}"
 
+
+def test_mouth_uses_lip_material_for_fill():
+    """_mouth must draw at least one stroke using GP.Lip material index."""
+    from pipeline.character.infrastructure.gen_humanoid_template import _mouth
+    mi = {"GP.Outline": 0, "GP.Lip": 1, "GP.Eye.White": 2}
+    lm = {"mouth_z": 2.8}
+    frame = MagicMock()
+    lip_used = []
+    def capture(f, pts, mat_idx=0, **kw):
+        lip_used.append(mat_idx)
+    with patch("pipeline.character.infrastructure.gen_humanoid_template.add_polyline_stroke", side_effect=capture), \
+         patch("pipeline.character.infrastructure.gen_humanoid_template.add_curve_stroke", side_effect=capture):
+        _mouth(frame, lm, mi, shape="parted")
+    assert mi["GP.Lip"] in lip_used, \
+        f"GP.Lip (idx 1) never used for 'parted'. Mat indices used: {lip_used}"
+
+
+def test_mouth_draws_teeth_for_open_shapes():
+    """open_o, smile, grimace must draw at least one white teeth stroke."""
+    from pipeline.character.infrastructure.gen_humanoid_template import _mouth
+    mi = {"GP.Outline": 0, "GP.Lip": 1, "GP.Eye.White": 2}
+    lm = {"mouth_z": 2.8}
+    for shape in ("open_o", "smile", "grimace"):
+        frame = MagicMock()
+        white_used = []
+        def capture(f, pts, mat_idx=0, **kw):
+            white_used.append(mat_idx)
+        with patch("pipeline.character.infrastructure.gen_humanoid_template.add_polyline_stroke", side_effect=capture), \
+             patch("pipeline.character.infrastructure.gen_humanoid_template.add_curve_stroke", side_effect=capture):
+            _mouth(frame, lm, mi, shape=shape)
+        assert mi["GP.Eye.White"] in white_used, \
+            f"No teeth (GP.Eye.White) for mouth shape '{shape}'. Indices: {white_used}"
+

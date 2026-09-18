@@ -431,34 +431,72 @@ def _nose(frame, lm, mat_idx):
         mat_idx=mat_idx, line_width=10, cyclic=False)
 
 
-def _mouth(frame, lm, mat_idx, shape="parted"):
-    mz = lm["mouth_z"]
-    hw = 0.145
+def _upper_lip_pts(mz: float, hw: float) -> list:
+    return [
+        (-hw,       0, mz + 0.020),
+        (-hw * 0.6, 0, mz + 0.038),
+        (-hw * 0.2, 0, mz + 0.018),
+        ( hw * 0.2, 0, mz + 0.018),
+        ( hw * 0.6, 0, mz + 0.038),
+        ( hw,       0, mz + 0.020),
+        ( hw * 0.7, 0, mz + 0.000),
+        ( 0.0,      0, mz - 0.005),
+        (-hw * 0.7, 0, mz + 0.000),
+    ]
+
+
+def _lower_lip_pts(mz: float, hw: float) -> list:
+    return [
+        (-hw,       0, mz),
+        (-hw * 0.6, 0, mz - 0.018),
+        ( 0.0,      0, mz - 0.030),
+        ( hw * 0.6, 0, mz - 0.018),
+        ( hw,       0, mz),
+        ( hw * 0.5, 0, mz - 0.004),
+        ( 0.0,      0, mz - 0.002),
+        (-hw * 0.5, 0, mz - 0.004),
+    ]
+
+
+def _mouth(frame, lm, mi, shape="parted"):
+    mz       = lm["mouth_z"]
+    hw       = 0.145
+    mat_out  = mi["GP.Outline"]
+    mat_lip  = mi.get("GP.Lip", mat_out)
+    mat_teeth = mi.get("GP.Eye.White", mat_out)
+
+    _stroke(frame, _upper_lip_pts(mz, hw), mat_lip, 3, cyclic=True)
+    _stroke(frame, _lower_lip_pts(mz, hw), mat_lip, 3, cyclic=True)
+
+    if shape in ("open_o", "smile", "grimace"):
+        teeth_pts = [
+            (-hw * 0.55, 0, mz + 0.006),
+            ( hw * 0.55, 0, mz + 0.006),
+            ( hw * 0.55, 0, mz - 0.016),
+            (-hw * 0.55, 0, mz - 0.016),
+        ]
+        _stroke(frame, teeth_pts, mat_teeth, 2, cyclic=True)
 
     if shape == "closed":
         _stroke(frame, [
-            (-hw, 0, mz), (0.0, 0, mz - 0.015), (hw, 0, mz),
-        ], mat_idx, 22, cyclic=False)
+            (-hw, 0, mz), (0.0, 0, mz - 0.012), (hw, 0, mz),
+        ], mat_out, 18, cyclic=False)
 
     elif shape == "parted":
-        _stroke(frame, [
-            (-hw, 0, mz + 0.015), (0.0, 0, mz + 0.005), (hw, 0, mz + 0.015),
-        ], mat_idx, 22, cyclic=False)
-        _stroke(frame, [
-            (-hw * 0.8, 0, mz - 0.022), (0.0, 0, mz - 0.032), (hw * 0.8, 0, mz - 0.022),
-        ], mat_idx, 18, cyclic=False)
+        _stroke(frame, _upper_lip_pts(mz, hw), mat_out, 10, cyclic=True)
+        _stroke(frame, _lower_lip_pts(mz, hw), mat_out, 10, cyclic=True)
 
     elif shape == "open_o":
-        _stroke(frame, bezier_oval(0, mz - 0.018, 0.070, 0.055, n=60), mat_idx, 10)
+        _stroke(frame, bezier_oval(0, mz - 0.018, 0.070, 0.055, n=60), mat_out, 10)
 
     elif shape == "grimace":
         _stroke(frame, [
-            (-hw,        0, mz - 0.032),
-            (-hw * 0.5,  0, mz + 0.008),
-            ( 0.0,       0, mz + 0.008),
-            ( hw * 0.5,  0, mz + 0.008),
-            ( hw,        0, mz - 0.032),
-        ], mat_idx, 22, cyclic=False)
+            (-hw,       0, mz - 0.032),
+            (-hw * 0.5, 0, mz + 0.008),
+            ( 0.0,      0, mz + 0.008),
+            ( hw * 0.5, 0, mz + 0.008),
+            ( hw,       0, mz - 0.032),
+        ], mat_out, 18, cyclic=False)
 
     elif shape == "smile":
         _stroke(frame, [
@@ -467,12 +505,7 @@ def _mouth(frame, lm, mat_idx, shape="parted"):
             ( 0.0,      0, mz),
             ( hw * 0.4, 0, mz + 0.010),
             ( hw,       0, mz + 0.040),
-        ], mat_idx, 22, cyclic=False)
-        _stroke(frame, [
-            (-hw * 0.6, 0, mz - 0.015),
-            ( 0.0,      0, mz - 0.028),
-            ( hw * 0.6, 0, mz - 0.015),
-        ], mat_idx, 18, cyclic=False)
+        ], mat_out, 18, cyclic=False)
 
     elif shape == "frown":
         _stroke(frame, [
@@ -481,7 +514,7 @@ def _mouth(frame, lm, mat_idx, shape="parted"):
             ( 0.0,      0, mz - 0.030),
             ( hw * 0.4, 0, mz),
             ( hw,       0, mz + 0.012),
-        ], mat_idx, 22, cyclic=False)
+        ], mat_out, 18, cyclic=False)
 
 
 
@@ -1026,13 +1059,13 @@ def _draw_front(layers, mi, lm, frame_num=FRONT_FRAME, anatomy=None):
             _eyes(face_f, lm, mi,
                   openness=spec["openness"], rx_sclera=_eye_rx, rz_sclera=_eye_rz)
             _nose(face_f, lm, mi["GP.Outline"])
-            _mouth(face_f, lm, mi["GP.Outline"], shape=spec["mouth"])
+            _mouth(face_f, lm, mi, shape=spec["mouth"])
     else:
         face_f = new_gp_frame(layers["face"], frame_number=frame_num)
         _brows(face_f, lm, mi["GP.Outline"], line_width=_brow_w)
         _eyes(face_f, lm, mi, rx_sclera=_eye_rx, rz_sclera=_eye_rz)
         _nose(face_f, lm, mi["GP.Outline"])
-        _mouth(face_f, lm, mi["GP.Outline"])
+        _mouth(face_f, lm, mi)
 
 
 def _draw_side(layers, mi, lm, frame_num=SIDE_FRAME):
@@ -1102,7 +1135,7 @@ def _draw_quarter(layers, mi, lm, frame_num=QUARTER_FRAME, anatomy=None):
     _brows(face_f, lm, mi["GP.Outline"], line_width=_brow_w)
     _eyes(face_f, lm, mi, rx_sclera=_eye_rx, rz_sclera=_eye_rz)
     _nose(face_f, lm, mi["GP.Outline"])
-    _mouth(face_f, lm, mi["GP.Outline"])
+    _mouth(face_f, lm, mi)
 
 
 # ── Entry point ───────────────────────────────────────────────────────────────
