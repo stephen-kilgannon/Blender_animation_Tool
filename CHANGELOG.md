@@ -4,6 +4,8 @@ One-sentence summaries of significant commits.
 
 ## 2026-09-18 (Character Drawing Quality Redesign)
 
+**2cc0a9c** - fix: smooth hair bob — switch from add_polyline_stroke to add_curve_stroke with catmull_rom interpolation for rounded crown instead of faceted polygon, passing taper=0.0 to maintain uniform width across 18-point bob outline.
+
 **c64d219** - fix: hide prop mesh objects from render — unconditionally set hide_render=True and hide_viewport=True in attach_accessory after bone parenting, so lapel_pin and tablet visuals render only via GP stroke pieces, not mesh props.
 
 **39eb947** - fix: remove blazer peplum flare — replace params.hip_hw with waist_hw in draw_blazer penultimate control points, keeping hem at waist width instead of flaring outward.
