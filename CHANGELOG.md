@@ -4,6 +4,8 @@ One-sentence summaries of significant commits.
 
 ## 2026-09-18 (Character Drawing Quality Redesign)
 
+**c64d219** - fix: hide prop mesh objects from render — unconditionally set hide_render=True and hide_viewport=True in attach_accessory after bone parenting, so lapel_pin and tablet visuals render only via GP stroke pieces, not mesh props.
+
 **39eb947** - fix: remove blazer peplum flare — replace params.hip_hw with waist_hw in draw_blazer penultimate control points, keeping hem at waist width instead of flaring outward.
 
 **5e53868** - fix: replace catmull_rom arm fill with trapezoid geometry — eliminates shoulder wings by using 4-point polyline instead of 6-point overshooting curve, and uses anatomy arm_w parameter instead of hard-coded 0.18 for proper arm width.
