@@ -522,7 +522,7 @@ def draw_blazer(lm: dict, params: BlazerParams) -> list[StrokeSpec]:
         ( arm_o,          0.01, sh_peak_z),
         ( arm_o - 0.01,   0.01, armpit_z),
         ( waist_hw,       0.01, waist_z + 0.08),
-        ( params.hip_hw,  0.01, hip_z),
+        ( waist_hw,       0.01, hip_z),
         ( 0.0,            0.01, hip_z),
     ]
     left_ctrl = [
@@ -531,7 +531,7 @@ def draw_blazer(lm: dict, params: BlazerParams) -> list[StrokeSpec]:
         (-arm_o,          0.01, sh_peak_z),
         (-(arm_o - 0.01), 0.01, armpit_z),
         (-waist_hw,       0.01, waist_z + 0.08),
-        (-params.hip_hw,  0.01, hip_z),
+        (-waist_hw,       0.01, hip_z),
         ( 0.0,            0.01, hip_z),
     ]
     right_pts = catmull_rom(right_ctrl + [right_ctrl[0]], subdivisions=12)
