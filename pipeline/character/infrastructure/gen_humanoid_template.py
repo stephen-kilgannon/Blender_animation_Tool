@@ -398,19 +398,20 @@ def _eyes(frame, lm, mi, openness=1.0, rx_sclera=0.155, rz_sclera=0.090):
         ], mat_out, 16, cyclic=False)
 
 
-def _brows(frame, lm, mat_idx, inner_dz=0.0, outer_dz=0.0, line_width=30):
+def _brows(frame, lm, mat_idx, inner_dz=0.0, outer_dz=0.0, line_width=22, arch=0.0):
     bz = lm["brow_z"]
     for side in (-1, 1):
         ex = side * 0.185
         mid_dz = (inner_dz + outer_dz) * 0.4
         pts = [
             (ex - side * 0.12, 0, bz + outer_dz),
-            (ex - side * 0.06, 0, bz + mid_dz * 0.4),
-            (ex - side * 0.02, 0, bz + mid_dz * 0.6),
-            (ex,               0, bz + mid_dz),
+            (ex - side * 0.04, 0, bz + mid_dz * 0.5 + arch * 0.6),
+            (ex,               0, bz + mid_dz + arch),
+            (ex + side * 0.07, 0, bz + inner_dz + arch * 0.5),
             (ex + side * 0.11, 0, bz + inner_dz),
         ]
-        add_polyline_stroke(frame, pts, mat_idx=mat_idx, line_width=line_width, cyclic=False)
+        add_curve_stroke(frame, pts, mat_idx=mat_idx, line_width=line_width,
+                         cyclic=False, taper=0.8)
 
 
 def _nose(frame, lm, mat_idx):
@@ -1012,7 +1013,9 @@ def _draw_front(layers, mi, lm, frame_num=FRONT_FRAME, anatomy=None):
             spec = _EMOTION_SPECS[emotion]
             face_f = new_gp_frame(layers["face"], frame_number=emo_frame)
             _brows(face_f, lm, mi["GP.Outline"],
-                   inner_dz=spec["inner_dz"], outer_dz=spec["outer_dz"], line_width=_brow_w)
+                   inner_dz=spec["inner_dz"], outer_dz=spec["outer_dz"],
+                   line_width=spec.get("brow_weight", _brow_w),
+                   arch=spec.get("brow_arch", 0.0))
             _eyes(face_f, lm, mi,
                   openness=spec["openness"], rx_sclera=_eye_rx, rz_sclera=_eye_rz)
             _nose(face_f, lm, mi["GP.Outline"])

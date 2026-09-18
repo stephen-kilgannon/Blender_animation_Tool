@@ -487,7 +487,7 @@ def test_brows_has_five_control_points():
     from unittest.mock import MagicMock, patch
     lm = {"brow_z": 5.5}
     frame = MagicMock()
-    with patch("pipeline.character.infrastructure.gen_humanoid_template.add_polyline_stroke") as mock:
+    with patch("pipeline.character.infrastructure.gen_humanoid_template.add_curve_stroke") as mock:
         _brows(frame, lm, mat_idx=0)
     assert mock.call_count == 2, f"Expected 2 brow calls (left + right), got {mock.call_count}"
     for call in mock.call_args_list:
@@ -543,4 +543,22 @@ def test_materials_json_contains_new_face_materials():
     assert "GP.Eye.Iris"       in names, "Missing GP.Eye.Iris"
     assert "GP.Lip"            in names, "Missing GP.Lip"
     assert "GP.Skin.Highlight" in names, "Missing GP.Skin.Highlight"
+
+
+def test_brows_arch_raises_peak_above_endpoints():
+    """With arch=0.1 the middle control point must be higher than both endpoints."""
+    from pipeline.character.infrastructure.gen_humanoid_template import _brows
+    from unittest.mock import MagicMock, patch
+    lm = {"brow_z": 3.0}
+    frame = MagicMock()
+    captured = []
+    def capture_stroke(f, pts, **kw):
+        captured.append(pts)
+    with patch("pipeline.character.infrastructure.gen_humanoid_template.add_curve_stroke", side_effect=capture_stroke):
+        _brows(frame, lm, mat_idx=0, arch=0.1)
+    assert len(captured) == 2, f"Expected 2 strokes (one per brow), got {len(captured)}"
+    for pts in captured:
+        zs = [p[2] for p in pts]
+        assert max(zs) > zs[0] and max(zs) > zs[-1], \
+            f"Arch peak not higher than endpoints: zs={zs}"
 
