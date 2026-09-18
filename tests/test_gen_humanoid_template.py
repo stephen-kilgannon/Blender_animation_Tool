@@ -173,9 +173,9 @@ def test_fill_hair_bob_uses_polyline_not_oval():
     from unittest.mock import MagicMock, patch
     lm = compute_landmarks({"head_count": 5.0})
     frame = MagicMock()
-    with patch("pipeline.character.infrastructure.gen_humanoid_template.add_polyline_stroke") as mock_poly:
+    with patch("pipeline.character.infrastructure.gen_humanoid_template.add_curve_stroke") as mock_poly:
         _fill_hair_bob(frame, lm, mat_idx=0)
-        assert mock_poly.call_count >= 1, "Expected at least one polyline stroke"
+        assert mock_poly.call_count >= 1, "Expected at least one curve stroke"
 
 
 def test_fill_hand_creates_cyclic_oval():
@@ -249,7 +249,7 @@ def test_fill_hair_bob_wider_than_head():
     captured = []
     def capture(frame, pts, **kw):
         captured.extend(pts)
-    with patch("pipeline.character.infrastructure.gen_humanoid_template.add_polyline_stroke", side_effect=capture):
+    with patch("pipeline.character.infrastructure.gen_humanoid_template.add_curve_stroke", side_effect=capture):
         _fill_hair_bob(MagicMock(), lm, mat_idx=0)
     max_x = max(abs(p[0]) for p in captured)
     assert max_x > HEAD_W / 2 + 0.10, (
@@ -263,7 +263,7 @@ def test_fill_arm_reaches_wrist():
     lm = compute_landmarks({"head_count": 6.8})
     captured = []
     def capture(frame, pts, **kw): captured.extend(pts)
-    with patch("pipeline.character.infrastructure.gen_humanoid_template.add_curve_stroke", side_effect=capture):
+    with patch("pipeline.character.infrastructure.gen_humanoid_template.add_polyline_stroke", side_effect=capture):
         _fill_arm(MagicMock(), lm, mat_idx=0, side=1)
     min_z = min(p[2] for p in captured)
     assert min_z <= lm["wrist_right"][1] + 0.05
@@ -309,9 +309,9 @@ def test_fill_hair_bob_smooth_has_14_or_more_points():
     lm = compute_landmarks({"head_count": 6.8})
     captured = []
     def capture(frame, pts, **kw): captured.extend(pts)
-    with patch("pipeline.character.infrastructure.gen_humanoid_template.add_polyline_stroke", side_effect=capture):
+    with patch("pipeline.character.infrastructure.gen_humanoid_template.add_curve_stroke", side_effect=capture):
         _fill_hair_bob(MagicMock(), lm, mat_idx=0)
-    assert len(captured) >= 14, f"Bob should have >=14 pts for smooth shape, got {len(captured)}"
+    assert len(captured) >= 100, f"Bob should have >=100 pts for smooth shape, got {len(captured)}"
 
 
 def test_fill_torso_nips_at_waist():
@@ -473,13 +473,11 @@ def test_fill_arm_does_not_overshoot_armpit():
     captured = []
     def capture(frame, pts, **kw):
         captured.extend(pts)
-    with patch("pipeline.character.infrastructure.gen_humanoid_template.add_curve_stroke", side_effect=capture):
+    with patch("pipeline.character.infrastructure.gen_humanoid_template.add_polyline_stroke", side_effect=capture):
         _fill_arm(MagicMock(), lm, mat_idx=0, side=1)
     top_z = max(p[2] for p in captured)
-    # Catmull-Rom splines overshoot control points by ~0.03 when adjacent top points
-    # sit at the same z and surrounding points are lower. Tolerance of +0.04 catches
-    # the az+0.06 wing bug (overshoot ~0.097) while allowing the inherent spline bulge.
-    assert top_z <= armpit_z + 0.04, (
+    # The arm is a flat trapezoid (polyline, no spline) — no overshoot expected.
+    assert top_z <= armpit_z, (
         f"_fill_arm top z={top_z:.4f} overshoots armpit z={armpit_z:.4f} — wing artifact"
     )
 

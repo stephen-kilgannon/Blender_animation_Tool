@@ -127,7 +127,9 @@ def _bob_pts(chin: float) -> list:
 
 
 def _fill_hair_bob(frame, lm, mat_idx):
-    add_curve_stroke(frame, _bob_pts(lm["chin_z"]), mat_idx=mat_idx, line_width=1, cyclic=True, taper=0.0)
+    ctrl = _bob_pts(lm["chin_z"])
+    pts = catmull_rom(ctrl + [ctrl[0]], subdivisions=8)
+    add_curve_stroke(frame, pts, mat_idx=mat_idx, line_width=1, cyclic=True, taper=0.0)
 
 
 def _fill_head(frame, lm, mat_idx):
@@ -296,8 +298,8 @@ def _fill_arm(frame, lm, mat_idx, side: int):
     aw      = lm["arm_w_anat"]               # anatomy arm_w
     ao = side * arm_o_b
     ai = side * (arm_o_b - aw)
-    wo = side * (abs(wx) + aw * 0.40)
-    wi = side * (abs(wx) - aw * 0.40)
+    wo = side * (abs(wx) + 0.08)
+    wi = side * (abs(wx) - 0.08)
     pts = [
         (ai, 0, az),
         (ao, 0, az),
@@ -699,9 +701,10 @@ def _fill_arm_quarter(frame, lm, mat_idx, side):
     ex, ez = lm["elbow_left" if side == -1 else "elbow_right"]
     wx, wz = lm["wrist_left" if side == -1 else "wrist_right"]
     sh_peak_z = lm["sh_peak_z"]
-    arm_o_b = lm.get("torso_hw_s", TORSO_HW_S) + 0.05
+    arm_o_b = lm["arm_o"]
+    aw      = lm["arm_w_anat"]
     ao = side * arm_o_b
-    ai = side * (arm_o_b - 0.18)
+    ai = side * (arm_o_b - aw)
     ei = side * (abs(ex) - 0.10)
     eo = side * (abs(ex) + 0.10)
     wi = side * (abs(wx) - 0.08)

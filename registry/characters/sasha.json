@@ -93,7 +93,8 @@
       "type": "lapel_pin",
       "color": "#00FFFF",
       "attach": "chest_left",
-      "size": 0.04
+      "size": 0.04,
+      "hide_mesh": true
     },
     {
       "mode": "library",
