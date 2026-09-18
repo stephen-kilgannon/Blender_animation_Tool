@@ -4,6 +4,8 @@ One-sentence summaries of significant commits.
 
 ## 2026-09-18 (Character Drawing Quality Redesign)
 
+**422c627** - feat: cupid's-bow lips with fill and teeth for open-mouth expressions — rewrites _mouth() to accept the full mi dict, adds _upper_lip_pts()/_lower_lip_pts() helpers, draws GP.Lip fills on all shapes, GP.Eye.White teeth strip for open_o/smile/grimace, and updates all three call sites.
+
 **a498ea7** - feat: add iris colour material and lower eyelid stroke to _eyes() — use GP.Eye.Iris material for iris ring (with GP.Eye.Pupil fallback) and draw lower eyelid arc with thin outline for complete eye expression.
 
 **7ea961a** - feat: tapered arched brows — add arch parameter to _brows() for independent peak height control, switch from polyline to curve_stroke with taper=0.8 for natural brow tapering from thick inner peak to thin outer ends.
