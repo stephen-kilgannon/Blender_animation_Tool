@@ -15,5 +15,8 @@
   {"name": "GP.Glow",        "fill": "#00FFFF", "stroke": null,      "show_stroke": false, "show_fill": true},
   {"name": "GP.Chassis",    "fill": "#606060", "stroke": "#000000", "show_stroke": true,  "show_fill": true},
   {"name": "GP.Screen",     "fill": "#00FFFF", "stroke": "#000000", "show_stroke": false, "show_fill": true},
-  {"name": "GP.Cage",       "fill": "#FF00FF", "stroke": "#FF00FF", "show_stroke": true,  "show_fill": false}
+  {"name": "GP.Cage",       "fill": "#FF00FF", "stroke": "#FF00FF", "show_stroke": true,  "show_fill": false},
+  {"name": "GP.Eye.Iris",       "fill": "#6E8E7A", "stroke": "#000000", "show_stroke": false, "show_fill": true},
+  {"name": "GP.Lip",            "fill": "#7A5548", "stroke": "#000000", "show_stroke": false, "show_fill": true},
+  {"name": "GP.Skin.Highlight", "fill": "#C8AA82", "stroke": "#000000", "show_stroke": false, "show_fill": true}
 ]

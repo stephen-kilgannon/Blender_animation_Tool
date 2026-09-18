@@ -359,7 +359,7 @@ def test_outline_front_has_lapel_fold_lines():
 def test_load_materials_returns_expected_entries():
     from pipeline.character.infrastructure.gen_humanoid_template import _load_materials
     entries = _load_materials()
-    assert len(entries) == 17
+    assert len(entries) == 20
     names = {e["name"] for e in entries}
     assert "GP.Suit.Fill" in names
     assert "GP.Eye.White" in names
@@ -529,4 +529,18 @@ def test_fill_hair_highlight_draws_crescent_with_secondary_accent():
     secondary_pts, secondary_lw = captured[1]
     assert secondary_pts == 3, f"Expected secondary accent to have 3 points, got {secondary_pts}"
     assert secondary_lw == 10, f"Expected secondary accent line_width=10, got {secondary_lw}"
+
+
+def test_materials_json_contains_new_face_materials():
+    import json, os
+    path = os.path.join(
+        os.path.dirname(os.path.abspath(__file__)),
+        "..", "registry", "materials.json"
+    )
+    with open(path) as f:
+        mats = json.load(f)
+    names = {m["name"] for m in mats}
+    assert "GP.Eye.Iris"       in names, "Missing GP.Eye.Iris"
+    assert "GP.Lip"            in names, "Missing GP.Lip"
+    assert "GP.Skin.Highlight" in names, "Missing GP.Skin.Highlight"
 
