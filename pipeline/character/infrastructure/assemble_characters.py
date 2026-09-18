@@ -166,7 +166,7 @@ def apply_emotion_specs(gp_data, emotions_cfg: dict, anatomy: dict, face_cfg: di
 
         existing = next((f for f in face_layer.frames if f.frame_number == emo_frame), None)
         if existing is not None:
-            face_layer.frames.remove(existing)
+            face_layer.frames.remove(existing.frame_number)
         frame = face_layer.frames.new(frame_number=emo_frame)
 
         _brows(frame, lm, mi.get("GP.Outline", 0),
