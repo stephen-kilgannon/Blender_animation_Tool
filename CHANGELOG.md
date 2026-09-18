@@ -2,6 +2,12 @@
 
 One-sentence summaries of significant commits.
 
+## 2026-09-19 (Face Expression Quality Pass)
+
+**b466efd** - fix: iris 78% sclera coverage, smooth oval fills — enlarges iris from 55% to 78% of sclera so colored iris area is clearly visible; uses bezier_oval n=24 for iris and n=12 for pupil for smoother fills; keeps show_stroke=false.
+
+**782ba94** - fix: face quality pass — brighter sclera (#E8DED5→#F0EDE8), brow_z 0.62→0.53 (brows now sit 0.14 head-heights above eye not 0.23), iris 55%→78%, nose single nostril arc, Angry inner_dz -0.30→-0.20 (brows no longer plunge through eye area).
+
 ## 2026-09-18 (Character Drawing Quality Redesign)
 
 **b685017** - fix: smooth brow curve + open_o mouth + brow dz clamping — _brows() linear interpolation eliminates M-shape zigzag on Happy/Defeated; _mouth(open_o) replaces noisy bezier_oval(n=60) with two clean arcs; sasha.json Stressed/Happy dz values reduced to keep brows visible on face.
