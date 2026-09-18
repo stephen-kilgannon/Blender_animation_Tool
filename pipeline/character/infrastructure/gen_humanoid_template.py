@@ -291,26 +291,20 @@ def _fill_shirt_front(frame, lm, mat_idx):
 
 def _fill_arm(frame, lm, mat_idx, side: int):
     _, az = lm["armpit_left" if side == -1 else "armpit_right"]
-    ex, ez = lm["elbow_left" if side == -1 else "elbow_right"]
     wx, wz = lm["wrist_left" if side == -1 else "wrist_right"]
-    arm_o_b = lm.get("torso_hw_s", TORSO_HW_S) + 0.05
+    arm_o_b = lm["arm_o"]                    # torso_hw_s + 0.05
+    aw      = lm["arm_w_anat"]               # anatomy arm_w
     ao = side * arm_o_b
-    ai = side * (arm_o_b - 0.18)
-    ei = side * (abs(ex) - 0.10)
-    eo = side * (abs(ex) + 0.10)
-    wi = side * (abs(wx) - 0.08)
-    wo = side * (abs(wx) + 0.08)
-    # Start at armpit — blazer body fill covers shoulder cap above this
-    ctrl = [
+    ai = side * (arm_o_b - aw)
+    wo = side * (abs(wx) + aw * 0.40)
+    wi = side * (abs(wx) - aw * 0.40)
+    pts = [
         (ai, 0, az),
         (ao, 0, az),
-        (eo, 0, ez),
         (wo, 0, wz + 0.05),
         (wi, 0, wz + 0.05),
-        (ei, 0, ez),
     ]
-    pts = catmull_rom(ctrl + [ctrl[0]], subdivisions=16)
-    add_curve_stroke(frame, pts, mat_idx=mat_idx, line_width=2, cyclic=True, taper=0.0)
+    add_polyline_stroke(frame, pts, mat_idx=mat_idx, line_width=2, cyclic=True)
 
 
 def _fill_leg(frame, lm, mat_idx, side: int):
