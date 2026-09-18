@@ -628,6 +628,26 @@ def test_apply_color_overrides_updates_gp_suit_and_fill_variant():
     assert mat_fill.grease_pencil.fill_color == expected
 
 
+def test_apply_face_materials_overrides_iris_colour():
+    from pipeline.character.infrastructure.assemble_characters import apply_face_materials
+    from unittest.mock import MagicMock, patch
+
+    iris_mat = MagicMock()
+    iris_mat.name = "GP.Eye.Iris"
+    iris_gp = MagicMock()
+    iris_mat.grease_pencil = iris_gp
+
+    gp_data = MagicMock()
+    gp_data.materials = [iris_mat]
+
+    with patch("pipeline.character.infrastructure.assemble_characters.hex_to_rgba",
+               return_value=(0.1, 0.5, 0.3, 1.0)) as mock_rgba:
+        apply_face_materials(gp_data, {"iris_color": "#1A8050"})
+
+    mock_rgba.assert_called_with("#1A8050")
+    assert iris_gp.fill_color == (0.1, 0.5, 0.3, 1.0)
+
+
 def test_assemble_does_not_set_fill_id_on_strokes():
     from pipeline.character.infrastructure.assemble_characters import assemble_character
     cfg = {

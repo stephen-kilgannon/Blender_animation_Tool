@@ -110,6 +110,21 @@ def apply_skin_tone(gp_data, skin_tone: str) -> None:
             break
 
 
+def apply_face_materials(gp_data, face_cfg: dict) -> None:
+    overrides = {}
+    if "iris_color" in face_cfg:
+        overrides["GP.Eye.Iris"] = hex_to_rgba(face_cfg["iris_color"])
+    if "lip_color" in face_cfg:
+        overrides["GP.Lip"] = hex_to_rgba(face_cfg["lip_color"])
+    if "highlight_color" in face_cfg:
+        overrides["GP.Skin.Highlight"] = hex_to_rgba(face_cfg["highlight_color"])
+    if not overrides:
+        return
+    for mat in gp_data.materials:
+        if mat and mat.name in overrides:
+            mat.grease_pencil.fill_color = overrides[mat.name]
+
+
 def apply_face_scale(gp_data, face_scale: float) -> None:
     if face_scale == 1.0:
         return
@@ -280,6 +295,7 @@ def assemble_character(name: str, cfg: dict, library_dir: str, output_dir: str) 
             attach_accessory(bpy.context.scene, gp_obj, acc_config, props_lib)
 
         apply_skin_tone(gp_obj.data, gen["skin_tone"])
+        apply_face_materials(gp_obj.data, gen.get("face", {}))
         apply_face_scale(gp_obj.data, gen["face_scale"])
         apply_emotion_specs(
             gp_obj.data,
