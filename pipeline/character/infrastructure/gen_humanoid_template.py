@@ -428,12 +428,12 @@ def _brows(frame, lm, mat_idx, inner_dz=0.0, outer_dz=0.0, line_width=22, arch=0
     bz = lm["brow_z"]
     for side in (-1, 1):
         ex = side * 0.185
-        mid_dz = (inner_dz + outer_dz) * 0.4
+        peak_dz = (inner_dz + outer_dz) * 0.4 + arch
         pts = [
             (ex - side * 0.12, 0, bz + outer_dz),
-            (ex - side * 0.04, 0, bz + mid_dz * 0.5 + arch * 0.6),
-            (ex,               0, bz + mid_dz + arch),
-            (ex + side * 0.07, 0, bz + inner_dz + arch * 0.5),
+            (ex - side * 0.04, 0, bz + (outer_dz + peak_dz) * 0.5),
+            (ex,               0, bz + peak_dz),
+            (ex + side * 0.07, 0, bz + (peak_dz + inner_dz) * 0.5),
             (ex + side * 0.11, 0, bz + inner_dz),
         ]
         add_curve_stroke(frame, pts, mat_idx=mat_idx, line_width=line_width,
@@ -506,7 +506,16 @@ def _mouth(frame, lm, mi, shape="parted"):
         _stroke(frame, _lower_lip_pts(mz, hw), mat_out, 10, cyclic=True)
 
     elif shape == "open_o":
-        _stroke(frame, bezier_oval(0, mz - 0.018, 0.070, 0.055, n=60), mat_out, 10)
+        _stroke(frame, [
+            (-hw * 0.65, 0, mz + 0.010),
+            ( 0.0,       0, mz + 0.024),
+            ( hw * 0.65, 0, mz + 0.010),
+        ], mat_out, 18, cyclic=False)
+        _stroke(frame, [
+            (-hw * 0.65, 0, mz - 0.010),
+            ( 0.0,       0, mz - 0.040),
+            ( hw * 0.65, 0, mz - 0.010),
+        ], mat_out, 18, cyclic=False)
 
     elif shape == "grimace":
         _stroke(frame, [
