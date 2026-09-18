@@ -393,18 +393,18 @@ def _almond_pts(cx, cz, rx, rz):
 
 def _eyes(frame, lm, mi, openness=1.0, rx_sclera=0.155, rz_sclera=0.090):
     ey = lm["eye_z"]
-    rx_iris  = rx_sclera * 0.55
-    rz_iris  = rz_sclera * 0.60
-    rx_pupil = rx_sclera * 0.30
-    rz_pupil = rz_sclera * 0.32
+    rx_iris  = rx_sclera * 0.78
+    rz_iris  = rz_sclera * 0.82
+    rx_pupil = rx_sclera * 0.36
+    rz_pupil = rz_sclera * 0.38
     mat_white = mi["GP.Eye.White"]
     mat_iris  = mi.get("GP.Eye.Iris", mi["GP.Eye.Pupil"])
     mat_pupil = mi["GP.Eye.Pupil"]
     mat_out   = mi["GP.Outline"]
     for ex in (-0.195, 0.195):
         _stroke(frame, _almond_pts(ex, ey, rx_sclera, rz_sclera), mat_white, 2)
-        _stroke(frame, bezier_oval(ex, ey, rx_iris, rz_iris, n=20), mat_iris, 2)
-        _stroke(frame, bezier_oval(ex, ey, rx_pupil, rz_pupil, n=16), mat_pupil, 2)
+        _stroke(frame, bezier_oval(ex, ey, rx_iris, rz_iris, n=24), mat_iris, 2)
+        _stroke(frame, bezier_oval(ex, ey, rx_pupil, rz_pupil, n=12), mat_pupil, 2)
         h = rz_sclera * openness
         _stroke(frame, [
             (ex - rx_sclera,        0, ey),
