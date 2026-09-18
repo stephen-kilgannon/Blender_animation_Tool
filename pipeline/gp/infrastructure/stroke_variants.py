@@ -172,5 +172,5 @@ def attach_accessory(scene, gp_obj, acc_config: dict, props_library_path: str) -
             prop_obj.parent_type = "BONE"
             prop_obj.parent_bone = bone_name
             _override_first_material_fill(prop_obj, color)
-        else:
-            prop_obj.hide_render = True
+        prop_obj.hide_render = True
+        prop_obj.hide_viewport = True
