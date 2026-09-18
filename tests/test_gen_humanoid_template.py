@@ -562,3 +562,38 @@ def test_brows_arch_raises_peak_above_endpoints():
         assert max(zs) > zs[0] and max(zs) > zs[-1], \
             f"Arch peak not higher than endpoints: zs={zs}"
 
+
+def test_eyes_uses_iris_material_when_present():
+    """_eyes must draw the iris ring with GP.Eye.Iris material index when it exists."""
+    from pipeline.character.infrastructure.gen_humanoid_template import _eyes
+    mi = {
+        "GP.Eye.White": 0, "GP.Eye.Iris": 1, "GP.Eye.Pupil": 2, "GP.Outline": 3,
+    }
+    lm = {"eye_z": 3.2}
+    frame = MagicMock()
+    iris_strokes = []
+    def capture_poly(f, pts, mat_idx=0, **kw):
+        iris_strokes.append(mat_idx)
+    def capture_curve(f, pts, mat_idx=0, **kw):
+        iris_strokes.append(mat_idx)
+    with patch("pipeline.character.infrastructure.gen_humanoid_template.add_polyline_stroke", side_effect=capture_poly), \
+         patch("pipeline.character.infrastructure.gen_humanoid_template.add_curve_stroke", side_effect=capture_curve):
+        _eyes(frame, lm, mi)
+    assert mi["GP.Eye.Iris"] in iris_strokes, \
+        f"GP.Eye.Iris (idx 1) never used. Stroke mat indices: {iris_strokes}"
+
+
+def test_eyes_draws_lower_lid():
+    """_eyes must draw at least 6 strokes per eye: sclera, iris, pupil, catchlight, upper lid, lower lid."""
+    from pipeline.character.infrastructure.gen_humanoid_template import _eyes
+    mi = {"GP.Eye.White": 0, "GP.Eye.Iris": 1, "GP.Eye.Pupil": 2, "GP.Outline": 3}
+    lm = {"eye_z": 3.2}
+    frame = MagicMock()
+    stroke_count = [0]
+    def count(*a, **k): stroke_count[0] += 1
+    with patch("pipeline.character.infrastructure.gen_humanoid_template.add_polyline_stroke", side_effect=count), \
+         patch("pipeline.character.infrastructure.gen_humanoid_template.add_curve_stroke", side_effect=count):
+        _eyes(frame, lm, mi)
+    assert stroke_count[0] >= 12, \
+        f"Expected ≥12 strokes (6 per eye), got {stroke_count[0]}"
+
