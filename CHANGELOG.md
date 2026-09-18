@@ -4,6 +4,8 @@ One-sentence summaries of significant commits.
 
 ## 2026-09-18 (Character Drawing Quality Redesign)
 
+**eae1131** - feat: per-character emotion spec overrides applied at assemble time — adds _resolve_emotion_spec() to merge base emotion specs with per-character JSON overrides, and apply_emotion_specs() that clears and redraws face layer frames at assemble time for any emotion listed in a character's emotions_cfg.
+
 **15a1d5f** - feat: add cheekbone skin highlight layer to front-view face — _fill_skin_highlight() draws diagonal diamond fills on each cheek using GP.Skin.Highlight material, called from _draw_front() on shadow frame for semi-transparent overlay effect.
 
 **422c627** - feat: cupid's-bow lips with fill and teeth for open-mouth expressions — rewrites _mouth() to accept the full mi dict, adds _upper_lip_pts()/_lower_lip_pts() helpers, draws GP.Lip fills on all shapes, GP.Eye.White teeth strip for open_o/smile/grimace, and updates all three call sites.
