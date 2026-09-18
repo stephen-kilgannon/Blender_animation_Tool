@@ -4,6 +4,8 @@ One-sentence summaries of significant commits.
 
 ## 2026-09-18 (Character Drawing Quality Redesign)
 
+**6364bb3** - Fix brow position and stroke weights: brow_z raised from 0.49 to 0.62 of head height, upper lid line_width 28→16, brow_weight 35→22 — eyes now visible in all renders instead of hidden under overlapping brow strokes.
+
 **e2a1b8c** - fix: correct hair catmull_rom (no-op), prop hide gating (cross-character regression), arm wrist/quarter consistency, and 5 tests patching the wrong stroke helper after T1/T4 swaps.
 
 **2cc0a9c** - fix: smooth hair bob — switch from add_polyline_stroke to add_curve_stroke with catmull_rom interpolation for rounded crown instead of faceted polygon, passing taper=0.0 to maintain uniform width across 18-point bob outline.
