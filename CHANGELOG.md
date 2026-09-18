@@ -4,6 +4,8 @@ One-sentence summaries of significant commits.
 
 ## 2026-09-18 (Character Drawing Quality Redesign)
 
+**dc3f804** - feat: apply per-character iris and lip colour overrides at assemble time — adds apply_face_materials() to read iris_color, lip_color, and highlight_color from character's face config block and apply as fill colours to GP.Eye.Iris, GP.Lip, and GP.Skin.Highlight materials.
+
 **eae1131** - feat: per-character emotion spec overrides applied at assemble time — adds _resolve_emotion_spec() to merge base emotion specs with per-character JSON overrides, and apply_emotion_specs() that clears and redraws face layer frames at assemble time for any emotion listed in a character's emotions_cfg.
 
 **15a1d5f** - feat: add cheekbone skin highlight layer to front-view face — _fill_skin_highlight() draws diagonal diamond fills on each cheek using GP.Skin.Highlight material, called from _draw_front() on shadow frame for semi-transparent overlay effect.
