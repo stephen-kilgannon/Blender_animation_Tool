@@ -4,6 +4,8 @@ One-sentence summaries of significant commits.
 
 ## 2026-09-18 (Character Drawing Quality Redesign)
 
+**7ea961a** - feat: tapered arched brows — add arch parameter to _brows() for independent peak height control, switch from polyline to curve_stroke with taper=0.8 for natural brow tapering from thick inner peak to thin outer ends.
+
 **3bb7ee4** - feat: add GP.Eye.Iris, GP.Lip, GP.Skin.Highlight to materials registry — three new face materials available for face expression system in gen_humanoid_template; test validates presence of all three material names.
 
 **6364bb3** - Fix brow position and stroke weights: brow_z raised from 0.49 to 0.62 of head height, upper lid line_width 28→16, brow_weight 35→22 — eyes now visible in all renders instead of hidden under overlapping brow strokes.
