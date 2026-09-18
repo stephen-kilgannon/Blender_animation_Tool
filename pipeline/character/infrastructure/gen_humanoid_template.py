@@ -236,6 +236,18 @@ def _fill_hair_shadow(frame, lm, mat_idx):
         ], mat_idx, 1)
 
 
+def _fill_skin_highlight(frame, lm, mat_idx):
+    cz = lm["eye_z"] - 0.10
+    for sx in (-1, 1):
+        pts = [
+            (sx * 0.16, 0, cz + 0.10),
+            (sx * 0.29, 0, cz + 0.04),
+            (sx * 0.34, 0, cz - 0.08),
+            (sx * 0.20, 0, cz - 0.04),
+        ]
+        add_polyline_stroke(frame, pts, mat_idx=mat_idx, line_width=3, cyclic=True)
+
+
 def _fill_hair_highlight(frame, lm, mat_idx):
     chin = lm["chin_z"]
     # Primary crescent: follows crown arc from left temple to right — reads as volume
@@ -1039,6 +1051,9 @@ def _draw_front(layers, mi, lm, frame_num=FRONT_FRAME, anatomy=None):
 
     _fill_skin_shadow(shadow_f, lm, mi["GP.Skin.Shadow"])
     _fill_hair_shadow(shadow_f, lm, mi["GP.Hair.Shadow"])
+
+    if "GP.Skin.Highlight" in mi:
+        _fill_skin_highlight(shadow_f, lm, mi["GP.Skin.Highlight"])
 
     _outline_front(line_f, lm, mi["GP.Outline"])
     _outline_hair_bob_front(line_f, lm, mi["GP.Outline"])

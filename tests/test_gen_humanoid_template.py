@@ -630,3 +630,14 @@ def test_mouth_draws_teeth_for_open_shapes():
         assert mi["GP.Eye.White"] in white_used, \
             f"No teeth (GP.Eye.White) for mouth shape '{shape}'. Indices: {white_used}"
 
+
+def test_fill_skin_highlight_draws_two_strokes():
+    """Must draw one highlight per cheek — two total."""
+    from pipeline.character.infrastructure.gen_humanoid_template import _fill_skin_highlight
+    lm = compute_landmarks({"head_count": 5.0})
+    frame = MagicMock()
+    count = [0]
+    def cap(*a, **k): count[0] += 1
+    with patch("pipeline.character.infrastructure.gen_humanoid_template.add_polyline_stroke", side_effect=cap):
+        _fill_skin_highlight(frame, lm, mat_idx=0)
+    assert count[0] == 2, f"Expected 2 highlight strokes, got {count[0]}"
