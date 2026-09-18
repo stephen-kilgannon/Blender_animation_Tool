@@ -4,9 +4,11 @@ One-sentence summaries of significant commits.
 
 ## 2026-09-18 (Character Drawing Quality Redesign)
 
+**e2a1b8c** - fix: correct hair catmull_rom (no-op), prop hide gating (cross-character regression), arm wrist/quarter consistency, and 5 tests patching the wrong stroke helper after T1/T4 swaps.
+
 **2cc0a9c** - fix: smooth hair bob — switch from add_polyline_stroke to add_curve_stroke with catmull_rom interpolation for rounded crown instead of faceted polygon, passing taper=0.0 to maintain uniform width across 18-point bob outline.
 
-**c64d219** - fix: hide prop mesh objects from render — unconditionally set hide_render=True and hide_viewport=True in attach_accessory after bone parenting, so lapel_pin and tablet visuals render only via GP stroke pieces, not mesh props.
+**c64d219** - fix: hide prop meshes from render for GP-superseded accessories — gate hide_render on acc_config hide_mesh flag; add flag to sasha lapel_pin only.
 
 **39eb947** - fix: remove blazer peplum flare — replace params.hip_hw with waist_hw in draw_blazer penultimate control points, keeping hem at waist width instead of flaring outward.
 
