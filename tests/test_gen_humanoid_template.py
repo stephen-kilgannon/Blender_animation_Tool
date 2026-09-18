@@ -641,3 +641,18 @@ def test_fill_skin_highlight_draws_two_strokes():
     with patch("pipeline.character.infrastructure.gen_humanoid_template.add_polyline_stroke", side_effect=cap):
         _fill_skin_highlight(frame, lm, mat_idx=0)
     assert count[0] == 2, f"Expected 2 highlight strokes, got {count[0]}"
+
+
+def test_resolve_emotion_spec_merges_override():
+    from pipeline.character.infrastructure.gen_humanoid_template import _resolve_emotion_spec
+    result = _resolve_emotion_spec("Angry", {"Angry": {"inner_dz": -0.99, "brow_arch": 0.5}})
+    assert result["inner_dz"] == -0.99, "Override not applied"
+    assert result["brow_arch"] == 0.5,  "New key not added"
+    assert "openness" in result,         "Base key removed"
+
+
+def test_resolve_emotion_spec_no_override_returns_base():
+    from pipeline.character.infrastructure.gen_humanoid_template import _resolve_emotion_spec
+    result = _resolve_emotion_spec("Happy", {})
+    from pipeline.character.infrastructure.gen_humanoid_template import _EMOTION_SPECS
+    assert result == _EMOTION_SPECS["Happy"]

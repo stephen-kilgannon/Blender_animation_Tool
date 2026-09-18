@@ -83,6 +83,13 @@ _EMOTION_SPECS = {
 }
 
 
+def _resolve_emotion_spec(emotion: str, overrides: dict) -> dict:
+    base = dict(_EMOTION_SPECS[emotion])
+    if overrides and emotion in overrides:
+        base.update(overrides[emotion])
+    return base
+
+
 # ── Geometry helpers ──────────────────────────────────────────────────────────
 
 def _stroke(frame, pts, mat_idx, lw, cyclic=True):
