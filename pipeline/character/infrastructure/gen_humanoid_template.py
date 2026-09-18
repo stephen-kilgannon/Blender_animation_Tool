@@ -393,20 +393,18 @@ def _almond_pts(cx, cz, rx, rz):
 
 def _eyes(frame, lm, mi, openness=1.0, rx_sclera=0.155, rz_sclera=0.090):
     ey = lm["eye_z"]
-    rx_iris,  rz_iris  = rx_sclera * 0.72, rz_sclera * 0.78
-    rx_pupil, rz_pupil = rx_sclera * 0.34, rz_sclera * 0.38
+    rx_iris  = rx_sclera * 0.55
+    rz_iris  = rz_sclera * 0.60
+    rx_pupil = rx_sclera * 0.30
+    rz_pupil = rz_sclera * 0.32
     mat_white = mi["GP.Eye.White"]
     mat_iris  = mi.get("GP.Eye.Iris", mi["GP.Eye.Pupil"])
     mat_pupil = mi["GP.Eye.Pupil"]
     mat_out   = mi["GP.Outline"]
     for ex in (-0.195, 0.195):
-        _stroke(frame, _almond_pts(ex, ey, rx_sclera, rz_sclera), mat_white, 8)
-        _stroke(frame, _almond_pts(ex, ey, rx_iris, rz_iris), mat_iris, 4)
-        _stroke(frame, bezier_oval(ex, ey, rx_pupil, rz_pupil, n=24), mat_pupil, 3)
-        cl_x = ex + rx_sclera * 0.28
-        cl_z = ey + rz_sclera * 0.52
-        add_polyline_stroke(frame, bezier_oval(cl_x, cl_z, rx_sclera * 0.18, rz_sclera * 0.22, n=12),
-                            mat_idx=mat_white, line_width=2, cyclic=True)
+        _stroke(frame, _almond_pts(ex, ey, rx_sclera, rz_sclera), mat_white, 2)
+        _stroke(frame, bezier_oval(ex, ey, rx_iris, rz_iris, n=20), mat_iris, 2)
+        _stroke(frame, bezier_oval(ex, ey, rx_pupil, rz_pupil, n=16), mat_pupil, 2)
         h = rz_sclera * openness
         _stroke(frame, [
             (ex - rx_sclera,        0, ey),
@@ -414,14 +412,14 @@ def _eyes(frame, lm, mi, openness=1.0, rx_sclera=0.155, rz_sclera=0.090):
             (ex,                    0, ey + h),
             (ex + rx_sclera * 0.30, 0, ey + h * 0.95),
             (ex + rx_sclera,        0, ey),
-        ], mat_out, 16, cyclic=False)
+        ], mat_out, 20, cyclic=False)
         _stroke(frame, [
             (ex - rx_sclera,        0, ey),
             (ex - rx_sclera * 0.30, 0, ey - rz_sclera * 0.28),
             (ex,                    0, ey - rz_sclera * 0.38),
             (ex + rx_sclera * 0.30, 0, ey - rz_sclera * 0.28),
             (ex + rx_sclera,        0, ey),
-        ], mat_out, 7, cyclic=False)
+        ], mat_out, 5, cyclic=False)
 
 
 def _brows(frame, lm, mat_idx, inner_dz=0.0, outer_dz=0.0, line_width=22, arch=0.0):
@@ -443,11 +441,8 @@ def _brows(frame, lm, mat_idx, inner_dz=0.0, outer_dz=0.0, line_width=22, arch=0
 def _nose(frame, lm, mat_idx):
     nz = lm["nose_z"]
     add_polyline_stroke(frame,
-        [(0.0, 0, nz + 0.12), (0.0, 0, nz + 0.02)],
-        mat_idx=mat_idx, line_width=15, cyclic=False)
-    add_polyline_stroke(frame,
-        [(-0.07, 0, nz + 0.05), (-0.03, 0, nz), (0.03, 0, nz), (0.07, 0, nz + 0.05)],
-        mat_idx=mat_idx, line_width=10, cyclic=False)
+        [(-0.08, 0, nz + 0.04), (-0.04, 0, nz + 0.01), (0.04, 0, nz + 0.01), (0.08, 0, nz + 0.04)],
+        mat_idx=mat_idx, line_width=8, cyclic=False)
 
 
 def _upper_lip_pts(mz: float, hw: float) -> list:

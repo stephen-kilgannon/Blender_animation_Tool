@@ -11,24 +11,24 @@ def _make_mock_frame():
     return frame
 
 
-def test_eyes_draws_catchlight():
-    """_eyes must draw a catchlight (small oval, 12 pts) per eye — 2 catchlights total."""
-    from pipeline.character.infrastructure.gen_humanoid_template import _eyes, bezier_oval
+def test_eyes_draws_sclera_and_iris():
+    """_eyes must draw sclera and iris strokes (no catchlight — removed for clarity)."""
+    from pipeline.character.infrastructure.gen_humanoid_template import _eyes
     mi = {
         "GP.Hair": 0, "GP.Eye.White": 1, "GP.Eye.Pupil": 2, "GP.Outline": 3,
         "GP.Eye.Iris": 4,
     }
     lm = {"eye_z": 5.2}
     frame = _make_mock_frame()
-    with patch("pipeline.character.infrastructure.gen_humanoid_template.add_polyline_stroke") as mock_stroke, \
-         patch("pipeline.character.infrastructure.gen_humanoid_template.add_curve_stroke"):
+    seen = []
+    def capture(f, pts, mat_idx=0, **kw): seen.append(mat_idx)
+    with patch("pipeline.character.infrastructure.gen_humanoid_template.add_polyline_stroke", side_effect=capture), \
+         patch("pipeline.character.infrastructure.gen_humanoid_template.add_curve_stroke", side_effect=capture):
         _eyes(frame, lm, mi)
-    catchlight_calls = [
-        c for c in mock_stroke.call_args_list
-        if c.kwargs.get("mat_idx") == mi["GP.Eye.White"]
-        and len(c.args[1]) == 12
-    ]
-    assert len(catchlight_calls) == 2, f"Expected 2 catchlights, got {len(catchlight_calls)}"
+    sclera_calls = [m for m in seen if m == mi["GP.Eye.White"]]
+    iris_calls   = [m for m in seen if m == mi["GP.Eye.Iris"]]
+    assert len(sclera_calls) == 2, f"Expected 2 sclera strokes, got {len(sclera_calls)}"
+    assert len(iris_calls)   == 2, f"Expected 2 iris strokes, got {len(iris_calls)}"
 
 
 def test_ankle_above_floor_at_5_heads():
@@ -495,19 +495,18 @@ def test_brows_has_five_control_points():
         assert len(pts) == 5, f"Expected 5 brow points, got {len(pts)}: {pts}"
 
 
-def test_nose_nostril_line_width_is_10():
+def test_nose_draws_single_nostril_arc():
     from pipeline.character.infrastructure.gen_humanoid_template import _nose
     from unittest.mock import MagicMock, patch
     lm = {"nose_z": 5.0}
     frame = MagicMock()
     captured = []
     def capture_calls(frame, pts, mat_idx, line_width, **kw):
-        captured.append(line_width)
+        captured.append((len(pts), line_width))
     with patch("pipeline.character.infrastructure.gen_humanoid_template.add_polyline_stroke", side_effect=capture_calls):
         _nose(frame, lm, mat_idx=0)
-    assert len(captured) == 2, f"Expected 2 nose calls, got {len(captured)}"
-    nostril_width = captured[1]  # second call is the nostril arc
-    assert nostril_width == 10, f"Expected nostril line_width=10, got {nostril_width}"
+    assert len(captured) == 1, f"Expected 1 nose stroke (no bridge), got {len(captured)}"
+    assert captured[0][0] == 4, f"Expected 4 pts for nostril arc, got {captured[0][0]}"
 
 
 def test_fill_hair_highlight_draws_crescent_with_secondary_accent():
@@ -584,7 +583,7 @@ def test_eyes_uses_iris_material_when_present():
 
 
 def test_eyes_draws_lower_lid():
-    """_eyes must draw at least 6 strokes per eye: sclera, iris, pupil, catchlight, upper lid, lower lid."""
+    """_eyes must draw 5 strokes per eye: sclera, iris, pupil, upper lid, lower lid."""
     from pipeline.character.infrastructure.gen_humanoid_template import _eyes
     mi = {"GP.Eye.White": 0, "GP.Eye.Iris": 1, "GP.Eye.Pupil": 2, "GP.Outline": 3}
     lm = {"eye_z": 3.2}
@@ -594,8 +593,8 @@ def test_eyes_draws_lower_lid():
     with patch("pipeline.character.infrastructure.gen_humanoid_template.add_polyline_stroke", side_effect=count), \
          patch("pipeline.character.infrastructure.gen_humanoid_template.add_curve_stroke", side_effect=count):
         _eyes(frame, lm, mi)
-    assert stroke_count[0] >= 12, \
-        f"Expected ≥12 strokes (6 per eye), got {stroke_count[0]}"
+    assert stroke_count[0] >= 10, \
+        f"Expected ≥10 strokes (5 per eye), got {stroke_count[0]}"
 
 
 def test_mouth_uses_lip_material_for_fill():
