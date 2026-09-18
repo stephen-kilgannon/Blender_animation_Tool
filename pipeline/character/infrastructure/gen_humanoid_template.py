@@ -127,7 +127,7 @@ def _bob_pts(chin: float) -> list:
 
 
 def _fill_hair_bob(frame, lm, mat_idx):
-    add_polyline_stroke(frame, _bob_pts(lm["chin_z"]), mat_idx=mat_idx, line_width=1, cyclic=True)
+    add_curve_stroke(frame, _bob_pts(lm["chin_z"]), mat_idx=mat_idx, line_width=1, cyclic=True, taper=0.0)
 
 
 def _fill_head(frame, lm, mat_idx):
