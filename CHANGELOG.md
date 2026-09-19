@@ -2,6 +2,10 @@
 
 One-sentence summaries of significant commits.
 
+## 2026-09-19 (Reference-Calibrated Front View)
+
+**895c04d** - fix: rebuild the front view from proportions pixel-measured off characters/sasha/front.jpeg, routing all body widths through compute_landmarks so the registry's anatomy actually reaches the renderer (the base body was drawn from module globals wider than the costume on top of it), giving the arms their own silhouette shapes attached at the shoulder, and rescaling the face features to a measured canon — front silhouette deviation from reference drops to 0.0099 mean with 92/101 height bands within 0.02.
+
 ## 2026-09-19 (Face Expression Quality Pass)
 
 **b466efd** - fix: iris 78% sclera coverage, smooth oval fills — enlarges iris from 55% to 78% of sclera so colored iris area is clearly visible; uses bezier_oval n=24 for iris and n=12 for pupil for smoother fills; keeps show_stroke=false.
