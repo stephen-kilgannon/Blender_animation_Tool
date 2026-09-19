@@ -92,6 +92,37 @@ def catmull_rom(control_pts: list, subdivisions: int = 12) -> list:
     return pts
 
 
+def catmull_rom_closed(control_pts: list, subdivisions: int = 12) -> list:
+    """Periodic Catmull-Rom. Unlike catmull_rom(pts + [pts[0]]) the tangents wrap,
+    so a closed shape has no corner artifact at the seam."""
+    n = len(control_pts)
+    if n < 3:
+        return list(control_pts)
+
+    def _interp(p0, p1, p2, p3, t):
+        t2 = t * t
+        t3 = t2 * t
+        return tuple(
+            0.5 * (
+                2 * p1[i]
+                + (-p0[i] + p2[i]) * t
+                + (2*p0[i] - 5*p1[i] + 4*p2[i] - p3[i]) * t2
+                + (-p0[i] + 3*p1[i] - 3*p2[i] + p3[i]) * t3
+            )
+            for i in range(3)
+        )
+
+    pts = []
+    for seg in range(n):
+        p0 = control_pts[(seg - 1) % n]
+        p1 = control_pts[seg % n]
+        p2 = control_pts[(seg + 1) % n]
+        p3 = control_pts[(seg + 2) % n]
+        for j in range(subdivisions):
+            pts.append(_interp(p0, p1, p2, p3, j / subdivisions))
+    return pts
+
+
 def add_curve_stroke(
     frame,
     points: list,

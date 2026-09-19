@@ -155,8 +155,8 @@ def apply_emotion_specs(gp_data, emotions_cfg: dict, anatomy: dict, face_cfg: di
         return
 
     _brow_w = anatomy.get("brow_weight", 22)
-    _eye_rx = anatomy.get("eye_rx", 0.155)
-    _eye_rz = anatomy.get("eye_rz", 0.090)
+    _eye_rx = anatomy.get("eye_rx")
+    _eye_rz = anatomy.get("eye_rz")
     _base_arch = face_cfg.get("brow_arch", 0.0)
 
     for emotion, emo_frame in EMOTION_FRAME_MAP.items():

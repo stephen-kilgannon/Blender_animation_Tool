@@ -39,8 +39,8 @@ def test_sh_peak_z_side_is_neck_bot_minus_018():
 
 def test_arm_o_uses_default_when_anatomy_omits_torso_hw_s():
     lm = compute_landmarks({})
-    # Default TORSO_HW_S = 0.75, so arm_o should be 0.80
-    assert abs(lm["arm_o"] - 0.80) < 1e-9
+    # Default TORSO_HW_S = 0.665 (measured from front.jpeg), so arm_o = 0.715
+    assert abs(lm["arm_o"] - 0.715) < 1e-9
 
 
 def test_direct_import_from_body_geometry():

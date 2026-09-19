@@ -5,13 +5,22 @@ import json
 import bpy
 from pipeline.gp.infrastructure.gp_utils import (
     make_gp_material, add_polyline_stroke, add_curve_stroke,
-    bezier_oval, bezier_oval_side, catmull_rom,
+    bezier_oval, bezier_oval_side, catmull_rom, catmull_rom_closed,
     new_gp_layer, new_gp_frame, hex_to_rgba, darken,
 )
 from pipeline.character.domain.body.geometry import compute_landmarks  # noqa: F401 — re-exported for callers
 
 HEAD_H = 1.0
 HEAD_W = 0.80
+
+FACE_INSET   = 0.66    # visible skin width / skull width
+EYE_CX       = 0.374   # eye centre offset
+EYE_RX       = 0.162   # eye half-width
+EYE_RZ       = 0.073   # eye half-height
+BROW_CX      = 0.382
+BROW_RX      = 0.132
+NOSE_RX      = 0.155
+MOUTH_RX     = 0.235
 TORSO_HW_S = 0.75
 TORSO_HW_W = 0.58
 ARM_W = 0.28
@@ -103,64 +112,226 @@ def _taper_stroke(frame, pts, mat_idx, lw, cyclic=False, taper=0.8):
 
 # ── Front-view fill helpers ───────────────────────────────────────────────────
 
-def _bob_pts(chin: float) -> list:
-    # Chin-length bob that frames the face. The fill renders BEHIND the head
-    # (hair layer below head), so the face oval masks the interior — only the
-    # curtain framing the face and the crown above the forehead show. Curtain
-    # sits well outside the face oval so hair reads clearly on both sides.
-    # Points wind COUNTER-CLOCKWISE (CCW) in the XZ plane so GP v3 fills the
-    # interior of the polygon; CW winding fills the exterior and creates a
-    # massive inverted-fill artifact above the head.
+def _bob_pts(lm) -> list:
+    # Chin-length bob scaled to the head. Reference (characters/sasha/front.jpeg)
+    # measures the hair only ~10% wider than the face and widest down at jaw
+    # level, with crown volume sitting above the skull. Winding is COUNTER-
+    # CLOCKWISE in XZ so GP v3 fills the interior; CW inverts the fill.
+    cz, rx, rz = lm["head_cz"], lm["head_rx"], lm["head_rz"]
+    chin = lm["chin_z"]
+    wide = rx * 1.12
     return [
-        (-0.22, 0, chin + 0.98),   # crown left
-        (-0.42, 0, chin + 0.90),   # arch drop left
-        (-0.52, 0, chin + 0.72),   # temple left — MAX WIDTH
-        (-0.52, 0, chin + 0.50),   # cheek left
-        (-0.48, 0, chin + 0.28),   # cheek-jaw left
-        (-0.42, 0, chin + 0.06),   # jaw left
-        (-0.30, 0, chin),          # bob tip left (chin length)
-        (-0.12, 0, chin),          # under chin left
-        ( 0.12, 0, chin),          # under chin right
-        ( 0.30, 0, chin),          # bob tip right
-        ( 0.42, 0, chin + 0.06),   # jaw right
-        ( 0.48, 0, chin + 0.28),   # cheek-jaw right
-        ( 0.52, 0, chin + 0.50),   # cheek right
-        ( 0.52, 0, chin + 0.72),   # temple right — MAX WIDTH
-        ( 0.42, 0, chin + 0.90),   # arch drop right
-        ( 0.22, 0, chin + 0.98),   # crown right
-        ( 0.08, 0, chin + 1.00),   # crown right cap (flat top)
-        (-0.08, 0, chin + 1.00),   # crown left cap (flat top — avoids miter spike at cyclic join)
+        (-rx * 0.46,  0, cz + rz * 1.02),   # crown left
+        (-rx * 0.86,  0, cz + rz * 0.78),   # temple sweep left
+        (-rx * 1.05,  0, cz + rz * 0.22),   # side left
+        (-wide,       0, cz - rz * 0.36),   # cheek left
+        (-wide,       0, cz - rz * 0.74),   # jaw left — MAX WIDTH
+        (-rx * 0.94,  0, chin - rz * 0.34), # bob tip left — hangs beside the neck
+        (-rx * 0.30,  0, chin + rz * 0.10),
+        ( rx * 0.30,  0, chin + rz * 0.10),
+        ( rx * 0.94,  0, chin - rz * 0.34), # bob tip right
+        ( wide,       0, cz - rz * 0.74),   # jaw right — MAX WIDTH
+        ( wide,       0, cz - rz * 0.36),   # cheek right
+        ( rx * 1.05,  0, cz + rz * 0.22),   # side right
+        ( rx * 0.86,  0, cz + rz * 0.78),   # temple sweep right
+        ( rx * 0.46,  0, cz + rz * 1.02),   # crown right
+        ( 0.0,        0, cz + rz * 1.12),   # crown peak — hair volume above skull
     ]
 
 
+def _bob_outline_pts(lm) -> list:
+    # Visible hair contour only: left bob tip, up the left side, over the crown,
+    # down the right side, to the right bob tip. The under-chin edge passes
+    # behind the neck, so inking it draws a loop across the throat.
+    c = _bob_pts(lm)
+    visible = c[5::-1] + [c[14]] + c[13:7:-1]
+    return catmull_rom(visible, subdivisions=10)
+
+
+def _face_pts(lm):
+    cz, rx, rz = lm["head_cz"], lm["head_rx"], lm["head_rz"]
+    jaw = lm["jaw_taper"]
+    hairline = cz + rz * 0.16
+    fx = rx * FACE_INSET
+    # One continuous loop: left hairline down the left cheek, round the chin,
+    # up the right cheek, then the fringe sweeps right-to-left back to the
+    # start. Interleaving the fringe mid-list crosses the polygon.
+    ctrl = [
+        (-fx * 0.86,         0, hairline - rz * 0.06),
+        (-fx * 0.97,         0, cz + rz * 0.30),
+        (-fx * 0.90,         0, cz - rz * 0.05),
+        (-fx * jaw,          0, cz - rz * 0.48),
+        (-fx * jaw * 0.50,   0, cz - rz * 0.86),
+        (0.0,                0, cz - rz),
+        ( fx * jaw * 0.50,   0, cz - rz * 0.86),
+        ( fx * jaw,          0, cz - rz * 0.48),
+        ( fx * 0.90,         0, cz - rz * 0.05),
+        ( fx * 0.97,         0, cz + rz * 0.30),
+        ( fx * 0.86,         0, hairline - rz * 0.02),
+        ( fx * 0.34,         0, hairline + rz * 0.13),
+        (-fx * 0.40,         0, hairline + rz * 0.10),
+    ]
+    return catmull_rom_closed(ctrl, subdivisions=14)
+
+
+def _jaw_contour_pts(lm):
+    cz, rx, rz = lm["head_cz"], lm["head_rx"], lm["head_rz"]
+    jaw = lm["jaw_taper"]
+    fx = rx * FACE_INSET
+    ctrl = [
+        (-fx * 0.97,       0, cz + rz * 0.34),
+        (-fx * 0.90,       0, cz - rz * 0.05),
+        (-fx * jaw,        0, cz - rz * 0.48),
+        (-fx * jaw * 0.50, 0, cz - rz * 0.86),
+        (0.0,              0, cz - rz),
+        ( fx * jaw * 0.50, 0, cz - rz * 0.86),
+        ( fx * jaw,        0, cz - rz * 0.48),
+        ( fx * 0.90,       0, cz - rz * 0.05),
+        ( fx * 0.97,       0, cz + rz * 0.34),
+    ]
+    return catmull_rom(ctrl, subdivisions=14)
+
+
+def _neck_pts(lm):
+    nw, chin, nb = lm["neck_hw"], lm["chin_z"], lm["neck_bot"]
+    ctrl = [
+        (-nw * 1.30, 0, nb),
+        (-nw * 0.93, 0, nb + (chin - nb) * 0.55),
+        (-nw * 0.86, 0, chin + 0.06),
+        ( nw * 0.86, 0, chin + 0.06),
+        ( nw * 0.93, 0, nb + (chin - nb) * 0.55),
+        ( nw * 1.30, 0, nb),
+    ]
+    return catmull_rom_closed(ctrl, subdivisions=10)
+
+
+def _torso_pts(lm):
+    neck_hw, sh_hw = lm["neck_hw"], lm["shoulder_hw"]
+    top = lm["neck_bot"]
+    armpit_z = lm["armpit_left"][1]
+    waist_hw, waist_z = lm["waist_hw"], lm["waist_left"][1]
+    hip_hw, hip_z = lm["hip_hw"], lm["hip_left"][1]
+    ctrl = [
+        (-neck_hw - 0.04,  0, top + 0.06),
+        (-sh_hw,           0, top - 0.14),
+        (-waist_hw - 0.06, 0, armpit_z),
+        (-waist_hw,        0, waist_z),
+        (-hip_hw,          0, hip_z + 0.12),
+        (-hip_hw * 0.93,   0, hip_z),
+        ( hip_hw * 0.93,   0, hip_z),
+        ( hip_hw,          0, hip_z + 0.12),
+        ( waist_hw,        0, waist_z),
+        ( waist_hw + 0.06, 0, armpit_z),
+        ( sh_hw,           0, top - 0.14),
+        ( neck_hw + 0.04,  0, top + 0.06),
+    ]
+    return catmull_rom_closed(ctrl, subdivisions=16)
+
+
+def _arm_profile(lm):
+    # (z, centre_x, half_width) keyframes down the sleeve. The outer edge starts
+    # exactly at the shoulder tip so the arm continues the torso silhouette
+    # instead of hanging off it as a slab.
+    sh_z = lm["neck_bot"] - 0.08
+    armpit_z = lm["armpit_left"][1]
+    wz = lm["wrist_left"][1]
+    sh_hw = lm["shoulder_hw"]
+    hw_s, hw_w = lm["arm_hw"], lm["arm_hw_wrist"]
+    cx_a, cx_w = lm["arm_cx_armpit"], lm["arm_cx_wrist"]
+    hw_top = hw_s * 0.75
+    return [
+        (sh_z,     sh_hw - hw_top, hw_top),
+        (armpit_z, cx_a,           hw_s),
+        (wz,       cx_w,           hw_w),
+    ]
+
+
+def _arm_edges(lm, side: int):
+    keys = _arm_profile(lm)
+    outer, inner = [], []
+    for i in range(len(keys) - 1):
+        z0, c0, h0 = keys[i]
+        z1, c1, h1 = keys[i + 1]
+        steps = 8
+        for j in range(steps + (1 if i == len(keys) - 2 else 0)):
+            t = j / steps
+            z = z0 + (z1 - z0) * t
+            c = c0 + (c1 - c0) * t
+            h = h0 + (h1 - h0) * t
+            outer.append((side * (c + h), 0, z))
+            inner.append((side * (c - h), 0, z))
+    return outer, inner
+
+
+def _arm_cuff(lm, side: int):
+    wz = lm["wrist_left"][1]
+    cx_w, hw_w = lm["arm_cx_wrist"], lm["arm_hw_wrist"]
+    return [
+        (side * (cx_w + hw_w * 0.82), 0, wz - 0.05),
+        (side * cx_w,                 0, wz - 0.07),
+        (side * (cx_w - hw_w * 0.82), 0, wz - 0.05),
+    ]
+
+
+def _arm_pts(lm, side: int):
+    outer, inner = _arm_edges(lm, side)
+    sh_z, cx_top, hw_top = _arm_profile(lm)[0]
+    cap = [(side * cx_top, 0, sh_z + hw_top * 0.55)]
+    return outer + _arm_cuff(lm, side) + inner[::-1] + cap
+
+
+def _arm_outline_pts(lm, side: int):
+    # Visible contour only: outer edge, cuff, inner edge back up to the armpit.
+    # The shoulder cap is left to the torso so no hard line crosses the chest.
+    outer, inner = _arm_edges(lm, side)
+    armpit_z = lm["armpit_left"][1]
+    inner_below = [pt for pt in inner if pt[2] <= armpit_z]
+    return outer + _arm_cuff(lm, side) + inner_below[::-1]
+
+
+def _shoe_pts(lm, side: int):
+    ax, az = abs(lm["ankle_left"][0]), lm["ankle_left"][1]
+    floor = lm["floor"]
+    toe_x  = side * (ax + 0.27)
+    heel_x = side * (ax - 0.05)
+    return [
+        (heel_x,                0, az),
+        (heel_x,                0, floor + 0.04),
+        (heel_x + side * 0.03,  0, floor),
+        (toe_x - side * 0.05,   0, floor),
+        (toe_x,                 0, floor + 0.05),
+        (toe_x - side * 0.06,   0, az - 0.04),
+    ]
+
+
+def _leg_pts(lm, side: int):
+    cx_c, crotch_z = abs(lm["crotch_left"][0]), lm["crotch_left"][1]
+    kx, kz = abs(lm["knee_left"][0]), lm["knee_left"][1]
+    ax, az = abs(lm["ankle_left"][0]), lm["ankle_left"][1]
+    hw_h, hw_k, hw_a = lm["leg_hw_hip"], lm["leg_hw_knee"], lm["leg_hw_ankle"]
+    s = side
+    ctrl = [
+        (s * (cx_c - hw_h), 0, crotch_z + 0.26),
+        (s * (cx_c + hw_h), 0, crotch_z + 0.26),
+        (s * (kx + hw_k),   0, kz),
+        (s * (ax + hw_a),   0, az),
+        (s * (ax - hw_a),   0, az),
+        (s * (kx - hw_k),   0, kz),
+    ]
+    return catmull_rom_closed(ctrl, subdivisions=14)
+
+
 def _fill_hair_bob(frame, lm, mat_idx):
-    ctrl = _bob_pts(lm["chin_z"])
-    pts = catmull_rom(ctrl + [ctrl[0]], subdivisions=8)
+    pts = catmull_rom_closed(_bob_pts(lm), subdivisions=10)
     add_curve_stroke(frame, pts, mat_idx=mat_idx, line_width=1, cyclic=True, taper=0.0)
 
 
 def _fill_head(frame, lm, mat_idx):
-    chin = lm["chin_z"]
-    face_rz = HEAD_H * 0.42
-    face_cz = chin + face_rz
-    pts = bezier_oval(0, face_cz, HEAD_W / 2 * 0.88, face_rz, n=200)
-    add_curve_stroke(frame, pts, mat_idx=mat_idx, line_width=1, cyclic=True, taper=0.0)
+    add_curve_stroke(frame, _face_pts(lm), mat_idx=mat_idx, line_width=1, cyclic=True, taper=0.0)
 
 
 def _fill_neck(frame, lm, mat_idx):
-    nw = 0.09
-    ctrl = [
-        (-nw * 1.1, 0, lm["chin_z"] + 0.02),
-        (-nw,       0, lm["chin_z"]),
-        (-nw * 0.9, 0, lm["neck_bot"] + 0.02),
-        (-nw * 0.9, 0, lm["neck_bot"]),
-        ( nw * 0.9, 0, lm["neck_bot"]),
-        ( nw * 0.9, 0, lm["neck_bot"] + 0.02),
-        ( nw,       0, lm["chin_z"]),
-        ( nw * 1.1, 0, lm["chin_z"] + 0.02),
-    ]
-    pts = catmull_rom(ctrl + [ctrl[0]], subdivisions=12)
-    add_curve_stroke(frame, pts, mat_idx=mat_idx, line_width=1, cyclic=True, taper=0.0)
+    add_curve_stroke(frame, _neck_pts(lm), mat_idx=mat_idx, line_width=1, cyclic=True, taper=0.0)
 
 
 def _fill_hand(frame, lm, mat_idx, side: int):
@@ -218,84 +389,65 @@ def _fill_suit_shadow(frame, lm, mat_idx):
 
 
 def _fill_skin_shadow(frame, lm, mat_idx):
-    # Thin cheekbone accent on the right side only — must never mask the face.
-    brow_z = lm["brow_z"]
+    # Hard-edged shadow under the jaw, as the spec calls for — not a cheek panel.
+    rx, chin = lm["head_rx"], lm["chin_z"]
+    fx = rx * FACE_INSET
     _stroke(frame, [
-        ( 0.30, 0, brow_z - 0.16),
-        ( 0.40, 0, brow_z - 0.24),
-        ( 0.37, 0, brow_z - 0.46),
-        ( 0.30, 0, brow_z - 0.40),
+        (-fx * 0.62, 0, chin + rx * 0.30),
+        ( fx * 0.62, 0, chin + rx * 0.30),
+        ( fx * 0.46, 0, chin + rx * 0.04),
+        (-fx * 0.46, 0, chin + rx * 0.04),
     ], mat_idx, 1)
 
 
 def _fill_hair_shadow(frame, lm, mat_idx):
-    # Narrow hairline accent at the temples only — the previous slab filled the
-    # whole forehead and masked the face.
-    chin = lm["chin_z"]
-    for side in (-1, 1):
-        x0 = side * 0.34
-        x1 = side * 0.46
-        _stroke(frame, [
-            (x0, 0, chin + 0.84),
-            (x1, 0, chin + 0.82),
-            (x1, 0, chin + 0.52),
-            (x0, 0, chin + 0.56),
-        ], mat_idx, 1)
+    # Thin band under the fringe where the hair casts onto the forehead.
+    cz, rx, rz = lm["head_cz"], lm["head_rx"], lm["head_rz"]
+    fx = rx * FACE_INSET
+    hairline = cz + rz * 0.16
+    _stroke(frame, [
+        (-fx * 0.84, 0, hairline - rz * 0.04),
+        (-fx * 0.38, 0, hairline + rz * 0.10),
+        ( fx * 0.34, 0, hairline + rz * 0.13),
+        ( fx * 0.84, 0, hairline - rz * 0.02),
+        ( fx * 0.80, 0, hairline - rz * 0.13),
+        (-fx * 0.80, 0, hairline - rz * 0.15),
+    ], mat_idx, 1)
 
 
 def _fill_skin_highlight(frame, lm, mat_idx):
-    cz = lm["eye_z"] - 0.10
+    rx = lm["head_rx"]
+    fx = rx * FACE_INSET
+    cz = lm["eye_z"] - rx * 0.20
     for sx in (-1, 1):
-        pts = [
-            (sx * 0.16, 0, cz + 0.10),
-            (sx * 0.29, 0, cz + 0.04),
-            (sx * 0.34, 0, cz - 0.08),
-            (sx * 0.20, 0, cz - 0.04),
-        ]
-        add_polyline_stroke(frame, pts, mat_idx=mat_idx, line_width=3, cyclic=True)
+        _stroke(frame, [
+            (sx * fx * 0.30, 0, cz + rx * 0.24),
+            (sx * fx * 0.72, 0, cz + rx * 0.10),
+            (sx * fx * 0.84, 0, cz - rx * 0.18),
+            (sx * fx * 0.44, 0, cz - rx * 0.10),
+        ], mat_idx, 3)
 
 
 def _fill_hair_highlight(frame, lm, mat_idx):
-    chin = lm["chin_z"]
-    # Primary crescent: follows crown arc from left temple to right — reads as volume
+    cz, rx, rz = lm["head_cz"], lm["head_rx"], lm["head_rz"]
+    # Crescent following the crown arc — reads as volume.
     _stroke(frame, [
-        (-0.32, 0, chin + 0.92),  # left temple start
-        (-0.14, 0, chin + 0.99),  # left crown
-        ( 0.00, 0, chin + 1.01),  # crown peak
-        ( 0.20, 0, chin + 0.99),  # right crown
-        ( 0.40, 0, chin + 0.94),  # right arch drop
+        (-rx * 0.72, 0, cz + rz * 0.72),
+        (-rx * 0.32, 0, cz + rz * 0.96),
+        ( 0.00,      0, cz + rz * 1.03),
+        ( rx * 0.44, 0, cz + rz * 0.94),
+        ( rx * 0.88, 0, cz + rz * 0.66),
     ], mat_idx, 18, cyclic=True)
-    # Secondary: narrow accent near the part line — reads as specular pop
+    # Narrow accent along the part line — reads as a specular pop.
     _stroke(frame, [
-        (-0.06, 0, chin + 0.97),
-        ( 0.08, 0, chin + 0.98),
-        ( 0.18, 0, chin + 0.96),
+        (-rx * 0.14, 0, cz + rz * 0.92),
+        ( rx * 0.18, 0, cz + rz * 0.96),
+        ( rx * 0.42, 0, cz + rz * 0.86),
     ], mat_idx, 10, cyclic=True)
 
 
 def _fill_torso(frame, lm, mat_idx):
-    top       = lm["neck_bot"]
-    armpit_z  = lm["armpit_left"][1]
-    waist_z   = lm["waist_left"][1]
-    hip_z     = lm["hip_left"][1]
-    sh_neck   = lm["sh_neck"]
-    arm_o     = lm["arm_o"]
-    sh_peak_z = lm["sh_peak_z"]
-    waist_hw  = JACKET_WAIST_HW - 0.02
-    ctrl = [
-        (-sh_neck, 0, top),
-        (-arm_o,   0, sh_peak_z),
-        (-arm_o,   0, armpit_z),
-        (-waist_hw, 0, waist_z + 0.08),
-        (-HIP_HW,  0, hip_z),
-        ( HIP_HW,  0, hip_z),
-        ( waist_hw, 0, waist_z + 0.08),
-        ( arm_o,   0, armpit_z),
-        ( arm_o,   0, sh_peak_z),
-        ( sh_neck, 0, top),
-    ]
-    pts = catmull_rom(ctrl + [ctrl[0]], subdivisions=20)
-    add_curve_stroke(frame, pts, mat_idx=mat_idx, line_width=3, cyclic=True, taper=0.0)
+    add_curve_stroke(frame, _torso_pts(lm), mat_idx=mat_idx, line_width=3, cyclic=True, taper=0.0)
 
 
 def _fill_shirt_front(frame, lm, mat_idx):
@@ -311,138 +463,105 @@ def _fill_shirt_front(frame, lm, mat_idx):
 
 
 def _fill_arm(frame, lm, mat_idx, side: int):
-    _, az = lm["armpit_left" if side == -1 else "armpit_right"]
-    wx, wz = lm["wrist_left" if side == -1 else "wrist_right"]
-    arm_o_b = lm["arm_o"]                    # torso_hw_s + 0.05
-    aw      = lm["arm_w_anat"]               # anatomy arm_w
-    ao = side * arm_o_b
-    ai = side * (arm_o_b - aw)
-    wo = side * (abs(wx) + 0.08)
-    wi = side * (abs(wx) - 0.08)
-    pts = [
-        (ai, 0, az),
-        (ao, 0, az),
-        (wo, 0, wz + 0.05),
-        (wi, 0, wz + 0.05),
-    ]
-    add_polyline_stroke(frame, pts, mat_idx=mat_idx, line_width=2, cyclic=True)
+    add_polyline_stroke(frame, _arm_pts(lm, side), mat_idx=mat_idx, line_width=2, cyclic=True)
 
 
 def _fill_leg(frame, lm, mat_idx, side: int):
-    hip_z = lm["hip_left"][1]
-    kx, kz = lm["knee_left" if side == -1 else "knee_right"]
-    ax, az = lm["ankle_left" if side == -1 else "ankle_right"]
-    hi = side * 0.05
-    ho = side * (0.05 + LEG_W)
-    ki = side * (abs(kx) - 0.08)
-    ko = side * (abs(kx) + 0.14)
-    ai = side * (abs(ax) - 0.07)
-    ao = side * (abs(ax) + 0.12)
-    ctrl = [
-        (hi, 0, hip_z),
-        (ho, 0, hip_z),
-        (ko, 0, kz),
-        (ao, 0, az),
-        (ai, 0, az),
-        (ki, 0, kz),
-    ]
-    pts = catmull_rom(ctrl + [ctrl[0]], subdivisions=16)
-    add_curve_stroke(frame, pts, mat_idx=mat_idx, line_width=2, cyclic=True, taper=0.0)
+    add_curve_stroke(frame, _leg_pts(lm, side), mat_idx=mat_idx, line_width=2, cyclic=True, taper=0.0)
 
 
 def _fill_shoe(frame, lm, mat_idx, side: int):
-    ax, az = lm["ankle_left" if side == -1 else "ankle_right"]
-    floor = lm["floor"]
-
-    toe_x  = side * (abs(ax) + 0.13)
-    heel_x = side * (abs(ax) - 0.12)
-
-    _stroke(frame, [
-        (heel_x, 0, az),
-        (heel_x, 0, floor + 0.03),
-        (heel_x + side * 0.02, 0, floor),
-        (toe_x - side * 0.02, 0, floor),
-        (toe_x,  0, floor + 0.04),
-        (toe_x,  0, az - 0.02),
-    ], mat_idx, 1)
-
-    heel_block_x = heel_x + side * 0.01
-    _stroke(frame, [
-        (heel_block_x,               0, az - 0.06),
-        (heel_block_x + side * 0.03, 0, az - 0.06),
-        (heel_block_x + side * 0.03, 0, floor),
-        (heel_block_x,               0, floor),
-    ], mat_idx, 1)
+    _stroke(frame, _shoe_pts(lm, side), mat_idx, 1)
 
 
 # ── Front-view face features ──────────────────────────────────────────────────
 
 def _almond_pts(cx, cz, rx, rz):
-    """Almond/eye shape with pointed corners — reads clearer than oval at small sizes."""
-    return [
-        (cx - rx,        0, cz),               # left corner
-        (cx - rx * 0.55, 0, cz + rz * 0.80),  # upper left
-        (cx,             0, cz + rz),           # top
-        (cx + rx * 0.55, 0, cz + rz * 0.80),  # upper right
-        (cx + rx,        0, cz),               # right corner
-        (cx + rx * 0.45, 0, cz - rz * 0.55),  # lower right
-        (cx,             0, cz - rz * 0.65),   # bottom
-        (cx - rx * 0.45, 0, cz - rz * 0.55),  # lower left
+    """Eye opening: pointed inner and outer corners, fuller upper lid."""
+    ctrl = [
+        (cx - rx,        0, cz + rz * 0.05),
+        (cx - rx * 0.50, 0, cz + rz * 0.92),
+        (cx + rx * 0.15, 0, cz + rz),
+        (cx + rx * 0.70, 0, cz + rz * 0.62),
+        (cx + rx,        0, cz - rz * 0.05),
+        (cx + rx * 0.55, 0, cz - rz * 0.72),
+        (cx - rx * 0.10, 0, cz - rz * 0.88),
+        (cx - rx * 0.66, 0, cz - rz * 0.50),
     ]
+    return catmull_rom_closed(ctrl, subdivisions=10)
 
 
-def _eyes(frame, lm, mi, openness=1.0, rx_sclera=0.155, rz_sclera=0.090):
+def _eyes(frame, lm, mi, openness=1.0, rx_sclera=None, rz_sclera=None):
+    head_rx = lm["head_rx"]
     ey = lm["eye_z"]
-    rx_iris  = rx_sclera * 0.78
-    rz_iris  = rz_sclera * 0.82
-    rx_pupil = rx_sclera * 0.36
-    rz_pupil = rz_sclera * 0.38
+    rx = rx_sclera if rx_sclera is not None else head_rx * EYE_RX
+    rz = rz_sclera if rz_sclera is not None else head_rx * EYE_RZ
+    rz = rz * max(openness, 0.12)
+    ex_c = head_rx * EYE_CX
+
+    rx_iris = rz * 1.12
+    rz_iris = rz * 1.12
+    rx_pupil = rx_iris * 0.46
+
     mat_white = mi["GP.Eye.White"]
     mat_iris  = mi.get("GP.Eye.Iris", mi["GP.Eye.Pupil"])
     mat_pupil = mi["GP.Eye.Pupil"]
     mat_out   = mi["GP.Outline"]
-    for ex in (-0.195, 0.195):
-        _stroke(frame, _almond_pts(ex, ey, rx_sclera, rz_sclera), mat_white, 2)
-        _stroke(frame, bezier_oval(ex, ey, rx_iris, rz_iris, n=24), mat_iris, 2)
-        _stroke(frame, bezier_oval(ex, ey, rx_pupil, rz_pupil, n=12), mat_pupil, 2)
-        h = rz_sclera * openness
-        _stroke(frame, [
-            (ex - rx_sclera,        0, ey),
-            (ex - rx_sclera * 0.30, 0, ey + h * 0.95),
-            (ex,                    0, ey + h),
-            (ex + rx_sclera * 0.30, 0, ey + h * 0.95),
-            (ex + rx_sclera,        0, ey),
-        ], mat_out, 20, cyclic=False)
-        _stroke(frame, [
-            (ex - rx_sclera,        0, ey),
-            (ex - rx_sclera * 0.30, 0, ey - rz_sclera * 0.28),
-            (ex,                    0, ey - rz_sclera * 0.38),
-            (ex + rx_sclera * 0.30, 0, ey - rz_sclera * 0.28),
-            (ex + rx_sclera,        0, ey),
-        ], mat_out, 5, cyclic=False)
+
+    for side in (-1, 1):
+        ex = side * ex_c
+        opening = _almond_pts(ex, ey, rx, rz)
+        _stroke(frame, opening, mat_white, 2)
+        # Iris sits high in the opening and is clipped by the lid line above it.
+        iris_cz = ey + rz * 0.10
+        _stroke(frame, bezier_oval(ex, iris_cz, min(rx_iris, rx * 0.86), rz_iris, n=28),
+                mat_iris, 2)
+        _stroke(frame, bezier_oval(ex, iris_cz, rx_pupil, rx_pupil, n=16), mat_pupil, 2)
+        # Thin rim around the whole opening, then a heavy lash line on top.
+        add_curve_stroke(frame, opening, mat_idx=mat_out, line_width=7,
+                         cyclic=True, taper=0.0)
+        add_curve_stroke(frame, [
+            (ex - rx * 0.98,  0, ey + rz * 0.10),
+            (ex - rx * 0.45,  0, ey + rz * 0.95),
+            (ex + rx * 0.25,  0, ey + rz * 0.98),
+            (ex + rx * 0.98,  0, ey - rz * 0.02),
+        ], mat_idx=mat_out, line_width=14, cyclic=False, taper=0.35)
 
 
 def _brows(frame, lm, mat_idx, inner_dz=0.0, outer_dz=0.0, line_width=22, arch=0.0):
     bz = lm["brow_z"]
+    head_rx = lm["head_rx"]
+    cx = head_rx * BROW_CX
+    hw = head_rx * BROW_RX
     for side in (-1, 1):
-        ex = side * 0.185
         peak_dz = (inner_dz + outer_dz) * 0.4 + arch
+        # Outer tail sits lower than the inner head; arch peaks two thirds out.
         pts = [
-            (ex - side * 0.12, 0, bz + outer_dz),
-            (ex - side * 0.04, 0, bz + (outer_dz + peak_dz) * 0.5),
-            (ex,               0, bz + peak_dz),
-            (ex + side * 0.07, 0, bz + (peak_dz + inner_dz) * 0.5),
-            (ex + side * 0.11, 0, bz + inner_dz),
+            (side * (cx + hw),        0, bz + outer_dz - hw * 0.18),
+            (side * (cx + hw * 0.30), 0, bz + peak_dz + hw * 0.16),
+            (side * (cx - hw * 0.40), 0, bz + (peak_dz + inner_dz) * 0.5 + hw * 0.08),
+            (side * (cx - hw),        0, bz + inner_dz),
         ]
         add_curve_stroke(frame, pts, mat_idx=mat_idx, line_width=line_width,
-                         cyclic=False, taper=0.8)
+                         cyclic=False, taper=0.55)
 
 
 def _nose(frame, lm, mat_idx):
     nz = lm["nose_z"]
-    add_polyline_stroke(frame,
-        [(-0.08, 0, nz + 0.04), (-0.04, 0, nz + 0.01), (0.04, 0, nz + 0.01), (0.08, 0, nz + 0.04)],
-        mat_idx=mat_idx, line_width=8, cyclic=False)
+    hw = lm["head_rx"] * NOSE_RX
+    # Bridge shadow down the near side, then the tip and both nostril wings.
+    add_curve_stroke(frame, [
+        (-hw * 0.30, 0, nz + hw * 1.50),
+        (-hw * 0.46, 0, nz + hw * 0.55),
+        (-hw * 0.34, 0, nz + hw * 0.08),
+    ], mat_idx=mat_idx, line_width=6, cyclic=False, taper=0.8)
+    add_curve_stroke(frame, [
+        (-hw,        0, nz + hw * 0.34),
+        (-hw * 0.72, 0, nz - hw * 0.12),
+        ( 0.0,       0, nz - hw * 0.30),
+        ( hw * 0.72, 0, nz - hw * 0.12),
+        ( hw,        0, nz + hw * 0.34),
+    ], mat_idx=mat_idx, line_width=9, cyclic=False, taper=0.45)
 
 
 def _upper_lip_pts(mz: float, hw: float) -> list:
@@ -474,13 +593,14 @@ def _lower_lip_pts(mz: float, hw: float) -> list:
 
 def _mouth(frame, lm, mi, shape="parted"):
     mz       = lm["mouth_z"]
-    hw       = 0.145
+    hw       = lm["head_rx"] * MOUTH_RX
     mat_out  = mi["GP.Outline"]
     mat_lip  = mi.get("GP.Lip", mat_out)
     mat_teeth = mi.get("GP.Eye.White", mat_out)
 
-    _stroke(frame, _upper_lip_pts(mz, hw), mat_lip, 3, cyclic=True)
-    _stroke(frame, _lower_lip_pts(mz, hw), mat_lip, 3, cyclic=True)
+    if shape not in ("open_o", "grimace"):
+        _stroke(frame, _upper_lip_pts(mz, hw), mat_lip, 3, cyclic=True)
+        _stroke(frame, _lower_lip_pts(mz, hw), mat_lip, 3, cyclic=True)
 
     if shape in ("open_o", "smile", "grimace"):
         teeth_pts = [
@@ -497,8 +617,11 @@ def _mouth(frame, lm, mi, shape="parted"):
         ], mat_out, 18, cyclic=False)
 
     elif shape == "parted":
-        _stroke(frame, _upper_lip_pts(mz, hw), mat_out, 10, cyclic=True)
-        _stroke(frame, _lower_lip_pts(mz, hw), mat_out, 10, cyclic=True)
+        _stroke(frame, [
+            (-hw * 0.75, 0, mz + 0.010),
+            ( 0.0,       0, mz + 0.004),
+            ( hw * 0.75, 0, mz + 0.010),
+        ], mat_out, 8, cyclic=False)
 
     elif shape == "open_o":
         _stroke(frame, [
@@ -544,96 +667,34 @@ def _mouth(frame, lm, mi, shape="parted"):
 # ── Front-view outline ────────────────────────────────────────────────────────
 
 def _outline_hair_bob_front(frame, lm, mat_idx):
-    pts = _bob_pts(lm["chin_z"])
-    # Trace the full outer hair silhouette (crown → temple → chin → temple → crown).
-    _stroke(frame, pts, mat_idx, 8, cyclic=True)
+    # Hair is the outer contour of the head, so it carries silhouette weight.
+    add_curve_stroke(frame, _bob_outline_pts(lm), mat_idx=mat_idx,
+                     line_width=26, cyclic=False, taper=0.0)
 
 
 def _outline_front(frame, lm, mat_idx):
-    _taper_stroke(frame, bezier_oval(0, lm["head_cz"], HEAD_W / 2, HEAD_H / 2, n=200), mat_idx, 25, cyclic=True, taper=0.0)
-
-    top = lm["neck_bot"]
-    waist_x  = abs(lm["waist_left"][0])
-    waist_z  = lm["waist_left"][1]
-    hip_z = lm["hip_left"][1]
+    # Silhouette weight hierarchy: body/limb contours heaviest, neck and
+    # internal contact edges lighter, matching the reference ink treatment.
     floor = lm["floor"]
-    armpit_z = lm["armpit_left"][1]
+    chin, nb, nw = lm["chin_z"], lm["neck_bot"], lm["neck_hw"]
 
-    arm_o     = lm["arm_o"]
-    sh_neck   = lm["sh_neck"]
-    sh_peak_z = lm["sh_peak_z"]
+    _taper_stroke(frame, _jaw_contour_pts(lm), mat_idx, 13, cyclic=False, taper=0.30)
 
-    body_pts = catmull_rom([
-        (-sh_neck,         0, top),
-        (-arm_o,           0, sh_peak_z),
-        (-arm_o,           0, armpit_z),
-        (-waist_x,         0, waist_z + 0.08),
-        (-HIP_HW,          0, hip_z),
-        ( HIP_HW,          0, hip_z),
-        ( waist_x,         0, waist_z + 0.08),
-        ( arm_o,           0, armpit_z),
-        ( arm_o,           0, sh_peak_z),
-        ( sh_neck,         0, top),
-    ], subdivisions=12)
-    _taper_stroke(frame, body_pts, mat_idx, 30, cyclic=False, taper=0.6)
-
-    arm_o_b = arm_o
-    for side in (1, -1):
-        _, az = lm["armpit_left" if side == -1 else "armpit_right"]
-        ex, ez = lm["elbow_left" if side == -1 else "elbow_right"]
-        wx, wz = lm["wrist_left" if side == -1 else "wrist_right"]
-        ao = side * arm_o_b
-        ai = side * (arm_o_b - 0.18)
-        ei = side * (abs(ex) - 0.10)
-        eo = side * (abs(ex) + 0.10)
-        wi = side * (abs(wx) - 0.08)
-        wo = side * (abs(wx) + 0.08)
-        # Wrist cap only. Outer edge covered by body_pts; inner edge covered by arm fills.
-        # Removing the inner stroke eliminates the concave notch visible in silhouettes.
-        _taper_stroke(frame, [(wi, 0, wz + 0.05), (wo, 0, wz + 0.05)],
-                      mat_idx, 14, cyclic=False, taper=0.5)
-
-    # Legs
-    for side in (1, -1):
-        kx, kz = lm["knee_left" if side == -1 else "knee_right"]
-        ax, az = lm["ankle_left" if side == -1 else "ankle_right"]
-        hi = side * 0.05
-        ho = side * (0.05 + LEG_W)
-        ki = side * (abs(kx) - 0.08)
-        ko = side * (abs(kx) + 0.14)
-        ai = side * (abs(ax) - 0.07)
-        ao = side * (abs(ax) + 0.12)
-        leg_pts = catmull_rom([
-            (hi, 0, hip_z), (ho, 0, hip_z),
-            (ko, 0, kz), (ao, 0, az),
-            (ai, 0, az), (ki, 0, kz),
-        ], subdivisions=12)
-        _taper_stroke(frame, leg_pts, mat_idx, 28, cyclic=False, taper=0.6)
-
-    # Shoes — pump with heel block
-    for side in (1, -1):
-        ax, az = lm["ankle_left" if side == -1 else "ankle_right"]
-        toe_x  = side * (abs(ax) + 0.13)
-        heel_x = side * (abs(ax) - 0.12)
-        heel_block_x = heel_x + side * 0.01
+    for side in (-1, 1):
         _taper_stroke(frame, [
-            (heel_x, 0, az), (heel_x, 0, floor + 0.03),
-            (heel_x + side * 0.02, 0, floor),
-            (toe_x - side * 0.02, 0, floor),
-            (toe_x, 0, floor + 0.04), (toe_x, 0, az - 0.02),
-        ], mat_idx, 28, cyclic=False, taper=0.5)
-        _taper_stroke(frame, [
-            (heel_block_x, 0, az - 0.06),
-            (heel_block_x + side * 0.03, 0, az - 0.06),
-            (heel_block_x + side * 0.03, 0, floor),
-            (heel_block_x, 0, floor),
-        ], mat_idx, 22, cyclic=False, taper=0.4)
+            (side * nw * 0.86, 0, chin - 0.02),
+            (side * nw * 0.95, 0, (chin + nb) / 2),
+            (side * nw * 1.26, 0, nb + 0.03),
+        ], mat_idx, 16, cyclic=False, taper=0.45)
+
+    _taper_stroke(frame, _torso_pts(lm), mat_idx, 30, cyclic=True, taper=0.0)
 
     for side in (1, -1):
-        _stroke(frame, [
-            (side * 0.08, 0, top),
-            (side * 0.26, 0, waist_z + 0.10),
-        ], mat_idx, 18, cyclic=False)
+        _stroke(frame, _arm_outline_pts(lm, side), mat_idx, 26, cyclic=False)
+        _taper_stroke(frame, _leg_pts(lm, side), mat_idx, 28, cyclic=True, taper=0.0)
+
+    for side in (1, -1):
+        _stroke(frame, _shoe_pts(lm, side), mat_idx, 28, cyclic=True)
 
 
 # ── Side-view fill helpers (X=0 plane, side camera at (6,0,z) looks at -X) ───
@@ -1063,16 +1124,15 @@ def _draw_front(layers, mi, lm, frame_num=FRONT_FRAME, anatomy=None):
     _fill_skin_shadow(shadow_f, lm, mi["GP.Skin.Shadow"])
     _fill_hair_shadow(shadow_f, lm, mi["GP.Hair.Shadow"])
 
-    if "GP.Skin.Highlight" in mi:
-        _fill_skin_highlight(shadow_f, lm, mi["GP.Skin.Highlight"])
+    # Skin highlight disabled — polygon fills render as visible angular artifacts
 
     _outline_front(line_f, lm, mi["GP.Outline"])
     _outline_hair_bob_front(line_f, lm, mi["GP.Outline"])
 
     _ana = anatomy or {}
     _brow_w = _ana.get("brow_weight", 30)
-    _eye_rx = _ana.get("eye_rx", 0.155)
-    _eye_rz = _ana.get("eye_rz", 0.090)
+    _eye_rx = _ana.get("eye_rx")
+    _eye_rz = _ana.get("eye_rz")
 
     if frame_num == FRONT_FRAME:
         for emotion, emo_frame in EMOTION_FRAME_MAP.items():
@@ -1156,8 +1216,8 @@ def _draw_quarter(layers, mi, lm, frame_num=QUARTER_FRAME, anatomy=None):
 
     _ana = anatomy or {}
     _brow_w = _ana.get("brow_weight", 30)
-    _eye_rx = _ana.get("eye_rx", 0.155)
-    _eye_rz = _ana.get("eye_rz", 0.090)
+    _eye_rx = _ana.get("eye_rx")
+    _eye_rz = _ana.get("eye_rz")
     _brows(face_f, lm, mi["GP.Outline"], line_width=_brow_w)
     _eyes(face_f, lm, mi, rx_sclera=_eye_rx, rz_sclera=_eye_rz)
     _nose(face_f, lm, mi["GP.Outline"])

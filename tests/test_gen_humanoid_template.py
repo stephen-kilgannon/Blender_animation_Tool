@@ -18,7 +18,7 @@ def test_eyes_draws_sclera_and_iris():
         "GP.Hair": 0, "GP.Eye.White": 1, "GP.Eye.Pupil": 2, "GP.Outline": 3,
         "GP.Eye.Iris": 4,
     }
-    lm = {"eye_z": 5.2}
+    lm = {"eye_z": 5.2, "head_rx": 0.425}
     frame = _make_mock_frame()
     seen = []
     def capture(f, pts, mat_idx=0, **kw): seen.append(mat_idx)
@@ -71,12 +71,13 @@ def test_segments_scale_proportionally():
     assert knee7 > knee5
 
 
-def test_landmarks_at_6_8_match_original_values():
+def test_landmarks_at_6_8_match_reference_calibration():
+    # Locks the proportions measured from characters/sasha/front.jpeg.
     lm = compute_landmarks({"head_count": 6.8})
     _, neck_bot = lm["neck_bottom"]
     _, waist_z = lm["waist_left"]
-    assert neck_bot == pytest.approx(5.42, abs=0.02)
-    assert waist_z == pytest.approx(4.21, abs=0.02)
+    assert neck_bot == pytest.approx(5.41, abs=0.02)
+    assert waist_z == pytest.approx(4.18, abs=0.02)
 
 
 def test_total_height_equals_head_count():
@@ -242,8 +243,11 @@ def test_fill_head_stops_below_crown():
     )
 
 
-def test_fill_hair_bob_wider_than_head():
-    from pipeline.character.infrastructure.gen_humanoid_template import _fill_hair_bob, compute_landmarks, HEAD_W
+def test_fill_hair_bob_frames_face_without_becoming_a_helmet():
+    # Reference characters/sasha/front.jpeg: hair 152px across, face 138px.
+    # Wider than the face so it reads, but only ~10% — beyond that the bob
+    # stops reading as hair and becomes a helmet around the head.
+    from pipeline.character.infrastructure.gen_humanoid_template import _fill_hair_bob, compute_landmarks
     from unittest.mock import MagicMock, patch
     lm = compute_landmarks({"head_count": 6.8})
     captured = []
@@ -252,8 +256,12 @@ def test_fill_hair_bob_wider_than_head():
     with patch("pipeline.character.infrastructure.gen_humanoid_template.add_curve_stroke", side_effect=capture):
         _fill_hair_bob(MagicMock(), lm, mat_idx=0)
     max_x = max(abs(p[0]) for p in captured)
-    assert max_x > HEAD_W / 2 + 0.10, (
-        f"Bob max_x={max_x:.3f} must be > {HEAD_W/2 + 0.10:.3f} to visibly frame the face"
+    head_rx = lm["head_rx"]
+    assert max_x > head_rx * 1.04, (
+        f"Bob max_x={max_x:.3f} must exceed head_rx={head_rx:.3f} to frame the face"
+    )
+    assert max_x < head_rx * 1.30, (
+        f"Bob max_x={max_x:.3f} is more than 30% wider than head_rx={head_rx:.3f} — helmet"
     )
 
 
@@ -343,17 +351,33 @@ def test_fill_shirt_front_v_width_exceeds_collar():
     assert max_x > 0.20, f"Shirt V max_x={max_x:.3f} must exceed 0.20 for visible lapels"
 
 
-def test_outline_front_has_lapel_fold_lines():
+def test_blazer_costume_draws_lapel_fold_lines():
+    # Lapels belong to the blazer, not the bare humanoid. The base outline must
+    # stay costume-agnostic so non-blazer characters get no stray chest lines.
+    from pipeline.costume.infrastructure.costume_pieces import draw_office_blazer
     from pipeline.character.infrastructure.gen_humanoid_template import _outline_front, compute_landmarks
     from unittest.mock import MagicMock, patch
     lm = compute_landmarks({"head_count": 6.8})
+
     open_count = [0]
     def capture(frame, pts, **kw):
         if not kw.get("cyclic", True):
             open_count[0] += 1
-    with patch("pipeline.character.infrastructure.gen_humanoid_template.add_polyline_stroke", side_effect=capture):
-        _outline_front(MagicMock(), lm, mat_idx=0)
+    with patch("pipeline.costume.infrastructure.costume_pieces.add_polyline_stroke", side_effect=capture):
+        draw_office_blazer(MagicMock(), lm, suit_mat_idx=0, out_mat_idx=1)
     assert open_count[0] >= 2, f"Expected >=2 lapel fold lines (non-cyclic), got {open_count[0]}"
+
+    _, waist_z = lm["waist_left"]
+    _, neck_z = lm["neck_bottom"]
+    chest_lines = [0]
+    def count_chest(frame, pts, **kw):
+        if kw.get("cyclic", True):
+            return
+        if all(abs(p[0]) < 0.45 and waist_z <= p[2] <= neck_z + 0.1 for p in pts):
+            chest_lines[0] += 1
+    with patch("pipeline.character.infrastructure.gen_humanoid_template.add_polyline_stroke", side_effect=count_chest),          patch("pipeline.character.infrastructure.gen_humanoid_template.add_curve_stroke", side_effect=count_chest):
+        _outline_front(MagicMock(), lm, mat_idx=0)
+    assert chest_lines[0] == 0, "Base humanoid outline must not draw costume lapel lines"
 
 
 def test_load_materials_returns_expected_entries():
@@ -465,48 +489,76 @@ def test_apply_fill_ids_removed():
     )
 
 
-def test_fill_arm_does_not_overshoot_armpit():
+def test_fill_arm_stays_inside_shoulder_above_armpit():
     from pipeline.character.infrastructure.gen_humanoid_template import _fill_arm, compute_landmarks
     from unittest.mock import MagicMock, patch
     lm = compute_landmarks({"head_count": 5.0})
     _, armpit_z = lm["armpit_right"]
+    sh_hw = lm["shoulder_hw"]
     captured = []
     def capture(frame, pts, **kw):
         captured.extend(pts)
     with patch("pipeline.character.infrastructure.gen_humanoid_template.add_polyline_stroke", side_effect=capture):
         _fill_arm(MagicMock(), lm, mat_idx=0, side=1)
-    top_z = max(p[2] for p in captured)
-    # The arm is a flat trapezoid (polyline, no spline) — no overshoot expected.
-    assert top_z <= armpit_z, (
-        f"_fill_arm top z={top_z:.4f} overshoots armpit z={armpit_z:.4f} — wing artifact"
+    # Wing artifact = sleeve flaring outside the shoulder line up at the
+    # shoulder. At the shoulder the sleeve must sit inside the shoulder tip;
+    # below it, it may widen but never past its armpit width.
+    assert max(p[2] for p in captured) <= lm["neck_bot"], (
+        "Sleeve must not rise above the shoulder line"
+    )
+    shoulder_band = [p for p in captured if p[2] >= lm["neck_bot"] - 0.15]
+    assert shoulder_band, "sleeve should reach the shoulder"
+    widest_top = max(abs(p[0]) for p in shoulder_band)
+    assert widest_top <= sh_hw + 1e-6, (
+        f"Sleeve reaches x={widest_top:.4f} at the shoulder, outside shoulder "
+        f"half-width {sh_hw:.4f} — wing artifact"
+    )
+    arm_max = lm["arm_cx_armpit"] + lm["arm_hw"]
+    above = [p for p in captured if p[2] > armpit_z]
+    assert max(abs(p[0]) for p in above) <= arm_max + 1e-6, (
+        "Upper sleeve bulges past its armpit width — wing artifact"
     )
 
 
-def test_brows_has_five_control_points():
+def test_brows_match_reference_canon():
     from pipeline.character.infrastructure.gen_humanoid_template import _brows
     from unittest.mock import MagicMock, patch
-    lm = {"brow_z": 5.5}
+    lm = {"brow_z": 5.5, "head_rx": 0.425}
     frame = MagicMock()
     with patch("pipeline.character.infrastructure.gen_humanoid_template.add_curve_stroke") as mock:
         _brows(frame, lm, mat_idx=0)
     assert mock.call_count == 2, f"Expected 2 brow calls (left + right), got {mock.call_count}"
+    # Geometry, not point count: ref front.jpeg has brows 18px wide centred
+    # +-26px on a 160px head, i.e. ~0.13 and ~0.38 of the skull half-width.
+    head_rx = lm["head_rx"]
     for call in mock.call_args_list:
         pts = call.args[1]
-        assert len(pts) == 5, f"Expected 5 brow points, got {len(pts)}: {pts}"
+        assert len(pts) >= 4, f"Brow needs >=4 points to curve, got {len(pts)}"
+        xs = [abs(p[0]) for p in pts]
+        width = max(xs) - min(xs)
+        centre = (max(xs) + min(xs)) / 2
+        assert 0.20 < width / head_rx < 0.34, f"Brow width {width/head_rx:.3f} of head_rx"
+        assert 0.30 < centre / head_rx < 0.46, f"Brow centre {centre/head_rx:.3f} of head_rx"
 
 
 def test_nose_draws_single_nostril_arc():
     from pipeline.character.infrastructure.gen_humanoid_template import _nose
     from unittest.mock import MagicMock, patch
-    lm = {"nose_z": 5.0}
+    lm = {"nose_z": 5.0, "head_rx": 0.425}
     frame = MagicMock()
     captured = []
-    def capture_calls(frame, pts, mat_idx, line_width, **kw):
-        captured.append((len(pts), line_width))
-    with patch("pipeline.character.infrastructure.gen_humanoid_template.add_polyline_stroke", side_effect=capture_calls):
+    def capture_calls(frame, pts, mat_idx=0, line_width=0, **kw):
+        captured.append((pts, line_width))
+    with patch("pipeline.character.infrastructure.gen_humanoid_template.add_polyline_stroke", side_effect=capture_calls),          patch("pipeline.character.infrastructure.gen_humanoid_template.add_curve_stroke", side_effect=capture_calls):
         _nose(frame, lm, mat_idx=0)
-    assert len(captured) == 1, f"Expected 1 nose stroke (no bridge), got {len(captured)}"
-    assert captured[0][0] == 4, f"Expected 4 pts for nostril arc, got {captured[0][0]}"
+    assert captured, "nose drew nothing"
+    assert len(captured) <= 2, f"Nose should be a nostril arc plus at most a bridge, got {len(captured)}"
+    # The nostril arc is the heaviest stroke and straddles the centre line.
+    arc = max(captured, key=lambda c: c[1])[0]
+    assert min(p[0] for p in arc) < 0 < max(p[0] for p in arc), "nostril arc must span the centre"
+    # Ref front.jpeg: nostrils span 21px on a 160px head => ~0.16 of head_rx each side.
+    half = max(abs(p[0]) for p in arc) / lm["head_rx"]
+    assert 0.10 < half < 0.24, f"Nose half-width {half:.3f} of head_rx out of range"
 
 
 def test_fill_hair_highlight_draws_crescent_with_secondary_accent():
@@ -548,7 +600,7 @@ def test_brows_arch_raises_peak_above_endpoints():
     """With arch=0.1 the middle control point must be higher than both endpoints."""
     from pipeline.character.infrastructure.gen_humanoid_template import _brows
     from unittest.mock import MagicMock, patch
-    lm = {"brow_z": 3.0}
+    lm = {"brow_z": 3.0, "head_rx": 0.425}
     frame = MagicMock()
     captured = []
     def capture_stroke(f, pts, **kw):
@@ -568,7 +620,7 @@ def test_eyes_uses_iris_material_when_present():
     mi = {
         "GP.Eye.White": 0, "GP.Eye.Iris": 1, "GP.Eye.Pupil": 2, "GP.Outline": 3,
     }
-    lm = {"eye_z": 3.2}
+    lm = {"eye_z": 3.2, "head_rx": 0.425}
     frame = MagicMock()
     iris_strokes = []
     def capture_poly(f, pts, mat_idx=0, **kw):
@@ -586,7 +638,7 @@ def test_eyes_draws_lower_lid():
     """_eyes must draw 5 strokes per eye: sclera, iris, pupil, upper lid, lower lid."""
     from pipeline.character.infrastructure.gen_humanoid_template import _eyes
     mi = {"GP.Eye.White": 0, "GP.Eye.Iris": 1, "GP.Eye.Pupil": 2, "GP.Outline": 3}
-    lm = {"eye_z": 3.2}
+    lm = {"eye_z": 3.2, "head_rx": 0.425}
     frame = MagicMock()
     stroke_count = [0]
     def count(*a, **k): stroke_count[0] += 1
@@ -601,7 +653,7 @@ def test_mouth_uses_lip_material_for_fill():
     """_mouth must draw at least one stroke using GP.Lip material index."""
     from pipeline.character.infrastructure.gen_humanoid_template import _mouth
     mi = {"GP.Outline": 0, "GP.Lip": 1, "GP.Eye.White": 2}
-    lm = {"mouth_z": 2.8}
+    lm = {"mouth_z": 2.8, "head_rx": 0.425}
     frame = MagicMock()
     lip_used = []
     def capture(f, pts, mat_idx=0, **kw):
@@ -617,7 +669,7 @@ def test_mouth_draws_teeth_for_open_shapes():
     """open_o, smile, grimace must draw at least one white teeth stroke."""
     from pipeline.character.infrastructure.gen_humanoid_template import _mouth
     mi = {"GP.Outline": 0, "GP.Lip": 1, "GP.Eye.White": 2}
-    lm = {"mouth_z": 2.8}
+    lm = {"mouth_z": 2.8, "head_rx": 0.425}
     for shape in ("open_o", "smile", "grimace"):
         frame = MagicMock()
         white_used = []

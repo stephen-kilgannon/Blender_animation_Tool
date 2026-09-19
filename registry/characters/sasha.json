@@ -3,49 +3,70 @@
   "faction": "crew",
   "palette": "crew_cyan",
   "anatomy": {
-    "head_count": 6.8,
-    "head_w": 0.8,
+    "head_count": 6.0,
     "head_h": 1.0,
-    "neck_frac": 0.072,
-    "torso_h_frac": 0.31,
-    "torso_to_waist_frac": 0.208,
-    "waist_to_hip_frac": 0.102,
-    "hip_to_crotch_frac": 0.064,
-    "thigh_frac": 0.192,
-    "shin_frac": 0.192,
-    "armpit_drop_frac": 0.093,
-    "shoe_frac": 0.093,
-    "torso_hw_s": 0.65,
-    "torso_hw_w": 0.42,
-    "arm_w": 0.26,
-    "jacket_waist_hw": 0.46,
-    "hip_hw": 0.78,
-    "leg_w": 0.32,
-    "waist_pinch": 0.8,
-    "shoulder_slope": 0.04,
-    "eye_rx": 0.125,
-    "eye_rz": 0.09,
-    "brow_weight": 22,
+    "brow_weight": 18,
     "jaw_taper": 0.68,
-    "face_width": 0.78,
-    "shoulder_scale": 0.88,
-    "build": "lean"
+    "face_width": 0.85,
+    "build": "lean",
+    "neck_hw": 0.225
   },
   "face": {
-    "scale":           1.15,
-    "eye_x":           0.195,
-    "iris_color":      "#6E8E7A",
-    "lip_color":       "#7A5548",
+    "scale": 1.0,
+    "iris_color": "#6E8E7A",
+    "lip_color": "#7A5548",
     "highlight_color": "#C4A882",
-    "brow_arch":       0.06
+    "brow_arch": 0.06
   },
   "emotions": {
-    "Neutral":  {"inner_dz":  0.04, "outer_dz": -0.02, "openness": 0.90, "mouth": "parted",  "brow_arch": 0.06, "brow_weight": 20},
-    "Angry":    {"inner_dz": -0.20, "outer_dz":  0.14, "openness": 0.48, "mouth": "grimace", "brow_arch": 0.00, "brow_weight": 28},
-    "Stressed": {"inner_dz":  0.16, "outer_dz":  0.08, "openness": 1.60, "mouth": "open_o",  "brow_arch": 0.04, "brow_weight": 18},
-    "Happy":    {"inner_dz":  0.06, "outer_dz":  0.12, "openness": 1.35, "mouth": "smile",   "brow_arch": 0.08, "brow_weight": 18},
-    "Focused":  {"inner_dz": -0.18, "outer_dz":  0.04, "openness": 1.05, "mouth": "parted",  "brow_arch": 0.02, "brow_weight": 26},
-    "Defeated": {"inner_dz": -0.04, "outer_dz": -0.22, "openness": 0.75, "mouth": "frown",   "brow_arch": 0.00, "brow_weight": 18}
+    "Neutral": {
+      "inner_dz": 0.04,
+      "outer_dz": -0.02,
+      "openness": 0.9,
+      "mouth": "parted",
+      "brow_arch": 0.06,
+      "brow_weight": 20
+    },
+    "Angry": {
+      "inner_dz": -0.1,
+      "outer_dz": 0.14,
+      "openness": 0.55,
+      "mouth": "grimace",
+      "brow_arch": 0.0,
+      "brow_weight": 24
+    },
+    "Stressed": {
+      "inner_dz": 0.16,
+      "outer_dz": 0.08,
+      "openness": 1.6,
+      "mouth": "open_o",
+      "brow_arch": 0.04,
+      "brow_weight": 18
+    },
+    "Happy": {
+      "inner_dz": 0.06,
+      "outer_dz": 0.12,
+      "openness": 1.35,
+      "mouth": "smile",
+      "brow_arch": 0.08,
+      "brow_weight": 18
+    },
+    "Focused": {
+      "inner_dz": -0.08,
+      "outer_dz": 0.04,
+      "openness": 1.05,
+      "mouth": "parted",
+      "brow_arch": 0.02,
+      "brow_weight": 22
+    },
+    "Defeated": {
+      "inner_dz": -0.04,
+      "outer_dz": -0.22,
+      "openness": 0.75,
+      "mouth": "frown",
+      "brow_arch": 0.0,
+      "brow_weight": 18
+    }
   },
   "skin": {
     "tone": "#B89870",
