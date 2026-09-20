@@ -16,6 +16,8 @@ One-sentence summaries of significant commits.
 
 **c8d0711** - Added pipeline/draw/skeleton.py: a 25-joint 3D solver where head_count drives every segment proportionally, replacing the 2D compute_landmarks dict and the post-hoc Z scale that made all nine characters one 5-head template.
 
+**f6740f6** - Restored chest_z = (neck_z + armpit_z) * 0.5 in skeleton.py to match compute_landmarks' own "chest" convention (review caught an earlier, wrong deviation); fixed the ordering test to place chest between shoulder and armpit instead, and pinned the convention with an explicit chest assertion in the Step 5 cross-check.
+
 ## 2026-09-20 (phase 1 handoff)
 
 **e85a7b8** - Replaced the shipped 2026-09-11 domain-separation handoff with a Phase 1 handoff covering current state, the environment traps (Blender exits 0 even when a --python script raises, the venv path from a worktree, two BOM-carrying test files) and the open decisions; corrected the Phase 0 test count from 638 to 640 in the tracker and CLAUDE.md.
