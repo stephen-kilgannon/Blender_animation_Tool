@@ -10,6 +10,8 @@ One-sentence summaries of significant commits.
 
 **f3a4e9d** - Moved catmull_rom/catmull_rom_closed out of the bpy-importing gp_utils into pipeline/draw/curves.py and re-exported them, so primitives can use them without bpy and there is still one source of truth.
 
+**bcc5ce9** - Added registry/anatomy/humanoid.json and pipeline/draw/anatomy.py, giving the draw engine one documented resolution order (archetype defaults then per-character overrides) and the first girth table with a depth axis.
+
 ## 2026-09-20 (phase 1 handoff)
 
 **e85a7b8** - Replaced the shipped 2026-09-11 domain-separation handoff with a Phase 1 handoff covering current state, the environment traps (Blender exits 0 even when a --python script raises, the venv path from a worktree, two BOM-carrying test files) and the open decisions; corrected the Phase 0 test count from 638 to 640 in the tracker and CLAUDE.md.
