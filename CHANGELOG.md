@@ -10,6 +10,8 @@ One-sentence summaries of significant commits.
 
 **55a9ca2** - Deleted PALETTE_COLORS, get_palette_colors and ApplyFactionPaletteOperator, plus the 22 tests and 2 doc sections that referenced them across 8 files (7 more test/doc files than the original brief scoped); the operator only affected node-based MESH materials and could never reach a Grease Pencil character.
 
+**ec1983e** - Deleted pipeline/test_headless_fill.py, a test file that shipped inside the extension package and was collected by nothing.
+
 ## 2026-09-19 (Reference-Calibrated Front View)
 
 **895c04d** - fix: rebuild the front view from proportions pixel-measured off characters/sasha/front.jpeg, routing all body widths through compute_landmarks so the registry's anatomy actually reaches the renderer (the base body was drawn from module globals wider than the costume on top of it), giving the arms their own silhouette shapes attached at the shoulder, and rescaling the face features to a measured canon — front silhouette deviation from reference drops to 0.0099 mean with 92/101 height bands within 0.02.
