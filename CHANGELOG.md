@@ -14,6 +14,8 @@ One-sentence summaries of significant commits.
 
 **ec1983e** - Deleted pipeline/test_headless_fill.py, a test file that shipped inside the extension package and was collected by nothing.
 
+**dab84e9** - Added tests/test_debt_ratchet.py: three permanent guards (no sys.path.insert, no star imports, no unreachable modules under pipeline/) that make the Phase 0 cleanup impossible to regress silently.
+
 **71cea92** - Removed the blender_manifest.toml gazu wheel entry naming a file absent from wheels/ (extension install would have failed) and added a test asserting every declared wheel exists.
 
 **d7ea61e** - Added the missing props-library step to build_all so assemble stops dying on the first character with accessories, and added library/.gitkeep so the documented individual build commands work on a clean clone.
