@@ -11,6 +11,9 @@ _B = [
 ]
 
 STEPS = [
+    ("Props library",
+     [*_B, "--python", "pipeline/asset/infrastructure/gen_props_library.py",
+      "--", "library/props_library.blend"]),
     ("Humanoid template",
      [*_B, "--python", "pipeline/character/infrastructure/gen_humanoid_template.py",
       "--", "library/humanoid_template.blend"]),

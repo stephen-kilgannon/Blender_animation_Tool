@@ -34,3 +34,14 @@ def test_every_step_puts_repo_root_on_sys_path():
         assert "--python-expr" in cmd
         expr = cmd[cmd.index("--python-expr") + 1]
         assert "sys.path.insert" in expr
+
+
+def test_props_library_is_built_before_characters_are_assembled():
+    names = [name for name, _ in STEPS]
+    assert "Props library" in names, "build_all never builds library/props_library.blend"
+    assert names.index("Props library") < names.index("Assemble characters")
+
+
+def test_library_dir_is_present_in_a_fresh_checkout():
+    keep = os.path.join(ROOT, "library", ".gitkeep")
+    assert os.path.exists(keep), "library/ must survive a clean clone for the documented commands to work"
