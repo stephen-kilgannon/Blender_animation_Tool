@@ -2,6 +2,10 @@
 
 One-sentence summaries of significant commits.
 
+## 2026-09-20 (phase 0 debt purge)
+
+**6a8020d** - Untracked pytest_output.txt/test_output.log/test_output.txt and added them to .gitignore so build artifacts stop landing in commits.
+
 ## 2026-09-19 (Reference-Calibrated Front View)
 
 **895c04d** - fix: rebuild the front view from proportions pixel-measured off characters/sasha/front.jpeg, routing all body widths through compute_landmarks so the registry's anatomy actually reaches the renderer (the base body was drawn from module globals wider than the costume on top of it), giving the arms their own silhouette shapes attached at the shoulder, and rescaling the face features to a measured canon — front silhouette deviation from reference drops to 0.0099 mean with 92/101 height bands within 0.02.
