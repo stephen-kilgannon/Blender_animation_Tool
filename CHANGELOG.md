@@ -12,6 +12,8 @@ One-sentence summaries of significant commits.
 
 **bcc5ce9** - Added registry/anatomy/humanoid.json and pipeline/draw/anatomy.py, giving the draw engine one documented resolution order (archetype defaults then per-character overrides) and the first girth table with a depth axis.
 
+**0938118** - Corrected humanoid.json archetype defaults: face_width 0.85→0.80 and jaw_taper 0.68→0.72 to use geometry.py's generic fallbacks rather than sasha's identity values; all seven humanoid characters override both keys per-character.
+
 ## 2026-09-20 (phase 1 handoff)
 
 **e85a7b8** - Replaced the shipped 2026-09-11 domain-separation handoff with a Phase 1 handoff covering current state, the environment traps (Blender exits 0 even when a --python script raises, the venv path from a worktree, two BOM-carrying test files) and the open decisions; corrected the Phase 0 test count from 638 to 640 in the tracker and CLAUDE.md.
