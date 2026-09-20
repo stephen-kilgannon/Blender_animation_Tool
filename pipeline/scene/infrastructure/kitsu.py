@@ -1,3 +1,5 @@
+# gazu is not bundled in wheels/; Kitsu integration is Phase 4 and unreachable until
+# the wheel is added to both wheels/ and blender_manifest.toml.
 import gazu
 
 

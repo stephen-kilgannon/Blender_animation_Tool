@@ -44,3 +44,8 @@ def test_blender_version_min_is_semver():
 
 def test_license_is_list():
     assert isinstance(_load()["license"], list)
+
+
+def test_every_declared_wheel_exists():
+    missing = [w for w in _load().get("wheels", []) if not (ROOT / w).exists()]
+    assert not missing, f"manifest declares wheels that are not in wheels/: {missing}"
