@@ -20,6 +20,8 @@ One-sentence summaries of significant commits.
 
 **af27300** - The bot and heavy-mech template generators were also missing from build_all's STEPS, so assemble died uncaught on the first bot-archetype character (cryptolocker, then later steve); added both steps and replaced the props-library-only ordering test with a structural one that checks every TEMPLATE_MAP entry has a build step.
 
+**4171d57** - The hair library was the last missing STEPS entry, so assemble died uncaught on the first character with a hairstyle (lynx), blocking every character after it alphabetically; added the step and rewrote the ordering test to discover its required library artifacts from assemble_characters.py's own source instead of a hardcoded list, closing this whole defect class. A real Blender run now completes with 0 tracebacks and renders all nine characters.
+
 ## 2026-09-19 (Reference-Calibrated Front View)
 
 **895c04d** - fix: rebuild the front view from proportions pixel-measured off characters/sasha/front.jpeg, routing all body widths through compute_landmarks so the registry's anatomy actually reaches the renderer (the base body was drawn from module globals wider than the costume on top of it), giving the arms their own silhouette shapes attached at the shoulder, and rescaling the face features to a measured canon — front silhouette deviation from reference drops to 0.0099 mean with 92/101 height bands within 0.02.
