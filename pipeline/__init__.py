@@ -8,19 +8,10 @@ from pipeline.asset.infrastructure import asset_operators as _asset_ops
 from pipeline.scene.infrastructure import shot_operators as _scene_ops
 from pipeline.gp.infrastructure import gp_utils as _gp_infra  # noqa: F401 — side-effectful imports
 
-# Operators that don't belong to any bounded context (3D modeling tools — not migrated)
-from pipeline.modeling_operators import (
-    ApplyBooleansOperator,
-    GreebifyOperator,
-    SmartUnwrapOperator,
-)
 from pipeline.operators import PipelineModalOperator
 
 _classes = (
     PipelineModalOperator,
-    ApplyBooleansOperator,
-    GreebifyOperator,
-    SmartUnwrapOperator,
     *_rig_ops._classes,
     *_anim_ops._classes,
     *_asset_ops._classes,

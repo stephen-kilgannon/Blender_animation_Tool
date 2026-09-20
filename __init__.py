@@ -1,11 +1,6 @@
 import bpy
 from pipeline import handlers
 from pipeline.operators import PipelineModalOperator
-from pipeline.modeling_operators import (
-    ApplyBooleansOperator,
-    GreebifyOperator,
-    SmartUnwrapOperator,
-)
 from pipeline.animation.infrastructure.rigging_operators import (
     BuildBoneChainOperator,
     AddIKConstraintOperator,
@@ -24,9 +19,6 @@ from pipeline.scene.infrastructure.shot_operators import BuildShotCollectionsOpe
 
 _classes = (
     PipelineModalOperator,
-    ApplyBooleansOperator,
-    GreebifyOperator,
-    SmartUnwrapOperator,
     BuildBoneChainOperator,
     AddIKConstraintOperator,
     AddDriverOperator,
