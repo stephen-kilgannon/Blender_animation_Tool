@@ -20,6 +20,8 @@ One-sentence summaries of significant commits.
 
 **1b8724d** - Added the tube primitive plus shared primitive test helpers: one closed tapered path per limb segment, with projected width derived from the joint cross-section so all three views come from the same code.
 
+**85567b3** - Fixed tube's round cap to bulge along the joint pair's own 3D axis instead of hardcoded world -z (only looked right because every current limb is near-vertical), and tightened assert_density to floor every path's point count rather than only closed ones, since Tasks 7-13 inherit it and several emit open paths.
+
 ## 2026-09-20 (phase 1 handoff)
 
 **e85a7b8** - Replaced the shipped 2026-09-11 domain-separation handoff with a Phase 1 handoff covering current state, the environment traps (Blender exits 0 even when a --python script raises, the venv path from a worktree, two BOM-carrying test files) and the open decisions; corrected the Phase 0 test count from 638 to 640 in the tracker and CLAUDE.md.
