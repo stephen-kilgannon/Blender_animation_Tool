@@ -6,7 +6,11 @@ import sys
 import time
 
 BLENDER = os.environ.get("BLENDER_BIN", "blender")
-_BACKGROUND_PREFIX = [BLENDER, "--factory-startup", "--background"]
+ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
+_BACKGROUND_PREFIX = [
+    BLENDER, "--factory-startup", "--background",
+    "--python-expr", f"import sys; sys.path.insert(0, r'{ROOT}')",
+]
 
 
 def _run(cmd: list[str], label: str) -> int:
@@ -91,7 +95,7 @@ def _build_assemble_cmd(registry: str, library_dir: str, characters_dir: str, ch
     return [
         *_BACKGROUND_PREFIX,
         "--python",
-        "pipeline/assemble_characters.py",
+        "pipeline/character/infrastructure/assemble_characters.py",
         "--",
         registry,
         library_dir,
@@ -105,7 +109,7 @@ def _build_render_cmd(registry: str, characters_dir: str, character: str) -> lis
     return [
         *_BACKGROUND_PREFIX,
         "--python",
-        "pipeline/render_batch.py",
+        "pipeline/render/infrastructure/render_batch.py",
         "--",
         "--character",
         character,
@@ -120,7 +124,7 @@ def _build_validate_cmd(registry: str, characters_dir: str, validation_dir: str,
     return [
         *_BACKGROUND_PREFIX,
         "--python",
-        "pipeline/validate_blend_colors.py",
+        "pipeline/asset/infrastructure/validate_blend_colors.py",
         "--",
         registry,
         characters_dir,

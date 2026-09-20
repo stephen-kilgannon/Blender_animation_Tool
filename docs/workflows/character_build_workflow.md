@@ -60,12 +60,14 @@ Trigger this process when working on anything that affects visual output:
 
 ```powershell
 $b = "C:\Program Files\Blender Foundation\Blender 5.1\blender.exe"
+$root = (Get-Location).Path
+$pre = @("--factory-startup", "--background", "--python-expr", "import sys; sys.path.insert(0, r'$root')")
 
 # 1. Build character
-& $b --factory-startup --background --python pipeline/assemble_characters.py -- registry/characters library characters --character <name>
+& $b @pre --python pipeline/character/infrastructure/assemble_characters.py -- registry/characters library characters --character <name>
 
 # 2. Render evidence set
-& $b --factory-startup --background --python pipeline/render_batch.py -- --character <name>
+& $b @pre --python pipeline/render/infrastructure/render_batch.py -- --character <name>
 ```
 
 This produces 12 evidence images:
@@ -109,7 +111,9 @@ View the reference mockup alongside your renders:
 
 ```powershell
 $b = "C:\Program Files\Blender Foundation\Blender 5.1\blender.exe"
-& $b --factory-startup --background --python pipeline/validate_blend_colors.py -- registry/characters characters validation_blend --character <character>
+$root = (Get-Location).Path
+$pre = @("--factory-startup", "--background", "--python-expr", "import sys; sys.path.insert(0, r'$root')")
+& $b @pre --python pipeline/asset/infrastructure/validate_blend_colors.py -- registry/characters characters validation_blend --character <character>
 ```
 
 **Pass threshold:** ≥ 95% accuracy

@@ -67,7 +67,7 @@ LAYERS = [
 ]
 ```
 
-Defined in `pipeline/gen_humanoid_template.py`. Already implemented.
+Defined in `pipeline/character/infrastructure/gen_humanoid_template.py`. Already implemented.
 
 ## Frame Numbering
 

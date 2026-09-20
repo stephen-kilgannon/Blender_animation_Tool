@@ -70,7 +70,7 @@ If you skip this step, the pipeline will try to find `blender` on your `PATH`.
 Run the build orchestrator from the project root. This generates every template library and all 9 character `.blend` files in sequence.
 
 ```bash
-python pipeline/build_all.py
+.venv\Scripts\python.exe pipeline/build_all.py
 ```
 
 **What it does, in order:**
@@ -156,8 +156,9 @@ To re-assemble just one character without running the full build:
 
 ```powershell
 $b = "C:\Program Files\Blender Foundation\Blender 5.1\blender.exe"
+$root = (Get-Location).Path
 
-& $b --factory-startup --background --python pipeline/assemble_characters.py `
+& $b --factory-startup --background --python-expr "import sys; sys.path.insert(0, r'$root')" --python pipeline/character/infrastructure/assemble_characters.py `
   -- registry/characters library characters --character sasha
 ```
 
@@ -168,7 +169,7 @@ Use the loop runner to enforce iteration with measurable gates and Blender visua
 ```powershell
 $env:BLENDER_BIN = "C:\Program Files\Blender Foundation\Blender 5.1\blender.exe"
 
-python pipeline/iterate_quality.py `
+.venv\Scripts\python.exe pipeline/iterate_quality.py `
   --character sasha `
   --max-iterations 3 `
   --pause-for-edits

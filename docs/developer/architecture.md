@@ -135,13 +135,13 @@ pipeline/gp/
 Top-level pipeline entry points:
 
 ```
-pipeline/gen_humanoid_template.py  # CLI wrapper → builds library/humanoid_template.blend
+pipeline/character/infrastructure/gen_humanoid_template.py  # builds library/humanoid_template.blend
 pipeline/gen_bot_template.py       # CLI wrapper → builds library/bot_template.blend
 pipeline/gen_library.py            # Shared GP library
 pipeline/gen_hair_library.py       # Hair style geometry library
 pipeline/gen_props_library.py      # Props geometry library
-pipeline/assemble_characters.py    # CLI wrapper → per-character .blend files
-pipeline/render_batch.py           # Headless renderer: turnarounds + silhouettes + emotions
+pipeline/character/infrastructure/assemble_characters.py    # per-character .blend files
+pipeline/render/infrastructure/render_batch.py           # Headless renderer: turnarounds + silhouettes + emotions
 pipeline/build_all.py              # Full pipeline runner (all steps in order)
 ```
 
@@ -150,10 +150,10 @@ pipeline/build_all.py              # Full pipeline runner (all steps in order)
 Assembles characters into scene layouts and renders final output.
 
 ```
-pipeline/shot_expander.py         # Expands shot templates into concrete shot dicts (pure Python)
+pipeline/scene/application/shot_expander.py         # Expands shot templates into concrete shot dicts (pure Python)
 pipeline/scene_builder.py         # Places characters in layout slots, sets cameras
 pipeline/gen_animation_clips.py   # Generates animation_library.blend from animations.json
-pipeline/render_scenes.py         # Renders assembled scenes to output/
+pipeline/render/infrastructure/render_scenes.py         # Renders assembled scenes to output/
 pipeline/inspect_scenes.py        # Sanity-checks assembled scene .blend files
 pipeline/validate_animation.py    # Validates animation clip presence in scenes
 ```
@@ -161,7 +161,7 @@ pipeline/validate_animation.py    # Validates animation clip presence in scenes
 ### Quality + Validation Tools
 
 ```
-pipeline/validate_blend_colors.py # Checks GP material colors against registry targets
+pipeline/asset/infrastructure/validate_blend_colors.py # Checks GP material colors against registry targets
 pipeline/validate_colors.py       # Color accuracy helpers
 pipeline/iterate_quality.py       # Semi-automated build → render → score loop
 pipeline/analyze_iteration.py     # Parses iterate_quality JSON reports

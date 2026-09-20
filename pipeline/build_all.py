@@ -3,18 +3,22 @@ import subprocess
 import sys
 
 BLENDER = os.environ.get("BLENDER_BIN", "blender")
+ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 
-_B = [BLENDER, "--factory-startup", "--background"]
+_B = [
+    BLENDER, "--factory-startup", "--background",
+    "--python-expr", f"import sys; sys.path.insert(0, r'{ROOT}')",
+]
 
 STEPS = [
     ("Humanoid template",
-     [*_B, "--python", "pipeline/gen_humanoid_template.py",
+     [*_B, "--python", "pipeline/character/infrastructure/gen_humanoid_template.py",
       "--", "library/humanoid_template.blend"]),
     ("Assemble characters",
-     [*_B, "--python", "pipeline/assemble_characters.py",
-      "--", "registry/characters.json", "library", "characters"]),
+     [*_B, "--python", "pipeline/character/infrastructure/assemble_characters.py",
+      "--", "registry/characters", "library", "characters"]),
     ("Render all",
-     [*_B, "--python", "pipeline/render_batch.py",
+     [*_B, "--python", "pipeline/render/infrastructure/render_batch.py",
       "--", "--all"]),
 ]
 

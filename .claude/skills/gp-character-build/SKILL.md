@@ -25,8 +25,10 @@ Before building anything:
 
 ```powershell
 $b = "C:\Program Files\Blender Foundation\Blender 5.1\blender.exe"
-& $b --factory-startup --background --python pipeline/gen_humanoid_template.py -- library/humanoid_template.blend
-& $b --factory-startup --background --python pipeline/assemble_characters.py -- registry/characters.json library characters --character <name>
+$root = (Get-Location).Path
+$pre = @("--factory-startup", "--background", "--python-expr", "import sys; sys.path.insert(0, r'$root')")
+& $b @pre --python pipeline/character/infrastructure/gen_humanoid_template.py -- library/humanoid_template.blend
+& $b @pre --python pipeline/character/infrastructure/assemble_characters.py -- registry/characters library characters --character <name>
 ```
 
 Run from repo root. Replace `<name>` with character name (e.g. `trevor`, `sasha`).
@@ -35,7 +37,9 @@ Run from repo root. Replace `<name>` with character name (e.g. `trevor`, `sasha`
 
 ```powershell
 $b = "C:\Program Files\Blender Foundation\Blender 5.1\blender.exe"
-& $b --factory-startup --background --python pipeline/render_batch.py -- --character <name>
+$root = (Get-Location).Path
+$pre = @("--factory-startup", "--background", "--python-expr", "import sys; sys.path.insert(0, r'$root')")
+& $b @pre --python pipeline/render/infrastructure/render_batch.py -- --character <name>
 ```
 
 Produces 12 images in `renders/<name>/`:

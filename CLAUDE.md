@@ -31,7 +31,7 @@ See [vision.md](vision.md) for the full show premise, character backgrounds, and
 - `registry/characters/<name>.json` — Per-character source of truth (9 files; each is self-contained)
 - `registry/scenes/` — Scene-domain registries (shots, layouts, animations)
 - `registry/render/` — Render profiles
-- `pipeline/shot_expander.py` — Expands shot templates into concrete shot dicts (pure Python)
+- `pipeline/scene/application/shot_expander.py` — Expands shot templates into concrete shot dicts (pure Python)
 - `pipeline/__init__.py` — Operator registration (follow `_classes` tuple pattern)
 - `tests/conftest.py` — bpy mock fixtures for testing
 
@@ -71,31 +71,37 @@ C:\Program Files\Blender Foundation\Blender 5.1\blender.exe
 
 ## Build Commands
 
-All commands run from repo root (or worktree root). Set `BLENDER_BIN` or use the full path.
+All commands run from repo root (or worktree root). Blender's `--python` puts the *script's*
+directory on `sys.path`, not the repo root, so every invocation prefixes `--python-expr` to
+insert it.
 
 ```powershell
 $b = "C:\Program Files\Blender Foundation\Blender 5.1\blender.exe"
+$root = (Get-Location).Path
+$pre = @("--factory-startup", "--background", "--python-expr", "import sys; sys.path.insert(0, r'$root')")
 
 # Full pipeline (all steps)
 & .venv\Scripts\python.exe pipeline/build_all.py
 
-# Individual steps — run from repo/worktree root:
-& $b --factory-startup --background --python pipeline/gen_humanoid_template.py -- library/humanoid_template.blend
-& $b --factory-startup --background --python pipeline/assemble_characters.py -- registry/characters library characters
-& $b --factory-startup --background --python pipeline/render_batch.py -- --character sasha
-& $b --factory-startup --background --python pipeline/render_batch.py -- --all
+# Individual steps:
+& $b @pre --python pipeline/character/infrastructure/gen_humanoid_template.py -- library/humanoid_template.blend
+& $b @pre --python pipeline/character/infrastructure/assemble_characters.py -- registry/characters library characters
+& $b @pre --python pipeline/render/infrastructure/render_batch.py -- --character sasha
+& $b @pre --python pipeline/render/infrastructure/render_batch.py -- --all
 
 # Scene pipeline (Phase 3):
-& $b --factory-startup --background --python pipeline/scene_builder.py -- registry/scenes/shots.json registry/scenes/layouts.json registry/render/render_profiles.json registry/scenes/animations.json characters library/animations_library.blend scenes
-& $b --factory-startup --background --python pipeline/render_scenes.py -- --all --scenes-dir scenes --output-dir output
+& $b @pre --python pipeline/scene/infrastructure/scene_builder.py -- registry/scenes/shots.json registry/scenes/layouts.json registry/render/render_profiles.json registry/scenes/animations.json characters library/animations_library.blend scenes
+& $b @pre --python pipeline/render/infrastructure/render_scenes.py -- --all --scenes-dir scenes --output-dir output
 ```
 
 **Fast rebuild — single character (copy-paste this):**
 ```powershell
 $b = "C:\Program Files\Blender Foundation\Blender 5.1\blender.exe"
-& $b --factory-startup --background --python pipeline/gen_humanoid_template.py -- library/humanoid_template.blend
-& $b --factory-startup --background --python pipeline/assemble_characters.py -- registry/characters library characters --character sasha
-& $b --factory-startup --background --python pipeline/render_batch.py -- --character sasha
+$root = (Get-Location).Path
+$pre = @("--factory-startup", "--background", "--python-expr", "import sys; sys.path.insert(0, r'$root')")
+& $b @pre --python pipeline/character/infrastructure/gen_humanoid_template.py -- library/humanoid_template.blend
+& $b @pre --python pipeline/character/infrastructure/assemble_characters.py -- registry/characters library characters --character sasha
+& $b @pre --python pipeline/render/infrastructure/render_batch.py -- --character sasha
 ```
 
 **Character render output:** `renders/<name>/` — turnaround_office_front.png, silhouette_office_front.png, emotion_neutral.png, etc.
