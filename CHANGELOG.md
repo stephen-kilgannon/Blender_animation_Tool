@@ -18,6 +18,8 @@ One-sentence summaries of significant commits.
 
 **f6740f6** - Restored chest_z = (neck_z + armpit_z) * 0.5 in skeleton.py to match compute_landmarks' own "chest" convention (review caught an earlier, wrong deviation); fixed the ordering test to place chest between shoulder and armpit instead, and pinned the convention with an explicit chest assertion in the Step 5 cross-check.
 
+**1b8724d** - Added the tube primitive plus shared primitive test helpers: one closed tapered path per limb segment, with projected width derived from the joint cross-section so all three views come from the same code.
+
 ## 2026-09-20 (phase 1 handoff)
 
 **e85a7b8** - Replaced the shipped 2026-09-11 domain-separation handoff with a Phase 1 handoff covering current state, the environment traps (Blender exits 0 even when a --python script raises, the venv path from a worktree, two BOM-carrying test files) and the open decisions; corrected the Phase 0 test count from 638 to 640 in the tracker and CLAUDE.md.
