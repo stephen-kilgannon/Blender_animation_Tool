@@ -1,0 +1,37 @@
+LAYER_STACK = (
+    "back_hair",
+    "body_base",
+    "body_shadow",
+    "garment_base",
+    "garment_shadow",
+    "garment_detail",
+    "face_base",
+    "face_features",
+    "front_hair",
+    "line",
+    "fx",
+)
+
+WEIGHT_CLASSES = ("silhouette", "contour", "edge", "detail")
+
+ROLES = frozenset({
+    "skin", "skin.shadow", "skin.hi",
+    "hair", "hair.shadow", "hair.hi",
+    "suit", "suit.shadow", "shirt", "shirt.shadow",
+    "accent", "glow", "line", "line.warm",
+})
+
+LAYER_HINTS = ("body", "garment", "face", "hair", "fx")
+
+VIEWS = ("front", "side", "quarter")
+
+MIN_POINTS = {
+    "tube":   100,
+    "panel":  100,
+    "sleeve": 100,
+    "band":    48,
+    "patch":   40,
+    "notch":   40,
+    "seam":    24,
+    "blob":    48,
+}
