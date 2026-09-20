@@ -1,0 +1,90 @@
+from __future__ import annotations
+import math
+from dataclasses import dataclass
+
+from pipeline.draw.curves import lerp, lerp_vec
+from pipeline.draw.projection import VIEW_AZIMUTH, half_extent, project
+from pipeline.draw.types import Path, Skeleton, Vec3
+
+
+@dataclass(frozen=True)
+class TubeParams:
+    from_joint: str
+    to_joint: str
+    role: str = "skin"
+    weight: str = "contour"
+    layer_hint: str = "body"
+    girth_a: float = 1.0
+    girth_b: float = 1.0
+    taper: float = 1.0
+    cap: str = "flat"
+    segments: int = 50
+
+
+def _screen_right(view: str) -> Vec3:
+    a = VIEW_AZIMUTH[view]
+    return Vec3(math.cos(a), math.sin(a), 0.0)
+
+
+def _offset(centre: Vec3, right: Vec3, amount: float) -> Vec3:
+    return Vec3(
+        centre.x + right.x * amount,
+        centre.y + right.y * amount,
+        centre.z + right.z * amount,
+    )
+
+
+def emit(skeleton: Skeleton, view: str, params: TubeParams) -> list:
+    a = skeleton[params.from_joint]
+    b = skeleton[params.to_joint]
+
+    ua, va, da = project(a.pos, view)
+    ub, vb, db = project(b.pos, view)
+    axis_u, axis_v = ub - ua, vb - va
+    length = math.hypot(axis_u, axis_v)
+    if length < 1e-9:
+        raise ValueError(
+            f"tube from {params.from_joint!r} to {params.to_joint!r} has zero "
+            f"projected length in view {view!r}"
+        )
+
+    ha = half_extent(a.girth, view) * params.girth_a
+    hb = half_extent(b.girth, view) * params.girth_b * params.taper
+    right = _screen_right(view)
+
+    n = max(int(params.segments), 2)
+    left, far = [], []
+    for i in range(n + 1):
+        t = i / n
+        centre = lerp_vec(a.pos, b.pos, t)
+        h = lerp(ha, hb, t)
+        left.append(_offset(centre, right, -h))
+        far.append(_offset(centre, right, h))
+
+    points = list(left)
+    if params.cap == "round":
+        points.extend(_cap_arc(b.pos, right, hb))
+    points.extend(reversed(far))
+
+    return [Path(
+        points=tuple(points),
+        closed=True,
+        role=params.role,
+        weight=params.weight,
+        layer_hint=params.layer_hint,
+        depth=(da + db) / 2.0,
+    )]
+
+
+def _cap_arc(centre: Vec3, right: Vec3, radius: float, steps: int = 12) -> list:
+    out = []
+    for i in range(1, steps):
+        ang = math.pi * i / steps
+        along = -math.sin(ang) * radius
+        across = -math.cos(ang) * radius
+        out.append(Vec3(
+            centre.x + right.x * across,
+            centre.y + right.y * across,
+            centre.z + along,
+        ))
+    return out
