@@ -34,7 +34,13 @@ def _offset(centre: Vec3, right: Vec3, amount: float) -> Vec3:
     )
 
 
-def emit(skeleton: Skeleton, view: str, params: TubeParams) -> list:
+def _axis_dir(a: Vec3, b: Vec3) -> Vec3:
+    dx, dy, dz = b.x - a.x, b.y - a.y, b.z - a.z
+    mag = math.sqrt(dx * dx + dy * dy + dz * dz)
+    return Vec3(dx / mag, dy / mag, dz / mag)
+
+
+def emit(skeleton: Skeleton, view: str, params: TubeParams) -> list[Path]:
     a = skeleton[params.from_joint]
     b = skeleton[params.to_joint]
 
@@ -63,7 +69,7 @@ def emit(skeleton: Skeleton, view: str, params: TubeParams) -> list:
 
     points = list(left)
     if params.cap == "round":
-        points.extend(_cap_arc(b.pos, right, hb))
+        points.extend(_cap_arc(b.pos, _axis_dir(a.pos, b.pos), right, hb))
     points.extend(reversed(far))
 
     return [Path(
@@ -76,15 +82,15 @@ def emit(skeleton: Skeleton, view: str, params: TubeParams) -> list:
     )]
 
 
-def _cap_arc(centre: Vec3, right: Vec3, radius: float, steps: int = 12) -> list:
+def _cap_arc(centre: Vec3, axis_dir: Vec3, right: Vec3, radius: float, steps: int = 12) -> list:
     out = []
     for i in range(1, steps):
         ang = math.pi * i / steps
-        along = -math.sin(ang) * radius
+        along = math.sin(ang) * radius
         across = -math.cos(ang) * radius
         out.append(Vec3(
-            centre.x + right.x * across,
-            centre.y + right.y * across,
-            centre.z + along,
+            centre.x + axis_dir.x * along + right.x * across,
+            centre.y + axis_dir.y * along + right.y * across,
+            centre.z + axis_dir.z * along + right.z * across,
         ))
     return out

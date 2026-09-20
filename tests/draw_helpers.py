@@ -38,10 +38,9 @@ def assert_wellformed(paths, prim_name):
 def assert_density(paths, prim_name):
     floor = MIN_POINTS[prim_name]
     for p in paths:
-        if p.closed:
-            assert len(p.points) >= floor, (
-                f"{prim_name}: {len(p.points)} points, floor is {floor}"
-            )
+        assert len(p.points) >= floor, (
+            f"{prim_name}: {len(p.points)} points, floor is {floor}"
+        )
 
 
 def assert_no_duplicate_consecutive_points(paths, tol=1e-9):

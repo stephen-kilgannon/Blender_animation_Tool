@@ -18,6 +18,13 @@ def _upper_arm(**over):
     return TubeParams(**base)
 
 
+def _shoulder_span(**over):
+    base = dict(from_joint="shoulder.L", to_joint="shoulder.R", role="skin",
+                weight="contour", layer_hint="body", **prim_defaults("tube"))
+    base.update(over)
+    return TubeParams(**base)
+
+
 class TestTube:
     def test_emits_one_closed_path(self):
         paths = tube_emit(sasha_skeleton(), "front", _upper_arm())
@@ -117,6 +124,22 @@ class TestTube:
         round_ = tube_emit(s, "front", _upper_arm(cap="round"))[0]
         assert len(round_.points) > len(flat.points)
         assert projected_bounds(round_, "front")[2] < projected_bounds(flat, "front")[2]
+
+    def test_round_cap_extends_along_the_axis_for_a_horizontal_joint_pair(self):
+        # shoulder.L->shoulder.R runs purely along world x at constant z, so a cap that
+        # (bug) bulges along world -z instead of the tube's own axis would dip its lowest
+        # point below the to-joint's z; a cap that bulges along the axis stays level with
+        # it and instead pushes further out in x, beyond the flat cap's edge.
+        s = sasha_skeleton()
+        flat = tube_emit(s, "front", _shoulder_span(cap="flat"))[0]
+        round_ = tube_emit(s, "front", _shoulder_span(cap="round"))[0]
+        flat_umax = projected_bounds(flat, "front")[1]
+        round_umax = projected_bounds(round_, "front")[1]
+        assert round_umax > flat_umax
+
+        to_z = s["shoulder.R"].pos.z
+        zs = [project(v, "front")[1] for v in round_.points]
+        assert min(zs) == pytest.approx(to_z, abs=1e-9)
 
     def test_depth_is_the_mean_of_the_two_joint_depths(self):
         s = sasha_skeleton()
