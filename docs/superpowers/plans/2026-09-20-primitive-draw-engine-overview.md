@@ -1,0 +1,342 @@
+# Primitive Draw Engine — Plan Overview & Tracker
+
+> **For agentic workers:** This is the **index**, not an executable plan. Pick the
+> phase plan for the phase you are executing and read it end to end. Use
+> superpowers:subagent-driven-development (recommended) or
+> superpowers:executing-plans to run it task-by-task.
+
+**Goal:** Replace the hardcoded `gen_humanoid_template.py` + `costume_pieces.py` drawing
+model with a registry-driven primitive draw engine that reaches on-model flat-shade
+fidelity against the reference art in `characters/<name>/`.
+
+**Spec:** [`docs/superpowers/specs/2026-09-19-primitive-draw-engine-design.md`](../specs/2026-09-19-primitive-draw-engine-design.md)
+
+**Architecture:** A new `pipeline/draw/` package — 3D skeleton solver → eight pure shape
+primitives → engine that resolves registry looks → compositor that assigns layers, line
+weights and material roles → the existing `GpAdapter` (the only module importing `bpy`).
+Strangler migration behind a per-character `"engine"` flag that the last phase deletes.
+
+**Tech Stack:** Python 3.11, Blender 5.1 Grease Pencil v3 (`bpy`), pytest 9.0.3 with a
+`MagicMock` bpy fixture (`tests/conftest.py`), `jsonschema` as a venv-only dev dependency,
+numpy + Pillow for reference metrics.
+
+---
+
+## Phase plans
+
+| Phase | Plan | Deliverable | Status |
+|---|---|---|---|
+| 0 | [phase-0-debt-purge](2026-09-20-primitive-draw-engine-phase-0-debt-purge.md) | Dead code gone, shims gone, debt ratchet tests in place | ⬜ Not started |
+| 1 | [phase-1-skeleton-primitives-engine](2026-09-20-primitive-draw-engine-phase-1-skeleton-primitives-engine.md) | Pure-Python core: skeleton, 8 primitives, engine, golden path lists | ⬜ Not started |
+| 2 | [phase-2-compositor-sasha-front](2026-09-20-primitive-draw-engine-phase-2-compositor-sasha-front.md) | Compositor, adapter fixes, palette roles, schema; **sasha front view to the bar** | ⬜ Not started |
+| 3 | [phase-3-side-quarter-views](2026-09-20-primitive-draw-engine-phase-3-side-quarter-views.md) | Sasha side + quarter; ~60 per-view functions deleted | ⬜ Not started |
+| 4 | [phase-4-face-rig-emotions](2026-09-20-primitive-draw-engine-phase-4-face-rig-emotions.md) | Nine-feature face rig, emotions as transform data, all six frames | ⬜ Not started |
+| 5 | [phase-5-nine-characters](2026-09-20-primitive-draw-engine-phase-5-nine-characters.md) | Remaining 8 characters migrated | ⬜ Not started |
+| 6 | [phase-6-final-gate](2026-09-20-primitive-draw-engine-phase-6-final-gate.md) | Legacy path deleted, `"engine"` flag deleted | ⬜ Not started |
+
+Update the Status column as phases land. Phase 3 is deliberately early — view-aware
+primitives are the riskiest assumption in the design, and it must fail with one character
+migrated, not eight.
+
+---
+
+## Global Constraints
+
+These apply to **every task in every phase**. Each phase plan repeats them; this is the
+source of truth.
+
+- **Blender:** `C:\Program Files\Blender Foundation\Blender 5.1\blender.exe`
+- **Python:** always the project venv — `.venv\Scripts\python.exe -m pytest tests/ -v`.
+  System Python lacks `fake-bpy-module` and will fail on import.
+- **Imports:** inside Blender, `bl_ext.user_default.scifi_pipeline.pipeline.<module>`;
+  outside Blender (tests, scripts), bare `pipeline.<module>`.
+- **bpy boundary:** only `pipeline/draw/adapter.py` and the existing
+  `pipeline/gp/infrastructure/` modules may `import bpy`. Everything under
+  `pipeline/draw/` other than `adapter.py` must import cleanly with no bpy at all.
+- **Code style:** no comments unless the WHY is non-obvious. No docstrings. YAGNI — build
+  only what the phase's tasks name.
+- **Dependencies:** `jsonschema` goes in `requirements-dev.txt` only. `blender_manifest.toml`
+  and `wheels/` are **not** touched by any phase — validation runs outside Blender.
+- **Test baseline:** 669 tests pass at `4a08813`. No task may reduce that count unless the
+  same commit deletes the code those tests covered.
+- **No raw line widths:** no code under `pipeline/draw/primitives/` writes a numeric line
+  width. Weight classes only.
+- **Layer stack:** the eleven names in `LAYER_STACK`, same names and same order, for all
+  nine characters and both archetypes.
+- **Emotion frames:** six emotions at the same frame numbers for every character.
+- **CHANGELOG:** after every significant commit, append
+  `**<short-hash>** - <one sentence>` under a `## YYYY-MM-DD (<topic>)` header in
+  `CHANGELOG.md`. Mandatory, per CLAUDE.md.
+- **Debt:** no phase completes leaving a shim, a dead branch, a duplicated source of truth
+  or a skipped test behind.
+
+---
+
+## Cross-phase interface contract
+
+Every name below is defined in Phase 1 or 2 and consumed by later phases. A phase
+implementer sees only their own plan, so these names are frozen here.
+
+**`pipeline/draw/types.py`** (Phase 1, Task 1)
+
+```python
+Vec3(x: float, y: float, z: float)                      # frozen dataclass
+Girth(w: float, d: float)                               # half-width, half-depth
+Joint(name: str, pos: Vec3, girth: Girth, parent: str | None)
+Skeleton(joints: dict[str, Joint], head_count: float, head_h: float)
+    Skeleton.__getitem__(name: str) -> Joint            # raises KeyError with joint list
+    Skeleton.height() -> float
+Path(points: tuple[Vec3, ...], closed: bool, role: str,
+     weight: str, layer_hint: str, depth: float, sub_layer: str = "")
+```
+
+`sub_layer` is added, defaulted, in Phase 4 Task 10 so hair can route to `back_hair` or
+`front_hair`. The default keeps every `Path(...)` construction in the eight primitives valid.
+
+**`pipeline/draw/constants.py`** (Phase 1, Task 1)
+
+```python
+LAYER_STACK: tuple[str, ...]        # 11 names, bottom to top
+WEIGHT_CLASSES: tuple[str, ...]     # ("silhouette", "contour", "edge", "detail")
+ROLES: frozenset[str]               # 14 material roles
+LAYER_HINTS: tuple[str, ...]        # ("body", "garment", "face", "hair", "fx")
+VIEWS: tuple[str, ...]              # ("front", "side", "quarter")
+```
+
+**`pipeline/draw/projection.py`** (Phase 1, Task 2)
+
+```python
+VIEW_AZIMUTH: dict[str, float]
+project(v: Vec3, view: str) -> tuple[float, float, float]   # (u, v, depth)
+```
+
+**`pipeline/draw/curves.py`** (Phase 1, Task 3)
+
+```python
+catmull_rom(control_pts: list, subdivisions: int = 12) -> list
+catmull_rom_closed(control_pts: list, subdivisions: int = 12) -> list
+mirror_x(points: tuple[Vec3, ...]) -> tuple[Vec3, ...]
+```
+
+**`pipeline/draw/anatomy.py`** (Phase 1, Task 4)
+
+```python
+load_anatomy(archetype: str, registry_dir: str = "registry") -> dict
+resolve_anatomy(archetype_defaults: dict, character_anatomy: dict) -> dict
+```
+
+**`pipeline/draw/skeleton.py`** (Phase 1, Task 5)
+
+```python
+solve_skeleton(anatomy: dict) -> Skeleton
+JOINT_NAMES: tuple[str, ...]        # 25 names
+```
+
+**`pipeline/draw/primitives/__init__.py`** (Phase 1, Task 14)
+
+```python
+PRIMITIVES: dict[str, tuple[type, Callable]]   # name -> (ParamsClass, emit_fn)
+build_params(params_cls: type, part: dict, defaults: dict) -> object
+emit_part(skeleton: Skeleton, view: str, part: dict, defaults: dict) -> list[Path]
+```
+
+Each primitive module exposes `<Name>Params` (frozen dataclass) and
+`emit(skeleton: Skeleton, view: str, params: <Name>Params) -> list[Path]`.
+
+**`pipeline/draw/engine.py`** (Phase 1, Task 16)
+
+```python
+resolve_look(cfg: dict, look_name: str, registry_dir: str = "registry") -> dict
+load_wardrobe(piece: str, registry_dir: str = "registry") -> dict
+load_bodypart(part: str, registry_dir: str = "registry") -> dict
+build_paths(cfg: dict, look_name: str, view: str,
+            registry_dir: str = "registry",
+            emotion: str | None = None) -> list[Path]
+resolve_scaling(part: dict, block: dict, unit: float, index: int = 0) -> dict
+```
+
+`emotion` is added, keyword-optional, in Phase 4 Task 5: without it, body and garments;
+with it, that emotion's face features and nothing else. `resolve_scaling` arrives in Phase 4
+Task 10 and is the single implementation of the `scale_from` / `spread_from` / `sub_layer`
+registry keys, used by both bodyparts and face features.
+
+**`pipeline/draw/compositor.py`** (Phase 2, Tasks 2–4)
+
+```python
+build_palette(palette: dict, style: dict) -> dict[str, str]     # role -> hex, raises
+resolve_role(palette: dict, role: str) -> str                   # raises on miss
+material_name(role: str) -> str                                 # "skin.shadow" -> "GP.Skin.Shadow"
+base_radius(style: dict, height: float) -> float
+line_width_for(weight: str, style: dict, height: float) -> int
+taper_for(weight: str, closed: bool) -> float
+sort_key(path: Path) -> tuple
+layer_for(layer_hint: str, weight: str, role: str,
+          sub_layer: str | None = None) -> str
+composite(paths: list[Path], view: str, style: dict,
+          palette: dict, height: float) -> list[StrokeSpec]
+TAPER_BY_WEIGHT: dict[str, float]
+```
+
+`layer_for`'s `sub_layer` argument is added, defaulted, in Phase 4 Task 10.
+
+**`pipeline/draw/occlusion.py`** (Phase 3 Task 2)
+
+```python
+OVERLAP_MIN: float
+is_hidden(path: Path, occluders: list[Path], view: str) -> bool
+occlude(paths: list[Path], view: str) -> list[Path]
+```
+
+**`pipeline/draw/adapter.py`** (Phase 2, Task 5) — the only bpy module
+
+```python
+class DrawAdapter:
+    def apply(self, layers: dict, specs: list[StrokeSpec], gp_data) -> None
+    def material_index(self, gp_data, name: str) -> int   # raises KeyError on miss
+```
+
+**`pipeline/draw/face.py`** (Phase 4, Tasks 2–4)
+
+```python
+FACE_FEATURES: tuple[str, ...]      # 9 names
+TRANSFORM_KEYS: tuple[str, ...]     # 12 emotion transform keys
+EMOTIONS: tuple[str, ...]           # the six, in frame order
+EMOTION_FRAMES: dict[str, int]      # Neutral 1 .. Defeated 6
+feature_scale(skeleton: Skeleton, face: dict) -> float
+face_anchors(skeleton: Skeleton, face: dict) -> dict[str, Vec3]
+resolve_emotion(face: dict, emotions: dict, name: str) -> dict
+apply_emotion(anchors: dict, emotion: dict, scale: float) -> dict
+build_face_paths(skeleton: Skeleton, face: dict, emotion: dict, view: str,
+                 registry_dir: str = "registry") -> list[Path]
+```
+
+`EMOTIONS` and `EMOTION_FRAMES` are defined here in Phase 4 and **relocated** to
+`pipeline/draw/constants.py` in Phase 6 Task 2, where `face.py` re-exports them —
+`render_batch.py` imports the same names from `gen_humanoid_template.py` until then, and
+that module is deleted in Phase 6.
+
+**`pipeline/qa/reference_metrics.py`** (Phase 2 Task 10; extended in Phases 3 and 5)
+
+```python
+BACKGROUND_HEX: str                       # "#737373", the flat grey
+REFERENCE_FILES: dict[str, str]           # character -> front reference filename
+SIDE_REFERENCE_FILES: dict[str, str]      # Phase 3 Task 4 — only 5 of 9 have one
+HAS_SIDE_REFERENCE: frozenset[str]        # Phase 5 Task 1
+HAS_EXPRESSION_REFERENCE: frozenset[str]  # Phase 5 Task 1 — sasha only
+HAS_SILHOUETTE_REFERENCE: frozenset[str]  # Phase 5 Task 1 — sasha only
+reference_path(character: str, characters_dir: str = "characters") -> str
+side_reference_path(character: str, characters_dir: str = "characters") -> str
+load_mask(path: str, background: str = BACKGROUND_HEX, tol: int = 28)
+normalise_height(mask, size: int = 512)
+silhouette_iou(render_png: str, reference_jpeg: str) -> float
+proportion_ratios(render_png: str) -> dict[str, float]
+palette_distance(render_png: str, reference_jpeg: str, k: int = 5) -> float
+```
+
+---
+
+## Design clarifications against the spec
+
+Five points where the spec is ambiguous or self-contradicting. These are resolved
+decisions, carried into the phase plans.
+
+1. **Engine returns `Path`, not `StrokeSpec`.** §5.3 says the engine returns
+   `list[StrokeSpec]`, but §5.4 makes the compositor responsible for assigning layer,
+   line weight and material. If the engine already emitted `StrokeSpec` (which carries
+   `layer`, `material` and `line_width`) the compositor would have nothing to assign. So:
+   primitives and engine emit `Path` (carrying *role* and *weight class*); the compositor
+   converts `Path` → the existing `StrokeSpec`. The adapter contract is unchanged.
+
+2. **`registry/materials.json` cannot be deleted in Phase 0.** §11 lists it under Phase 0,
+   but it is live: `gen_humanoid_template.py:1247` calls `_load_materials()` to build every
+   legacy character's material stack, and legacy characters exist until Phase 5 completes.
+   Deleting it in Phase 0 breaks the build for all nine. **Moved to Phase 6**, alongside
+   `gen_humanoid_template.py` itself.
+
+3. **`PALETTE_COLORS` *can* be deleted in Phase 0, and takes an operator with it.** It has
+   exactly three consumers: `get_palette_colors()` in `character_library.py` (which nothing
+   calls) and `ApplyFactionPaletteOperator` in `character_operators.py`. That operator only
+   touches `obj.type == "MESH"` objects with node-based materials — it cannot affect a
+   Grease Pencil object at all, so it is mesh-era debt of exactly the same kind as
+   `uv_tools.py`. Phase 0 deletes all three and drops the corresponding assertion in
+   `tests/test_registration.py`.
+
+4. **`compute_landmarks` lives in `pipeline/character/domain/body/geometry.py`**, not in
+   `gen_humanoid_template.py` as §4.2 implies. `gen_humanoid_template.py` re-exports it.
+   Phase 6's deletion list must account for `geometry.py` (203 lines) separately.
+
+5. **Reference art is not uniform.** §9 Tier B says "for characters with reference art",
+   but the filenames differ: `front.jpeg` exists for sasha, trevor, neil, lynx, steve and
+   auditor; cryptolocker, enforcer and syndicate have `reference_mockup.jpeg` instead; only
+   sasha has `silhouette.jpeg`. Phase 2 Task 9 encodes an explicit
+   `REFERENCE_FILES` table rather than globbing, and Tier B skips a character with no entry.
+
+---
+
+## Spec coverage map
+
+Every section of the spec, and the task that implements it. Checked after the plan set was
+written; the `hair` row is the one gap the check found, and the task was added for it.
+
+| Spec | Requirement | Task |
+|---|---|---|
+| §2 goal 1 | On-model flat-shade fidelity | P2 T11, P3 T4–5, P4 T7, P5 T3–10 |
+| §2 goal 2 | Fully registry-driven | P1 T14–16, P4 T10; verified P6 T9 |
+| §2 goal 3 | Mechanically identical | P2 T9, P5 T1; verified P6 T9 |
+| §2 goal 4 | Debt removed as the work proceeds | P0 T7, and each phase's deletion gate |
+| §4.1 bugs 1–6 | Six live bugs | P2 (table in that plan) |
+| §4.2 | Body not registry-driven | P1 T15 |
+| §4.2 | Two competing costume systems | P6 T6 |
+| §4.2 | `compute_landmarks` is 2D | P1 T5; deleted P6 T7 |
+| §4.2 | `head_count` not proportional | P1 T5 |
+| §4.2 | No line-weight system | P2 T3 |
+| §4.2 | Four colour sources | P0 T3, P2 T1, P5 T10, P6 T7 |
+| §4.2 | Layer model conflict | P2 T4, T12 |
+| §4.3 | Jaw, cheekbone, chin, forehead | P4 T1 (`face.proportions`) |
+| §4.3 | Eye shape, spacing, tilt, lid, crease, lash | P4 T1–2 (`face.eyes`) |
+| §4.3 | Brow thickness, shape, length, inner drop | P4 T1–2 (`face.brows`) |
+| §4.3 | Nose shape, length, bridge, nostril | P4 T1–2 (`face.nose`) |
+| §4.3 | Mouth width, fullness, corner, philtrum | P4 T1–2 (`face.mouth`) |
+| §4.3 | Stubble, nasolabial, under-eye | P4 T1 (`face.detail`) |
+| §4.3, §6.2 | **Hair parting, fringe, strands, underside** | **P4 T10** — the gap this map found |
+| §4.3, §6.2 | Fingers, knuckles, thumb | P1 T15; parametrised P4 T10 |
+| §4.3, §6.2 | Hands-on-hips pose | P5 T3 (`pose.targets`) |
+| §4.3 | Body depth | P1 T4 (seeded), P3 T1 (measured) |
+| §4.3 | Boot laces, cargo pockets, zip pulls | P1 T10 (`patch`) |
+| §4.3 | Line colour, weight ratios, shadow shift | P2 T1, T3 (`style`) |
+| §4.4 | Debt inventory | P0 T1–6; remainder P6 T4–8; verified P6 T9 |
+| §5.1–5.5 | Architecture | P1 T1–16, P2 T2–6 |
+| §6.1 | Registry layering | P1 T4, P5 T2 |
+| §6.2 | Seven schema extensions | girths P1 T4; face, emotions P4 T1, T3; hair, hands P4 T10; pose P5 T3; style P2 T1 |
+| §6.3 | Wardrobe piece example | P1 T16 |
+| §6.4 | One validation vocabulary | P2 T7; last one P6 T8 |
+| §7.1 | Line-weight hierarchy | P2 T3 |
+| §7.2 | Material roles | P2 T1, T6 |
+| §8.1 | Body parts | P1 T15 |
+| §8.2 | Face feature rig | P4 T1–4 |
+| §8.3 | Layer stack | P2 T4; docs reconciled P2 T12 |
+| §9 Tier A | Structural invariants | P2 T9 |
+| §9 Tier B | Reference metrics | P2 T10; thresholds revised P3 T8 |
+| §9 Tier C | Perceptual scoring | P2 T11, P3 T4–5, P4 T7, P5 T3–10 |
+| §9 | Debt ratchet | P0 T7 |
+| §10 | Test strategy | primitives P1 T6–13; skeleton P1 T5; engine golden P1 T17; compositor P2 T2–4; adapter P2 T6; end-to-end P2 T11 |
+| §11 | Phases 0–6 | one plan each |
+| §12 | Quarter view is the hard one | P3 T6 (explicit go/no-go with three named fallbacks) |
+| §12 | Hands and hair | P1 T15, P4 T10; reduced-detail fallback stated in both |
+| §12 | Phase 5 is art iteration | P5 T1 (the gate that bounds it) |
+| §12 | Two systems coexist | per-phase deletion gates; all closed by P6 |
+
+## Findings added by the pre-flight audit
+
+Verified against the working tree at `4a08813`. All six §4.1 bugs confirmed at the stated
+locations. Three additional defects found that the spec does not list:
+
+| # | Defect | Location | Handled in |
+|---|---|---|---|
+| 7 | `build_all.py` passes `registry/characters.json` — a path that no longer exists; the registry became the directory `registry/characters/`. The full-pipeline command is broken | `pipeline/build_all.py:14` | Phase 0, Task 5 |
+| 8 | `blender_manifest.toml` declares `wheels/gazu-0.8.25-py3-none-any.whl`, which is not present in `wheels/`. Extension install would fail; `tests/test_manifest.py` does not check wheel existence | `blender_manifest.toml:12` | Phase 0, Task 6 |
+| 9 | Emotion frame numbering disagrees between code and docs: `EMOTION_FRAME_MAP` uses frames 1–6, while `.claude/skills/gp-material-setup/SKILL.md:76` documents 61–66 | `gen_humanoid_template.py:76` vs the skill doc | Phase 4, Task 7 |
+
+Defect 8 is the one exception to the "manifest and wheels are not touched" constraint: the
+manifest names a file that does not exist, so it is corrected (not extended) in Phase 0.
+No new dependency is added.
