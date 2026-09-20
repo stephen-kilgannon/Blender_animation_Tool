@@ -8,6 +8,8 @@ One-sentence summaries of significant commits.
 
 **702563f** - Added pipeline/draw/projection.py: one azimuth formula derived from SPRITE_ANGLES plus the ellipse support function for projected girth, replacing the need for per-view draw functions.
 
+**f3a4e9d** - Moved catmull_rom/catmull_rom_closed out of the bpy-importing gp_utils into pipeline/draw/curves.py and re-exported them, so primitives can use them without bpy and there is still one source of truth.
+
 ## 2026-09-20 (phase 1 handoff)
 
 **e85a7b8** - Replaced the shipped 2026-09-11 domain-separation handoff with a Phase 1 handoff covering current state, the environment traps (Blender exits 0 even when a --python script raises, the venv path from a worktree, two BOM-carrying test files) and the open decisions; corrected the Phase 0 test count from 638 to 640 in the tracker and CLAUDE.md.
