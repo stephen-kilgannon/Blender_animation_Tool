@@ -8,6 +8,8 @@ One-sentence summaries of significant commits.
 
 **f93a295** - Committed a dangling working-tree change to attach_accessory that hides every accessory prop unconditionally and drops the hide_mesh check; looks like a debugging experiment and is not covered by Phase 0's render verification, so revert it if the conditional behaviour was wanted.
 
+**40a50c1** - Reverted f93a295 at the user's decision, restoring c64d219's conditional hide (hide_render only when the prop fails to bind to a bone or the registry sets hide_mesh) so accessory props render again.
+
 ## 2026-09-20 (phase 0 debt purge)
 
 **c8ae192** - Marked Phase 0 done in the primitive-draw-engine overview tracker (638 tests pass, 782 lines deleted from pipeline/ and tests/, net -525), added a findings section recording four defects fixed beyond the spec and four left unresolved for later phases, corrected the defective "exit code 0" exit criterion, and added one line to CLAUDE.md's Phase Status section.
