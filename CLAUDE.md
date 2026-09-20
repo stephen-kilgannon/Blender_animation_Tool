@@ -180,5 +180,5 @@ Third-party dependencies are bundled as `.whl` files in `wheels/` and declared i
 - **Phase 4** ⏳ — Production tooling: Kitsu, camera rigs, video export (not started)
 - **Primitive Draw Engine — Phase 0** ✅ — Debt purge: mesh-era modules, the five import
   shims, PALETTE_COLORS and a shipped test file deleted; build commands repointed at real
-  DDD paths; three debt-ratchet tests guard against regression (638 tests pass). See
+  DDD paths; three debt-ratchet tests guard against regression (640 tests pass). See
   [docs/superpowers/plans/2026-09-20-primitive-draw-engine-overview.md](docs/superpowers/plans/2026-09-20-primitive-draw-engine-overview.md).

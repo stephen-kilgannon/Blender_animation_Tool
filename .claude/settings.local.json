@@ -1,7 +1,5 @@
 {
-  "skipDangerousModePermissionPrompt": true,
   "permissions": {
-    "defaultMode": "bypassPermissions",
     "allow": [
       "Bash(git *)",
       "Bash(.venv/Scripts/python.exe *)",
@@ -13,7 +11,11 @@
       "Skill(superpowers:brainstorming)",
       "Skill(superpowers:executing-plans)",
       "Skill(superpowers:subagent-driven-development)",
-      "Skill(superpowers:writing-plans)"
-    ]
-  }
+      "Skill(superpowers:writing-plans)",
+      "mcp__blender__execute_blender_code",
+      "mcp__blender__get_screenshot_of_window_as_image"
+    ],
+    "defaultMode": "bypassPermissions"
+  },
+  "skipDangerousModePermissionPrompt": true
 }
