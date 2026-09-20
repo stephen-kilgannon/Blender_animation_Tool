@@ -26,7 +26,7 @@ numpy + Pillow for reference metrics.
 
 | Phase | Plan | Deliverable | Status |
 |---|---|---|---|
-| 0 | [phase-0-debt-purge](2026-09-20-primitive-draw-engine-phase-0-debt-purge.md) | Dead code gone, shims gone, debt ratchet tests in place | ⬜ Not started |
+| 0 | [phase-0-debt-purge](2026-09-20-primitive-draw-engine-phase-0-debt-purge.md) | Dead code gone, shims gone, debt ratchet tests in place | ✅ Done — 638 tests pass, 782 lines deleted from pipeline/ and tests/ (net −525) |
 | 1 | [phase-1-skeleton-primitives-engine](2026-09-20-primitive-draw-engine-phase-1-skeleton-primitives-engine.md) | Pure-Python core: skeleton, 8 primitives, engine, golden path lists | ⬜ Not started |
 | 2 | [phase-2-compositor-sasha-front](2026-09-20-primitive-draw-engine-phase-2-compositor-sasha-front.md) | Compositor, adapter fixes, palette roles, schema; **sasha front view to the bar** | ⬜ Not started |
 | 3 | [phase-3-side-quarter-views](2026-09-20-primitive-draw-engine-phase-3-side-quarter-views.md) | Sasha side + quarter; ~60 per-view functions deleted | ⬜ Not started |
@@ -37,6 +37,54 @@ numpy + Pillow for reference metrics.
 Update the Status column as phases land. Phase 3 is deliberately early — view-aware
 primitives are the riskiest assumption in the design, and it must fail with one character
 migrated, not eight.
+
+---
+
+## Phase 0 findings carried forward
+
+Beyond the spec's own debt list, Phase 0 also fixed four defects that surfaced during the
+purge and that the spec did not name: `build_all.py`'s dead `registry/characters.json`
+argument (the registry became a directory, not a file); the `blender_manifest.toml` gazu
+wheel entry naming a file absent from `wheels/`; `iterate_quality.py`'s reference to a
+nonexistent `pipeline/validate_blend_colors.py`; and `build_all.py` never building five
+library artifacts (`props_library.blend`, `hair_library.blend`, and the humanoid/bot/heavy_mech
+templates) that `assemble_characters.py` requires by name — meaning the documented pipeline
+could not run end-to-end on a clean checkout until this phase.
+
+A tracker that omits known unfixed defects is not an accurate tracker. These four are
+unresolved and deliberately **not** fixed in Phase 0 — carried forward for a later phase to
+pick up:
+
+1. **Blender's exit code carries no information about `--python` failures.** Blender exits 0
+   even when a `--python` script raises an unhandled exception (confirmed by direct probe).
+   So `pipeline/build_all.py`'s `if result.returncode != 0` check and
+   `pipeline/iterate_quality.py`'s `pipeline_success = all(rc == 0 ...)` can never detect a
+   Python-level failure — a wholly failed build reports success. Not fixed here: this is new
+   error-handling behaviour, not debt removal.
+2. **`pipeline/costume/infrastructure/gen_costume_library.py` is dead.** It imports a name
+   `MATERIALS` that does not exist in `gen_humanoid_template.py` (which uses
+   `_load_materials()` instead), so the module cannot even be imported, and nothing consumes
+   its output. Left in place deliberately — it is built on `costume_pieces.py`, which the new
+   draw engine replaces in a later phase, and should be retired together with that module.
+3. **The debt ratchet's reachability guard is an import-graph check**, so it marks a module
+   with a `__main__` block as reachable and will not catch a module that instead fails with
+   `ImportError` — which is exactly how finding 2 survives it. Worth knowing before trusting
+   the guard to mean "alive."
+4. **`ISSUES.md` is stale as a whole** — a dated April 2026 snapshot that still carries at
+   least one open issue ("Color Validation Failures", status "Needs investigation") whose
+   repro commands name pre-DDD-refactor module paths. Deliberately not edited in Phase 0 —
+   rewriting a dated record falsifies it — but it deserves its own triage pass.
+
+**Note on the exit criteria:** the phase's "A real Blender build of sasha completes with exit
+code 0" criterion is defective (see finding 1 above — exit code 0 carries no information about
+a `--python` failure) and was restated as "completes with zero tracebacks and produces the
+expected artifacts". Under that wording it is met: a clean rebuild produced 0 tracebacks and
+rendered all nine characters (auditor, cryptolocker, enforcer, lynx, neil, steve, syndicate,
+trevor: 12 PNGs each; sasha: 18, reflecting its office and field look variants). Likewise the
+criterion `grep -rn "sys.path.insert" pipeline/` → no output was replaced by running
+`tests/test_debt_ratchet.py` (3 passed), because that literal text legitimately appears inside
+`--python-expr` f-strings in `pipeline/build_all.py` and `pipeline/iterate_quality.py`, and the
+ratchet's AST-based guard distinguishes a real call from a string where a grep cannot.
 
 ---
 
