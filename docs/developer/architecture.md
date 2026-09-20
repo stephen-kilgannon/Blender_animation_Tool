@@ -74,10 +74,6 @@ pipeline/__init__.py          # register() / unregister() all operator classes
 pipeline/operators.py         # PipelineModalOperator base class
 pipeline/context.py           # bpy.data / bpy.context helpers
 pipeline/handlers.py          # bpy.app.handlers event listeners
-pipeline/boolean_tools.py     # apply_booleans, create_proxy
-pipeline/greebling.py         # greebify algorithm
-pipeline/uv_tools.py          # smart_unwrap_selected
-pipeline/modeling_operators.py
 pipeline/rigging.py           # build_bone_chain, add_ik_constraint
 pipeline/drivers.py           # add_driver
 pipeline/rigging_operators.py

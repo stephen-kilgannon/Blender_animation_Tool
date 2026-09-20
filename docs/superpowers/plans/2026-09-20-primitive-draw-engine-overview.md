@@ -69,11 +69,44 @@ pick up:
 3. **The debt ratchet's reachability guard is an import-graph check**, so it marks a module
    with a `__main__` block as reachable and will not catch a module that instead fails with
    `ImportError` — which is exactly how finding 2 survives it. Worth knowing before trusting
-   the guard to mean "alive."
+   the guard to mean "alive." Two more gaps in the same guard: the larger exemption is
+   "imported by anything in `tests/`", which blesses 9 modules, versus 4 blessed by having a
+   `__main__` block. The nine — `shared/infrastructure/context.py`,
+   `shared/infrastructure/depsgraph.py`, `scene/infrastructure/kitsu.py`,
+   `scene/application/shot_utils.py`, `costume/domain/base.py`, and the four
+   `*/domain/types.py` modules — have tests but no importer anywhere under `pipeline/`. So the
+   guard proves "not unreferenced by both production code and tests", i.e. 13 of 89 modules
+   are blessed rather than proven. Separately, the `sys.path` guard bans one spelling, not the
+   behaviour: it matches `sys.path.insert/append/extend(...)` call shapes, but
+   `from sys import path; path.insert(...)`, `sys.path += [...]` and `sys.path[0:0] = [...]`
+   all pass it. That is adequate as a lock on the exact debt the five deleted shims embodied,
+   but it is not a general policy.
 4. **`ISSUES.md` is stale as a whole** — a dated April 2026 snapshot that still carries at
    least one open issue ("Color Validation Failures", status "Needs investigation") whose
    repro commands name pre-DDD-refactor module paths. Deliberately not edited in Phase 0 —
    rewriting a dated record falsifies it — but it deserves its own triage pass.
+5. **Divergent operator registration.** The repo-root `__init__.py` `_classes` tuple (the
+   actual extension entry point, beside `blender_manifest.toml`) registers 10 classes and
+   omits every character, render and shading operator, while `pipeline/__init__.py` registers
+   all 16. `README.md`'s operator table and `CLAUDE.md:34` both describe the `pipeline/` one,
+   so the docs advertise operators the shipping addon does not register, and
+   `tests/test_registration.py` loads the root file as the addon but asserts against
+   `pipeline._classes` — the other tuple. Pre-existing, not created by Phase 0, and NOT fixed
+   here because choosing which operators ship is a functional decision, not debt removal.
+   Needs a human call.
+6. **The extension zip ships `tests/`, `docs/` and `registry/`.** `blender_manifest.toml` has
+   no `[build]` section, so nothing is excluded. Note the irony: Phase 0 deleted
+   `pipeline/test_headless_fill.py` because it "shipped inside the extension package", and a
+   `paths_exclude_pattern` is what would actually close that class of problem. Not done here
+   because it is new packaging behaviour.
+7. **The `"palette"` registry field has no current reader but is NOT dead.** All nine
+   `registry/characters/*.json` carry `"palette": "crew_cyan"`-style strings whose only
+   readers (`get_palette_colors`, `ApplyFactionPaletteOperator`) were deleted in Phase 0, and
+   `tests/test_character_pipeline_integration.py:31` still asserts the key is present. Record
+   explicitly that this must NOT be deleted as dead data: the spec (§"Each character carries
+   one `palette` block mapping role to hex") makes `palette` a Phase 2 input, and Phase 2
+   rewrites the string form into a role→hex block under the same key. The field is awaiting
+   its new consumer, not orphaned.
 
 **Note on the exit criteria:** the phase's "A real Blender build of sasha completes with exit
 code 0" criterion is defective (see finding 1 above — exit code 0 carries no information about
@@ -103,8 +136,11 @@ source of truth.
   `pipeline/draw/` other than `adapter.py` must import cleanly with no bpy at all.
 - **Code style:** no comments unless the WHY is non-obvious. No docstrings. YAGNI — build
   only what the phase's tasks name.
-- **Dependencies:** `jsonschema` goes in `requirements-dev.txt` only. `blender_manifest.toml`
-  and `wheels/` are **not** touched by any phase — validation runs outside Blender.
+- **Dependencies:** `jsonschema` goes in `requirements-dev.txt` only. `wheels/` is not touched
+  by any phase — validation runs outside Blender. `blender_manifest.toml` was corrected once,
+  in Phase 0 (a wheel entry it declared was absent from `wheels/`); that was a legitimate fix
+  of an existing defect, not new manifest scope, so a later phase should not cite this
+  constraint against a similarly legitimate correction.
 - **Test baseline:** 669 tests pass at `4a08813`. No task may reduce that count unless the
   same commit deletes the code those tests covered.
 - **No raw line widths:** no code under `pipeline/draw/primitives/` writes a numeric line

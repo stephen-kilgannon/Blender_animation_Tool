@@ -77,16 +77,13 @@ Run the build orchestrator from the project root. This generates every template 
 
 | Step | Script | Output |
 |------|--------|--------|
-| 1 | `gen_humanoid_template.py` | `library/humanoid_template.blend` |
-| 2 | `gen_bot_template.py` | `library/bot_template.blend` |
-| 3 | `gen_library.py` | `library/devsecops_library.blend` |
-| 4 | `gen_hair_library.py` | `library/hair_library.blend` |
-| 5 | `gen_props_library.py` | `library/props_library.blend` |
+| 1 | `gen_props_library.py` | `library/props_library.blend` |
+| 2 | `gen_humanoid_template.py` | `library/humanoid_template.blend` |
+| 3 | `gen_bot_template.py` | `library/bot_template.blend` |
+| 4 | `gen_heavy_mech_template.py` | `library/heavy_mech_template.blend` |
+| 5 | `gen_hair_library.py` | `library/hair_library.blend` |
 | 6 | `assemble_characters.py` | `characters/<name>/<name>.blend` × 9 |
 | 7 | `render_batch.py` | `renders/<name>/` — PNG turnarounds |
-| 8 | `validate_blend_colors.py` | `validation_blend/<name>_report.json` |
-| 9 | `scene_builder.py` | `scenes/<shot_name>.blend` — assembled scenes |
-| 10 | `render_scenes.py` | `output/<shot_name>/frame_####.png` — rendered frames |
 
 The full build takes roughly **5–8 minutes** on a modern machine.
 

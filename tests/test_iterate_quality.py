@@ -1,3 +1,5 @@
+import os
+
 from pipeline.iterate_quality import _collect_color_slots
 from pipeline.iterate_quality import _compute_color_accuracy
 from pipeline.iterate_quality import _compute_render_coverage
@@ -75,3 +77,47 @@ def test_suggestions_return_success_message_on_clean_pass():
     )
     assert len(items) == 1
     assert "Automated checks passed" in items[0]
+
+
+def test_command_builders_name_real_scripts_with_repo_root_on_sys_path():
+    from pipeline.iterate_quality import (
+        ROOT,
+        _build_assemble_cmd,
+        _build_render_cmd,
+        _build_validate_cmd,
+    )
+
+    commands = (
+        _build_assemble_cmd("registry/characters", "library", "characters", "sasha"),
+        _build_render_cmd("registry/characters", "characters", "sasha"),
+        _build_validate_cmd("registry/characters", "characters", "validation_blend", "sasha"),
+    )
+
+    for cmd in commands:
+        script = cmd[cmd.index("--python") + 1]
+        assert os.path.exists(os.path.join(ROOT, script)), f"missing script: {script}"
+        assert cmd.index("--python-expr") < cmd.index("--python")
+        expr = cmd[cmd.index("--python-expr") + 1]
+        assert "sys.path.insert" in expr
+
+
+def test_no_command_builder_references_a_deleted_shim():
+    from pipeline.iterate_quality import (
+        _build_assemble_cmd,
+        _build_render_cmd,
+        _build_validate_cmd,
+    )
+
+    dead = (
+        "pipeline/assemble_characters.py",
+        "pipeline/render_batch.py",
+        "pipeline/validate_blend_colors.py",
+    )
+    commands = (
+        _build_assemble_cmd("registry/characters", "library", "characters", "sasha"),
+        _build_render_cmd("registry/characters", "characters", "sasha"),
+        _build_validate_cmd("registry/characters", "characters", "validation_blend", "sasha"),
+    )
+    for cmd in commands:
+        for path in dead:
+            assert path not in cmd, f"{path} still invoked by iterate_quality"

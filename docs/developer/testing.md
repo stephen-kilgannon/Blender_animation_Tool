@@ -29,10 +29,6 @@ tests/
 ├── test_handlers.py
 ├── test_depsgraph.py
 ├── test_operators.py
-├── test_boolean_tools.py
-├── test_greebling.py
-├── test_uv_tools.py
-├── test_modeling_operators.py
 ├── test_rigging.py
 ├── test_drivers.py
 ├── test_rigging_operators.py
