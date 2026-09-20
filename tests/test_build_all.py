@@ -1,5 +1,6 @@
 import os
 from pipeline.build_all import STEPS, ROOT
+from pipeline.character.infrastructure.assemble_characters import TEMPLATE_MAP
 
 
 def test_no_step_references_a_shim_path():
@@ -36,10 +37,21 @@ def test_every_step_puts_repo_root_on_sys_path():
         assert "sys.path.insert" in expr
 
 
-def test_props_library_is_built_before_characters_are_assembled():
+def test_every_template_in_template_map_is_built_before_characters_are_assembled():
+    assemble_idx = next(i for i, (name, _) in enumerate(STEPS) if name == "Assemble characters")
+    for filename in set(TEMPLATE_MAP.values()):
+        building_steps = [
+            i for i, (_, cmd) in enumerate(STEPS)
+            if any(filename in arg for arg in cmd)
+        ]
+        assert building_steps, f"no STEPS entry builds {filename}, but TEMPLATE_MAP requires it"
+        assert min(building_steps) < assemble_idx, (
+            f"{filename} is built after 'Assemble characters', but assemble needs it first"
+        )
+
     names = [name for name, _ in STEPS]
     assert "Props library" in names, "build_all never builds library/props_library.blend"
-    assert names.index("Props library") < names.index("Assemble characters")
+    assert names.index("Props library") < assemble_idx
 
 
 def test_library_dir_is_present_in_a_fresh_checkout():
