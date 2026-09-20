@@ -94,59 +94,6 @@ def test_get_template_name_raises_on_unknown_archetype():
         get_template_name("vehicle")
 
 
-# ── get_palette_colors ────────────────────────────────────────────────────────
-
-def test_get_palette_colors_crew_cyan_has_primary():
-    from pipeline.character.infrastructure.character_library import get_palette_colors
-    colors = get_palette_colors("crew_cyan")
-    assert "primary" in colors
-    assert colors["primary"] == (0.0, 1.0, 1.0, 1.0)
-
-
-def test_get_palette_colors_crew_cyan_secondary_is_navy():
-    # World.md crew palette: Cyan, Navy, Construction Orange — not sky blue
-    from pipeline.character.infrastructure.character_library import get_palette_colors
-    colors = get_palette_colors("crew_cyan")
-    assert "secondary" in colors
-    assert colors["secondary"] == (0.0, 0.188, 0.376, 1.0)  # navy #003060
-
-
-def test_get_palette_colors_crew_cyan_accent_is_construction_orange():
-    from pipeline.character.infrastructure.character_library import get_palette_colors
-    colors = get_palette_colors("crew_cyan")
-    assert "accent" in colors
-    assert colors["accent"] == (1.0, 0.420, 0.0, 1.0)
-
-
-def test_get_palette_colors_corp_grey_has_primary():
-    from pipeline.character.infrastructure.character_library import get_palette_colors
-    colors = get_palette_colors("corp_grey")
-    assert "primary" in colors
-    assert colors["primary"] == (0.173, 0.173, 0.173, 1.0)
-
-
-def test_get_palette_colors_corp_grey_secondary_is_crimson():
-    # baddies/profile.md + World.md: enforcer visor is red; corp palette = Magenta + Crimson
-    from pipeline.character.infrastructure.character_library import get_palette_colors
-    colors = get_palette_colors("corp_grey")
-    assert "secondary" in colors
-    assert colors["secondary"] == (0.863, 0.078, 0.235, 1.0)  # crimson #DC143C
-
-
-def test_get_palette_colors_corp_grey_accent_is_magenta():
-    # cryptolocker cage + syndicate accent = corp magenta
-    from pipeline.character.infrastructure.character_library import get_palette_colors
-    colors = get_palette_colors("corp_grey")
-    assert "accent" in colors
-    assert colors["accent"] == (1.0, 0.0, 0.502, 1.0)
-
-
-def test_get_palette_colors_raises_on_unknown_palette():
-    from pipeline.character.infrastructure.character_library import get_palette_colors
-    with pytest.raises(KeyError, match="neon_pink"):
-        get_palette_colors("neon_pink")
-
-
 # ── setup_emotion_shape_keys ──────────────────────────────────────────────────
 
 def test_setup_emotion_shape_keys_adds_basis_if_no_shape_keys():
@@ -254,3 +201,17 @@ def test_link_library_vfx_skips_assignment_if_group_absent():
         result = link_library_vfx(scene, "crew", "library/devsecops_library.blend")
     assert result == "data_steam_blue"
     assert "node_groups" not in data_to.__dict__
+
+
+# ── palette table removal guards ────────────────────────────────────────────────
+
+def test_palette_table_is_gone():
+    import pipeline.character.infrastructure.character_library as cl
+    assert not hasattr(cl, "PALETTE_COLORS")
+    assert not hasattr(cl, "get_palette_colors")
+
+
+def test_faction_palette_operator_is_gone():
+    from pipeline import _classes
+    names = [cls.__name__ for cls in _classes]
+    assert "ApplyFactionPaletteOperator" not in names

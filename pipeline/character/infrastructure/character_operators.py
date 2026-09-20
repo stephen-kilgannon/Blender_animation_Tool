@@ -5,7 +5,6 @@ from pipeline.character.infrastructure.character_library import (
     get_template_name,
     setup_emotion_shape_keys,
     setup_sprite_cameras,
-    PALETTE_COLORS,
     link_library_vfx,
     FACTION_VFX,
 )
@@ -40,35 +39,6 @@ class CreateCharacterOperator(bpy.types.Operator):
             filename=self.character_name,
         )
         self.report({"INFO"}, f"Created '{self.character_name}' from {template_name}")
-        return {"FINISHED"}
-
-
-class ApplyFactionPaletteOperator(bpy.types.Operator):
-    bl_idname = "pipeline.apply_faction_palette"
-    bl_label = "Apply Faction Palette"
-    bl_options = {"REGISTER", "UNDO"}
-
-    palette_name: bpy.props.StringProperty(name="Palette Name", default="crew_cyan")
-
-    def execute(self, context):
-        selected = context.selected_objects
-        if not selected:
-            self.report({"ERROR"}, "No objects selected")
-            return {"CANCELLED"}
-        if self.palette_name not in PALETTE_COLORS:
-            self.report({"ERROR"}, f"Unknown palette: {self.palette_name!r}")
-            return {"CANCELLED"}
-        colors = PALETTE_COLORS[self.palette_name]
-        for obj in selected:
-            if obj.type == "MESH":
-                for slot in obj.material_slots:
-                    if slot.material and slot.material.use_nodes:
-                        for node in slot.material.node_tree.nodes:
-                            if node.type == "BSDF_PRINCIPLED":
-                                node.inputs["Base Color"].default_value = colors["primary"]
-        self.report(
-            {"INFO"}, f"Applied palette '{self.palette_name}' to {len(selected)} objects"
-        )
         return {"FINISHED"}
 
 
@@ -129,7 +99,6 @@ class LinkLibraryVFXOperator(bpy.types.Operator):
 
 _classes = (
     CreateCharacterOperator,
-    ApplyFactionPaletteOperator,
     BuildEmotionMapOperator,
     SetupSpriteCamerasOperator,
     LinkLibraryVFXOperator,

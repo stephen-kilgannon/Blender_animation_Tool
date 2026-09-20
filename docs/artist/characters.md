@@ -27,26 +27,6 @@ The operator reads the registry entry for the named character, determines the ar
 
 ---
 
-## Apply Faction Palette — `pipeline.apply_faction_palette`
-
-Applies the faction's primary color to all `BSDF_Principled` nodes on selected mesh objects.
-
-**When to use:** After making mesh changes to a character, or when re-syncing materials to the latest palette definition.
-
-**Palettes:**
-
-| Palette | Primary | Secondary | Accent |
-|---|---|---|---|
-| `crew_cyan` | Cyan `#00FFFF` | Navy `#003060` | Construction Orange `#FF6B00` |
-| `corp_grey` | Charcoal `#2C2C2C` | Crimson `#DC143C` | Magenta `#FF0080` |
-
-**How to use:**
-1. Select the mesh objects to update.
-2. Open **Operator Search** (`F3`) and run **Apply Faction Palette**.
-3. Set **Palette Name** to `crew_cyan` or `corp_grey`.
-
----
-
 ## Build Emotion Map — `pipeline.build_emotion_map`
 
 Adds the 6 standard emotion shape keys to the active mesh object. If no Basis key exists it is created first.

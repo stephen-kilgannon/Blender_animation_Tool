@@ -95,46 +95,6 @@ def test_create_character_operator_calls_wm_link_with_correct_path():
     )
 
 
-# ── ApplyFactionPaletteOperator ───────────────────────────────────────────────
-
-def test_apply_faction_palette_operator_has_correct_bl_idname():
-    from pipeline.character.infrastructure.character_operators import ApplyFactionPaletteOperator
-    assert ApplyFactionPaletteOperator.bl_idname == "pipeline.apply_faction_palette"
-
-
-def test_apply_faction_palette_operator_cancels_if_no_selection():
-    from pipeline.character.infrastructure.character_operators import ApplyFactionPaletteOperator
-    op = ApplyFactionPaletteOperator()
-    op.palette_name = "crew_cyan"
-    context = MagicMock()
-    context.selected_objects = []
-    result = op.execute(context)
-    assert result == {"CANCELLED"}
-
-
-def test_apply_faction_palette_operator_cancels_if_unknown_palette():
-    from pipeline.character.infrastructure.character_operators import ApplyFactionPaletteOperator
-    op = ApplyFactionPaletteOperator()
-    op.palette_name = "neon_pink"
-    context = MagicMock()
-    context.selected_objects = [MagicMock()]
-    result = op.execute(context)
-    assert result == {"CANCELLED"}
-
-
-def test_apply_faction_palette_operator_returns_finished():
-    from pipeline.character.infrastructure.character_operators import ApplyFactionPaletteOperator
-    op = ApplyFactionPaletteOperator()
-    op.palette_name = "crew_cyan"
-    context = MagicMock()
-    mesh_obj = MagicMock()
-    mesh_obj.type = "MESH"
-    mesh_obj.material_slots = []
-    context.selected_objects = [mesh_obj]
-    result = op.execute(context)
-    assert result == {"FINISHED"}
-
-
 # ── BuildEmotionMapOperator ───────────────────────────────────────────────────
 
 def test_build_emotion_map_operator_has_correct_bl_idname():

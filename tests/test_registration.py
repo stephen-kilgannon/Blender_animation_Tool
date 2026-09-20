@@ -37,14 +37,12 @@ def test_character_operators_are_registered():
     from pipeline import _classes
     from pipeline.character.infrastructure.character_operators import (
         CreateCharacterOperator,
-        ApplyFactionPaletteOperator,
         BuildEmotionMapOperator,
         SetupSpriteCamerasOperator,
         LinkLibraryVFXOperator,
     )
     class_names = [cls.__name__ for cls in _classes]
     assert "CreateCharacterOperator" in class_names
-    assert "ApplyFactionPaletteOperator" in class_names
     assert "BuildEmotionMapOperator" in class_names
     assert "SetupSpriteCamerasOperator" in class_names
     assert "LinkLibraryVFXOperator" in class_names

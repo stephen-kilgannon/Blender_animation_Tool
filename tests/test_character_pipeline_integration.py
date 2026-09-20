@@ -42,17 +42,6 @@ def test_all_characters_resolve_to_valid_template(name):
 
 
 @pytest.mark.parametrize("name", ALL_CHARACTERS)
-def test_all_characters_palette_has_primary_secondary_accent(name):
-    from pipeline.character.infrastructure.character_library import load_registry, get_character_config, get_palette_colors
-    registry = load_registry(REGISTRY_PATH)
-    config = get_character_config(registry, name)
-    colors = get_palette_colors(config["palette"])
-    assert set(colors.keys()) == {"primary", "secondary", "accent"}
-    for role, rgba in colors.items():
-        assert len(rgba) == 4, f"{name} {role} color must be a 4-tuple RGBA"
-
-
-@pytest.mark.parametrize("name", ALL_CHARACTERS)
 def test_all_characters_faction_maps_to_vfx_group(name):
     from pipeline.character.infrastructure.character_library import load_registry, get_character_config, FACTION_VFX
     registry = load_registry(REGISTRY_PATH)
@@ -102,18 +91,7 @@ def test_create_character_operator_links_correct_template(name, expected_templat
     )
 
 
-# ── Palette + VFX operators with real constants ───────────────────────────────
-
-@pytest.mark.parametrize("palette_name", ["crew_cyan", "corp_grey"])
-def test_apply_faction_palette_returns_finished_for_real_palettes(palette_name):
-    from pipeline.character.infrastructure.character_operators import ApplyFactionPaletteOperator
-    op = ApplyFactionPaletteOperator()
-    op.palette_name = palette_name
-    context = MagicMock()
-    context.selected_objects = [MagicMock()]
-    result = op.execute(context)
-    assert result == {"FINISHED"}
-
+# ── VFX operators with real constants ───────────────────────────────────────
 
 @pytest.mark.parametrize("faction,expected_vfx", [
     ("crew", "data_steam_blue"),

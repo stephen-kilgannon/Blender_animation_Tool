@@ -273,7 +273,6 @@ The operators then appear in the **N-panel** (press **N** in the viewport) under
 | Operator | Category | Purpose |
 |----------|----------|---------|
 | `pipeline.create_character` | Characters | Assemble a character from the registry into the current scene |
-| `pipeline.apply_faction_palette` | Characters | Apply crew or corp faction colors to selected objects |
 | `pipeline.build_emotion_map` | Characters | Add 6 emotion keyframes (Neutral, Angry, Stressed, Happy, Focused, Defeated) |
 | `pipeline.setup_sprite_cameras` | Characters | Create front, side, and quarter-turn turnaround cameras at 512×512 |
 | `pipeline.set_render_settings` | Rendering | Configure engine, resolution, frame range, and output path |

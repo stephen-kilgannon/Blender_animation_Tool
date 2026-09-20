@@ -1,22 +1,6 @@
 import json
 import bpy
 
-# Sourced from World.md §5 and character spec sheets.
-# crew palette: Cyan + Navy + Construction Orange  (World.md)
-# corp palette: Magenta + Crimson + Terminal Green (World.md, baddies/profile.md)
-PALETTE_COLORS = {
-    "crew_cyan": {
-        "primary":   (0.0,   1.0,   1.0,   1.0),  # crew cyan glow  #00FFFF
-        "secondary": (0.0,   0.188, 0.376, 1.0),  # crew navy       #003060
-        "accent":    (1.0,   0.420, 0.0,   1.0),  # construction orange #FF6B00
-    },
-    "corp_grey": {
-        "primary":   (0.173, 0.173, 0.173, 1.0),  # corp charcoal   #2C2C2C
-        "secondary": (0.863, 0.078, 0.235, 1.0),  # crimson red     #DC143C (enforcer visor)
-        "accent":    (1.0,   0.0,   0.502, 1.0),  # corp magenta    #FF0080 (cryptolocker cage)
-    },
-}
-
 FACTION_VFX = {
     "crew": "data_steam_blue",
     "corp": "laser_grid_red",
@@ -55,12 +39,6 @@ def get_template_name(archetype):
     if archetype == "bot":
         return "bot_template.blend"
     raise ValueError(f"Unknown archetype: {archetype!r}")
-
-
-def get_palette_colors(palette_name):
-    if palette_name not in PALETTE_COLORS:
-        raise KeyError(f"Palette '{palette_name}' not defined")
-    return PALETTE_COLORS[palette_name]
 
 
 def setup_emotion_shape_keys(obj):
