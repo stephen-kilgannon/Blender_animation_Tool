@@ -1,0 +1,70 @@
+{
+  "archetype": "humanoid",
+  "head_count": 6.0,
+  "head_h": 1.0,
+  "segments": {
+    "neck_frac": 0.068,
+    "torso_h_frac": 0.434,
+    "torso_to_waist_frac": 0.211,
+    "waist_to_hip_frac": 0.223,
+    "hip_to_crotch_frac": 0.020,
+    "armpit_drop_frac": 0.165,
+    "thigh_frac": 0.177,
+    "shin_frac": 0.187,
+    "shoe_frac": 0.113
+  },
+  "widths": {
+    "face_width": 0.85,
+    "neck_hw": 0.225,
+    "torso_hw_s": 0.665,
+    "jacket_waist_hw": 0.456,
+    "hip_hw": 0.606,
+    "leg_w": 0.26,
+    "arm_w": 0.32,
+    "crotch_x": 0.325,
+    "knee_x": 0.344,
+    "ankle_x": 0.380,
+    "jaw_taper": 0.68
+  },
+  "girths": {
+    "crown":    [0.360, 0.187],
+    "head":     [0.425, 0.221],
+    "chin":     [0.289, 0.150],
+    "neck":     [0.225, 0.225],
+    "shoulder": [0.665, 0.279],
+    "armpit":   [0.560, 0.235],
+    "chest":    [0.520, 0.218],
+    "waist":    [0.456, 0.192],
+    "hip":      [0.303, 0.145],
+    "elbow":    [0.094, 0.094],
+    "wrist":    [0.070, 0.070],
+    "hand":     [0.105, 0.070],
+    "knee":     [0.098, 0.098],
+    "ankle":    [0.087, 0.087],
+    "toe":      [0.110, 0.264]
+  },
+  "bodyparts": ["head", "neck", "torso", "arm", "hand", "leg", "foot"],
+  "style": {
+    "base_radius_frac": 0.0035,
+    "weights": {
+      "silhouette": 1.00,
+      "contour": 0.62,
+      "edge": 0.40,
+      "detail": 0.24
+    },
+    "line_color": "#1A1410",
+    "line_warm_color": "#3A2A20",
+    "shadow_shift": -0.34,
+    "highlight_shift": 0.22
+  },
+  "primitive_defaults": {
+    "tube":   {"taper": 1.0, "cap": "flat", "segments": 50},
+    "panel":  {"open_front": 0.30, "hem_flare": 0.05, "waist_suppression": 0.95, "shoulder_slope": 0.06, "subdivisions": 16},
+    "sleeve": {"taper": 0.82, "cuff": 0.04, "shoulder_seam": 0.5, "break_at": 0.88},
+    "band":   {"width": 0.06, "wrap": 0.55, "segments": 24},
+    "patch":  {"kind": "welt", "w": 0.18, "h": 0.05, "segments": 10},
+    "notch":  {"width": 0.14, "gorge_z": 0.12, "peak": 0.35, "roll": 0.12, "subdivisions": 10},
+    "seam":   {"offset": 0.02, "dash": 0.0, "segments": 32},
+    "blob":   {"scale": 1.0, "subdivisions": 12}
+  }
+}
