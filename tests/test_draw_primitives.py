@@ -3,6 +3,7 @@ import math
 import pytest
 
 from pipeline.draw.constants import VIEWS
+from pipeline.draw.primitives.panel import PanelParams, emit as panel_emit
 from pipeline.draw.primitives.tube import TubeParams, emit as tube_emit
 from pipeline.draw.projection import half_extent, project
 from tests.draw_helpers import (
@@ -167,3 +168,106 @@ class TestTube:
             tube_emit(sasha_skeleton(), "front",
                       _upper_arm(from_joint="waist", to_joint="waist"))
         assert "waist" in str(exc.value)
+
+
+def _blazer(**over):
+    base = dict(from_joint="shoulder", to_joint="hip", role="suit",
+                weight="contour", layer_hint="garment", **prim_defaults("panel"))
+    base.update(over)
+    return PanelParams(**base)
+
+
+class TestPanel:
+    def test_front_view_emits_two_closed_halves(self):
+        paths = panel_emit(sasha_skeleton(), "front", _blazer())
+        assert len(paths) == 2
+        assert all(p.closed for p in paths)
+
+    def test_is_wellformed_and_dense_enough(self):
+        paths = panel_emit(sasha_skeleton(), "front", _blazer())
+        assert_wellformed(paths, "panel")
+        assert_density(paths, "panel")
+        assert_no_duplicate_consecutive_points(paths)
+
+    def test_emits_in_every_view(self):
+        assert_emits_in_every_view(panel_emit, sasha_skeleton(), _blazer(), "panel")
+
+    def test_side_view_emits_a_single_half(self):
+        assert len(panel_emit(sasha_skeleton(), "side", _blazer())) == 1
+
+    def test_the_two_halves_are_mirror_images(self):
+        left, right = panel_emit(sasha_skeleton(), "front", _blazer())
+        lb, rb = projected_bounds(left, "front"), projected_bounds(right, "front")
+        assert lb[0] == pytest.approx(-rb[1], abs=1e-6)
+        assert lb[1] == pytest.approx(-rb[0], abs=1e-6)
+
+    def test_one_half_stays_on_its_own_side_of_the_midline(self):
+        left, right = panel_emit(sasha_skeleton(), "front", _blazer())
+        assert projected_bounds(left, "front")[1] <= 1e-6
+        assert projected_bounds(right, "front")[0] >= -1e-6
+
+    def test_the_halves_leave_a_front_opening(self):
+        left, right = panel_emit(sasha_skeleton(), "front", _blazer(open_front=0.34))
+        gap = projected_bounds(right, "front")[0] - projected_bounds(left, "front")[1]
+        assert gap > 0.0
+
+    def test_a_wider_open_front_widens_the_gap(self):
+        def gap(of):
+            l, r = panel_emit(sasha_skeleton(), "front", _blazer(open_front=of))
+            return projected_bounds(r, "front")[0] - projected_bounds(l, "front")[1]
+
+        assert gap(0.50) > gap(0.20)
+
+    def test_zero_open_front_closes_the_panel_at_the_midline(self):
+        left, _ = panel_emit(sasha_skeleton(), "front", _blazer(open_front=0.0))
+        assert projected_bounds(left, "front")[1] == pytest.approx(0.0, abs=1e-6)
+
+    def test_it_spans_shoulder_to_hip(self):
+        s = sasha_skeleton()
+        left, _ = panel_emit(s, "front", _blazer())
+        _, _, vmin, vmax = projected_bounds(left, "front")
+        assert vmax == pytest.approx(s["shoulder.L"].pos.z, abs=0.08)
+        assert vmin == pytest.approx(s["hip.C"].pos.z, abs=0.101)
+
+    def test_hem_flare_widens_the_hem_not_the_shoulder(self):
+        s = sasha_skeleton()
+
+        def hem_u(flare):
+            left, _ = panel_emit(s, "front", _blazer(hem_flare=flare))
+            near = [project(v, "front")[0] for v in left.points
+                    if abs(project(v, "front")[1] - s["hip.L"].pos.z) < 0.05]
+            return min(near)
+
+        assert hem_u(0.20) < hem_u(0.0)
+
+    def test_waist_suppression_narrows_the_waist(self):
+        s = sasha_skeleton()
+
+        def waist_u(ws):
+            left, _ = panel_emit(s, "front", _blazer(waist_suppression=ws))
+            near = [project(v, "front")[0] for v in left.points
+                    if abs(project(v, "front")[1] - s["waist"].pos.z) < 0.05]
+            return min(near)
+
+        assert waist_u(0.70) > waist_u(1.00)
+
+    def test_shoulder_slope_pulls_the_shoulder_point_inward(self):
+        s = sasha_skeleton()
+
+        def shoulder_u(slope):
+            left, _ = panel_emit(s, "front", _blazer(shoulder_slope=slope))
+            near = [project(v, "front")[0] for v in left.points
+                    if abs(project(v, "front")[1] - s["shoulder.L"].pos.z) < 0.05]
+            return min(near)
+
+        assert shoulder_u(0.25) > shoulder_u(0.0)
+
+    def test_both_halves_report_the_same_depth(self):
+        left, right = panel_emit(sasha_skeleton(), "front", _blazer())
+        assert left.depth == pytest.approx(right.depth)
+
+    def test_role_and_layer_hint_carry_through(self):
+        paths = panel_emit(sasha_skeleton(), "front",
+                           _blazer(role="shirt", layer_hint="garment"))
+        assert {p.role for p in paths} == {"shirt"}
+        assert {p.layer_hint for p in paths} == {"garment"}

@@ -1,0 +1,96 @@
+from __future__ import annotations
+import math
+from dataclasses import dataclass
+
+from pipeline.draw.curves import catmull_rom
+from pipeline.draw.projection import VIEW_AZIMUTH, half_extent, project
+from pipeline.draw.types import Path, Skeleton, Vec3
+
+_SIDES = {"L": -1.0, "R": 1.0}
+
+
+@dataclass(frozen=True)
+class PanelParams:
+    from_joint: str = "shoulder"
+    to_joint: str = "hip"
+    role: str = "suit"
+    weight: str = "contour"
+    layer_hint: str = "garment"
+    open_front: float = 0.30
+    hem_flare: float = 0.05
+    waist_suppression: float = 0.95
+    shoulder_slope: float = 0.06
+    subdivisions: int = 24
+
+
+def _sided(skeleton: Skeleton, base: str, side: str):
+    if f"{base}.{side}" in skeleton.joints:
+        return skeleton[f"{base}.{side}"]
+    return skeleton[base]
+
+
+def _half(skeleton: Skeleton, view: str, params: PanelParams, side: str) -> Path:
+    sign = _SIDES[side]
+    a = VIEW_AZIMUTH[view]
+    ca, sa = math.cos(a), math.sin(a)
+
+    shoulder = _sided(skeleton, params.from_joint, side)
+    hip = _sided(skeleton, params.to_joint, side)
+    armpit = _sided(skeleton, "armpit", side)
+    chest = skeleton["chest"]
+    waist = skeleton["waist"]
+
+    def outer(joint):
+        return half_extent(joint.girth, view)
+
+    sh_u = outer(shoulder) * (1.0 - params.shoulder_slope)
+    ap_u = outer(armpit)
+    wa_u = outer(waist) * params.waist_suppression
+    hp_u = outer(hip) * (1.0 + params.hem_flare)
+
+    inner_hem = outer(hip) * params.open_front
+    inner_chest = outer(chest) * params.open_front
+    inner_collar = outer(shoulder) * params.open_front * 0.30
+
+    outer_uv = [
+        (sh_u, shoulder.pos.z),
+        (ap_u, armpit.pos.z),
+        (wa_u, waist.pos.z),
+        (hp_u, hip.pos.z),
+    ]
+    inner_uv = [
+        (inner_hem, hip.pos.z),
+        (inner_chest, chest.pos.z),
+        (inner_collar, shoulder.pos.z),
+    ]
+
+    def to_ctrl(uv):
+        return [(sign * u * ca, sign * u * sa, v) for u, v in uv]
+
+    # Two open catmull_rom chains, not one catmull_rom_closed loop: the outer
+    # (shoulder->hip) and inner (hem->collar) edges meet at near-right-angle
+    # corners on both ends. A single closed spline wraps its tangents across
+    # those corners and bulges well past the hem and collar joints; open
+    # chains clamp their tangents at each chain's own endpoints instead, so
+    # the corners stay sharp and the curve never overshoots past a joint.
+    smooth = (
+        catmull_rom(to_ctrl(outer_uv), subdivisions=params.subdivisions)
+        + catmull_rom(to_ctrl(inner_uv), subdivisions=params.subdivisions)
+    )
+    points = tuple(Vec3(x, y, z) for x, y, z in smooth)
+
+    depth = sum(project(p, view)[2] for p in points) / len(points)
+    return Path(
+        points=points,
+        closed=True,
+        role=params.role,
+        weight=params.weight,
+        layer_hint=params.layer_hint,
+        depth=depth,
+    )
+
+
+def emit(skeleton: Skeleton, view: str, params: PanelParams) -> list[Path]:
+    if view == "side":
+        return [_half(skeleton, view, params, "R")]
+    return [_half(skeleton, view, params, s) for s in ("L", "R")]
