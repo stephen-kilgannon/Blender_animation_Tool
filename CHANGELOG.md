@@ -2,6 +2,10 @@
 
 One-sentence summaries of significant commits.
 
+## 2026-09-20 (phase 1 draw engine core)
+
+**3ebc46b** - Added pipeline/draw/types.py and constants.py: the frozen dataclasses and the eleven-layer stack, weight classes and material roles that every later draw-engine phase binds to.
+
 ## 2026-09-20 (phase 1 handoff)
 
 **e85a7b8** - Replaced the shipped 2026-09-11 domain-separation handoff with a Phase 1 handoff covering current state, the environment traps (Blender exits 0 even when a --python script raises, the venv path from a worktree, two BOM-carrying test files) and the open decisions; corrected the Phase 0 test count from 638 to 640 in the tracker and CLAUDE.md.
