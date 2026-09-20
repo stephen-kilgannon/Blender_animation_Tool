@@ -63,8 +63,8 @@ def solve_skeleton(anatomy: dict) -> Skeleton:
     head_z = chin_z + head_h * 0.5
     neck_z = chin_z - body_h * seg["neck_frac"]
     armpit_z = neck_z - body_h * seg["armpit_drop_frac"]
+    chest_z = (neck_z + armpit_z) * 0.5
     waist_z = neck_z - body_h * seg["torso_to_waist_frac"]
-    chest_z = (armpit_z + waist_z) * 0.5
     hip_z = waist_z - body_h * seg["waist_to_hip_frac"]
     crotch_z = hip_z - body_h * seg["hip_to_crotch_frac"]
     knee_z = crotch_z - body_h * seg["thigh_frac"]

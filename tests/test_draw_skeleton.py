@@ -94,8 +94,8 @@ def test_centre_joints_sit_on_the_midline():
 
 def test_vertical_order_from_crown_to_toe():
     s = solve_skeleton(_anatomy())
-    order = ["crown", "head", "chin", "neck", "shoulder.L", "armpit.L",
-             "chest", "waist", "hip.L", "knee.L", "ankle.L"]
+    order = ["crown", "head", "chin", "neck", "shoulder.L", "chest",
+             "armpit.L", "waist", "hip.L", "knee.L", "ankle.L"]
     zs = [s[n].pos.z for n in order]
     assert zs == sorted(zs, reverse=True), list(zip(order, zs))
 
@@ -180,3 +180,4 @@ def test_agrees_with_the_legacy_landmark_solver_on_shared_landmarks():
     assert s["knee.L"].pos.z == pytest.approx(lm["knee_left"][1])
     assert s["ankle.L"].pos.z == pytest.approx(lm["ankle_left"][1])
     assert s["shoulder.R"].pos.x == pytest.approx(lm["shoulder_right"][0])
+    assert s["chest"].pos.z == pytest.approx(lm["chest"][1])
