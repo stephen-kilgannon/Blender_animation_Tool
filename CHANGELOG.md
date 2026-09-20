@@ -22,6 +22,8 @@ One-sentence summaries of significant commits.
 
 **d7ea61e** - Added the missing props-library step to build_all so assemble stops dying on the first character with accessories, and added library/.gitkeep so the documented individual build commands work on a clean clone.
 
+**dc2da3b** - Final-review fixes: deleted docs/artist/modeling.md and the stale doc entries for operators and modules this phase removed, re-synced README's build_all step table to the real seven steps, added guard tests for iterate_quality's three command builders, and recorded five findings carried forward in the phase tracker.
+
 **af27300** - The bot and heavy-mech template generators were also missing from build_all's STEPS, so assemble died uncaught on the first bot-archetype character (cryptolocker, then later steve); added both steps and replaced the props-library-only ordering test with a structural one that checks every TEMPLATE_MAP entry has a build step.
 
 **4171d57** - The hair library was the last missing STEPS entry, so assemble died uncaught on the first character with a hairstyle (lynx), blocking every character after it alphabetically; added the step and rewrote the ordering test to discover its required library artifacts from assemble_characters.py's own source instead of a hardcoded list, closing this whole defect class. A real Blender run now completes with 0 tracebacks and renders all nine characters.
