@@ -2,6 +2,12 @@
 
 One-sentence summaries of significant commits.
 
+## 2026-09-20 (phase 1 handoff)
+
+**e85a7b8** - Replaced the shipped 2026-09-11 domain-separation handoff with a Phase 1 handoff covering current state, the environment traps (Blender exits 0 even when a --python script raises, the venv path from a worktree, two BOM-carrying test files) and the open decisions; corrected the Phase 0 test count from 638 to 640 in the tracker and CLAUDE.md.
+
+**f93a295** - Committed a dangling working-tree change to attach_accessory that hides every accessory prop unconditionally and drops the hide_mesh check; looks like a debugging experiment and is not covered by Phase 0's render verification, so revert it if the conditional behaviour was wanted.
+
 ## 2026-09-20 (phase 0 debt purge)
 
 **c8ae192** - Marked Phase 0 done in the primitive-draw-engine overview tracker (638 tests pass, 782 lines deleted from pipeline/ and tests/, net -525), added a findings section recording four defects fixed beyond the spec and four left unresolved for later phases, corrected the defective "exit code 0" exit criterion, and added one line to CLAUDE.md's Phase Status section.
