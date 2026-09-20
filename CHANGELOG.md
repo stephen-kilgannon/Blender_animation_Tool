@@ -4,6 +4,8 @@ One-sentence summaries of significant commits.
 
 ## 2026-09-20 (phase 0 debt purge)
 
+**c8ae192** - Marked Phase 0 done in the primitive-draw-engine overview tracker (638 tests pass, 782 lines deleted from pipeline/ and tests/, net -525), added a findings section recording four defects fixed beyond the spec and four left unresolved for later phases, corrected the defective "exit code 0" exit criterion, and added one line to CLAUDE.md's Phase Status section.
+
 **4904bba** - Deleted the five pipeline/*.py import shims and repointed CLAUDE.md, README.md, build_all.py, iterate_quality.py and four docs/skill files at the real DDD module paths, also fixing build_all's dead registry/characters.json argument and iterate_quality's pre-existing broken validate_blend_colors.py reference.
 
 **6a8020d** - Untracked pytest_output.txt/test_output.log/test_output.txt and added them to .gitignore so build artifacts stop landing in commits.
