@@ -28,6 +28,8 @@ One-sentence summaries of significant commits.
 
 **eb72e99** - Added the sleeve primitive: upper-arm and forearm tubes plus a shoulder seam and cuff break at edge and detail weight, replacing the single uniform arm tube.
 
+**8cce485** - Added projection.py's screen_right(view) and pointed tube, sleeve and panel at it instead of each computing cos/sin(VIEW_AZIMUTH[view]) separately, and dropped sleeve's unused side parameter on _shoulder_seam/_cuff.
+
 ## 2026-09-20 (phase 1 handoff)
 
 **e85a7b8** - Replaced the shipped 2026-09-11 domain-separation handoff with a Phase 1 handoff covering current state, the environment traps (Blender exits 0 even when a --python script raises, the venv path from a worktree, two BOM-carrying test files) and the open decisions; corrected the Phase 0 test count from 638 to 640 in the tracker and CLAUDE.md.
