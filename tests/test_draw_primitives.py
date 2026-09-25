@@ -4,6 +4,7 @@ import pytest
 
 from pipeline.draw.constants import VIEWS
 from pipeline.draw.primitives.band import BandParams, emit as band_emit
+from pipeline.draw.primitives.notch import NotchParams, emit as notch_emit
 from pipeline.draw.primitives.panel import PanelParams, emit as panel_emit
 from pipeline.draw.primitives.patch import PATCH_KINDS, PatchParams, emit as patch_emit
 from pipeline.draw.primitives.sleeve import SleeveParams, emit as sleeve_emit
@@ -514,3 +515,66 @@ class TestPatch:
         umin, umax, _, _ = projected_bounds(p, "front")
         expected_u = project(s["hip.L"].pos, "front")[0]
         assert (umin + umax) / 2 == pytest.approx(expected_u, abs=1e-6)
+
+
+def _notch(**over):
+    base = dict(anchor="chest", role="suit", weight="edge",
+                layer_hint="garment", **prim_defaults("notch"))
+    base.update(over)
+    return NotchParams(**base)
+
+
+class TestNotch:
+    def test_front_view_emits_a_mirrored_pair(self):
+        paths = notch_emit(sasha_skeleton(), "front", _notch())
+        assert len(paths) == 2
+        assert all(p.closed for p in paths)
+
+    def test_is_wellformed_and_dense_enough(self):
+        paths = notch_emit(sasha_skeleton(), "front", _notch())
+        assert_wellformed(paths, "notch")
+        assert_density(paths, "notch")
+        assert_no_duplicate_consecutive_points(paths)
+
+    def test_emits_in_every_view(self):
+        assert_emits_in_every_view(notch_emit, sasha_skeleton(), _notch(), "notch")
+
+    def test_side_view_emits_the_near_lapel_only(self):
+        assert len(notch_emit(sasha_skeleton(), "side", _notch())) == 1
+
+    def test_the_pair_is_exactly_symmetric(self):
+        left, right = notch_emit(sasha_skeleton(), "front", _notch())
+        assert len(left.points) == len(right.points)
+        for a, b in zip(left.points, reversed(right.points)):
+            assert a.x == pytest.approx(-b.x, abs=1e-12)
+            assert a.z == pytest.approx(b.z, abs=1e-12)
+
+    def test_each_lapel_stays_on_its_own_side(self):
+        left, right = notch_emit(sasha_skeleton(), "front", _notch())
+        assert projected_bounds(left, "front")[1] <= 1e-9
+        assert projected_bounds(right, "front")[0] >= -1e-9
+
+    def test_width_controls_the_outer_reach(self):
+        def reach(w):
+            left, _ = notch_emit(sasha_skeleton(), "front", _notch(width=w))
+            return abs(projected_bounds(left, "front")[0])
+
+        assert reach(0.22) > reach(0.10)
+
+    def test_gorge_sits_above_the_anchor(self):
+        s = sasha_skeleton()
+        left, _ = notch_emit(s, "front", _notch(gorge_z=0.15))
+        assert projected_bounds(left, "front")[3] > s["chest"].pos.z
+
+    def test_roll_bows_the_outer_edge(self):
+        def area(roll):
+            left, _ = notch_emit(sasha_skeleton(), "front", _notch(roll=roll))
+            b = projected_bounds(left, "front")
+            return (b[1] - b[0]) * (b[3] - b[2])
+
+        assert area(0.30) > area(0.0)
+
+    def test_unknown_anchor_raises_naming_the_candidates(self):
+        with pytest.raises(KeyError) as exc:
+            notch_emit(sasha_skeleton(), "front", _notch(anchor="sternum"))
+        assert "chest" in str(exc.value)
