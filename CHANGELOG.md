@@ -34,6 +34,8 @@ One-sentence summaries of significant commits.
 
 **322c5f6** - Added the patch primitive (welt, flap, cargo, zip), giving the registry a vocabulary for pockets, flaps and zip pulls that previously had no expression at all.
 
+**80480ae** - Added the notch primitive: a mirrored pair of closed lapel shapes with gorge notch, peak and roll, replacing the blazer's two gorge ticks.
+
 ## 2026-09-20 (phase 1 handoff)
 
 **e85a7b8** - Replaced the shipped 2026-09-11 domain-separation handoff with a Phase 1 handoff covering current state, the environment traps (Blender exits 0 even when a --python script raises, the venv path from a worktree, two BOM-carrying test files) and the open decisions; corrected the Phase 0 test count from 638 to 640 in the tracker and CLAUDE.md.
