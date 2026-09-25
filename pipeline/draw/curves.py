@@ -40,6 +40,12 @@ def catmull_rom(control_pts: list, subdivisions: int = 12) -> list:
     return pts
 
 
+def catmull_rom_chain(control_pts: list, subdivisions: int = 12) -> list:
+    if len(control_pts) < 2:
+        return list(control_pts)
+    return catmull_rom(control_pts, subdivisions) + [tuple(control_pts[-1])]
+
+
 def catmull_rom_closed(control_pts: list, subdivisions: int = 12) -> list:
     n = len(control_pts)
     if n < 3:

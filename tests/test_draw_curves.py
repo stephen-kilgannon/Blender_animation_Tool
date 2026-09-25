@@ -2,7 +2,7 @@ import pytest
 
 from pipeline.draw.types import Vec3
 from pipeline.draw.curves import (
-    lerp, lerp_vec, catmull_rom, catmull_rom_closed, mirror_x, resample,
+    lerp, lerp_vec, catmull_rom, catmull_rom_chain, catmull_rom_closed, mirror_x, resample,
 )
 
 SQUARE = [(0.0, 0.0, 0.0), (1.0, 0.0, 0.0), (1.0, 0.0, 1.0), (0.0, 0.0, 1.0)]
@@ -44,6 +44,25 @@ def test_catmull_rom_passes_through_its_control_points():
 def test_catmull_rom_short_input_is_returned_unchanged():
     assert catmull_rom([(0, 0, 0)]) == [(0, 0, 0)]
     assert catmull_rom_closed([(0, 0, 0), (1, 0, 0)]) == [(0, 0, 0), (1, 0, 0)]
+
+
+def test_catmull_rom_never_reaches_its_last_control_point():
+    pts = catmull_rom(SQUARE, subdivisions=12)
+    assert pts[-1] != pytest.approx(SQUARE[-1])
+
+
+def test_catmull_rom_chain_reaches_its_last_control_point_exactly():
+    pts = catmull_rom_chain(SQUARE, subdivisions=12)
+    assert pts[-1] == pytest.approx(SQUARE[-1])
+
+
+def test_catmull_rom_chain_is_one_point_longer_than_catmull_rom():
+    assert len(catmull_rom_chain(SQUARE, subdivisions=12)) == \
+        len(catmull_rom(SQUARE, subdivisions=12)) + 1
+
+
+def test_catmull_rom_chain_short_input_is_returned_unchanged():
+    assert catmull_rom_chain([(0, 0, 0)]) == [(0, 0, 0)]
 
 
 def test_mirror_x_negates_only_x():

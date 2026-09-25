@@ -2,7 +2,7 @@ from __future__ import annotations
 import math
 from dataclasses import dataclass
 
-from pipeline.draw.curves import catmull_rom
+from pipeline.draw.curves import catmull_rom_chain
 from pipeline.draw.projection import VIEW_AZIMUTH, half_extent, project
 from pipeline.draw.types import Path, Skeleton, Vec3
 
@@ -73,13 +73,18 @@ def _half(skeleton: Skeleton, view: str, params: PanelParams, side: str) -> Path
     # those corners and bulges well past the hem and collar joints; open
     # chains clamp their tangents at each chain's own endpoints instead, so
     # the corners stay sharp and the curve never overshoots past a joint.
+    # catmull_rom's own sampling stops one step short of its last control
+    # point (t never reaches 1.0) -- invisible on a closed loop, since every
+    # point is also someone else's t=0, but real here since each chain has
+    # a genuine open end. catmull_rom_chain appends that missing endpoint.
     smooth = (
-        catmull_rom(to_ctrl(outer_uv), subdivisions=params.subdivisions)
-        + catmull_rom(to_ctrl(inner_uv), subdivisions=params.subdivisions)
+        catmull_rom_chain(to_ctrl(outer_uv), subdivisions=params.subdivisions)
+        + catmull_rom_chain(to_ctrl(inner_uv), subdivisions=params.subdivisions)
     )
     points = tuple(Vec3(x, y, z) for x, y, z in smooth)
 
-    depth = sum(project(p, view)[2] for p in points) / len(points)
+    depth_joints = (shoulder, armpit, waist, hip, chest)
+    depth = sum(project(j.pos, view)[2] for j in depth_joints) / len(depth_joints)
     return Path(
         points=points,
         closed=True,

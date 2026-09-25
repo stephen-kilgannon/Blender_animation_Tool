@@ -262,9 +262,13 @@ class TestPanel:
 
         assert shoulder_u(0.25) > shoulder_u(0.0)
 
-    def test_both_halves_report_the_same_depth(self):
-        left, right = panel_emit(sasha_skeleton(), "front", _blazer())
-        assert left.depth == pytest.approx(right.depth)
+    def test_the_halves_depths_agree_in_front_view_and_differ_in_quarter_view(self):
+        s = sasha_skeleton()
+        left_f, right_f = panel_emit(s, "front", _blazer())
+        assert left_f.depth == pytest.approx(right_f.depth)
+
+        left_q, right_q = panel_emit(s, "quarter", _blazer())
+        assert left_q.depth != pytest.approx(right_q.depth)
 
     def test_role_and_layer_hint_carry_through(self):
         paths = panel_emit(sasha_skeleton(), "front",
