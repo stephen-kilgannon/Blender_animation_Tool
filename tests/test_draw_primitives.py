@@ -7,6 +7,7 @@ from pipeline.draw.primitives.band import BandParams, emit as band_emit
 from pipeline.draw.primitives.notch import NotchParams, emit as notch_emit
 from pipeline.draw.primitives.panel import PanelParams, emit as panel_emit
 from pipeline.draw.primitives.patch import PATCH_KINDS, PatchParams, emit as patch_emit
+from pipeline.draw.primitives.seam import SeamParams, emit as seam_emit
 from pipeline.draw.primitives.sleeve import SleeveParams, emit as sleeve_emit
 from pipeline.draw.primitives.tube import TubeParams, emit as tube_emit
 from pipeline.draw.projection import half_extent, project
@@ -578,3 +579,83 @@ class TestNotch:
         with pytest.raises(KeyError) as exc:
             notch_emit(sasha_skeleton(), "front", _notch(anchor="sternum"))
         assert "chest" in str(exc.value)
+
+
+def _seam(**over):
+    base = dict(role="line", weight="detail",
+                layer_hint="garment", **prim_defaults("seam"))
+    base.update(over)
+    return SeamParams(**base)
+
+
+class TestSeam:
+    def test_joint_mode_emits_one_open_path(self):
+        paths = seam_emit(sasha_skeleton(), "front",
+                          _seam(from_joint="neck", to_joint="waist"))
+        assert len(paths) == 1
+        assert paths[0].closed is False
+
+    def test_is_wellformed_and_dense_enough(self):
+        paths = seam_emit(sasha_skeleton(), "front",
+                          _seam(from_joint="neck", to_joint="waist"))
+        assert_wellformed(paths, "seam")
+        assert all(len(p.points) >= 24 for p in paths)
+        assert_no_duplicate_consecutive_points(paths)
+
+    def test_emits_in_every_view(self):
+        assert_emits_in_every_view(
+            seam_emit, sasha_skeleton(),
+            _seam(from_joint="neck", to_joint="waist"), "seam",
+        )
+
+    def test_it_runs_between_its_two_joints(self):
+        s = sasha_skeleton()
+        p = seam_emit(s, "front", _seam(from_joint="neck", to_joint="waist"))[0]
+        _, _, vmin, vmax = projected_bounds(p, "front")
+        assert vmax == pytest.approx(s["neck"].pos.z, abs=1e-6)
+        assert vmin == pytest.approx(s["waist"].pos.z, abs=1e-6)
+
+    def test_offset_shifts_it_sideways(self):
+        s = sasha_skeleton()
+        a = seam_emit(s, "front", _seam(from_joint="neck", to_joint="waist",
+                                        offset=0.0))[0]
+        b = seam_emit(s, "front", _seam(from_joint="neck", to_joint="waist",
+                                        offset=0.08))[0]
+        assert projected_bounds(b, "front")[0] == pytest.approx(
+            projected_bounds(a, "front")[0] + 0.08, abs=1e-6
+        )
+
+    def test_dash_breaks_it_into_several_paths(self):
+        paths = seam_emit(sasha_skeleton(), "front",
+                          _seam(from_joint="neck", to_joint="waist", dash=0.4))
+        assert len(paths) > 1
+        assert all(not p.closed for p in paths)
+
+    def test_zero_dash_stays_one_path(self):
+        paths = seam_emit(sasha_skeleton(), "front",
+                          _seam(from_joint="neck", to_joint="waist", dash=0.0))
+        assert len(paths) == 1
+
+    def test_path_of_mode_follows_the_source(self):
+        s = sasha_skeleton()
+        source = tube_emit(s, "front", TubeParams(
+            from_joint="shoulder.L", to_joint="elbow.L"))[0]
+        p = seam_emit(s, "front", _seam(path_of="upper", offset=0.0), source=source)[0]
+        sb, pb = projected_bounds(source, "front"), projected_bounds(p, "front")
+        assert pb[2] == pytest.approx(sb[2], abs=0.02)
+        assert pb[3] == pytest.approx(sb[3], abs=0.02)
+
+    def test_path_of_mode_without_a_source_raises(self):
+        with pytest.raises(ValueError) as exc:
+            seam_emit(sasha_skeleton(), "front", _seam(path_of="upper"))
+        assert "path_of" in str(exc.value)
+
+    def test_neither_mode_raises(self):
+        with pytest.raises(ValueError) as exc:
+            seam_emit(sasha_skeleton(), "front", _seam())
+        assert "from_joint" in str(exc.value) or "path_of" in str(exc.value)
+
+    def test_both_modes_at_once_raises(self):
+        with pytest.raises(ValueError):
+            seam_emit(sasha_skeleton(), "front",
+                      _seam(from_joint="neck", to_joint="waist", path_of="upper"))

@@ -1,0 +1,66 @@
+from __future__ import annotations
+from dataclasses import dataclass
+
+from pipeline.draw.curves import lerp_vec, resample
+from pipeline.draw.projection import project, screen_right
+from pipeline.draw.types import Path, Skeleton, Vec3
+
+
+@dataclass(frozen=True)
+class SeamParams:
+    from_joint: str | None = None
+    to_joint: str | None = None
+    path_of: str | None = None
+    role: str = "line"
+    weight: str = "detail"
+    layer_hint: str = "garment"
+    offset: float = 0.02
+    dash: float = 0.0
+    segments: int = 32
+
+
+def emit(skeleton: Skeleton, view: str, params: SeamParams,
+         source: Path | None = None) -> list[Path]:
+    joint_mode = params.from_joint is not None and params.to_joint is not None
+    if joint_mode and params.path_of is not None:
+        raise ValueError("seam takes either from_joint/to_joint or path_of, not both")
+    if not joint_mode and params.path_of is None:
+        raise ValueError("seam needs from_joint and to_joint, or path_of")
+    if params.path_of is not None and source is None:
+        raise ValueError(f"seam path_of={params.path_of!r} was given no source path")
+
+    n = max(int(params.segments), 24)
+    if joint_mode:
+        a = skeleton[params.from_joint].pos
+        b = skeleton[params.to_joint].pos
+        spine = tuple(lerp_vec(a, b, i / (n - 1)) for i in range(n))
+    else:
+        spine = resample(source.points, n)
+
+    right = screen_right(view)
+    shifted = tuple(
+        Vec3(p.x + params.offset * right.x, p.y + params.offset * right.y, p.z)
+        for p in spine
+    )
+
+    runs = _dash(shifted, params.dash)
+    out = []
+    for run in runs:
+        depth = sum(project(p, view)[2] for p in run) / len(run)
+        out.append(Path(points=tuple(run), closed=False, role=params.role,
+                        weight=params.weight, layer_hint=params.layer_hint,
+                        depth=depth))
+    return out
+
+
+def _dash(points: tuple, dash: float) -> list:
+    if dash <= 0.0:
+        return [points]
+    n = len(points)
+    stride = max(int(n * (1.0 - dash) / 4.0), 2)
+    gap = max(int(n * dash / 4.0), 1)
+    runs, i = [], 0
+    while i + stride <= n:
+        runs.append(points[i:i + stride])
+        i += stride + gap
+    return runs or [points]
