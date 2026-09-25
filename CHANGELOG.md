@@ -38,6 +38,8 @@ One-sentence summaries of significant commits.
 
 **79e5c0b** - Added the seam primitive: open detail lines between two joints or following a sibling primitive's surface, with offset and dash, supplying the clavicle, sternum, knee and elbow lines the body has never had.
 
+**e1f383e** - Fixed seam's `_dash` dropping trailing points whenever dash didn't divide evenly, leaving dashed seams short of their end joint; also made emit reject a lone from_joint/to_joint given without its pair instead of silently ignoring it alongside path_of.
+
 ## 2026-09-20 (phase 1 handoff)
 
 **e85a7b8** - Replaced the shipped 2026-09-11 domain-separation handoff with a Phase 1 handoff covering current state, the environment traps (Blender exits 0 even when a --python script raises, the venv path from a worktree, two BOM-carrying test files) and the open decisions; corrected the Phase 0 test count from 638 to 640 in the tracker and CLAUDE.md.
