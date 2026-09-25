@@ -4,6 +4,7 @@ import pytest
 
 from pipeline.draw.constants import VIEWS
 from pipeline.draw.primitives.panel import PanelParams, emit as panel_emit
+from pipeline.draw.primitives.sleeve import SleeveParams, emit as sleeve_emit
 from pipeline.draw.primitives.tube import TubeParams, emit as tube_emit
 from pipeline.draw.projection import half_extent, project
 from tests.draw_helpers import (
@@ -275,3 +276,81 @@ class TestPanel:
                            _blazer(role="shirt", layer_hint="garment"))
         assert {p.role for p in paths} == {"shirt"}
         assert {p.layer_hint for p in paths} == {"garment"}
+
+
+def _sleeve(**over):
+    base = dict(arm="arm.L", role="suit", weight="contour",
+                layer_hint="garment", **prim_defaults("sleeve"))
+    base.setdefault("segments", 50)
+    base.update(over)
+    return SleeveParams(**base)
+
+
+class TestSleeve:
+    def test_emits_two_tubes_a_seam_and_a_cuff(self):
+        paths = sleeve_emit(sasha_skeleton(), "front", _sleeve())
+        assert len(paths) == 4
+        assert sum(1 for p in paths if p.closed) == 2
+
+    def test_is_wellformed_and_the_closed_tubes_are_dense(self):
+        paths = sleeve_emit(sasha_skeleton(), "front", _sleeve())
+        assert_wellformed(paths, "sleeve")
+        assert_density(paths, "sleeve")
+        assert_no_duplicate_consecutive_points(paths)
+
+    def test_emits_in_every_view(self):
+        assert_emits_in_every_view(sleeve_emit, sasha_skeleton(), _sleeve(), "sleeve")
+
+    def test_uses_a_three_tier_weight_hierarchy(self):
+        weights = {p.weight for p in sleeve_emit(sasha_skeleton(), "front", _sleeve())}
+        assert weights == {"contour", "edge", "detail"}
+
+    def test_zero_cuff_drops_the_cuff_line(self):
+        paths = sleeve_emit(sasha_skeleton(), "front", _sleeve(cuff=0.0))
+        assert len(paths) == 3
+        assert "detail" not in {p.weight for p in paths}
+
+    def test_the_right_arm_mirrors_the_left(self):
+        s = sasha_skeleton()
+        left = sleeve_emit(s, "front", _sleeve(arm="arm.L"))
+        right = sleeve_emit(s, "front", _sleeve(arm="arm.R"))
+        assert len(left) == len(right)
+        for l, r in zip(left, right):
+            lb, rb = projected_bounds(l, "front"), projected_bounds(r, "front")
+            assert lb[0] == pytest.approx(-rb[1], abs=1e-6)
+
+    def test_it_spans_shoulder_to_wrist(self):
+        s = sasha_skeleton()
+        paths = sleeve_emit(s, "front", _sleeve())
+        vmin = min(projected_bounds(p, "front")[2] for p in paths)
+        vmax = max(projected_bounds(p, "front")[3] for p in paths)
+        assert vmax == pytest.approx(s["shoulder.L"].pos.z, abs=0.08)
+        assert vmin == pytest.approx(s["wrist.L"].pos.z, abs=0.08)
+
+    def test_taper_narrows_the_forearm_relative_to_the_upper_arm(self):
+        s = sasha_skeleton()
+        paths = sleeve_emit(s, "front", _sleeve(taper=0.6))
+        tubes = [p for p in paths if p.closed]
+        upper, fore = sorted(tubes, key=lambda p: projected_bounds(p, "front")[3])[::-1]
+        ub = projected_bounds(upper, "front")
+        fb = projected_bounds(fore, "front")
+        assert (fb[1] - fb[0]) < (ub[1] - ub[0])
+
+    def test_the_cuff_sits_near_the_break_point_not_at_the_wrist(self):
+        s = sasha_skeleton()
+        paths = sleeve_emit(s, "front", _sleeve(break_at=0.60))
+        cuff = next(p for p in paths if p.weight == "detail")
+        _, _, vmin, vmax = projected_bounds(cuff, "front")
+        span = s["shoulder.L"].pos.z - s["wrist.L"].pos.z
+        expected = s["shoulder.L"].pos.z - span * 0.60
+        assert (vmin + vmax) / 2 == pytest.approx(expected, abs=0.08)
+
+    def test_the_shoulder_seam_is_an_open_path(self):
+        seam = next(p for p in sleeve_emit(sasha_skeleton(), "front", _sleeve())
+                    if p.weight == "edge")
+        assert seam.closed is False
+
+    def test_unknown_arm_raises_naming_the_valid_values(self):
+        with pytest.raises(ValueError) as exc:
+            sleeve_emit(sasha_skeleton(), "front", _sleeve(arm="leg.L"))
+        assert "arm.L" in str(exc.value)
