@@ -1,9 +1,8 @@
 from __future__ import annotations
-import math
 from dataclasses import dataclass
 
 from pipeline.draw.curves import catmull_rom_chain
-from pipeline.draw.projection import VIEW_AZIMUTH, half_extent, project
+from pipeline.draw.projection import half_extent, project, screen_right
 from pipeline.draw.types import Path, Skeleton, Vec3
 
 _SIDES = {"L": -1.0, "R": 1.0}
@@ -31,8 +30,7 @@ def _sided(skeleton: Skeleton, base: str, side: str):
 
 def _half(skeleton: Skeleton, view: str, params: PanelParams, side: str) -> Path:
     sign = _SIDES[side]
-    a = VIEW_AZIMUTH[view]
-    ca, sa = math.cos(a), math.sin(a)
+    right = screen_right(view)
 
     shoulder = _sided(skeleton, params.from_joint, side)
     hip = _sided(skeleton, params.to_joint, side)
@@ -65,7 +63,7 @@ def _half(skeleton: Skeleton, view: str, params: PanelParams, side: str) -> Path
     ]
 
     def to_ctrl(uv):
-        return [(sign * u * ca, sign * u * sa, v) for u, v in uv]
+        return [(sign * u * right.x, sign * u * right.y, v) for u, v in uv]
 
     # Two open catmull_rom chains, not one catmull_rom_closed loop: the outer
     # (shoulder->hip) and inner (hem->collar) edges meet at near-right-angle

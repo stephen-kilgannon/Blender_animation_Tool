@@ -3,7 +3,7 @@ import math
 from dataclasses import dataclass
 
 from pipeline.draw.curves import lerp, lerp_vec
-from pipeline.draw.projection import VIEW_AZIMUTH, half_extent, project
+from pipeline.draw.projection import half_extent, project, screen_right
 from pipeline.draw.types import Path, Skeleton, Vec3
 
 
@@ -19,11 +19,6 @@ class TubeParams:
     taper: float = 1.0
     cap: str = "flat"
     segments: int = 50
-
-
-def _screen_right(view: str) -> Vec3:
-    a = VIEW_AZIMUTH[view]
-    return Vec3(math.cos(a), math.sin(a), 0.0)
 
 
 def _offset(centre: Vec3, right: Vec3, amount: float) -> Vec3:
@@ -56,7 +51,7 @@ def emit(skeleton: Skeleton, view: str, params: TubeParams) -> list[Path]:
 
     ha = half_extent(a.girth, view) * params.girth_a
     hb = half_extent(b.girth, view) * params.girth_b * params.taper
-    right = _screen_right(view)
+    right = screen_right(view)
 
     n = max(int(params.segments), 2)
     left, far = [], []

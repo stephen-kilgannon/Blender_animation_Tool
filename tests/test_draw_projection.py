@@ -4,7 +4,7 @@ import pytest
 
 from pipeline.draw.types import Vec3, Girth
 from pipeline.draw.constants import VIEWS
-from pipeline.draw.projection import VIEW_AZIMUTH, project, half_extent
+from pipeline.draw.projection import VIEW_AZIMUTH, project, half_extent, screen_right
 
 
 def test_azimuths_match_the_sprite_cameras():
@@ -82,3 +82,14 @@ def test_half_extent_of_a_circular_section_is_view_independent():
 def test_half_extent_is_never_negative():
     for view in VIEWS:
         assert half_extent(Girth(0.0, 0.0), view) == pytest.approx(0.0)
+
+
+def test_screen_right_is_the_x_axis_in_front_view():
+    r = screen_right("front")
+    assert (r.x, r.y, r.z) == pytest.approx((1.0, 0.0, 0.0))
+
+
+def test_screen_right_matches_cos_sin_of_its_azimuth():
+    r = screen_right("quarter")
+    a = VIEW_AZIMUTH["quarter"]
+    assert (r.x, r.y, r.z) == pytest.approx((math.cos(a), math.sin(a), 0.0))

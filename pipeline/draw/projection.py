@@ -28,3 +28,8 @@ def project(v: Vec3, view: str) -> tuple:
 def half_extent(girth: Girth, view: str) -> float:
     a = _azimuth(view)
     return math.hypot(girth.w * math.cos(a), girth.d * math.sin(a))
+
+
+def screen_right(view: str) -> Vec3:
+    a = _azimuth(view)
+    return Vec3(math.cos(a), math.sin(a), 0.0)

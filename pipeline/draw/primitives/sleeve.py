@@ -1,10 +1,9 @@
 from __future__ import annotations
-import math
 from dataclasses import dataclass
 
 from pipeline.draw.curves import catmull_rom_chain, lerp_vec
 from pipeline.draw.primitives.tube import TubeParams, emit as tube_emit
-from pipeline.draw.projection import VIEW_AZIMUTH, half_extent, project
+from pipeline.draw.projection import half_extent, project, screen_right
 from pipeline.draw.types import Path, Skeleton, Vec3
 
 _VALID_ARMS = ("arm.L", "arm.R")
@@ -45,15 +44,10 @@ def emit(skeleton: Skeleton, view: str, params: SleeveParams) -> list[Path]:
         girth_a=mid_taper, taper=params.taper, cap="round", **common,
     )))
 
-    paths.append(_shoulder_seam(skeleton, view, params, shoulder, elbow, side))
+    paths.append(_shoulder_seam(skeleton, view, params, shoulder, elbow))
     if params.cuff > 0.0:
-        paths.append(_cuff(view, params, shoulder, wrist, side))
+        paths.append(_cuff(view, params, shoulder, wrist))
     return paths
-
-
-def _screen_right(view: str) -> Vec3:
-    a = VIEW_AZIMUTH[view]
-    return Vec3(math.cos(a), math.sin(a), 0.0)
 
 
 def _across(centre: Vec3, right: Vec3, half: float, steps: int = 50) -> tuple:
@@ -65,17 +59,17 @@ def _across(centre: Vec3, right: Vec3, half: float, steps: int = 50) -> tuple:
     return tuple(Vec3(x, y, z) for x, y, z in catmull_rom_chain(ctrl, subdivisions=steps))
 
 
-def _shoulder_seam(skeleton, view, params, shoulder, elbow, side) -> Path:
+def _shoulder_seam(skeleton, view, params, shoulder, elbow) -> Path:
     centre = lerp_vec(shoulder.pos, elbow.pos, params.shoulder_seam * 0.25)
     half = half_extent(shoulder.girth, view) * 0.9
-    points = _across(centre, _screen_right(view), half)
+    points = _across(centre, screen_right(view), half)
     return Path(points=points, closed=False, role=params.role, weight="edge",
                 layer_hint=params.layer_hint, depth=project(centre, view)[2])
 
 
-def _cuff(view, params, shoulder, wrist, side) -> Path:
+def _cuff(view, params, shoulder, wrist) -> Path:
     centre = lerp_vec(shoulder.pos, wrist.pos, params.break_at)
     half = params.cuff + half_extent(wrist.girth, view) * params.taper
-    points = _across(centre, _screen_right(view), half)
+    points = _across(centre, screen_right(view), half)
     return Path(points=points, closed=False, role=params.role, weight="detail",
                 layer_hint=params.layer_hint, depth=project(centre, view)[2])
