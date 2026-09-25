@@ -26,6 +26,8 @@ One-sentence summaries of significant commits.
 
 **c695c73** - Added catmull_rom_chain so open panel chains reach their final control point, and derived panel depth from the anchoring joints so the two halves sort correctly in quarter view.
 
+**eb72e99** - Added the sleeve primitive: upper-arm and forearm tubes plus a shoulder seam and cuff break at edge and detail weight, replacing the single uniform arm tube.
+
 ## 2026-09-20 (phase 1 handoff)
 
 **e85a7b8** - Replaced the shipped 2026-09-11 domain-separation handoff with a Phase 1 handoff covering current state, the environment traps (Blender exits 0 even when a --python script raises, the venv path from a worktree, two BOM-carrying test files) and the open decisions; corrected the Phase 0 test count from 638 to 640 in the tracker and CLAUDE.md.
