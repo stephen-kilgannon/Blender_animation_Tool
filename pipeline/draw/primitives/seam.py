@@ -21,6 +21,11 @@ class SeamParams:
 
 def emit(skeleton: Skeleton, view: str, params: SeamParams,
          source: Path | None = None) -> list[Path]:
+    if (params.from_joint is None) != (params.to_joint is None):
+        raise ValueError(
+            "seam needs both from_joint and to_joint, or neither (got "
+            f"from_joint={params.from_joint!r}, to_joint={params.to_joint!r})"
+        )
     joint_mode = params.from_joint is not None and params.to_joint is not None
     if joint_mode and params.path_of is not None:
         raise ValueError("seam takes either from_joint/to_joint or path_of, not both")
@@ -63,4 +68,6 @@ def _dash(points: tuple, dash: float) -> list:
     while i + stride <= n:
         runs.append(points[i:i + stride])
         i += stride + gap
+    if runs and n - i >= 2:
+        runs.append(points[i:n])
     return runs or [points]

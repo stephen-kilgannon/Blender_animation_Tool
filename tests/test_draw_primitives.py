@@ -659,3 +659,19 @@ class TestSeam:
         with pytest.raises(ValueError):
             seam_emit(sasha_skeleton(), "front",
                       _seam(from_joint="neck", to_joint="waist", path_of="upper"))
+
+    def test_dash_reaches_the_end_joint_even_when_it_doesnt_divide_evenly(self):
+        s = sasha_skeleton()
+        paths = seam_emit(s, "front",
+                          _seam(from_joint="neck", to_joint="waist", dash=0.3))
+        vmin = min(projected_bounds(p, "front")[2] for p in paths)
+        assert vmin == pytest.approx(s["waist"].pos.z, abs=1e-6)
+
+    def test_only_one_joint_key_with_path_of_raises_naming_both_keys(self):
+        s = sasha_skeleton()
+        source = tube_emit(s, "front", TubeParams(
+            from_joint="shoulder.L", to_joint="elbow.L"))[0]
+        with pytest.raises(ValueError) as exc:
+            seam_emit(s, "front", _seam(path_of="upper", from_joint="neck"),
+                      source=source)
+        assert "from_joint" in str(exc.value) and "to_joint" in str(exc.value)
