@@ -3,6 +3,7 @@ import math
 import pytest
 
 from pipeline.draw.constants import VIEWS
+from pipeline.draw.primitives.band import BandParams, emit as band_emit
 from pipeline.draw.primitives.panel import PanelParams, emit as panel_emit
 from pipeline.draw.primitives.sleeve import SleeveParams, emit as sleeve_emit
 from pipeline.draw.primitives.tube import TubeParams, emit as tube_emit
@@ -354,3 +355,83 @@ class TestSleeve:
         with pytest.raises(ValueError) as exc:
             sleeve_emit(sasha_skeleton(), "front", _sleeve(arm="leg.L"))
         assert "arm.L" in str(exc.value)
+
+
+def _band(**over):
+    base = dict(at="waist", role="suit", weight="edge",
+                layer_hint="garment", **prim_defaults("band"))
+    base.update(over)
+    return BandParams(**base)
+
+
+class TestBand:
+    def test_emits_one_closed_path(self):
+        paths = band_emit(sasha_skeleton(), "front", _band())
+        assert len(paths) == 1 and paths[0].closed
+
+    def test_is_wellformed_and_dense_enough(self):
+        paths = band_emit(sasha_skeleton(), "front", _band())
+        assert_wellformed(paths, "band")
+        assert_density(paths, "band")
+        assert_no_duplicate_consecutive_points(paths)
+
+    def test_emits_in_every_view(self):
+        assert_emits_in_every_view(band_emit, sasha_skeleton(), _band(), "band")
+
+    def test_it_is_centred_on_its_joint(self):
+        s = sasha_skeleton()
+        p = band_emit(s, "front", _band(at="waist"))[0]
+        _, _, vmin, vmax = projected_bounds(p, "front")
+        assert vmin <= s["waist"].pos.z <= vmax
+
+    def test_height_is_the_width_parameter(self):
+        p = band_emit(sasha_skeleton(), "front", _band(width=0.09, wrap=0.0))[0]
+        _, _, vmin, vmax = projected_bounds(p, "front")
+        assert (vmax - vmin) == pytest.approx(0.09, abs=1e-6)
+
+    def test_span_matches_the_joint_girth(self):
+        s = sasha_skeleton()
+        p = band_emit(s, "front", _band(at="waist"))[0]
+        umin, umax, _, _ = projected_bounds(p, "front")
+        assert (umax - umin) == pytest.approx(
+            2 * half_extent(s["waist"].girth, "front"), rel=0.02
+        )
+
+    def test_wrap_deepens_the_sag(self):
+        def sag(w):
+            p = band_emit(sasha_skeleton(), "front", _band(wrap=w, width=0.06))[0]
+            b = projected_bounds(p, "front")
+            return b[3] - b[2]
+
+        assert sag(0.9) > sag(0.1)
+
+    def test_zero_wrap_is_a_flat_rectangle(self):
+        p = band_emit(sasha_skeleton(), "front", _band(wrap=0.0, width=0.06))[0]
+        _, _, vmin, vmax = projected_bounds(p, "front")
+        assert (vmax - vmin) == pytest.approx(0.06, abs=1e-6)
+
+    def test_side_view_span_uses_depth(self):
+        s = sasha_skeleton()
+        p = band_emit(s, "side", _band(at="waist"))[0]
+        b = projected_bounds(p, "side")
+        assert (b[1] - b[0]) == pytest.approx(
+            2 * half_extent(s["waist"].girth, "side"), rel=0.02
+        )
+
+    def test_unknown_joint_raises_naming_the_candidates(self):
+        with pytest.raises(KeyError) as exc:
+            band_emit(sasha_skeleton(), "front", _band(at="belly"))
+        assert "waist" in str(exc.value)
+
+    def test_centred_on_a_sided_joints_own_projected_u(self):
+        s = sasha_skeleton()
+        p = band_emit(s, "front", _band(at="wrist.L"))[0]
+        umin, umax, _, _ = projected_bounds(p, "front")
+        expected_u = project(s["wrist.L"].pos, "front")[0]
+        assert (umin + umax) / 2 == pytest.approx(expected_u, abs=1e-6)
+
+    def test_sided_joints_report_different_depths_in_quarter_view(self):
+        s = sasha_skeleton()
+        left = band_emit(s, "quarter", _band(at="wrist.L"))[0]
+        right = band_emit(s, "quarter", _band(at="wrist.R"))[0]
+        assert left.depth != pytest.approx(right.depth)
