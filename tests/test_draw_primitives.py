@@ -5,6 +5,7 @@ import pytest
 from pipeline.draw.constants import VIEWS
 from pipeline.draw.primitives.band import BandParams, emit as band_emit
 from pipeline.draw.primitives.panel import PanelParams, emit as panel_emit
+from pipeline.draw.primitives.patch import PATCH_KINDS, PatchParams, emit as patch_emit
 from pipeline.draw.primitives.sleeve import SleeveParams, emit as sleeve_emit
 from pipeline.draw.primitives.tube import TubeParams, emit as tube_emit
 from pipeline.draw.projection import half_extent, project
@@ -435,3 +436,81 @@ class TestBand:
         left = band_emit(s, "quarter", _band(at="wrist.L"))[0]
         right = band_emit(s, "quarter", _band(at="wrist.R"))[0]
         assert left.depth != pytest.approx(right.depth)
+
+
+def _patch(**over):
+    base = dict(anchor="hip.L", role="suit", weight="detail",
+                layer_hint="garment", **prim_defaults("patch"))
+    base.update(over)
+    return PatchParams(**base)
+
+
+class TestPatch:
+    def test_every_kind_emits_something_wellformed(self):
+        for kind in PATCH_KINDS:
+            paths = patch_emit(sasha_skeleton(), "front", _patch(kind=kind))
+            assert_wellformed(paths, "patch")
+            assert_no_duplicate_consecutive_points(paths)
+
+    def test_every_kind_emits_in_every_view(self):
+        for kind in PATCH_KINDS:
+            assert_emits_in_every_view(
+                patch_emit, sasha_skeleton(), _patch(kind=kind), "patch"
+            )
+
+    def test_welt_is_a_single_closed_shape(self):
+        paths = patch_emit(sasha_skeleton(), "front", _patch(kind="welt"))
+        assert len(paths) == 1 and paths[0].closed
+
+    def test_the_closed_outline_is_dense_enough(self):
+        paths = patch_emit(sasha_skeleton(), "front", _patch(kind="welt"))
+        assert_density(paths, "patch")
+
+    def test_flap_adds_one_open_line(self):
+        paths = patch_emit(sasha_skeleton(), "front", _patch(kind="flap"))
+        assert len(paths) == 2
+        assert sum(1 for p in paths if not p.closed) == 1
+
+    def test_cargo_adds_a_centre_pleat(self):
+        paths = patch_emit(sasha_skeleton(), "front", _patch(kind="cargo"))
+        assert len(paths) == 2
+        pleat = next(p for p in paths if not p.closed)
+        b = projected_bounds(pleat, "front")
+        assert (b[3] - b[2]) > (b[1] - b[0])
+
+    def test_zip_adds_four_dashes(self):
+        paths = patch_emit(sasha_skeleton(), "front", _patch(kind="zip"))
+        assert sum(1 for p in paths if not p.closed) == 4
+
+    def test_size_follows_w_and_h(self):
+        p = patch_emit(sasha_skeleton(), "front",
+                       _patch(kind="welt", w=0.20, h=0.06))[0]
+        umin, umax, vmin, vmax = projected_bounds(p, "front")
+        assert (umax - umin) == pytest.approx(0.20, rel=0.02)
+        assert (vmax - vmin) == pytest.approx(0.06, rel=0.02)
+
+    def test_offsets_move_it_off_the_anchor(self):
+        s = sasha_skeleton()
+        base = patch_emit(s, "front", _patch())[0]
+        moved = patch_emit(s, "front", _patch(du=0.10, dv=-0.20))[0]
+        bb, mb = projected_bounds(base, "front"), projected_bounds(moved, "front")
+        assert mb[0] == pytest.approx(bb[0] + 0.10, abs=1e-6)
+        assert mb[2] == pytest.approx(bb[2] - 0.20, abs=1e-6)
+
+    def test_every_path_shares_the_anchor_depth(self):
+        s = sasha_skeleton()
+        paths = patch_emit(s, "front", _patch(kind="flap"))
+        expected = project(s["hip.L"].pos, "front")[2]
+        assert all(p.depth == pytest.approx(expected) for p in paths)
+
+    def test_unknown_kind_raises_naming_the_valid_ones(self):
+        with pytest.raises(ValueError) as exc:
+            patch_emit(sasha_skeleton(), "front", _patch(kind="gusset"))
+        assert "welt" in str(exc.value) and "cargo" in str(exc.value)
+
+    def test_placed_at_the_anchor_joints_own_projected_u(self):
+        s = sasha_skeleton()
+        p = patch_emit(s, "front", _patch(kind="welt", du=0.0))[0]
+        umin, umax, _, _ = projected_bounds(p, "front")
+        expected_u = project(s["hip.L"].pos, "front")[0]
+        assert (umin + umax) / 2 == pytest.approx(expected_u, abs=1e-6)
