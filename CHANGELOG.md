@@ -24,6 +24,8 @@ One-sentence summaries of significant commits.
 
 **6c852df** - Added the panel primitive: a garment body as two mirrored closed halves with a parametric front opening, hem flare, waist suppression and shoulder slope, replacing the blazer's single closed blob.
 
+**c695c73** - Added catmull_rom_chain so open panel chains reach their final control point, and derived panel depth from the anchoring joints so the two halves sort correctly in quarter view.
+
 ## 2026-09-20 (phase 1 handoff)
 
 **e85a7b8** - Replaced the shipped 2026-09-11 domain-separation handoff with a Phase 1 handoff covering current state, the environment traps (Blender exits 0 even when a --python script raises, the venv path from a worktree, two BOM-carrying test files) and the open decisions; corrected the Phase 0 test count from 638 to 640 in the tracker and CLAUDE.md.
