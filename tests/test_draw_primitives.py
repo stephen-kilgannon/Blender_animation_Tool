@@ -4,6 +4,7 @@ import pytest
 
 from pipeline.draw.constants import VIEWS
 from pipeline.draw.primitives.band import BandParams, emit as band_emit
+from pipeline.draw.primitives.blob import BlobParams, emit as blob_emit
 from pipeline.draw.primitives.notch import NotchParams, emit as notch_emit
 from pipeline.draw.primitives.panel import PanelParams, emit as panel_emit
 from pipeline.draw.primitives.patch import PATCH_KINDS, PatchParams, emit as patch_emit
@@ -675,3 +676,89 @@ class TestSeam:
             seam_emit(s, "front", _seam(path_of="upper", from_joint="neck"),
                       source=source)
         assert "from_joint" in str(exc.value) and "to_joint" in str(exc.value)
+
+
+_HAND = ((-0.09, 0.02), (0.02, 0.05), (0.10, -0.02),
+         (0.07, -0.14), (-0.02, -0.18), (-0.10, -0.10))
+
+
+def _blob(**over):
+    base = dict(anchor="hand.L", pts=_HAND, role="skin", weight="contour",
+                layer_hint="body", **prim_defaults("blob"))
+    base.update(over)
+    return BlobParams(**base)
+
+
+class TestBlob:
+    def test_emits_one_closed_path(self):
+        paths = blob_emit(sasha_skeleton(), "front", _blob())
+        assert len(paths) == 1 and paths[0].closed
+
+    def test_is_wellformed_and_dense_enough(self):
+        paths = blob_emit(sasha_skeleton(), "front", _blob())
+        assert_wellformed(paths, "blob")
+        assert_density(paths, "blob")
+        assert_no_duplicate_consecutive_points(paths)
+
+    def test_emits_in_every_view(self):
+        assert_emits_in_every_view(blob_emit, sasha_skeleton(), _blob(), "blob")
+
+    def test_points_are_relative_to_the_anchor(self):
+        s = sasha_skeleton()
+        p = blob_emit(s, "front", _blob(anchor="hand.L"))[0]
+        _, _, vmin, vmax = projected_bounds(p, "front")
+        assert vmin < s["hand.L"].pos.z < vmax
+
+    def test_scale_grows_it_about_the_anchor(self):
+        def area(sc):
+            p = blob_emit(sasha_skeleton(), "front", _blob(scale=sc))[0]
+            b = projected_bounds(p, "front")
+            return (b[1] - b[0]) * (b[3] - b[2])
+
+        assert area(2.0) > area(1.0) * 3.0
+
+    def test_mirror_reflects_it_in_x(self):
+        s = sasha_skeleton()
+        a = blob_emit(s, "front", _blob(anchor="hand.L", mirror=False))[0]
+        b = blob_emit(s, "front", _blob(anchor="hand.R", mirror=True))[0]
+        ab, bb = projected_bounds(a, "front"), projected_bounds(b, "front")
+        assert bb[0] == pytest.approx(-ab[1], abs=1e-9)
+        assert bb[1] == pytest.approx(-ab[0], abs=1e-9)
+
+    def test_mirrored_blob_stays_anchored_on_its_own_side(self):
+        s = sasha_skeleton()
+        p = blob_emit(s, "front", _blob(anchor="hand.R", mirror=True))[0]
+        umin, umax, _, _ = projected_bounds(p, "front")
+        expected_u = project(s["hand.R"].pos, "front")[0]
+        assert umin <= expected_u <= umax
+
+    def test_per_view_points_are_honoured(self):
+        pts = {
+            "front": _HAND,
+            "side": ((-0.04, 0.02), (0.04, 0.04), (0.05, -0.16), (-0.04, -0.14)),
+            "quarter": _HAND,
+        }
+        s = sasha_skeleton()
+        front = blob_emit(s, "front", _blob(pts=pts))[0]
+        side = blob_emit(s, "side", _blob(pts=pts))[0]
+        fb, sb = projected_bounds(front, "front"), projected_bounds(side, "side")
+        assert (sb[1] - sb[0]) < (fb[1] - fb[0])
+
+    def test_a_missing_view_key_falls_back_to_front(self):
+        pts = {"front": _HAND}
+        paths = blob_emit(sasha_skeleton(), "side", _blob(pts=pts))
+        assert paths and paths[0].closed
+
+    def test_too_few_points_raises(self):
+        with pytest.raises(ValueError) as exc:
+            blob_emit(sasha_skeleton(), "front", _blob(pts=((0.0, 0.0), (0.1, 0.1))))
+        assert "at least 3" in str(exc.value)
+
+    def test_empty_points_raises(self):
+        with pytest.raises(ValueError):
+            blob_emit(sasha_skeleton(), "front", _blob(pts=()))
+
+    def test_unknown_anchor_raises_naming_the_candidates(self):
+        with pytest.raises(KeyError) as exc:
+            blob_emit(sasha_skeleton(), "front", _blob(anchor="palm.L"))
+        assert "hand.L" in str(exc.value)
