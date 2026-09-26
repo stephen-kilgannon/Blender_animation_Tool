@@ -46,7 +46,9 @@ One-sentence summaries of significant commits.
 
 **60a4192** - Fixed three registry review findings: build_params now rejects a typo in a primitive_defaults block the same way it rejects one in a part; emit_part stores every path under emitted[id] so a seam's path_of follows all of a multi-path source (e.g. both panel halves), not just the first; and an unsided {side} token now raises naming the key and token instead of surfacing as a confusing skeleton KeyError.
 
-**392df06** - Added registry/bodyparts/*.json: the seven body parts as primitive stacks as data, the replacement for the hardcoded per-view Python in later phases, giving hands five fingers and feet a heel block for the first time.
+**392df06** - Added registry/bodyparts/*.json: the seven body parts as primitive stacks, data that will replace the hardcoded per-view Python in later phases, giving hands five fingers and feet a heel block for the first time.
+
+**28d1d3e** - Fixed density-floor violations review caught in 392df06's bodypart data: neck's tube, the five finger blobs and the foot's heel blob were all under their primitive's MIN_POINTS, and four dashed seams (head, arm, leg, hand) broke into 2-3-point runs that draw as straight facets instead of curves; raised segments/subdivisions to the smallest values that clear both floors (torso's sternum seam already cleared its floor at the default 32, now made explicit).
 
 ## 2026-09-20 (phase 1 handoff)
 
