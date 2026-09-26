@@ -15,7 +15,7 @@
     {"prim": "band", "at": "ankle.{side}", "mat": "suit.shadow", "weight": "edge",
      "layer_hint": "garment", "width": 0.028, "wrap": 0.35},
     {"prim": "blob", "anchor": "ankle.{side}", "mat": "suit", "weight": "edge",
-     "layer_hint": "garment", "subdivisions": 10,
+     "layer_hint": "garment", "subdivisions": 12,
      "pts": [[-0.085, -0.020], [-0.040, -0.020], [-0.040, -0.098],
              [-0.088, -0.095]]}
   ]

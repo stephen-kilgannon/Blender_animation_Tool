@@ -4,7 +4,7 @@ import pathlib
 import pytest
 
 from pipeline.draw.anatomy import load_anatomy
-from pipeline.draw.constants import LAYER_HINTS, ROLES, VIEWS, WEIGHT_CLASSES
+from pipeline.draw.constants import LAYER_HINTS, MIN_POINTS, ROLES, VIEWS, WEIGHT_CLASSES
 from pipeline.draw.primitives import PRIMITIVES, SIDE_TOKEN, emit_part
 from tests.draw_helpers import REG, assert_wellformed, sasha_skeleton
 
@@ -97,6 +97,30 @@ def test_every_path_of_reference_resolves_within_its_own_file():
 def test_hand_has_a_palm_and_five_fingers():
     blobs = [p for p in _load("hand")["parts"] if p["prim"] == "blob"]
     assert len(blobs) == 6
+
+
+@pytest.mark.parametrize("name", EXPECTED)
+@pytest.mark.parametrize("view", VIEWS)
+def test_every_part_meets_its_density_floor(name, view):
+    doc = _load(name)
+    skeleton = sasha_skeleton()
+    defaults = _defaults()
+    sides = ("L", "R") if doc["mirror"] else (None,)
+    for side in sides:
+        emitted = {}
+        for part in doc["parts"]:
+            spec = dict(part)
+            if side:
+                spec["side"] = side
+            paths = emit_part(skeleton, view, spec, defaults, emitted=emitted)
+            dash = part.get("dash", 0.0)
+            if dash:
+                for p in paths:
+                    assert len(p.points) >= 4, (name, view, side, part.get("id"), len(p.points))
+            else:
+                floor = MIN_POINTS[part["prim"]]
+                for p in paths:
+                    assert len(p.points) >= floor, (name, view, side, part.get("id"), len(p.points))
 
 
 def test_torso_emits_more_than_the_flat_shoulder_bar_it_replaces():

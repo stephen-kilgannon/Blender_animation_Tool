@@ -10,6 +10,6 @@
      "girth_a": 0.92, "taper": 0.82, "cap": "flat", "segments": 75},
     {"prim": "seam", "from": "elbow.{side}", "to": "wrist.{side}",
      "mat": "skin.shadow", "weight": "detail", "layer_hint": "body",
-     "offset": 0.03, "dash": 0.7, "segments": 24}
+     "offset": 0.03, "dash": 0.7, "segments": 56}
   ]
 }

@@ -10,6 +10,6 @@
      "girth_a": 0.98, "taper": 0.84, "cap": "flat", "segments": 75},
     {"prim": "seam", "from": "knee.{side}", "to": "ankle.{side}",
      "mat": "skin.shadow", "weight": "detail", "layer_hint": "body",
-     "offset": 0.02, "dash": 0.75, "segments": 24}
+     "offset": 0.02, "dash": 0.75, "segments": 64}
   ]
 }

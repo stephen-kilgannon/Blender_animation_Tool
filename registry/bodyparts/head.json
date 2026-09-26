@@ -16,6 +16,7 @@
                    [-0.36, 0.17], [-0.24, 0.41]]
      }},
     {"prim": "seam", "path_of": "skull", "mat": "skin.shadow",
-     "weight": "detail", "layer_hint": "body", "offset": -0.03, "dash": 0.55}
+     "weight": "detail", "layer_hint": "body", "offset": -0.03, "dash": 0.55,
+     "segments": 36}
   ]
 }

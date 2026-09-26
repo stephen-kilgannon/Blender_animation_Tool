@@ -12,6 +12,7 @@
      "mat": "skin.shadow", "weight": "edge", "layer_hint": "body",
      "offset": 0.0, "segments": 32},
     {"prim": "seam", "from": "neck", "to": "waist", "mat": "skin.shadow",
-     "weight": "detail", "layer_hint": "body", "offset": 0.0, "dash": 0.4}
+     "weight": "detail", "layer_hint": "body", "offset": 0.0, "dash": 0.4,
+     "segments": 32}
   ]
 }
