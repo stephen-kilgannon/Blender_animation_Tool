@@ -1,0 +1,22 @@
+{
+  "part": "foot",
+  "mirror": true,
+  "parts": [
+    {"id": "last", "prim": "blob", "anchor": "ankle.{side}", "mat": "suit",
+     "weight": "contour", "layer_hint": "garment", "subdivisions": 12,
+     "pts": {
+       "front": [[-0.085, 0.030], [0.085, 0.030], [0.095, -0.075],
+                 [0.000, -0.105], [-0.095, -0.075]],
+       "side": [[-0.110, 0.040], [0.190, -0.020], [0.215, -0.085],
+                [0.000, -0.105], [-0.120, -0.070]],
+       "quarter": [[-0.100, 0.035], [0.140, 0.005], [0.160, -0.080],
+                   [0.000, -0.105], [-0.110, -0.072]]
+     }},
+    {"prim": "band", "at": "ankle.{side}", "mat": "suit.shadow", "weight": "edge",
+     "layer_hint": "garment", "width": 0.028, "wrap": 0.35},
+    {"prim": "blob", "anchor": "ankle.{side}", "mat": "suit", "weight": "edge",
+     "layer_hint": "garment", "subdivisions": 10,
+     "pts": [[-0.085, -0.020], [-0.040, -0.020], [-0.040, -0.098],
+             [-0.088, -0.095]]}
+  ]
+}

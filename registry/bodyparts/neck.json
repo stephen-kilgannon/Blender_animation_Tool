@@ -1,0 +1,11 @@
+{
+  "part": "neck",
+  "mirror": false,
+  "parts": [
+    {"id": "column", "prim": "tube", "from": "chin", "to": "neck",
+     "mat": "skin", "weight": "contour", "layer_hint": "body",
+     "girth_a": 0.78, "taper": 1.12, "cap": "flat", "segments": 40},
+    {"prim": "seam", "from": "chin", "to": "neck", "mat": "skin.shadow",
+     "weight": "detail", "layer_hint": "body", "offset": 0.09}
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "part": "torso",
+  "mirror": false,
+  "parts": [
+    {"id": "chest", "prim": "tube", "from": "neck", "to": "waist",
+     "mat": "skin", "weight": "silhouette", "layer_hint": "body",
+     "girth_a": 0.42, "cap": "flat", "segments": 80},
+    {"id": "trunk", "prim": "tube", "from": "chest", "to": "hip.C",
+     "mat": "skin", "weight": "silhouette", "layer_hint": "body",
+     "cap": "flat", "segments": 80},
+    {"prim": "seam", "from": "shoulder.L", "to": "shoulder.R",
+     "mat": "skin.shadow", "weight": "edge", "layer_hint": "body",
+     "offset": 0.0, "segments": 32},
+    {"prim": "seam", "from": "neck", "to": "waist", "mat": "skin.shadow",
+     "weight": "detail", "layer_hint": "body", "offset": 0.0, "dash": 0.4}
+  ]
+}

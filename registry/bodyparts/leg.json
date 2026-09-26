@@ -1,0 +1,15 @@
+{
+  "part": "leg",
+  "mirror": true,
+  "parts": [
+    {"id": "thigh", "prim": "tube", "from": "hip.{side}", "to": "knee.{side}",
+     "mat": "skin", "weight": "contour", "layer_hint": "body",
+     "girth_a": 1.35, "taper": 0.78, "cap": "flat", "segments": 75},
+    {"id": "shin", "prim": "tube", "from": "knee.{side}", "to": "ankle.{side}",
+     "mat": "skin", "weight": "contour", "layer_hint": "body",
+     "girth_a": 0.98, "taper": 0.84, "cap": "flat", "segments": 75},
+    {"prim": "seam", "from": "knee.{side}", "to": "ankle.{side}",
+     "mat": "skin.shadow", "weight": "detail", "layer_hint": "body",
+     "offset": 0.02, "dash": 0.75, "segments": 24}
+  ]
+}
