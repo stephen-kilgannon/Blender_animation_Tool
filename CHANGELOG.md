@@ -42,6 +42,8 @@ One-sentence summaries of significant commits.
 
 **9a09d20** - Added the blob primitive, completing all eight: free closed forms from landmark-relative control points with optional per-view overrides and mirroring, for hair, hands, shoes and props.
 
+**ccc19d7** - Added the primitive registry, build_params and emit_part: the boundary where adding a costume piece or body part becomes a JSON change, with unknown keys raising instead of silently defaulting.
+
 ## 2026-09-20 (phase 1 handoff)
 
 **e85a7b8** - Replaced the shipped 2026-09-11 domain-separation handoff with a Phase 1 handoff covering current state, the environment traps (Blender exits 0 even when a --python script raises, the venv path from a worktree, two BOM-carrying test files) and the open decisions; corrected the Phase 0 test count from 638 to 640 in the tracker and CLAUDE.md.
