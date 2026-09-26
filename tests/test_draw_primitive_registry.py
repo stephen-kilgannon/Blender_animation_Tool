@@ -64,6 +64,13 @@ def test_unknown_key_raises_and_names_the_accepted_ones():
     assert "taper" in str(exc.value)
 
 
+def test_build_params_rejects_an_unknown_default_key():
+    with pytest.raises(ValueError) as exc:
+        build_params(TubeParams, {"from": "neck", "to": "waist"}, {"tapper": 0.8})
+    assert "tapper" in str(exc.value)
+    assert "taper" in str(exc.value)
+
+
 def test_emit_part_dispatches_on_prim():
     paths = emit_part(sasha_skeleton(), "front",
                       {"prim": "tube", "from": "shoulder.L", "to": "elbow.L",
@@ -105,6 +112,15 @@ def test_side_token_picks_the_requested_side():
     assert projected_bounds(right, "front")[0] >= -1e-9
 
 
+def test_side_token_without_a_side_raises_naming_the_token_and_key():
+    with pytest.raises(ValueError) as exc:
+        emit_part(sasha_skeleton(), "front",
+                  {"prim": "tube", "from": f"shoulder.{SIDE_TOKEN}", "to": "elbow.L"},
+                  {"tube": prim_defaults("tube")})
+    assert SIDE_TOKEN in str(exc.value)
+    assert "from" in str(exc.value)
+
+
 def test_emit_part_resolves_path_of_from_the_emitted_map():
     s = sasha_skeleton()
     emitted = {}
@@ -126,6 +142,30 @@ def test_path_of_naming_an_unemitted_id_raises():
                   {"prim": "seam", "path_of": "ghost"},
                   {"seam": prim_defaults("seam")}, emitted={})
     assert "ghost" in str(exc.value)
+
+
+def test_path_of_seams_every_path_of_a_multi_path_source():
+    from tests.draw_helpers import projected_bounds
+    s = sasha_skeleton()
+    panel_defaults = {"panel": prim_defaults("panel")}
+    seam_defaults = {"seam": prim_defaults("seam")}
+    panel_part = {"id": "body", "prim": "panel", "from": "shoulder", "to": "hip"}
+
+    front_emitted = {}
+    emit_part(s, "front", panel_part, panel_defaults, emitted=front_emitted)
+    seams_front = emit_part(s, "front", {"prim": "seam", "path_of": "body"},
+                            seam_defaults, emitted=front_emitted)
+    assert len(seams_front) == 2
+    bounds = [projected_bounds(p, "front") for p in seams_front]
+    lefts = [b for b in bounds if b[1] < 0]
+    rights = [b for b in bounds if b[0] > 0]
+    assert len(lefts) == 1 and len(rights) == 1
+
+    side_emitted = {}
+    emit_part(s, "side", panel_part, panel_defaults, emitted=side_emitted)
+    seams_side = emit_part(s, "side", {"prim": "seam", "path_of": "body"},
+                           seam_defaults, emitted=side_emitted)
+    assert len(seams_side) == 1
 
 
 def test_every_primitive_emits_in_every_view_through_emit_part():

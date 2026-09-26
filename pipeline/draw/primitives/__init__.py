@@ -26,14 +26,8 @@ SIDE_TOKEN = "{side}"
 _STRUCTURAL_KEYS = frozenset({"prim", "id", "side", "views"})
 
 
-def build_params(params_cls: type, part: dict, defaults: dict):
-    accepted = {f.name for f in fields(params_cls)}
-    merged = {}
-    for key, value in defaults.items():
-        name = JSON_KEY_ALIASES.get(key, key)
-        if name in accepted:
-            merged[name] = value
-    for key, value in part.items():
+def _merge_checked(params_cls: type, accepted: set, items, merged: dict) -> None:
+    for key, value in items:
         if key in _STRUCTURAL_KEYS:
             continue
         name = JSON_KEY_ALIASES.get(key, key)
@@ -43,16 +37,28 @@ def build_params(params_cls: type, part: dict, defaults: dict):
                 f"accepted keys are {sorted(accepted | set(JSON_KEY_ALIASES))}"
             )
         merged[name] = value
+
+
+def build_params(params_cls: type, part: dict, defaults: dict):
+    accepted = {f.name for f in fields(params_cls)}
+    merged = {}
+    _merge_checked(params_cls, accepted, defaults.items(), merged)
+    _merge_checked(params_cls, accepted, part.items(), merged)
     return params_cls(**merged)
 
 
 def _substitute_side(part: dict) -> dict:
     side = part.get("side")
-    if not side:
-        return part
     out = {}
     for key, value in part.items():
-        out[key] = value.replace(SIDE_TOKEN, side) if isinstance(value, str) else value
+        if isinstance(value, str) and SIDE_TOKEN in value:
+            if not side:
+                raise ValueError(
+                    f"part key {key!r}={value!r} contains {SIDE_TOKEN!r} but no "
+                    f"'side' was given: {part!r}"
+                )
+            value = value.replace(SIDE_TOKEN, side)
+        out[key] = value
     return out
 
 
@@ -77,10 +83,12 @@ def emit_part(skeleton: Skeleton, view: str, part: dict, defaults: dict,
                 f"seam path_of={target!r} names no emitted part; "
                 f"available ids are {sorted(emitted or {})}"
             )
-        paths = emit_fn(skeleton, view, params, source=emitted[target])
+        paths = []
+        for source in emitted[target]:
+            paths.extend(emit_fn(skeleton, view, params, source=source))
     else:
         paths = emit_fn(skeleton, view, params)
 
     if emitted is not None and resolved.get("id") and paths:
-        emitted[resolved["id"]] = paths[0]
+        emitted[resolved["id"]] = list(paths)
     return list(paths)
