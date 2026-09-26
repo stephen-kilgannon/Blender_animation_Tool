@@ -44,6 +44,8 @@ One-sentence summaries of significant commits.
 
 **ccc19d7** - Added the primitive registry, build_params and emit_part: the boundary where adding a costume piece or body part becomes a JSON change, with unknown keys raising instead of silently defaulting.
 
+**60a4192** - Fixed three registry review findings: build_params now rejects a typo in a primitive_defaults block the same way it rejects one in a part; emit_part stores every path under emitted[id] so a seam's path_of follows all of a multi-path source (e.g. both panel halves), not just the first; and an unsided {side} token now raises naming the key and token instead of surfacing as a confusing skeleton KeyError.
+
 ## 2026-09-20 (phase 1 handoff)
 
 **e85a7b8** - Replaced the shipped 2026-09-11 domain-separation handoff with a Phase 1 handoff covering current state, the environment traps (Blender exits 0 even when a --python script raises, the venv path from a worktree, two BOM-carrying test files) and the open decisions; corrected the Phase 0 test count from 638 to 640 in the tracker and CLAUDE.md.
