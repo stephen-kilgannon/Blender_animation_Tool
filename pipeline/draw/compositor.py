@@ -1,7 +1,10 @@
 from __future__ import annotations
 
-from pipeline.draw.constants import LAYER_STACK, ROLES, WEIGHT_CLASSES
+from pipeline.draw.constants import LAYER_HINTS, LAYER_STACK, ROLES, WEIGHT_CLASSES
+from pipeline.draw.palette import resolve_role
+from pipeline.draw.projection import project
 from pipeline.draw.types import Path
+from pipeline.gp.domain.stroke_spec import StrokeSpec
 
 TAPER_BY_WEIGHT = {
     "silhouette": 0.0,
@@ -15,13 +18,7 @@ _MATERIAL_NAMES = {
     for role in ROLES
 }
 
-_HINT_LAYER = {
-    "body": "body_base",
-    "garment": "garment_base",
-    "face": "face_base",
-    "hair": "front_hair",
-    "fx": "fx",
-}
+_LINE_ROLES = ("line", "line.warm")
 
 
 def material_name(role: str) -> str:
@@ -57,9 +54,46 @@ def taper_for(weight: str, closed: bool) -> float:
 
 
 def layer_for(layer_hint: str, weight: str, role: str) -> str:
-    return _HINT_LAYER[layer_hint]
+    if layer_hint not in LAYER_HINTS:
+        raise KeyError(
+            f"unknown layer hint {layer_hint!r}; valid hints are {list(LAYER_HINTS)}"
+        )
+    if layer_hint == "fx":
+        return "fx"
+    if layer_hint == "face":
+        return "face_base" if weight == "silhouette" else "face_features"
+    if role in _LINE_ROLES:
+        return "line"
+    if layer_hint == "hair":
+        return "front_hair"
+    if role.endswith(".shadow"):
+        return "body_shadow" if layer_hint == "body" else "garment_shadow"
+    if layer_hint == "garment":
+        return "garment_detail" if weight == "detail" else "garment_base"
+    return "body_base"
 
 
 def sort_key(path: Path) -> tuple:
     return (LAYER_STACK.index(layer_for(path.layer_hint, path.weight, path.role)),
             -path.depth)
+
+
+def composite(paths: list, view: str, style: dict, palette: dict,
+              height: float) -> list:
+    out = []
+    for path in sorted(paths, key=sort_key):
+        resolve_role(palette, path.role)
+        out.append(StrokeSpec(
+            points=[_planar(project(v, view)) for v in path.points],
+            material=material_name(path.role),
+            line_width=line_width_for(path.weight, style, height),
+            cyclic=path.closed,
+            layer=layer_for(path.layer_hint, path.weight, path.role),
+            taper=taper_for(path.weight, path.closed),
+        ))
+    return out
+
+
+def _planar(projected: tuple) -> tuple:
+    u, v, _ = projected
+    return (u, 0.0, v)

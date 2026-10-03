@@ -144,3 +144,178 @@ class TestWeights:
         assert TAPER_BY_WEIGHT == {
             "silhouette": 0.0, "contour": 0.0, "edge": 0.15, "detail": 0.35,
         }
+
+
+class TestLayers:
+    def test_every_output_is_in_the_layer_stack(self):
+        from pipeline.draw.constants import LAYER_HINTS, LAYER_STACK, ROLES, WEIGHT_CLASSES
+        from pipeline.draw.compositor import layer_for
+        for hint in LAYER_HINTS:
+            for weight in WEIGHT_CLASSES:
+                for role in sorted(ROLES):
+                    assert layer_for(hint, weight, role) in LAYER_STACK
+
+    def test_no_layer_is_named_after_a_body_part(self):
+        from pipeline.draw.constants import LAYER_STACK
+        forbidden = {"torso", "head", "neck", "arm_l", "arm_r", "hand_l",
+                     "hand_r", "leg_l", "leg_r", "shoe_l", "shoe_r", "color",
+                     "shadow", "hair", "face"}
+        assert not (set(LAYER_STACK) & forbidden)
+
+    def test_garments_never_land_in_a_body_layer(self):
+        from pipeline.draw.compositor import layer_for
+        for weight in ("silhouette", "contour", "edge", "detail"):
+            for role in ("suit", "shirt", "suit.shadow", "accent"):
+                got = layer_for("garment", weight, role)
+                assert got.startswith("garment"), (weight, role, got)
+
+    def test_body_strokes_land_in_a_body_layer(self):
+        from pipeline.draw.compositor import layer_for
+        assert layer_for("body", "silhouette", "skin") == "body_base"
+        assert layer_for("body", "contour", "skin") == "body_base"
+
+    def test_shadow_roles_route_to_the_matching_shadow_layer(self):
+        from pipeline.draw.compositor import layer_for
+        assert layer_for("body", "contour", "skin.shadow") == "body_shadow"
+        assert layer_for("garment", "contour", "suit.shadow") == "garment_shadow"
+
+    def test_garment_detail_gets_its_own_layer(self):
+        from pipeline.draw.compositor import layer_for
+        assert layer_for("garment", "detail", "suit") == "garment_detail"
+
+    def test_face_silhouette_and_features_are_separated(self):
+        from pipeline.draw.compositor import layer_for
+        assert layer_for("face", "silhouette", "skin") == "face_base"
+        assert layer_for("face", "detail", "line") == "face_features"
+
+    def test_fx_always_goes_to_fx(self):
+        from pipeline.draw.compositor import layer_for
+        assert layer_for("fx", "detail", "glow") == "fx"
+        assert layer_for("fx", "silhouette", "accent") == "fx"
+
+    def test_line_roles_go_to_the_line_layer(self):
+        from pipeline.draw.compositor import layer_for
+        assert layer_for("body", "silhouette", "line") == "line"
+        assert layer_for("garment", "contour", "line.warm") == "line"
+
+    def test_an_unknown_layer_hint_raises_and_names_the_valid_ones(self):
+        from pipeline.draw.compositor import layer_for
+        with pytest.raises(KeyError) as exc:
+            layer_for("prop", "contour", "suit")
+        assert "prop" in str(exc.value) and "garment" in str(exc.value)
+
+
+class TestComposite:
+    STYLE = TestWeights.STYLE
+
+    def _palette(self):
+        from pipeline.draw.palette import build_palette
+        return build_palette({
+            "skin": "#B89870", "hair": "#3D2B1A", "suit": "#2A3447",
+            "shirt": "#B8D0E4", "accent": "#00FFFF", "glow": "#00FFFF",
+            "line": "#1A1410", "line.warm": "#4A3528",
+        }, self.STYLE)
+
+    def _paths(self):
+        return [
+            _path(role="glow", weight="detail", hint="fx", depth=-1.0, closed=False),
+            _path(role="skin", weight="silhouette", hint="body", depth=0.0),
+            _path(role="suit", weight="contour", hint="garment", depth=-0.2),
+            _path(role="suit", weight="detail", hint="garment", depth=-0.3,
+                  closed=False),
+            _path(role="skin.shadow", weight="contour", hint="body", depth=0.1),
+        ]
+
+    def test_it_returns_one_strokespec_per_path(self):
+        from pipeline.draw.compositor import composite
+        got = composite(self._paths(), "front", self.STYLE, self._palette(), 6.0)
+        assert len(got) == len(self._paths())
+
+    def test_output_is_strokespec_instances(self):
+        from pipeline.draw.compositor import composite
+        from pipeline.gp.domain.stroke_spec import StrokeSpec
+        got = composite(self._paths(), "front", self.STYLE, self._palette(), 6.0)
+        assert all(isinstance(s, StrokeSpec) for s in got)
+
+    def test_points_are_projected_three_tuples(self):
+        from pipeline.draw.compositor import composite
+        got = composite(self._paths(), "front", self.STYLE, self._palette(), 6.0)
+        for spec in got:
+            assert spec.points
+            assert all(len(p) == 3 for p in spec.points)
+
+    def test_projected_height_lands_in_z_and_y_is_flat(self):
+        from pipeline.draw.compositor import composite
+        path = Path(points=(Vec3(0.2, 0.3, 4.5), Vec3(0.4, 0.1, 5.0)),
+                    closed=False, role="suit", weight="contour",
+                    layer_hint="garment", depth=0.0)
+        got = composite([path], "front", self.STYLE, self._palette(), 6.0)
+        assert [p[1] for p in got[0].points] == [0.0, 0.0]
+        assert [p[2] for p in got[0].points] == [4.5, 5.0]
+
+    def test_material_is_a_gp_name_not_a_role(self):
+        from pipeline.draw.compositor import composite
+        got = composite(self._paths(), "front", self.STYLE, self._palette(), 6.0)
+        assert all(s.material.startswith("GP.") for s in got)
+
+    def test_every_layer_is_in_the_stack(self):
+        from pipeline.draw.constants import LAYER_STACK
+        from pipeline.draw.compositor import composite
+        got = composite(self._paths(), "front", self.STYLE, self._palette(), 6.0)
+        assert all(s.layer in LAYER_STACK for s in got)
+
+    def test_no_stroke_lands_in_a_layer_called_color_or_torso(self):
+        from pipeline.draw.compositor import composite
+        got = composite(self._paths(), "front", self.STYLE, self._palette(), 6.0)
+        assert not {s.layer for s in got} & {"color", "torso"}
+
+    def test_line_widths_come_from_the_weight_classes(self):
+        from pipeline.draw.compositor import composite, line_width_for
+        got = composite(self._paths(), "front", self.STYLE, self._palette(), 6.0)
+        allowed = {line_width_for(w, self.STYLE, 6.0)
+                   for w in ("silhouette", "contour", "edge", "detail")}
+        assert {s.line_width for s in got} <= allowed
+
+    def test_no_cyclic_stroke_carries_a_taper(self):
+        from pipeline.draw.compositor import composite
+        got = composite(self._paths(), "front", self.STYLE, self._palette(), 6.0)
+        assert all(s.taper == 0.0 for s in got if s.cyclic)
+
+    def test_cyclic_mirrors_the_path_closed_flag(self):
+        from pipeline.draw.compositor import composite
+        paths = self._paths()
+        got = composite(paths, "front", self.STYLE, self._palette(), 6.0)
+        assert [s.cyclic for s in got] == [
+            p.closed for p in sorted(paths, key=sort_key)
+        ]
+
+    def test_output_is_ordered_by_the_layer_stack(self):
+        from pipeline.draw.constants import LAYER_STACK
+        from pipeline.draw.compositor import composite
+        got = composite(self._paths(), "front", self.STYLE, self._palette(), 6.0)
+        indices = [LAYER_STACK.index(s.layer) for s in got]
+        assert indices == sorted(indices), indices
+
+    def test_an_unresolved_role_raises_rather_than_falling_back(self):
+        from pipeline.draw.compositor import composite
+        bad = [_path(role="leather", weight="contour", hint="garment")]
+        with pytest.raises(KeyError) as exc:
+            composite(bad, "front", self.STYLE, self._palette(), 6.0)
+        assert "leather" in str(exc.value)
+
+    def test_it_composites_every_view(self):
+        from pipeline.draw.constants import VIEWS
+        from pipeline.draw.compositor import composite
+        for view in VIEWS:
+            got = composite(self._paths(), view, self.STYLE, self._palette(), 6.0)
+            assert len(got) == len(self._paths()), view
+
+    def test_side_and_front_produce_different_point_data(self):
+        from pipeline.draw.compositor import composite
+        f = composite(self._paths(), "front", self.STYLE, self._palette(), 6.0)
+        s = composite(self._paths(), "side", self.STYLE, self._palette(), 6.0)
+        assert [spec.points for spec in f] != [spec.points for spec in s]
+
+    def test_an_empty_input_gives_an_empty_output(self):
+        from pipeline.draw.compositor import composite
+        assert composite([], "front", self.STYLE, self._palette(), 6.0) == []
