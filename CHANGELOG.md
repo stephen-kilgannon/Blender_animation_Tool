@@ -4,6 +4,8 @@ One-sentence summaries of significant commits.
 
 ## 2026-10-03 (phase 3 side and quarter)
 
+**c236ec8** - Updated the Phase 4 handoff for the merged state (master 3eb7b90, clean rebuild, GUI check over MCP) and added where the Phase 4 plan predates Phase 3: screen-u, the override budget, face placement in profile, and hair ordering.
+
 **7153a87** - Rewrote the session prompt as the Phase 4 handoff: the side/quarter Tier C re-score the GO decision depends on, the hair xfails, the hidden near hand, and the engine changes the Phase 4 plan predates.
 
 **8ca3934** - Phase 3 complete: girth depths measured, occlusion pass added, every view drawn in its camera's plane, sasha's side (IoU 0.847) and quarter views through their gates with Tier C deferred to Phase 4, the 25 legacy per-view functions deleted and derived views decided GO.
