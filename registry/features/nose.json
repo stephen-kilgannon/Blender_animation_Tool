@@ -13,6 +13,6 @@
     {"prim": "blob", "anchor": "nose", "mat": "line", "weight": "detail",
      "layer_hint": "face", "subdivisions": 6, "mirror": true,
      "scale_from": "nose.tip_width",
-     "pts": [[0.50, 0.00], [0.34, -0.10], [0.44, -0.16]]}
+     "pts": [[-0.50, 0.00], [-0.34, -0.10], [-0.44, -0.16]]}
   ]
 }

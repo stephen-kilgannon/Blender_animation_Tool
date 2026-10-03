@@ -177,3 +177,13 @@ def test_face_py_contains_no_emotion_spec_table():
     import pipeline.draw.face as face_mod
     assert not hasattr(face_mod, "_EMOTION_SPECS")
     assert not hasattr(face_mod, "EMOTION_SPECS")
+
+
+def test_the_two_nostrils_sit_on_opposite_sides_of_the_nose():
+    for name, cfg in _draw_characters():
+        nostrils = [p for p in _paths(cfg, "Neutral")
+                    if p.role == "line" and p.weight == "detail"]
+        means = sorted(sum(v.x for v in p.points) / len(p.points)
+                       for p in nostrils)
+        assert len(means) == 2, (name, means)
+        assert means[0] < 0 < means[1], (name, means)
