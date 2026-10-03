@@ -1,0 +1,21 @@
+{
+  "piece": "cargo_trousers",
+  "parts": [
+    {"prim": "band", "at": "waist", "width": 0.07, "wrap": 0.50,
+     "mat": "suit", "weight": "edge", "layer_hint": "garment"},
+    {"id": "thigh", "prim": "tube", "from": "hip.{side}", "to": "knee.{side}",
+     "girth_a": 1.60, "taper": 0.85, "cap": "flat", "segments": 75,
+     "mat": "suit", "weight": "contour", "layer_hint": "garment",
+     "mirror": true},
+    {"prim": "tube", "from": "knee.{side}", "to": "ankle.{side}",
+     "girth_a": 1.20, "taper": 0.95, "cap": "flat", "segments": 75,
+     "mat": "suit", "weight": "contour", "layer_hint": "garment",
+     "mirror": true},
+    {"prim": "patch", "anchor": "knee.{side}", "kind": "cargo", "w": 0.16,
+     "h": 0.18, "dv": 0.40, "mat": "suit", "weight": "detail",
+     "layer_hint": "garment", "mirror": true},
+    {"prim": "seam", "from": "hip.{side}", "to": "ankle.{side}",
+     "mat": "suit.shadow", "weight": "detail", "layer_hint": "garment",
+     "offset": 0.0, "segments": 40, "mirror": true}
+  ]
+}

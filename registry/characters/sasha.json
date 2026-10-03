@@ -175,48 +175,11 @@
   "looks": {
     "office": {
       "pieces": [
-        {
-          "type": "blazer",
-          "params": {
-            "lapel_width": 0.14,
-            "button_count": 2,
-            "waist_suppression": 0.75,
-            "cuff_visible": true
-          }
-        },
-        {
-          "type": "shirt_v",
-          "params": {
-            "collar_spread": 0.1,
-            "visible_buttons": 3
-          }
-        },
-        "lapels",
-        "collar_points",
-        "shirt_buttons",
-        "cuffs",
-        "lapel_pin",
-        {
-          "type": "trousers_slim",
-          "params": {
-            "leg_taper": 0.9,
-            "centre_crease": true
-          }
-        },
-        {
-          "type": "shoes_heeled",
-          "params": {
-            "heel_height": 0.12
-          }
-        }
-      ],
-      "colors": {
-        "blazer": "#2A3447",
-        "shirt": "#B8D0E4",
-        "trousers": "#2A3447",
-        "shoes": "#1E2535",
-        "accent": "#00FFFF"
-      }
+        "blazer",
+        "shirt_v",
+        "trousers_slim",
+        "shoes_heeled"
+      ]
     },
     "field": {
       "pieces": [
@@ -225,12 +188,7 @@
         "cargo_trousers",
         "boots_tactical",
         "belt_glow"
-      ],
-      "colors": {
-        "vest": "#2A3447",
-        "shirt": "#B8D0E4",
-        "trousers": "#3A4A5A"
-      }
+      ]
     }
   }
 }

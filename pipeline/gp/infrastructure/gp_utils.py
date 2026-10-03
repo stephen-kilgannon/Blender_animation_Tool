@@ -37,6 +37,29 @@ def make_gp_material(
 ) -> object:
     mat = bpy.data.materials.new(name=name)
     bpy.data.materials.create_gpencil_data(mat)
+    _configure_gp_material(mat, fill_color, stroke_color, show_stroke, show_fill)
+    return mat
+
+
+def reuse_or_make_gp_material(
+    name: str,
+    fill_color=None,
+    stroke_color=(0.0, 0.0, 0.0, 1.0),
+    show_stroke: bool = True,
+    show_fill: bool = False,
+) -> object:
+    # Materials are file-global datablocks: new() on a taken name returns "<name>.001",
+    # which breaks exact-name lookup, so an existing material is reconfigured instead.
+    mat = bpy.data.materials.get(name)
+    if mat is None:
+        return make_gp_material(name, fill_color, stroke_color, show_stroke, show_fill)
+    if mat.grease_pencil is None:
+        bpy.data.materials.create_gpencil_data(mat)
+    _configure_gp_material(mat, fill_color, stroke_color, show_stroke, show_fill)
+    return mat
+
+
+def _configure_gp_material(mat, fill_color, stroke_color, show_stroke, show_fill) -> None:
     gp = mat.grease_pencil
     gp.show_stroke = show_stroke
     gp.show_fill = show_fill
@@ -45,7 +68,6 @@ def make_gp_material(
     else:
         gp.fill_color = (0.0, 0.0, 0.0, 0.0)
     gp.color = stroke_color
-    return mat
 
 
 def bezier_oval(cx: float, cz: float, rx: float, rz: float, n: int = 200, y: float = 0.0) -> list:

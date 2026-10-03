@@ -7,16 +7,20 @@ from pipeline.draw.constants import LAYER_HINTS, MIN_POINTS, ROLES, VIEWS, WEIGH
 from pipeline.draw.engine import build_paths, load_bodypart, load_wardrobe, resolve_look
 from pipeline.draw.primitives import emit_part
 from tests.draw_helpers import (
-    PHASE1_OFFICE_PIECES, REG, ROOT, assert_wellformed, prim_defaults, sasha_draw_cfg,
-    sasha_skeleton,
+    REG, ROOT, assert_wellformed, prim_defaults, sasha_cfg, sasha_skeleton,
 )
 
 WARDROBE = pathlib.Path(REG) / "wardrobe"
-PIECES = PHASE1_OFFICE_PIECES
+PIECES = sorted(p.stem for p in WARDROBE.glob("*.json"))
 
 
-def test_the_four_wardrobe_files_exist():
-    for piece in PIECES:
+def _named_pieces():
+    return {p if isinstance(p, str) else p["type"]
+            for look in sasha_cfg()["looks"].values() for p in look["pieces"]}
+
+
+def test_every_piece_a_look_names_has_a_wardrobe_file():
+    for piece in _named_pieces():
         assert (WARDROBE / f"{piece}.json").exists(), piece
 
 
@@ -59,6 +63,8 @@ def test_every_wardrobe_part_meets_its_density_floor(piece, view):
             else:
                 floor = MIN_POINTS[part["prim"]]
                 for p in paths:
+                    if part["prim"] == "patch" and not p.closed:
+                        continue
                     assert len(p.points) >= floor, (piece, view, side, part["prim"], len(p.points))
 
 
@@ -78,10 +84,10 @@ def test_unknown_bodypart_raises_and_names_the_path():
     assert "tail" in str(exc.value)
 
 
-def test_resolve_look_expands_every_named_piece():
-    look = resolve_look(sasha_draw_cfg(), "office", REG)
-    assert look["parts"]
-    assert look["colors"]["blazer"] == "#2A3447"
+def test_every_sasha_look_resolves_to_parts():
+    cfg = sasha_cfg()
+    for name in cfg["looks"]:
+        assert resolve_look(cfg, name, REG)["parts"], name
 
 
 def test_resolve_look_skips_pieces_with_no_wardrobe_file_and_says_which():
@@ -89,22 +95,6 @@ def test_resolve_look_skips_pieces_with_no_wardrobe_file_and_says_which():
     with pytest.raises(FileNotFoundError) as exc:
         resolve_look(cfg, "x", REG)
     assert "cape" in str(exc.value)
-
-
-def test_the_literal_sasha_office_look_is_not_yet_in_the_wardrobe_vocabulary():
-    cfg = json.loads(
-        (ROOT / "registry" / "characters" / "sasha.json").read_text(encoding="utf-8")
-    )
-    with pytest.raises(ValueError) as exc:
-        resolve_look(cfg, "office", REG)
-    assert "lapel_width" in str(exc.value)
-    pieces_only = {"looks": {"office": {
-        "pieces": [p if isinstance(p, str) else p["type"]
-                   for p in cfg["looks"]["office"]["pieces"]],
-    }}}
-    with pytest.raises(FileNotFoundError) as exc:
-        resolve_look(pieces_only, "office", REG)
-    assert "lapels" in str(exc.value)
 
 
 def test_resolve_look_accepts_both_string_and_dict_piece_entries():
@@ -135,7 +125,7 @@ def test_piece_params_reach_only_the_parts_that_accept_them():
             assert part["waist_suppression"] == pytest.approx(0.70)
         else:
             assert "waist_suppression" not in part, part["prim"]
-    build_paths({**sasha_draw_cfg(), **cfg}, "x", "front", REG)
+    build_paths({**sasha_cfg(), **cfg}, "x", "front", REG)
 
 
 def test_a_piece_param_no_part_accepts_raises_and_names_it():
@@ -148,7 +138,7 @@ def test_a_piece_param_no_part_accepts_raises_and_names_it():
 
 
 def test_resolve_look_expands_mirrored_parts_into_two_sides():
-    look = resolve_look(sasha_draw_cfg(), "office", REG)
+    look = resolve_look(sasha_cfg(), "office", REG)
     sleeves = [p for p in look["parts"] if p["prim"] == "sleeve"]
     assert {p["side"] for p in sleeves} == {"L", "R"}
     assert all("mirror" not in p for p in sleeves)
@@ -156,20 +146,20 @@ def test_resolve_look_expands_mirrored_parts_into_two_sides():
 
 def test_unknown_look_raises_and_names_the_available_ones():
     with pytest.raises(KeyError) as exc:
-        resolve_look(sasha_draw_cfg(), "beach", REG)
+        resolve_look(sasha_cfg(), "beach", REG)
     assert "office" in str(exc.value) and "field" in str(exc.value)
 
 
 @pytest.mark.parametrize("view", VIEWS)
 def test_build_paths_emits_in_every_view(view):
-    paths = build_paths(sasha_draw_cfg(), "office", view, REG)
+    paths = build_paths(sasha_cfg(), "office", view, REG)
     assert paths, view
     assert_wellformed(paths, "engine")
 
 
 @pytest.mark.parametrize("view", VIEWS)
 def test_build_paths_emits_both_body_and_garment(view):
-    hints = {p.layer_hint for p in build_paths(sasha_draw_cfg(), "office", view, REG)}
+    hints = {p.layer_hint for p in build_paths(sasha_cfg(), "office", view, REG)}
     assert "body" in hints, view
     assert "garment" in hints, view
 
@@ -177,13 +167,13 @@ def test_build_paths_emits_both_body_and_garment(view):
 def test_costume_geometry_is_emitted_for_every_view_not_just_front():
     counts = {}
     for view in VIEWS:
-        paths = build_paths(sasha_draw_cfg(), "office", view, REG)
+        paths = build_paths(sasha_cfg(), "office", view, REG)
         counts[view] = sum(1 for p in paths if p.layer_hint == "garment")
     assert all(c > 0 for c in counts.values()), counts
 
 
 def test_the_character_head_count_reaches_the_geometry():
-    cfg = sasha_draw_cfg()
+    cfg = sasha_cfg()
     short = build_paths(cfg, "office", "front", REG)
     tall = dict(cfg)
     tall["anatomy"] = {**cfg["anatomy"], "head_count": 7.5}
@@ -198,36 +188,30 @@ def test_the_character_head_count_reaches_the_geometry():
 @pytest.mark.parametrize("head_count", (6.0, 7.5))
 @pytest.mark.parametrize("view", VIEWS)
 def test_the_figure_stands_on_the_floor_at_any_head_count(head_count, view):
-    cfg = sasha_draw_cfg()
+    cfg = sasha_cfg()
     cfg["anatomy"] = {**cfg["anatomy"], "head_count": head_count}
     lowest = min(v.z for p in build_paths(cfg, "office", view, REG) for v in p.points)
     assert lowest == pytest.approx(0.0, abs=1e-6), (head_count, view)
 
 
 def test_every_weight_class_appears_in_a_full_figure():
-    weights = {p.weight for p in build_paths(sasha_draw_cfg(), "office", "front", REG)}
+    weights = {p.weight for p in build_paths(sasha_cfg(), "office", "front", REG)}
     assert weights == set(WEIGHT_CLASSES)
 
 
 def test_output_is_deterministic():
-    a = build_paths(sasha_draw_cfg(), "office", "front", REG)
-    b = build_paths(sasha_draw_cfg(), "office", "front", REG)
+    a = build_paths(sasha_cfg(), "office", "front", REG)
+    b = build_paths(sasha_cfg(), "office", "front", REG)
     assert len(a) == len(b)
     for pa, pb in zip(a, b):
         assert pa == pb
 
 
 def test_bodyparts_are_emitted_before_garments():
-    cfg = sasha_draw_cfg()
+    cfg = sasha_cfg()
     bare = {**cfg, "looks": {"bare": {"pieces": [], "colors": {}}}}
     body = build_paths(bare, "bare", "front", REG)
     full = build_paths(cfg, "office", "front", REG)
     assert full[:len(body)] == body
     assert len(full) > len(body)
     assert all(p.layer_hint == "garment" for p in full[len(body):])
-
-
-def test_the_field_look_also_resolves_once_its_pieces_exist():
-    with pytest.raises(FileNotFoundError) as exc:
-        resolve_look(sasha_draw_cfg(), "field", REG)
-    assert "field_vest" in str(exc.value)

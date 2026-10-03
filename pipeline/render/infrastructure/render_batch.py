@@ -2,6 +2,7 @@ import argparse
 import os
 import sys
 import bpy
+from pipeline.character.domain.look_frames import look_frame
 from pipeline.character.infrastructure.character_library import load_registry
 from pipeline.character.infrastructure.gen_humanoid_template import EMOTION_FRAME_MAP
 
@@ -99,18 +100,13 @@ def restore_fills(saved: list) -> None:
                 gp.fill_color = colour
 
 
-_ANGLE_OFFSETS = {"front": 0, "side": 9, "quarter": 19}
-_LOOK_FRAME_BASE = {"default": 1, "office": 1, "field": 31}
+_ANGLES = ("front", "side", "quarter")
 
 
 _BOT_CAMERA_PARAMS = {
     "companion":  {"ortho_scale": 7.0,  "center_z": 3.0},
     "heavy_mech": {"ortho_scale": 12.0, "center_z": 3.0},
 }
-
-
-def _angle_frame(base: int, angle: str) -> int:
-    return base + _ANGLE_OFFSETS[angle]
 
 
 def _bot_camera_params(bot_class: str) -> dict | None:
@@ -142,26 +138,25 @@ def render_character(name: str, blend_path: str, cfg: dict = None) -> None:
 
     looks = (cfg or {}).get("looks", {})
     if looks:
-        for look_name in looks:
-            base_frame = _LOOK_FRAME_BASE.get(look_name, 1)
-            for angle in ("front", "side", "quarter"):
-                scene.frame_set(_angle_frame(base_frame, angle))
+        for index, look_name in enumerate(looks):
+            for angle in _ANGLES:
+                scene.frame_set(look_frame(index, angle))
                 render_pass(scene, f"{name}_{angle}_cam",
                             os.path.join(out_dir, f"turnaround_{look_name}_{angle}.png"))
             saved = override_all_fills_black(gp_objects)
-            for angle in ("front", "side", "quarter"):
-                scene.frame_set(_angle_frame(base_frame, angle))
+            for angle in _ANGLES:
+                scene.frame_set(look_frame(index, angle))
                 render_pass(scene, f"{name}_{angle}_cam",
                             os.path.join(out_dir, f"silhouette_{look_name}_{angle}.png"))
             restore_fills(saved)
     else:
-        for angle in ("front", "side", "quarter"):
-            scene.frame_set(_angle_frame(1, angle))
+        for angle in _ANGLES:
+            scene.frame_set(look_frame(0, angle))
             render_pass(scene, f"{name}_{angle}_cam",
                         os.path.join(out_dir, f"turnaround_{angle}.png"))
         saved = override_all_fills_black(gp_objects)
-        for angle in ("front", "side", "quarter"):
-            scene.frame_set(_angle_frame(1, angle))
+        for angle in _ANGLES:
+            scene.frame_set(look_frame(0, angle))
             render_pass(scene, f"{name}_{angle}_cam",
                         os.path.join(out_dir, f"silhouette_{angle}.png"))
         restore_fills(saved)

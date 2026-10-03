@@ -9,10 +9,10 @@ from pipeline.draw.engine import build_paths
 from tests.draw_helpers import REG, ROOT
 
 sys.path.insert(0, str(ROOT / "scripts"))
-from regen_golden import DRAW_CFGS, serialise  # noqa: E402
+from regen_golden import draw_characters, golden_cases, serialise  # noqa: E402
 
 GOLDEN = ROOT / "tests" / "golden" / "draw"
-CASES = [("sasha", "office", view) for view in VIEWS]
+CASES = [(c, look, view) for c, look in golden_cases() for view in VIEWS]
 
 
 def _golden(character, look, view):
@@ -22,7 +22,7 @@ def _golden(character, look, view):
 
 
 def _current(character, look, view):
-    return serialise(build_paths(DRAW_CFGS[character](), look, view, REG))
+    return serialise(build_paths(draw_characters()[character], look, view, REG))
 
 
 @pytest.mark.parametrize("character,look,view", CASES)

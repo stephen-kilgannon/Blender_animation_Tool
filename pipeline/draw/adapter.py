@@ -4,7 +4,7 @@ from pipeline.draw.compositor import material_name
 from pipeline.draw.constants import LAYER_STACK, ROLES
 from pipeline.gp.domain.stroke_spec import GpAdapterBase
 from pipeline.gp.infrastructure.gp_utils import (
-    add_curve_stroke, hex_to_rgba, make_gp_material, new_gp_frame, new_gp_layer,
+    add_curve_stroke, hex_to_rgba, new_gp_frame, new_gp_layer, reuse_or_make_gp_material,
 )
 
 STROKE_ROLES = ("line", "line.warm")
@@ -23,7 +23,7 @@ class DrawAdapter(GpAdapterBase):
             name = material_name(role)
             rgba = hex_to_rgba(palette[role])
             is_line = role in STROKE_ROLES
-            mat = make_gp_material(
+            mat = reuse_or_make_gp_material(
                 name,
                 fill_color=None if is_line else rgba,
                 stroke_color=rgba if is_line else (0.0, 0.0, 0.0, 0.0),

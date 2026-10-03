@@ -13,6 +13,7 @@ from pipeline.gp.infrastructure.stroke_variants import (
 from pipeline.character.infrastructure.character_library import load_registry
 from pipeline.character.domain.character_schema import validate_character
 from pipeline.character.infrastructure.registry_loader import Registry as _Registry
+from pipeline.character.domain.look_frames import VIEW_FRAMES, look_frame
 
 _REGISTRY = None
 
@@ -67,10 +68,8 @@ TEMPLATE_MAP = {
     "bot:heavy_mech":    "heavy_mech_template.blend",
 }
 
-_ANGLE_OFFSETS = (0, 9, 19)
-
-_LOOK_FRAME_OFFSET = {"default": 0, "office": 0, "field": 30}
-_VIEW_FRAMES = {"front": 1, "side": 10, "quarter": 20}
+def uses_draw_engine(cfg: dict) -> bool:
+    return cfg.get("engine") == "draw"
 
 
 def get_template_path(archetype: str, library_dir: str, body_template: str = None,
@@ -227,7 +226,77 @@ def _add_gp_effects(gp_obj) -> None:
 
 
 
-def assemble_character(name: str, cfg: dict, library_dir: str, output_dir: str) -> None:
+def _legacy_looks(cfg: dict) -> list:
+    if "looks" in cfg:
+        return list(cfg["looks"].values())
+    if "look" in cfg:
+        return [cfg["look"]]
+    if "costumes" in cfg:
+        return [{"pieces": v.get("pieces", []), "colors": v.get("colors", {})}
+                for v in cfg["costumes"].values()]
+    return []
+
+
+def _legacy_looks_draw(gp_obj, cfg: dict, anatomy: dict, gen: dict) -> None:
+    from pipeline.character.infrastructure.gen_humanoid_template import (
+        compute_landmarks, LAYERS as _CANONICAL_LAYERS,
+    )
+    from pipeline.gp.application.draw_registry import draw_look as _draw_look
+    # Legacy template strokes live in a 5.0-head space (apply_scale_to_gp_object only
+    # rescales strokes that exist before this point), so legacy costumes must match it.
+    # Verified 2026-10-03: true head_count put trevor's chest badge on his forehead.
+    lm = compute_landmarks({**anatomy, "head_count": 5.0})
+    apply_signature_fx(gp_obj.data, gen.get("signature_fx", []), lm=lm)
+
+    for index, look in enumerate(_legacy_looks(cfg)):
+        apply_color_overrides(gp_obj.data, look.get("colors", {}), HUMANOID_SLOT_MAP)
+        frames = {}
+        for view in VIEW_FRAMES:
+            layers_dict = {}
+            for layer_name, _, _ in _CANONICAL_LAYERS:
+                layer_obj = gp_obj.data.layers.get(layer_name)
+                if layer_obj is None:
+                    layer_obj = new_gp_layer(gp_obj.data, layer_name)
+                layers_dict[layer_name] = new_gp_frame(layer_obj, look_frame(index, view))
+            frames[view] = layers_dict
+        # Legacy costume functions emit front-view geometry onto the default "color"
+        # layer; the draw engine replaces both, and Phase 6 deletes this path.
+        front = {**frames["front"], "color": frames["front"].get("torso")}
+        _draw_look(front, lm, anatomy, look, gp_obj.data)
+
+
+def _clear_gp_data(gp_data) -> None:
+    for layer in list(gp_data.layers):
+        gp_data.layers.remove(layer)
+    gp_data.materials.clear()
+
+
+def _draw_engine_looks(gp_obj, cfg: dict, registry_dir: str) -> None:
+    from pipeline.draw.adapter import DrawAdapter
+    from pipeline.draw.anatomy import load_anatomy, resolve_anatomy
+    from pipeline.draw.compositor import composite
+    from pipeline.draw.engine import build_paths
+    from pipeline.draw.palette import build_palette
+    from pipeline.draw.skeleton import solve_skeleton
+
+    adapter = DrawAdapter()
+    palette = build_palette(cfg["palette"], cfg["style"])
+    adapter.build_materials(gp_obj.data, palette)
+    adapter.build_layers(gp_obj.data)
+
+    anatomy = resolve_anatomy(load_anatomy(cfg["archetype"], registry_dir),
+                              cfg.get("anatomy", {}))
+    height = solve_skeleton(anatomy).height()
+    for index, look_name in enumerate(cfg["looks"]):
+        for view in VIEW_FRAMES:
+            frames = adapter.frames_for(gp_obj.data, look_frame(index, view))
+            paths = build_paths(cfg, look_name, view, registry_dir)
+            adapter.apply(frames, composite(paths, view, cfg["style"], palette, height),
+                          gp_obj.data)
+
+
+def assemble_character(name: str, cfg: dict, library_dir: str, output_dir: str,
+                       registry_dir: str = "registry") -> None:
     validate_character(name, cfg)
 
     archetype = cfg["archetype"]
@@ -280,7 +349,12 @@ def assemble_character(name: str, cfg: dict, library_dir: str, output_dir: str) 
         for layer in gp_obj.data.layers:
             layer.use_lights = False
 
-    if gp_obj and archetype == "humanoid":
+    if gp_obj and archetype == "humanoid" and uses_draw_engine(cfg):
+        _clear_gp_data(gp_obj.data)
+        _draw_engine_looks(gp_obj, cfg, registry_dir)
+        _add_gp_effects(gp_obj)
+
+    elif gp_obj and archetype == "humanoid":
         head_count = gen["head_count"]
         build = gen["build"]
         hair_config = gen["hair"]
@@ -308,54 +382,7 @@ def assemble_character(name: str, cfg: dict, library_dir: str, output_dir: str) 
         if top_colors:
             apply_color_overrides(gp_obj.data, top_colors, HUMANOID_SLOT_MAP)
 
-        from pipeline.character.infrastructure.gen_humanoid_template import compute_landmarks, LAYERS as _CANONICAL_LAYERS
-        from pipeline.gp.application.draw_registry import draw_look as _draw_look
-        # Template body geometry is always at head_count=5.0 (the default build).
-        # apply_scale_to_gp_object does not rescale local stroke coords, so costume
-        # placement must use the same 5.0-head coordinate system as the template.
-        lm = compute_landmarks({**anatomy, "head_count": 5.0})
-        apply_signature_fx(gp_obj.data, gen.get("signature_fx", []), lm=lm)
-
-        if "looks" in cfg:
-            looks = cfg["looks"]
-        elif "look" in cfg:
-            looks = {"default": cfg["look"]}
-        elif "costumes" in cfg:
-            looks = {k: {"pieces": v.get("pieces", []), "colors": v.get("colors", {})}
-                     for k, v in cfg["costumes"].items()}
-        else:
-            looks = {}
-
-        for look_name, look in looks.items():
-            apply_color_overrides(gp_obj.data, look.get("colors", {}), HUMANOID_SLOT_MAP)
-
-            offset = _LOOK_FRAME_OFFSET.get(look_name, 0)
-            for view, base_frame in _VIEW_FRAMES.items():
-                frame_num = base_frame + offset
-                layers_dict = {}
-                for layer_name, _, _ in _CANONICAL_LAYERS:
-                    layer_obj = gp_obj.data.layers.get(layer_name)
-                    if layer_obj is None:
-                        layer_obj = new_gp_layer(gp_obj.data, layer_name)
-                    layers_dict[layer_name] = new_gp_frame(layer_obj, frame_num)
-                layers_dict["color"] = layers_dict.get("torso")
-                if view == "front":
-                    _draw_look(layers_dict, lm, anatomy, look, gp_obj.data)
-
-        for hair_name in ("fill.hair", "fill.hair.shadow", "fill.hair.hi"):
-            hair_layer = gp_obj.data.layers.get(hair_name)
-            if hair_layer is None:
-                continue
-            face_idx = gp_obj.data.layers.find("face.base")
-            if face_idx < 0:
-                continue
-            cur = gp_obj.data.layers.find(hair_name)
-            moves = 0
-            while cur < face_idx - 1 and moves < len(gp_obj.data.layers):
-                gp_obj.data.layers.move(hair_layer, 'UP')
-                cur = gp_obj.data.layers.find(hair_name)
-                moves += 1
-
+        _legacy_looks_draw(gp_obj, cfg, anatomy, gen)
         _add_gp_effects(gp_obj)
 
     elif gp_obj and archetype == "bot":
@@ -423,10 +450,11 @@ def _add_sprite_cameras(scene, char_name: str, gp_obj) -> None:
     emo_cam.data.ortho_scale = emotion_ortho_scale
 
 
-def main(registry_path: str, library_dir: str, output_dir: str) -> None:
+def main(registry_path: str, library_dir: str, output_dir: str,
+         registry_dir: str = "registry") -> None:
     registry = load_registry(registry_path)
     for name, cfg in registry.items():
-        assemble_character(name, cfg, library_dir, output_dir)
+        assemble_character(name, cfg, library_dir, output_dir, registry_dir)
 
 
 if __name__ == "__main__":
@@ -463,6 +491,6 @@ if __name__ == "__main__":
         if cfg is None:
             print(f"[assemble] Character not found: {character_filter}")
             sys.exit(1)
-        assemble_character(character_filter, cfg, lib, out)
+        assemble_character(character_filter, cfg, lib, out, registry_dir)
     else:
-        main(reg_path, lib, out)
+        main(reg_path, lib, out, registry_dir)

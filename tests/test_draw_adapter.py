@@ -25,7 +25,8 @@ def _distinct_materials():
 
     with patch("pipeline.gp.infrastructure.gp_utils.bpy") as bpy:
         bpy.data.materials.new.side_effect = _new
-        yield
+        bpy.data.materials.get.return_value = None
+        yield bpy
 
 
 def _palette():
@@ -146,6 +147,22 @@ def test_line_roles_stroke_and_do_not_fill():
         mat = by_name[material_name(role)]
         assert mat.grease_pencil.show_stroke is True, role
         assert mat.grease_pencil.show_fill is False, role
+
+
+def test_an_existing_material_of_the_same_name_is_reused_not_suffixed(_distinct_materials):
+    stale = MagicMock()
+    stale.name = "GP.Skin"
+    _distinct_materials.data.materials.get.side_effect = (
+        lambda name: stale if name == "GP.Skin" else None
+    )
+    gp = _FakeGpData()
+    idx = DrawAdapter().build_materials(gp, _palette())
+    assert gp.materials[idx["GP.Skin"]] is stale
+    assert stale.grease_pencil.show_fill is True
+    assert stale.grease_pencil.show_stroke is False
+    created = [c.args[0] if c.args else c.kwargs["name"]
+               for c in _distinct_materials.data.materials.new.call_args_list]
+    assert "GP.Skin" not in created
 
 
 def test_build_layers_creates_the_eleven_canonical_layers_in_order():

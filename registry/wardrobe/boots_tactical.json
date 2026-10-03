@@ -1,0 +1,11 @@
+{
+  "piece": "boots_tactical",
+  "parts": [
+    {"prim": "tube", "from": "ankle.{side}", "to": "toe.{side}", "girth_a": 1.25,
+     "mat": "suit", "weight": "contour", "layer_hint": "garment", "cap": "flat",
+     "segments": 50, "mirror": true},
+    {"prim": "band", "at": "ankle.{side}", "mat": "suit.shadow",
+     "weight": "edge", "layer_hint": "garment", "width": 0.08,
+     "wrap": 0.45, "mirror": true}
+  ]
+}

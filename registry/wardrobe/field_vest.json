@@ -1,0 +1,20 @@
+{
+  "piece": "field_vest",
+  "parts": [
+    {"id": "body", "prim": "panel", "from": "shoulder", "to": "hip",
+     "open_front": 0.04, "hem_flare": 0.03, "waist_suppression": 0.97,
+     "shoulder_slope": 0.08, "mat": "suit", "weight": "contour",
+     "layer_hint": "garment"},
+    {"prim": "seam", "from": "shoulder.{side}", "to": "hip.{side}",
+     "mat": "suit.shadow", "weight": "detail", "layer_hint": "garment",
+     "offset": 0.0, "segments": 40, "mirror": true},
+    {"prim": "patch", "anchor": "chest", "kind": "cargo", "w": 0.16, "h": 0.12,
+     "du": -0.15, "dv": -0.30, "mat": "suit", "weight": "detail",
+     "layer_hint": "garment"},
+    {"prim": "patch", "anchor": "chest", "kind": "cargo", "w": 0.16, "h": 0.12,
+     "du": 0.15, "dv": -0.30, "mat": "suit", "weight": "detail",
+     "layer_hint": "garment"},
+    {"prim": "seam", "path_of": "body", "mat": "suit.shadow", "weight": "detail",
+     "layer_hint": "garment", "offset": -0.02, "dash": 0.5}
+  ]
+}

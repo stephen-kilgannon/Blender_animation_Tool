@@ -1,3 +1,4 @@
+import glob
 import json
 import os
 import sys
@@ -6,15 +7,25 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from pipeline.draw.constants import VIEWS
 from pipeline.draw.engine import build_paths
-from tests.draw_helpers import sasha_draw_cfg
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+REGISTRY = os.path.join(ROOT, "registry")
 GOLDEN_DIR = os.path.join(ROOT, "tests", "golden", "draw")
-CASES = (("sasha", "office"),)
 
-# sasha.json's looks still use the legacy costume vocabulary (ledger R35), so the
-# goldens draw from the same derived config the engine tests use.
-DRAW_CFGS = {"sasha": sasha_draw_cfg}
+
+def draw_characters(registry: str = REGISTRY) -> dict:
+    out = {}
+    for path in sorted(glob.glob(os.path.join(registry, "characters", "*.json"))):
+        with open(path, encoding="utf-8") as f:
+            cfg = json.load(f)
+        if cfg.get("engine") == "draw":
+            out[os.path.splitext(os.path.basename(path))[0]] = cfg
+    return out
+
+
+def golden_cases(registry: str = REGISTRY) -> list:
+    return [(name, look) for name, cfg in draw_characters(registry).items()
+            for look in cfg["looks"]]
 
 
 def serialise(paths: list) -> list:
@@ -35,11 +46,10 @@ def serialise(paths: list) -> list:
 
 def main() -> None:
     os.makedirs(GOLDEN_DIR, exist_ok=True)
-    registry = os.path.join(ROOT, "registry")
-    for character, look in CASES:
-        cfg = DRAW_CFGS[character]()
+    characters = draw_characters()
+    for character, look in golden_cases():
         for view in VIEWS:
-            paths = build_paths(cfg, look, view, registry)
+            paths = build_paths(characters[character], look, view, REGISTRY)
             out = os.path.join(GOLDEN_DIR, f"{character}_{look}_{view}.json")
             with open(out, "w", encoding="utf-8", newline="\n") as f:
                 json.dump(serialise(paths), f, indent=1)

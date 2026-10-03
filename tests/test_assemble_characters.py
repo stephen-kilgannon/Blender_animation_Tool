@@ -683,3 +683,76 @@ def test_emotion_ortho_scale_is_face_only():
         f"New emotion scale {new_scale:.2f} is not tight enough vs old {old_scale:.2f}"
     assert abs(new_scale - (6.8 * 0.22 / 0.97)) < 0.001
 
+
+class TestDrawEngineRouting:
+    def _cfg(self):
+        import json
+        import pathlib
+        root = pathlib.Path(__file__).parent.parent
+        return json.loads(
+            (root / "registry" / "characters" / "sasha.json").read_text(encoding="utf-8")
+        )
+
+    def _src(self):
+        import pathlib
+        return (pathlib.Path(__file__).parent.parent / "pipeline" / "character"
+                / "infrastructure" / "assemble_characters.py").read_text(encoding="utf-8")
+
+    def _specs(self, cfg, look, view):
+        from pipeline.draw.compositor import composite
+        from pipeline.draw.engine import build_paths
+        from pipeline.draw.palette import build_palette
+        palette = build_palette(cfg["palette"], cfg["style"])
+        return composite(build_paths(cfg, look, view, "registry"), view,
+                         cfg["style"], palette, cfg["anatomy"]["head_count"])
+
+    def test_sasha_is_routed_to_the_draw_engine(self):
+        from pipeline.character.infrastructure.assemble_characters import uses_draw_engine
+        assert uses_draw_engine(self._cfg()) is True
+
+    def test_a_character_without_the_flag_uses_the_legacy_path(self):
+        from pipeline.character.infrastructure.assemble_characters import uses_draw_engine
+        assert uses_draw_engine({"archetype": "humanoid"}) is False
+
+    def test_an_explicit_legacy_flag_uses_the_legacy_path(self):
+        from pipeline.character.infrastructure.assemble_characters import uses_draw_engine
+        assert uses_draw_engine({"engine": "legacy"}) is False
+
+    def test_the_source_no_longer_reorders_fill_hair_layers(self):
+        assert "fill.hair" not in self._src()
+        assert '"face.base"' not in self._src()
+
+    def test_every_look_composites_garments_in_all_three_views(self):
+        from pipeline.draw.constants import VIEWS
+        cfg = self._cfg()
+        for look in cfg["looks"]:
+            for view in VIEWS:
+                garments = [s for s in self._specs(cfg, look, view)
+                            if s.layer.startswith("garment")]
+                assert garments, f"no garment strokes composited for {look}/{view}"
+
+    def test_no_composited_stroke_lands_in_a_body_part_layer(self):
+        from pipeline.draw.constants import LAYER_STACK
+        cfg = self._cfg()
+        for look in cfg["looks"]:
+            layers = {s.layer for s in self._specs(cfg, look, "front")}
+            assert layers <= set(LAYER_STACK)
+            assert "torso" not in layers
+
+    def test_draw_engine_looks_writes_every_look_at_its_own_frames(self):
+        from pipeline.character.domain.look_frames import look_frame
+        from pipeline.character.infrastructure import assemble_characters as ac
+        cfg = {**self._cfg(), "looks": {
+            "alpha": self._cfg()["looks"][next(iter(self._cfg()["looks"]))],
+            "beta": self._cfg()["looks"][next(iter(self._cfg()["looks"]))],
+        }}
+        adapter = MagicMock()
+        adapter.frames_for.side_effect = lambda gp, n: {"frame": n}
+        with patch("pipeline.draw.adapter.DrawAdapter", return_value=adapter):
+            ac._draw_engine_looks(MagicMock(), cfg, "registry")
+        requested = [c.args[1] for c in adapter.frames_for.call_args_list]
+        assert requested == [look_frame(i, v) for i in range(2)
+                             for v in ("front", "side", "quarter")]
+        assert adapter.apply.call_count == 6
+        adapter.build_materials.assert_called_once()
+

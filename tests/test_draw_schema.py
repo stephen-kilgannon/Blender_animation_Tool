@@ -83,6 +83,15 @@ def test_a_look_with_no_pieces_is_rejected():
         validate("character", cfg, "sasha", REG)
 
 
+def test_a_look_cannot_carry_its_own_colours_because_the_palette_is_the_one_source():
+    cfg = _sasha()
+    look = next(iter(cfg["looks"]))
+    cfg["looks"][look]["colors"] = {"suit": "#3A4A5A"}
+    with pytest.raises(ValueError) as exc:
+        validate("character", cfg, "sasha", REG)
+    assert "colors" in str(exc.value)
+
+
 def test_the_error_message_names_the_instance_path():
     cfg = _sasha()
     cfg["style"]["shadow_shift"] = 5.0
