@@ -9,6 +9,7 @@ import os
 from pipeline.draw.anatomy import load_anatomy
 from pipeline.draw.primitives import emit_part
 from pipeline.draw.projection import VIEW_AZIMUTH, half_extent, project, screen_right
+from pipeline.draw.scaling import block_number, scale_factor
 from pipeline.draw.types import Girth, Joint, Path, Skeleton, Vec3
 
 FACE_FEATURES = (
@@ -255,30 +256,6 @@ def _load_feature(name: str, registry_dir: str) -> dict:
         return json.load(f)
 
 
-def _face_number(face: dict, path: str, feature: str) -> float:
-    cur = face
-    for key in path.split("."):
-        if not isinstance(cur, dict) or key not in cur:
-            raise KeyError(
-                f"feature {feature!r} reads face.{path}, which does not exist"
-            )
-        cur = cur[key]
-    if isinstance(cur, bool) or not isinstance(cur, (int, float)):
-        raise KeyError(
-            f"feature {feature!r} reads face.{path}, which is {cur!r}, not a number"
-        )
-    return float(cur)
-
-
-def _scale_from(face: dict, paths, feature: str) -> float:
-    if isinstance(paths, str):
-        paths = [paths]
-    factor = 1.0
-    for path in paths:
-        factor *= _face_number(face, path, feature)
-    return factor
-
-
 def _clamp(x: float, lo: float, hi: float) -> float:
     return max(lo, min(hi, x))
 
@@ -296,7 +273,7 @@ def _shape_eye(pts, t, face, scale, side):
     if "lid_cover" in t:
         lid = float(t["lid_cover"])
     else:
-        lid = _face_number(face, "eyes.lid_cover", "eye")
+        lid = block_number(face, "eyes.lid_cover", "face", "feature 'eye'")
     upper = _clamp(1.0 - lid, *_LID_SCALE_RANGE)
     lower = _clamp(1.0 - float(t.get("squint", 0.0)), *_LID_SCALE_RANGE)
     return [(du, dv * (upper if dv > 0 else lower)) for du, dv in pts]
@@ -339,7 +316,8 @@ def _resolve_face_part(part: dict, doc: dict, face: dict, transform: dict,
     spec = dict(part)
     if side:
         spec["side"] = side
-    factor = _scale_from(face, spec.pop("scale_from", ()), feature)
+    factor = scale_factor(face, spec.pop("scale_from", ()), "face",
+                          f"feature {feature!r}")
     if spec.pop("pts_from_shape", False):
         spec["pts"] = _shape_points(doc, transform)
     if spec["prim"] == "seam":
