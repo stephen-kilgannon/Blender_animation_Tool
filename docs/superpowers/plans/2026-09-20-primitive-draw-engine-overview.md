@@ -54,7 +54,8 @@ by a later phase:
    primitive accepts. The legacy build still reads that block, so Phase 1 left it alone. Tests
    and `scripts/regen_golden.py` draw instead from `tests/draw_helpers.sasha_draw_cfg()`, which
    swaps in the four Phase 1 pieces. **No phase plan currently owns this migration**, and Phase 2
-   needs it before it can draw from the real file. `test_the_literal_sasha_office_look_is_not_yet_in_the_wardrobe_vocabulary`
+   needs it: Task 8's `_draw_engine_looks` draws every look in the real file, so both `office`
+   (legacy params) and `field` (no wardrobe files yet) fail there as written. `test_the_literal_sasha_office_look_is_not_yet_in_the_wardrobe_vocabulary`
    pins this debt and will fail once the migration lands.
 2. **Right-side hand and foot blobs are unflipped.** A part-level `"mirror": true` means
    "side-expand into L and R" to the engine, so `BlobParams.mirror` (flip about the anchor) cannot

@@ -182,3 +182,8 @@ Third-party dependencies are bundled as `.whl` files in `wheels/` and declared i
   shims, PALETTE_COLORS and a shipped test file deleted; build commands repointed at real
   DDD paths; three debt-ratchet tests guard against regression (640 tests pass). See
   [docs/superpowers/plans/2026-09-20-primitive-draw-engine-overview.md](docs/superpowers/plans/2026-09-20-primitive-draw-engine-overview.md).
+- **Primitive Draw Engine — Phase 1** ✅ — Pure-Python core in `pipeline/draw/` (no bpy):
+  3D skeleton solver, eight primitives, engine resolving `registry/bodyparts/` and
+  `registry/wardrobe/` into `Path` lists, golden lists in `tests/golden/draw/` (regenerate
+  with `scripts/regen_golden.py`). 1000 tests pass. Next: Phase 2, see
+  [docs/next_session_prompt.md](docs/next_session_prompt.md).
