@@ -40,6 +40,8 @@ One-sentence summaries of significant commits.
 
 **e9fa106** - Reconciled the GP skill docs and CLAUDE.md with the code: the eleven-layer stack, 1-6 emotion frames, weight classes, directional taper, self-outlining fills and two Blender 5.1 gotchas.
 
+**51ce8c7** - Phase 2 recorded as done with deferrals: compositor, adapter, palette roles, schemas and look-agnostic routing are in, all six spec bugs are closed for draw-engine characters, and sasha's front IoU is 0.855, with hair-dependent gates waiting on Phase 4.
+
 ## 2026-10-03 (phase 2 handoff)
 
 **0bed4d9** - Rewrote the session handoff for Phase 2 and added Phase 1 to CLAUDE.md, flagging that Phase 2 Task 8 cannot draw sasha's real looks until they are migrated to the wardrobe vocabulary.
