@@ -1,7 +1,28 @@
 {
   "archetype": "humanoid",
   "faction": "crew",
-  "palette": "crew_cyan",
+  "engine": "draw",
+  "palette": {
+    "skin": "#B89870",
+    "hair": "#3D2B1A",
+    "suit": "#2A3447",
+    "shirt": "#B8D0E4",
+    "accent": "#00FFFF",
+    "glow": "#00FFFF",
+    "line": "#1A1410",
+    "line.warm": "#4A3528"
+  },
+  "style": {
+    "base_radius_frac": 0.0035,
+    "weights": {
+      "silhouette": 1.00,
+      "contour": 0.62,
+      "edge": 0.40,
+      "detail": 0.24
+    },
+    "shadow_shift": -0.34,
+    "highlight_shift": 0.22
+  },
   "anatomy": {
     "head_count": 6.0,
     "head_h": 1.0,
