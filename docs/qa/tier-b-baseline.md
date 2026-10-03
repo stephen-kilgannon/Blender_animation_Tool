@@ -115,3 +115,48 @@ Hair landed as a part list on `back_hair` / `front_hair`. Measured on the final 
 
 The two front strict xfails pass and their markers are removed. Side palette and side
 proportions stay ungated until Task 10b. No threshold was changed.
+
+## Revision — Phase 4
+
+Task 10b adds the two side gates the end-of-Phase-3 revision deferred, at the **same
+thresholds** as front (palette 54.21, proportions ±12%). Measured on the Task 10 render:
+
+| Metric | Gate | front | side |
+|---|---|---|---|
+| `silhouette_iou` | 0.85 front / 0.84 side | 0.8680 | 0.8480 |
+| `palette_distance` | 54.21 | 29.41 — live | 93.38 — **strict xfail** |
+| head_count | not gated in either view | +1.0% | −6.9% |
+| shoulder_over_head | ±12% | +2.1% — live | −0.7% — **live** |
+| waist_over_shoulder | ±12% | −10.4% — live | −3.1% — **live** |
+| height_over_width | ±12% front only | −2.5% — live | −1.5% — not gated |
+
+**Which side ratios are gated.** In profile a row's width is the figure's depth.
+`shoulder_over_head` (chest depth against head-and-bob depth) and `waist_over_shoulder`
+(hip-and-hem depth against chest depth) compare depths within the body, so both are gated.
+`height_over_width` is not: its bounding width is set by the chest front (rows 0.29–0.37) and
+the hem back (0.49–0.60) on different rows, so in profile it measures lean, which side IoU
+already covers. `head_count` stays ungated in both views, as front has it.
+
+**Why side palette stays xfail.** The metric pairs the five k-means clusters by size rank.
+The side render has four flat colours (suit 65.5%, hair 17.4%, line 8.8%, skin 6.4%) plus an
+anti-aliasing cluster (1.8%). The reference's ranks are suit 46.6%, **suit shading 16.7%**,
+hair 15.0%, black line 12.4%, skin 9.2%. Render skin is paired with reference black, and the
+anti-aliasing cluster with reference skin. Together those two pairs make up most of the
+distance. Front passes because the shirt gives the render a fifth real colour.
+
+The brief allowed hair or palette iteration. Both were tried by recolouring the render's own
+pixels, which is exact for a flat fill and needs no rebuild:
+
+| Change (simulated on the render) | front | side |
+|---|---|---|
+| none | 29.41 | 93.38 |
+| hair `#2C2620` (toward the reference's hair) | 95.76 | 97.26 |
+| hair `#33291F` | 96.32 | 92.33 |
+| hair `#382A1E` | 96.39 | 92.41 |
+| back 30% / 45% / 60% of the side hair as `hair.shadow` | — | 92.68 / 94.69 / 95.01 |
+| back 30% of the side suit as `suit.shadow` | — | **23.72** |
+
+No hair or palette value fixes the ranking. Any darker hair breaks the front, by 66 points.
+The one change that passes is suit shading over about a fifth of the suit in profile. That
+is a garment-shading feature, not a registry value, so the gate is a strict xfail that names
+it. No threshold was changed.

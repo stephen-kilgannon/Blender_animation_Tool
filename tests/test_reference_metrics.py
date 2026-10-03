@@ -206,6 +206,39 @@ def test_sasha_front_proportions_are_within_tolerance():
         )
 
 
+@_NO_RENDER
+@pytest.mark.xfail(strict=True, reason=(
+    "side palette distance measures 93.38 against 54.21. The render has four flat "
+    "colours (suit, hair, line, skin); the reference's second cluster is suit shading "
+    "(16.7%), which the draw engine paints only as thin seams, so the rank-matched "
+    "k-means pairs render skin with reference black. Hair and palette values cannot "
+    "fix the ranking (docs/qa/tier-b-baseline.md, Revision - Phase 4); it waits on "
+    "garment shading"
+))
+def test_sasha_side_meets_the_palette_threshold():
+    from pipeline.qa.reference_metrics import side_reference_path
+    ref = side_reference_path("sasha", str(ROOT / "characters"))
+    assert palette_distance(str(SASHA_SIDE), ref) <= PALETTE_DISTANCE_MAX
+
+
+# In profile a row's width is the figure's depth. The two band ratios compare depths
+# within the body (head and bob against chest, hip against chest); the bounding width
+# that height_over_width uses is set by the chest front and the hem back on different
+# rows, so it measures lean rather than a body width, and side IoU already covers it.
+SIDE_PROPORTION_KEYS = ("shoulder_over_head", "waist_over_shoulder")
+
+
+@_NO_RENDER
+def test_sasha_side_proportions_are_within_tolerance():
+    from pipeline.qa.reference_metrics import side_reference_path
+    got = proportion_ratios(str(SASHA_SIDE))
+    want = proportion_ratios(side_reference_path("sasha", str(ROOT / "characters")))
+    for key in SIDE_PROPORTION_KEYS:
+        assert abs(got[key] - want[key]) / want[key] <= PROPORTION_TOLERANCE, (
+            key, got[key], want[key]
+        )
+
+
 def test_palette_distance_of_an_image_against_itself_is_zero(tmp_path):
     p = _write(tmp_path / "a.png", [(100, 50, 150, 120, (20, 40, 90)),
                                     (100, 120, 150, 200, (200, 180, 150))])
