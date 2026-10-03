@@ -36,6 +36,8 @@ One-sentence summaries of significant commits.
 
 **1c69d38** - Tier B masks now drop detached specks, because the reference art's corner watermark was being keyed as figure and shifted every silhouette comparison sideways.
 
+**8e94f7e** - Tuned sasha's front view through registry values alone from silhouette IoU 0.383 to 0.855, clearing the Tier B IoU gate; the palette and shoulder/head gates wait on Phase 4 hair, and Tier C remains below the bar, as logged in docs/qa/sasha-front-iteration.md.
+
 ## 2026-10-03 (phase 2 handoff)
 
 **0bed4d9** - Rewrote the session handoff for Phase 2 and added Phase 1 to CLAUDE.md, flagging that Phase 2 Task 8 cannot draw sasha's real looks until they are migrated to the wardrobe vocabulary.
