@@ -16,6 +16,8 @@ One-sentence summaries of significant commits.
 
 **fe9cf3f** - Wired face features and all six emotion frames through build_paths and the adapter, with six new emotion golden files; emotion frames key only the face layers so Grease Pencil's hold keeps the frame-1 body, verified headless by render.
 
+**1e87b7c** - Face features now sit on an ellipsoid head surface, foreshorten by surface facing off-front and are pulled in to the authored skull outline, so the quarter-view face no longer floats outside the skull (side IoU back to 0.8471); emotion frames now key every face layer.
+
 ## 2026-10-03 (phase 3 side and quarter)
 
 **c236ec8** - Updated the Phase 4 handoff for the merged state (master 3eb7b90, clean rebuild, GUI check over MCP) and added where the Phase 4 plan predates Phase 3: screen-u, the override budget, face placement in profile, and hair ordering.
