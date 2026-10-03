@@ -1,0 +1,46 @@
+from __future__ import annotations
+import glob
+import json
+import os
+
+SCHEMA_NAMES = ("character", "anatomy", "wardrobe", "bodypart")
+
+_DIRS = (("anatomy", "anatomy"), ("wardrobe", "wardrobe"), ("bodyparts", "bodypart"))
+
+
+def load_schema(name: str, registry_dir: str = "registry") -> dict:
+    if name not in SCHEMA_NAMES:
+        raise ValueError(f"unknown schema {name!r}; valid schemas are {list(SCHEMA_NAMES)}")
+    path = os.path.join(registry_dir, "schemas", f"{name}.schema.json")
+    with open(path, encoding="utf-8") as f:
+        return json.load(f)
+
+
+def validate(name: str, doc: dict, label: str,
+             registry_dir: str = "registry") -> None:
+    import jsonschema
+
+    validator = jsonschema.Draft202012Validator(load_schema(name, registry_dir))
+    errors = sorted(validator.iter_errors(doc), key=lambda e: list(e.absolute_path))
+    if errors:
+        lines = [
+            f"  {'/'.join(str(p) for p in e.absolute_path) or '<root>'}: {e.message}"
+            f" (rule {'/'.join(str(p) for p in e.absolute_schema_path)})"
+            for e in errors
+        ]
+        raise ValueError(f"{label} failed {name} schema validation:\n" + "\n".join(lines))
+
+
+def _load(path: str) -> dict:
+    with open(path, encoding="utf-8") as f:
+        return json.load(f)
+
+
+def validate_registry(registry_dir: str = "registry") -> None:
+    for directory, schema in _DIRS:
+        for path in sorted(glob.glob(os.path.join(registry_dir, directory, "*.json"))):
+            validate(schema, _load(path), path, registry_dir)
+    for path in sorted(glob.glob(os.path.join(registry_dir, "characters", "*.json"))):
+        cfg = _load(path)
+        if cfg.get("engine") == "draw":
+            validate("character", cfg, path, registry_dir)

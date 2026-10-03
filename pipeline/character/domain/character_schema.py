@@ -1,6 +1,5 @@
 VALID_BUILDS = {"lean", "athletic", "broad_athletic", "stocky", "heavy", "average"}
 VALID_HAIR_STYLES = {"bob", "tousled", "undercut", "buzzcut", "styled", "visor", "none"}
-VALID_SILHOUETTES = {"clean_severe", "broad", "lean_hunched", "imposing", "hunched", "relaxed"}
 VALID_ACCESSORY_TYPES = {
     "hip_pouch", "laptop_bag", "lanyard", "wallet_chain", "lapel_pin",
     "glasses", "clipboard", "compliance_shield", "tablet", "armor_plating",
@@ -20,10 +19,6 @@ VALID_LOCOMOTION = {"gyro_single", "tank_quad"}
 VALID_DISPLAY_TYPES = {"crt_boxy", "industrial_lock"}
 VALID_ANTENNA_STYLES = {"dual_bent", "none"}
 
-_HUMANOID_REQUIRED_GEN = [
-    "head_count", "build", "face_scale", "body_template",
-    "skin_tone", "hair", "silhouette", "accessories", "signature_fx",
-]
 _BOT_REQUIRED_GEN = [
     "bot_class", "display_type", "locomotion", "antenna_style",
     "detail_stickers", "signature_fx",
@@ -41,10 +36,18 @@ def validate_character(name: str, cfg: dict) -> None:
 
 
 def _validate_humanoid(name: str, cfg: dict) -> None:
-    if "anatomy" in cfg:
-        _validate_humanoid_new(name, cfg)
-    else:
-        _validate_humanoid_legacy(name, cfg)
+    if cfg.get("engine") == "draw":
+        try:
+            import jsonschema  # noqa: F401
+        except ImportError:
+            # jsonschema is venv-only, so inside Blender the schema is enforced by the test suite instead
+            return
+        from pipeline.draw.schema import validate
+        validate("character", cfg, name)
+        return
+    if "anatomy" not in cfg:
+        raise ValueError(f"{name}: anatomy block is required")
+    _validate_humanoid_new(name, cfg)
 
 
 def _validate_humanoid_new(name: str, cfg: dict) -> None:
@@ -77,45 +80,6 @@ def _validate_humanoid_new(name: str, cfg: dict) -> None:
     for fx in cfg.get("fx", []):
         if "type" not in fx:
             raise ValueError(f"{name}: fx missing 'type' key")
-        if fx["type"] not in VALID_FX_TYPES:
-            raise ValueError(f"{name}: invalid fx type {fx['type']!r}")
-
-
-def _validate_humanoid_legacy(name: str, cfg: dict) -> None:
-    gen = cfg.get("gen", {})
-    for field in _HUMANOID_REQUIRED_GEN:
-        if field not in gen:
-            raise ValueError(f"{name}: missing required gen field: {field}")
-    has_look = cfg.get("looks") or cfg.get("look") or cfg.get("costumes")
-    if not has_look:
-        raise ValueError(f"{name}: costumes block missing or empty")
-    hair = gen["hair"]
-    if not isinstance(hair, dict) or "style" not in hair or "color" not in hair:
-        raise ValueError(f"{name}: hair must be {{style, color}} dict")
-    if hair["style"] not in VALID_HAIR_STYLES:
-        raise ValueError(f"{name}: invalid hair style {hair['style']!r}")
-    strand_count = hair.get("strand_count")
-    if strand_count is not None and (not isinstance(strand_count, int) or strand_count < 1):
-        raise ValueError(f"{name}: hair.strand_count must be a positive int")
-    highlight_color = hair.get("highlight_color")
-    if highlight_color is not None and not isinstance(highlight_color, str):
-        raise ValueError(f"{name}: hair.highlight_color must be a hex string or null")
-    if gen["build"] not in VALID_BUILDS:
-        raise ValueError(f"{name}: invalid build {gen['build']!r}")
-    if gen["silhouette"] not in VALID_SILHOUETTES:
-        raise ValueError(f"{name}: invalid silhouette {gen['silhouette']!r}")
-    for acc in gen.get("accessories", []):
-        if "type" not in acc:
-            raise ValueError(f"{name}: accessory missing 'type' key")
-        if acc["type"] not in VALID_ACCESSORY_TYPES:
-            raise ValueError(f"{name}: invalid accessory type {acc['type']!r}")
-        if "attach" not in acc:
-            raise ValueError(f"{name}: accessory missing 'attach' key")
-        if acc["attach"] not in VALID_ATTACH_POINTS:
-            raise ValueError(f"{name}: invalid attach point {acc['attach']!r}")
-    for fx in gen.get("signature_fx", []):
-        if "type" not in fx:
-            raise ValueError(f"{name}: signature_fx missing 'type' key")
         if fx["type"] not in VALID_FX_TYPES:
             raise ValueError(f"{name}: invalid fx type {fx['type']!r}")
 

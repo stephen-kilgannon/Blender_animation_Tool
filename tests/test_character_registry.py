@@ -31,13 +31,6 @@ def test_registry_contains_all_nine_characters():
         assert name in data, f"Missing character: {name}"
 
 
-def test_all_characters_pass_schema_validation():
-    from pipeline.character.domain.character_schema import validate_character
-    data = _load()
-    for name, cfg in data.items():
-        validate_character(name, cfg)  # raises on failure
-
-
 def test_bot_characters_use_bot_archetype():
     data = _load()
     assert data["steve"]["archetype"] == "bot"

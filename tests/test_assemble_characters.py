@@ -232,12 +232,9 @@ def test_assemble_reads_hair_as_dict():
     from pipeline.character.infrastructure.assemble_characters import assemble_character
     cfg = {
         "archetype": "humanoid", "faction": "crew", "palette": "crew_cyan",
-        "gen": {
-            "head_count": 6.8, "build": "athletic", "face_scale": 1.0,
-            "body_template": "humanoid_template", "skin_tone": "#B89870",
-            "hair": {"style": "bob", "color": "#3D2B1A"},
-            "silhouette": "clean_severe", "accessories": [], "signature_fx": [],
-        },
+        "anatomy": {"head_count": 6.8, "build": "athletic"},
+        "skin": {"tone": "#B89870"},
+        "hair": {"style": "bob", "color": "#3D2B1A"},
         "costumes": {"office": {"frame": 1, "pieces": [], "colors": {"blazer": "#2A3447"}}},
     }
     with patch("pipeline.character.infrastructure.assemble_characters.bpy") as mock_bpy, \
@@ -265,12 +262,9 @@ def test_assemble_reads_costume_colors_from_costume_block():
     from pipeline.character.infrastructure.assemble_characters import assemble_character
     cfg = {
         "archetype": "humanoid", "faction": "crew", "palette": "crew_cyan",
-        "gen": {
-            "head_count": 6.8, "build": "athletic", "face_scale": 1.0,
-            "body_template": "humanoid_template", "skin_tone": "#B89870",
-            "hair": {"style": "bob", "color": "#3D2B1A"},
-            "silhouette": "clean_severe", "accessories": [], "signature_fx": [],
-        },
+        "anatomy": {"head_count": 6.8, "build": "athletic"},
+        "skin": {"tone": "#B89870"},
+        "hair": {"style": "bob", "color": "#3D2B1A"},
         "costumes": {"office": {"frame": 1, "pieces": [], "colors": {"blazer": "#2A3447"}}},
     }
     with patch("pipeline.character.infrastructure.assemble_characters.bpy") as mock_bpy, \
@@ -302,7 +296,7 @@ def test_assemble_validates_schema_on_entry():
     with patch("pipeline.character.infrastructure.assemble_characters.bpy"), \
          patch("pipeline.character.infrastructure.assemble_characters.shutil"), \
          patch("pipeline.character.infrastructure.assemble_characters.os.makedirs"):
-        with pytest.raises(ValueError, match="missing required gen field"):
+        with pytest.raises(ValueError, match="anatomy block is required"):
             assemble_character("sasha", cfg, "library", "characters")
 
 
@@ -369,12 +363,9 @@ def test_assemble_calls_apply_color_overrides_per_look():
     from pipeline.character.infrastructure.assemble_characters import assemble_character
     cfg = {
         "archetype": "humanoid", "faction": "crew", "palette": "crew_cyan",
-        "gen": {
-            "head_count": 6.8, "build": "athletic", "face_scale": 1.0,
-            "body_template": "humanoid_template", "skin_tone": "#B89870",
-            "hair": {"style": "bob", "color": "#3D2B1A"},
-            "silhouette": "clean_severe", "accessories": [], "signature_fx": [],
-        },
+        "anatomy": {"head_count": 6.8, "build": "athletic"},
+        "skin": {"tone": "#B89870"},
+        "hair": {"style": "bob", "color": "#3D2B1A"},
         "looks": {
             "office": {"pieces": [], "colors": {"blazer": "#2A3447", "shirt": "#B8D0E4"}},
         },
@@ -404,12 +395,9 @@ def test_assemble_sets_layers_use_lights_false():
     from pipeline.character.infrastructure.assemble_characters import assemble_character
     cfg = {
         "archetype": "humanoid", "faction": "crew", "palette": "crew_cyan",
-        "gen": {
-            "head_count": 6.8, "build": "athletic", "face_scale": 1.0,
-            "body_template": "humanoid_template", "skin_tone": "#B89870",
-            "hair": {"style": "bob", "color": "#3D2B1A"},
-            "silhouette": "clean_severe", "accessories": [], "signature_fx": [],
-        },
+        "anatomy": {"head_count": 6.8, "build": "athletic"},
+        "skin": {"tone": "#B89870"},
+        "hair": {"style": "bob", "color": "#3D2B1A"},
         "looks": {"office": {"pieces": [], "colors": {}}},
     }
     mock_layer_a = MagicMock()
@@ -652,12 +640,9 @@ def test_assemble_does_not_set_fill_id_on_strokes():
     from pipeline.character.infrastructure.assemble_characters import assemble_character
     cfg = {
         "archetype": "humanoid", "faction": "crew", "palette": "crew_cyan",
-        "gen": {
-            "head_count": 6.8, "build": "athletic", "face_scale": 1.0,
-            "body_template": "humanoid_template", "skin_tone": "#B89870",
-            "hair": {"style": "bob", "color": "#3D2B1A"},
-            "silhouette": "clean_severe", "accessories": [], "signature_fx": [],
-        },
+        "anatomy": {"head_count": 6.8, "build": "athletic"},
+        "skin": {"tone": "#B89870"},
+        "hair": {"style": "bob", "color": "#3D2B1A"},
         "looks": {"office": {"pieces": [], "colors": {"blazer": "#2A3447"}}},
     }
     mock_stroke = MagicMock()
