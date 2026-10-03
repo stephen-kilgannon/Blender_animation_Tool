@@ -82,3 +82,55 @@ def test_sasha_resolves_against_the_archetype():
     )
     assert got["head_count"] == pytest.approx(6.0)
     assert got["widths"]["jaw_taper"] == pytest.approx(0.68)
+
+
+class TestDepthCalibration:
+    def _girths(self):
+        return load_anatomy("humanoid", str(ROOT / "registry"))["girths"]
+
+    def test_the_head_is_deeper_than_it_is_wide(self):
+        w, d = self._girths()["head"]
+        assert d > w, "a skull is deeper front-to-back than it is wide"
+
+    def test_the_torso_is_a_flattened_oval_not_a_cylinder(self):
+        # side.jpeg measures ~0.87; the plan's 0.75 was an anatomical prior.
+        for joint in ("chest", "waist"):
+            w, d = self._girths()[joint]
+            assert d < w, (joint, w, d)
+
+    def test_the_foot_points_forward(self):
+        w, d = self._girths()["toe"]
+        assert d > w * 1.8, "a foot is far deeper than it is wide"
+
+    def test_limbs_are_near_circular_in_section(self):
+        for joint in ("elbow", "wrist", "knee", "ankle"):
+            w, d = self._girths()[joint]
+            assert 0.7 <= d / w <= 1.4, (joint, w, d)
+
+    def test_no_depth_is_still_at_its_phase_one_seed_ratio(self):
+        # chin is exempt: the bob covers the jaw-to-nape line in side.jpeg.
+        seeds = {
+            "head": 0.52, "chest": 0.42, "waist": 0.42, "hip": 0.48,
+            "shoulder": 0.42, "armpit": 0.42, "crown": 0.52,
+        }
+        girths = self._girths()
+        unchanged = [
+            j for j, ratio in seeds.items()
+            if abs(girths[j][1] / girths[j][0] - ratio) < 0.001
+        ]
+        assert not unchanged, (
+            f"these depths are still the Phase 1 seed ratio, not measured: {unchanged}"
+        )
+
+    def test_the_calibration_document_has_no_unfilled_placeholders(self):
+        doc = (ROOT / "docs" / "qa" / "depth-calibration.md").read_text(encoding="utf-8")
+        assert "<fill" not in doc, "depth-calibration.md still has placeholders"
+
+    def test_side_half_extent_now_uses_measured_depth(self):
+        from pipeline.draw.projection import half_extent
+        from pipeline.draw.skeleton import solve_skeleton
+        anatomy = resolve_anatomy(load_anatomy("humanoid", str(ROOT / "registry")), {})
+        s = solve_skeleton(anatomy)
+        assert half_extent(s["waist"].girth, "side") == pytest.approx(
+            anatomy["girths"]["waist"][1]
+        )

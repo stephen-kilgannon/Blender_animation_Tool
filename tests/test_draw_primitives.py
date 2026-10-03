@@ -104,8 +104,7 @@ class TestTube:
         # shoulder.L->elbow.L (the usual _upper_arm pair) has girth [0.665, 0.279],
         # which is not a circular cross-section, so its bounding-box width legitimately
         # differs per view (see test_side_view_uses_depth_not_width). To test genuine
-        # view-independence we need a circular section: knee.L->ankle.L, girths
-        # [0.098, 0.098] and [0.087, 0.087], both w == d.
+        # view-independence we need a circular section at the tube's "from" end.
         #
         # We also can't use the whole-path bounding box even for a circular section:
         # knee.L and ankle.L differ in x, and that axis drift itself projects
@@ -114,7 +113,13 @@ class TestTube:
         # (the path runs down one edge and back up the other), so their projected
         # separation is 2 * half_extent(from_joint.girth, view) with no axis-drift
         # contamination.
-        s = sasha_skeleton()
+        # Measured depths made the knee oval (Phase 3), so pin a circular section here.
+        from dataclasses import replace
+        from pipeline.draw.types import Girth, Skeleton
+        base = sasha_skeleton()
+        knee = replace(base["knee.L"], girth=Girth(0.098, 0.098))
+        s = Skeleton(joints={**base.joints, "knee.L": knee},
+                     head_count=base.head_count, head_h=base.head_h)
         widths = []
         for view in VIEWS:
             p = tube_emit(s, view, _upper_arm(from_joint="knee.L", to_joint="ankle.L"))[0]
