@@ -14,6 +14,8 @@ One-sentence summaries of significant commits.
 
 **52320f7** - Fixed spec bug 6: add_curve_stroke's symmetric taper envelope pinched cyclic strokes shut at the seam; cyclic strokes are now uniform and open strokes taper directionally with a lead-in.
 
+**8ba8790** - Added pipeline/draw/adapter.py, fixing spec bug 5: a material-name miss now raises instead of falling back to slot 0, so wrong colours can no longer render as success.
+
 ## 2026-10-03 (phase 2 handoff)
 
 **0bed4d9** - Rewrote the session handoff for Phase 2 and added Phase 1 to CLAUDE.md, flagging that Phase 2 Task 8 cannot draw sasha's real looks until they are migrated to the wardrobe vocabulary.
