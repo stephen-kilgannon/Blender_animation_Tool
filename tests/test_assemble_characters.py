@@ -818,8 +818,26 @@ class TestDrawEngineRouting:
             assert face != neutral, frame
 
 
-def test_apply_emotion_specs_ignores_the_draw_engine_vocabulary():
-    from pipeline.character.infrastructure.assemble_characters import apply_emotion_specs
-    gp = MagicMock()
-    apply_emotion_specs(gp, {"Angry": {"brow.L": {"inner_dz": -0.1}}}, {}, {})
-    gp.layers.__iter__.assert_not_called()
+def test_apply_emotion_specs_is_gone():
+    import pipeline.character.infrastructure.assemble_characters as m
+    assert not hasattr(m, "apply_emotion_specs")
+
+
+def test_the_source_no_longer_calls_the_legacy_emotion_path():
+    import pathlib
+    src = (pathlib.Path(__file__).parent.parent / "pipeline" / "character"
+           / "infrastructure" / "assemble_characters.py").read_text(
+               encoding="utf-8-sig")
+    assert "apply_emotion_specs" not in src
+    assert "_resolve_emotion_spec" not in src
+
+
+def test_emotion_data_comes_only_from_the_registry():
+    import pathlib
+    src = (pathlib.Path(__file__).parent.parent / "pipeline" / "character"
+           / "infrastructure" / "assemble_characters.py").read_text(
+               encoding="utf-8-sig")
+    for shape in ("grimace", "open_o", "smile", "frown"):
+        assert shape not in src, (
+            f"mouth shape {shape!r} is still hardcoded in assemble_characters.py"
+        )

@@ -125,50 +125,6 @@ def test_emotion_frame_map_all_states_present():
     assert set(EMOTION_FRAME_MAP.keys()) == expected
 
 
-def test_emotion_specs_has_all_emotions():
-    from pipeline.character.infrastructure.gen_humanoid_template import _EMOTION_SPECS, EMOTION_FRAME_MAP
-    assert set(_EMOTION_SPECS.keys()) == set(EMOTION_FRAME_MAP.keys())
-
-
-def test_emotion_specs_mouth_shapes_are_valid():
-    from pipeline.character.infrastructure.gen_humanoid_template import _EMOTION_SPECS
-    valid = {"closed", "parted", "open_o", "grimace", "smile", "frown"}
-    for name, spec in _EMOTION_SPECS.items():
-        assert spec["mouth"] in valid, f"{name}: invalid mouth {spec['mouth']!r}"
-
-
-def test_angry_brows_furrow_inward():
-    from pipeline.character.infrastructure.gen_humanoid_template import _EMOTION_SPECS
-    assert _EMOTION_SPECS["Angry"]["inner_dz"] < -0.10
-
-
-def test_happy_brows_lift():
-    from pipeline.character.infrastructure.gen_humanoid_template import _EMOTION_SPECS
-    assert _EMOTION_SPECS["Happy"]["outer_dz"] > 0.08
-
-
-def test_stressed_eyes_wide():
-    from pipeline.character.infrastructure.gen_humanoid_template import _EMOTION_SPECS
-    assert _EMOTION_SPECS["Stressed"]["openness"] > 1.2
-
-
-def test_angry_eyes_narrow():
-    from pipeline.character.infrastructure.gen_humanoid_template import _EMOTION_SPECS
-    assert _EMOTION_SPECS["Angry"]["openness"] < 0.7
-
-
-def test_defeated_brows_droop():
-    from pipeline.character.infrastructure.gen_humanoid_template import _EMOTION_SPECS
-    assert _EMOTION_SPECS["Defeated"]["outer_dz"] < -0.10
-
-
-def test_emotion_specs_openness_values_in_range():
-    from pipeline.character.infrastructure.gen_humanoid_template import _EMOTION_SPECS
-    for name, spec in _EMOTION_SPECS.items():
-        assert 0.3 <= spec["openness"] <= 1.6, \
-            f"{name}: openness {spec['openness']} out of expected range"
-
-
 def test_fill_hair_bob_uses_polyline_not_oval():
     from pipeline.character.infrastructure.gen_humanoid_template import _fill_hair_bob, compute_landmarks
     from unittest.mock import MagicMock, patch
@@ -692,21 +648,6 @@ def test_fill_skin_highlight_draws_two_strokes():
     assert count[0] == 2, f"Expected 2 highlight strokes, got {count[0]}"
 
 
-def test_resolve_emotion_spec_merges_override():
-    from pipeline.character.infrastructure.gen_humanoid_template import _resolve_emotion_spec
-    result = _resolve_emotion_spec("Angry", {"Angry": {"inner_dz": -0.99, "brow_arch": 0.5}})
-    assert result["inner_dz"] == -0.99, "Override not applied"
-    assert result["brow_arch"] == 0.5,  "New key not added"
-    assert "openness" in result,         "Base key removed"
-
-
-def test_resolve_emotion_spec_no_override_returns_base():
-    from pipeline.character.infrastructure.gen_humanoid_template import _resolve_emotion_spec
-    result = _resolve_emotion_spec("Happy", {})
-    from pipeline.character.infrastructure.gen_humanoid_template import _EMOTION_SPECS
-    assert result == _EMOTION_SPECS["Happy"]
-
-
 def test_sasha_json_has_face_and_emotions_blocks():
     import json, os
     path = os.path.join(
@@ -754,3 +695,24 @@ def test_the_front_view_path_still_exists():
     assert callable(build_humanoid_template)
     assert LAYERS
     assert EMOTION_FRAME_MAP
+
+
+def test_the_python_emotion_constants_are_gone():
+    import pipeline.character.infrastructure.gen_humanoid_template as m
+    assert not hasattr(m, "_EMOTION_SPECS")
+    assert not hasattr(m, "_resolve_emotion_spec")
+
+
+def test_the_emotion_frame_map_survives_because_render_batch_imports_it():
+    from pipeline.character.infrastructure.gen_humanoid_template import (
+        EMOTION_FRAME_MAP,
+    )
+    assert EMOTION_FRAME_MAP == {
+        "Neutral": 1, "Angry": 2, "Stressed": 3,
+        "Happy": 4, "Focused": 5, "Defeated": 6,
+    }
+
+
+def test_render_batch_can_still_import_the_frame_map():
+    from pipeline.render.infrastructure.render_batch import EMOTION_FRAME_MAP
+    assert len(EMOTION_FRAME_MAP) == 6

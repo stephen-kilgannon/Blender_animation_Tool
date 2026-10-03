@@ -138,53 +138,6 @@ def apply_face_scale(gp_data, face_scale: float) -> None:
                     pt.position = (x * face_scale, y, z)
 
 
-def apply_emotion_specs(gp_data, emotions_cfg: dict, anatomy: dict, face_cfg: dict) -> None:
-    # The registry emotions block uses the draw-engine transform vocabulary
-    # (brow.L, eye.L, mouth). The legacy path cannot read it, so it falls back
-    # to _EMOTION_SPECS until Phase 5 migrates the character.
-    if any("." in key for block in emotions_cfg.values() for key in block):
-        emotions_cfg = {}
-    if not emotions_cfg:
-        return
-    from pipeline.character.infrastructure.gen_humanoid_template import (
-        EMOTION_FRAME_MAP, _resolve_emotion_spec,
-        _brows, _eyes, _nose, _mouth,
-        compute_landmarks,
-    )
-    from pipeline.gp.infrastructure.gp_utils import new_gp_frame
-
-    lm = compute_landmarks({**anatomy, "head_count": 5.0})
-    mi = {mat.name: i for i, mat in enumerate(gp_data.materials) if mat}
-    face_layer = next((l for l in gp_data.layers if l.name == "face"), None)
-    if face_layer is None:
-        return
-
-    _brow_w = anatomy.get("brow_weight", 22)
-    _eye_rx = anatomy.get("eye_rx")
-    _eye_rz = anatomy.get("eye_rz")
-    _base_arch = face_cfg.get("brow_arch", 0.0)
-
-    for emotion, emo_frame in EMOTION_FRAME_MAP.items():
-        if emotion not in emotions_cfg:
-            continue
-        spec = _resolve_emotion_spec(emotion, emotions_cfg)
-
-        existing = next((f for f in face_layer.frames if f.frame_number == emo_frame), None)
-        if existing is not None:
-            face_layer.frames.remove(existing.frame_number)
-        frame = face_layer.frames.new(frame_number=emo_frame)
-
-        _brows(frame, lm, mi.get("GP.Outline", 0),
-               inner_dz=spec["inner_dz"],
-               outer_dz=spec["outer_dz"],
-               line_width=spec.get("brow_weight", _brow_w),
-               arch=spec.get("brow_arch", _base_arch))
-        _eyes(frame, lm, mi, openness=spec["openness"],
-              rx_sclera=_eye_rx, rz_sclera=_eye_rz)
-        _nose(frame, lm, mi.get("GP.Outline", 0))
-        _mouth(frame, lm, mi, shape=spec["mouth"])
-
-
 def apply_signature_fx(gp_data, fx_list: list, lm: dict = None) -> None:
     if not fx_list:
         return
@@ -397,12 +350,6 @@ def assemble_character(name: str, cfg: dict, library_dir: str, output_dir: str,
         apply_skin_tone(gp_obj.data, gen["skin_tone"])
         apply_face_materials(gp_obj.data, gen.get("face", {}))
         apply_face_scale(gp_obj.data, gen["face_scale"])
-        apply_emotion_specs(
-            gp_obj.data,
-            gen.get("emotions", {}),
-            anatomy,
-            gen.get("face", {}),
-        )
 
         top_colors = cfg.get("colors", {})
         if top_colors:

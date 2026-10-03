@@ -76,23 +76,6 @@ EMOTION_FRAME_MAP = {
     "Defeated": 6,
 }
 
-_EMOTION_SPECS = {
-    "Neutral":  {"inner_dz":  0.00, "outer_dz":  0.00, "openness": 1.0, "mouth": "parted"},
-    "Angry":    {"inner_dz": -0.22, "outer_dz":  0.14, "openness": 0.6, "mouth": "grimace"},
-    "Stressed": {"inner_dz":  0.18, "outer_dz": -0.12, "openness": 1.5, "mouth": "open_o"},
-    "Happy":    {"inner_dz":  0.08, "outer_dz":  0.16, "openness": 1.4, "mouth": "smile"},
-    "Focused":  {"inner_dz": -0.10, "outer_dz":  0.06, "openness": 1.2, "mouth": "closed"},
-    "Defeated": {"inner_dz": -0.06, "outer_dz": -0.18, "openness": 0.8, "mouth": "frown"},
-}
-
-
-def _resolve_emotion_spec(emotion: str, overrides: dict) -> dict:
-    base = dict(_EMOTION_SPECS[emotion])
-    if overrides and emotion in overrides:
-        base.update(overrides[emotion])
-    return base
-
-
 # ── Geometry helpers ──────────────────────────────────────────────────────────
 
 def _stroke(frame, pts, mat_idx, lw, cyclic=True):
@@ -722,19 +705,7 @@ def _draw_front(layers, mi, lm, frame_num=FRONT_FRAME, anatomy=None):
     _eye_rx = _ana.get("eye_rx")
     _eye_rz = _ana.get("eye_rz")
 
-    if frame_num == FRONT_FRAME:
-        for emotion, emo_frame in EMOTION_FRAME_MAP.items():
-            spec = _EMOTION_SPECS[emotion]
-            face_f = new_gp_frame(layers["face"], frame_number=emo_frame)
-            _brows(face_f, lm, mi["GP.Outline"],
-                   inner_dz=spec["inner_dz"], outer_dz=spec["outer_dz"],
-                   line_width=spec.get("brow_weight", _brow_w),
-                   arch=spec.get("brow_arch", 0.0))
-            _eyes(face_f, lm, mi,
-                  openness=spec["openness"], rx_sclera=_eye_rx, rz_sclera=_eye_rz)
-            _nose(face_f, lm, mi["GP.Outline"])
-            _mouth(face_f, lm, mi, shape=spec["mouth"])
-    else:
+    if frame_num != FRONT_FRAME:
         face_f = new_gp_frame(layers["face"], frame_number=frame_num)
         _brows(face_f, lm, mi["GP.Outline"], line_width=_brow_w)
         _eyes(face_f, lm, mi, rx_sclera=_eye_rx, rz_sclera=_eye_rz)
