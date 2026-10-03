@@ -22,6 +22,8 @@ One-sentence summaries of significant commits.
 
 **f74427f** - Added tests/test_draw_invariants.py: the Tier A gate, with the bug-guarding invariants each proven to fail against its bug deliberately reintroduced.
 
+**d91d81e** - Fixed every render sitting on Blender's default #3F3F3F world: 5.1 ignores World.use_nodes = False, so the flat grey is now set on the world's Background node.
+
 ## 2026-10-03 (phase 2 handoff)
 
 **0bed4d9** - Rewrote the session handoff for Phase 2 and added Phase 1 to CLAUDE.md, flagging that Phase 2 Task 8 cannot draw sasha's real looks until they are migrated to the wardrobe vocabulary.
