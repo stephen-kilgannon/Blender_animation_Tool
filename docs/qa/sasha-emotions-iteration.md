@@ -91,6 +91,23 @@ views.
 | 7 | Neutral: slight inner-brow tension, lid 0.36; Focused brows lower; Happy brows raised, smile openness 1.10 | 6.5 | 7.0 | 7.4 | 6.9 | 6.7 | 7.4 | 7.5 |
 | 8 | Neutral lid 0.42; iris 0.66; Focused inner brow −0.12, lid 0.50 | **6.7** | **7.0** | **7.4** | **6.9** | **6.8** | **7.4** | **7.5** |
 
+
+### Independent review
+
+The Task 7 reviewer disputed the calibration of three scores. The scores above are left
+as recorded; the reviewer's figures sit beside them here.
+
+| | This log | Reviewer | Reviewer's reason |
+|---|---|---|---|
+| Happy | 6.9 | ~6.5 | Tiny eyes and a dark crescent mouth with no teeth or lips; against the grid's open-mouth smile it reads as a smirk |
+| Angry | 7.0 | 7.0, at the generous edge | No pose support |
+| Technical | 7.5 | ~7.0 | Flat rectangular neck, stray hair-edge stroke, floating dark hair slash |
+
+What this means: with the reviewer's Happy score the emotion average is 6.97, and it falls
+to about 6.9 if Angry also drops. The emotion average is therefore between about 6.9 and
+7.03. **It is at the bar, not clearly above it.** Technical is below its 8.0 bar under
+either score.
+
 Row 8 is final.
 - **The emotion average is 7.03, which passes the ≥ 7.0 bar.** Neutral, Happy and Focused
   each score below 7.
