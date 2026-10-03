@@ -226,4 +226,9 @@ is its one colour source; its looks carry no `colors` block.
   look-agnostic routing; sasha builds through `pipeline/draw/` (eleven layers, fourteen role
   materials) with Tier A/B gates. Front IoU 0.855 passes; palette, shoulder/head and Tier C
   wait on Phase 4 hair and face. 1222 tests pass. Findings in the overview tracker.
-  Next: Phase 3, see [docs/next_session_prompt.md](docs/next_session_prompt.md).
+- **Primitive Draw Engine — Phase 3** ✅ — Girth depths measured from `side.jpeg`, occlusion
+  pass, per-view overrides, posture (`anatomy.offsets`); every view drawn in the plane its
+  camera faces. Sasha side IoU 0.847 (gate 0.84), quarter passes its interpolation checks,
+  front held at 0.8555. Derived views: **GO**, with Tier C re-scored after Phase 4 hair and
+  face. The 25 legacy per-view functions are deleted; legacy side/quarter frames are empty
+  until Phase 5. 1315 tests pass. Findings in the overview tracker.

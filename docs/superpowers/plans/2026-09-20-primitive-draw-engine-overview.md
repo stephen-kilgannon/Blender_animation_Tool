@@ -29,7 +29,7 @@ numpy + Pillow for reference metrics.
 | 0 | [phase-0-debt-purge](2026-09-20-primitive-draw-engine-phase-0-debt-purge.md) | Dead code gone, shims gone, debt ratchet tests in place | ✅ Done — 640 tests pass, 967 lines deleted across the branch (net −483) |
 | 1 | [phase-1-skeleton-primitives-engine](2026-09-20-primitive-draw-engine-phase-1-skeleton-primitives-engine.md) | Pure-Python core: skeleton, 8 primitives, engine, golden path lists | ✅ Done — 1000 tests pass, 111/104/111 paths per view (front/side/quarter) |
 | 2 | [phase-2-compositor-sasha-front](2026-09-20-primitive-draw-engine-phase-2-compositor-sasha-front.md) | Compositor, adapter fixes, palette roles, schema; **sasha front view to the bar** | ⚠️ Done with deferrals — 1222 tests pass, sasha front IoU 0.855; palette, shoulder/head and Tier C wait on Phase 4 hair and face (see findings) |
-| 3 | [phase-3-side-quarter-views](2026-09-20-primitive-draw-engine-phase-3-side-quarter-views.md) | Sasha side + quarter; ~60 per-view functions deleted | ⬜ Not started |
+| 3 | [phase-3-side-quarter-views](2026-09-20-primitive-draw-engine-phase-3-side-quarter-views.md) | Sasha side + quarter; ~60 per-view functions deleted | ✅ Done — 1315 tests, front IoU 0.8555, side IoU 0.8471 (gate 0.84), gen_humanoid_template down to 796 lines, decision: GO (Tier C re-scored after Phase 4 hair and face; see findings) |
 | 4 | [phase-4-face-rig-emotions](2026-09-20-primitive-draw-engine-phase-4-face-rig-emotions.md) | Nine-feature face rig, emotions as transform data, all six frames | ⬜ Not started |
 | 5 | [phase-5-nine-characters](2026-09-20-primitive-draw-engine-phase-5-nine-characters.md) | Remaining 8 characters migrated | ⬜ Not started |
 | 6 | [phase-6-final-gate](2026-09-20-primitive-draw-engine-phase-6-final-gate.md) | Legacy path deleted, `"engine"` flag deleted | ⬜ Not started |
@@ -39,6 +39,46 @@ primitives are the riskiest assumption in the design, and it must fail with one 
 migrated, not eight.
 
 ---
+
+## Phase 3 findings carried forward
+
+Phase 3 measured girth depths from `side.jpeg`, added the occlusion pass and per-view
+overrides, took sasha's side view from IoU 0.05 to 0.847 with the front held at 0.8555,
+brought the quarter view through its objective checks, decided **GO** on derived views (5 of
+57 parts, 8.8%, carry a per-view override), deleted the 25 legacy per-view functions and
+revised Tier B. Most of the side gain came from derivation defects found in real renders,
+each fixed in its own commit: the picture plane each view is drawn in, panels in profile,
+posture as depth, garment stacking, seam spacing, patch placement and panel depth.
+`docs/qa/sasha-side-quarter-iteration.md` has the detail. These items are unresolved:
+
+1. **Tier C misses 7 / 7 / 8 in side and quarter** (6 / 5.5 / 7.5 each), capped like the front
+   by the missing hair and face. The GO decision is conditional: **re-score side and quarter
+   after Phase 4**, and if they stay below the bar while the front clears it, reopen
+   `docs/qa/derived-views-decision.md`.
+2. **The near hand is hidden in profile.** Hands are `body_base` and every garment draws above
+   `body_base`, so a hand hanging in front of a blazer cannot show. Exposed limbs need a way
+   across the body/garment layer boundary in side view. A layer-stack design call.
+3. **The blazer is too long in every view.** Both references hem at about 0.51 of the height;
+   the panel ends at the crotch joint (0.60), and the reference's crotch is higher than the
+   skeleton's (0.555 vs 0.602). Fixing it means re-tuning Phase 2's front-calibrated
+   segment fractions, two of them pinned by tests.
+4. **The front hand is the wrong hand.** The front reference shows the hand edge-on (palm to
+   thigh); the engine draws an open palm, which is what the side view should show and does.
+5. **Legacy side and quarter frames are now empty** for the eight legacy characters, apart
+   from their front-only costume strokes seen edge-on. Any scene that puts a legacy
+   character in a side or quarter shot renders nothing until Phase 5 migrates it.
+6. **New registry vocabulary for Phase 5.** `anatomy.offsets` (joint → [dx, dy, dz]) holds
+   posture and must be measured per character from its `side.jpeg`; the four corp
+   characters have none. A patch's `du` is now a body-space offset on its anchor's
+   cross-section, so a front-centred patch is edge-on and dropped in side view. Garments
+   stack by look order as a depth bias of one fabric thickness (`LAYER_GAP` 0.05).
+7. **The front IoU gate has 0.0055 of headroom**, less than its 0.0092 stroke-weight noise
+   floor, so expect it to wobble on line-weight changes.
+8. **Side palette and side proportions are not gated.** Both miss for the bob, as the front's
+   do; add them with hair in Phase 4.
+
+Phase 2's "panel emits only its R half in side view" is resolved (`55d21cd`). Phase 2 finding
+5 (square shoulders) is still open.
 
 ## Phase 2 findings carried forward
 
