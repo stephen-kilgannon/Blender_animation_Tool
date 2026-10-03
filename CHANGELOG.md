@@ -2,6 +2,10 @@
 
 One-sentence summaries of significant commits.
 
+## 2026-10-03 (phase 3 handoff)
+
+**7ce1925** - Rewrote the session prompt as the Phase 3 handoff, flagging that Phase 2's hair-dependent gates need a decision first and where the Phase 3 plan predates Phase 2's changes.
+
 ## 2026-10-03 (phase 2 compositor)
 
 **49eede2** - Added per-character palette and style blocks plus pipeline/draw/palette.py, cutting the four competing colour sources down to one and deriving shadow/highlight from a registry shift instead of a hardcoded darken().
