@@ -26,6 +26,8 @@ One-sentence summaries of significant commits.
 
 **3cef54a** - Added pipeline/qa/reference_metrics.py and docs/qa/tier-b-baseline.md: silhouette IoU, proportion and palette metrics with thresholds derived from measured baseline and upper bound rather than invented.
 
+**a2b5828** - Base fill materials now outline themselves in the palette line colour (warm for skin and hair), so draw-engine figures get ink lines and the weight-class widths actually render.
+
 ## 2026-10-03 (phase 2 handoff)
 
 **0bed4d9** - Rewrote the session handoff for Phase 2 and added Phase 1 to CLAUDE.md, flagging that Phase 2 Task 8 cannot draw sasha's real looks until they are migrated to the wardrobe vocabulary.
