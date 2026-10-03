@@ -1,0 +1,15 @@
+{
+  "feature": "jaw",
+  "mirror": false,
+  "anchor": "jaw",
+  "parts": [
+    {"id": "chin_shadow", "prim": "blob", "anchor": "jaw", "mat": "skin.shadow",
+     "weight": "detail", "layer_hint": "face", "subdivisions": 12,
+     "scale_from": "proportions.chin_width",
+     "pts": [[-0.40, 0.10], [0.00, 0.16], [0.40, 0.10], [0.24, -0.14],
+             [0.00, -0.20], [-0.24, -0.14]]},
+    {"prim": "seam", "path_of": "chin_shadow", "mat": "skin.shadow",
+     "weight": "detail", "layer_hint": "face", "offset": 0.0, "dash": 0.6,
+     "segments": 28, "views": ["front", "quarter"]}
+  ]
+}

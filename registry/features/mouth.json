@@ -1,0 +1,33 @@
+{
+  "feature": "mouth",
+  "mirror": false,
+  "anchor": "mouth",
+  "shape_key": "mouth.shape",
+  "default_shape": "parted",
+  "shapes": {
+    "neutral":  [[-0.50, 0.00], [-0.20, 0.06], [0.20, 0.06], [0.50, 0.00],
+                 [0.20, -0.06], [-0.20, -0.06]],
+    "parted":   [[-0.50, 0.00], [-0.20, 0.08], [0.20, 0.08], [0.50, 0.00],
+                 [0.20, -0.10], [-0.20, -0.10]],
+    "closed":   [[-0.48, 0.00], [-0.18, 0.04], [0.18, 0.04], [0.48, 0.00],
+                 [0.18, -0.04], [-0.18, -0.04]],
+    "smile":    [[-0.52, 0.10], [-0.20, 0.02], [0.20, 0.02], [0.52, 0.10],
+                 [0.24, -0.16], [-0.24, -0.16]],
+    "frown":    [[-0.52, -0.10], [-0.20, 0.04], [0.20, 0.04], [0.52, -0.10],
+                 [0.20, -0.08], [-0.20, -0.08]],
+    "grimace":  [[-0.54, -0.04], [-0.22, 0.10], [0.22, 0.10], [0.54, -0.04],
+                 [0.22, -0.14], [-0.22, -0.14]],
+    "open_o":   [[-0.32, 0.00], [-0.14, 0.22], [0.14, 0.22], [0.32, 0.00],
+                 [0.14, -0.24], [-0.14, -0.24]]
+  },
+  "parts": [
+    {"id": "lips", "prim": "blob", "anchor": "mouth", "mat": "accent",
+     "weight": "contour", "layer_hint": "face", "subdivisions": 20,
+     "scale_from": "mouth.width", "pts_from_shape": true},
+    {"prim": "seam", "path_of": "lips", "mat": "line", "weight": "edge",
+     "layer_hint": "face", "offset": 0.0, "segments": 28},
+    {"prim": "seam", "path_of": "lips", "mat": "skin.shadow",
+     "weight": "detail", "layer_hint": "face", "offset": -0.02,
+     "dash": 0.6, "segments": 22, "views": ["front", "quarter"]}
+  ]
+}

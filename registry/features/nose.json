@@ -1,0 +1,18 @@
+{
+  "feature": "nose",
+  "mirror": false,
+  "anchor": "nose",
+  "parts": [
+    {"prim": "seam", "from": "nose", "to": "mouth", "mat": "skin.shadow",
+     "weight": "detail", "layer_hint": "face", "offset": 0.03,
+     "segments": 20, "views": ["front", "quarter"]},
+    {"prim": "blob", "anchor": "nose", "mat": "line", "weight": "detail",
+     "layer_hint": "face", "subdivisions": 6,
+     "scale_from": "nose.tip_width",
+     "pts": [[-0.50, 0.00], [-0.34, -0.10], [-0.44, -0.16]]},
+    {"prim": "blob", "anchor": "nose", "mat": "line", "weight": "detail",
+     "layer_hint": "face", "subdivisions": 6, "mirror": true,
+     "scale_from": "nose.tip_width",
+     "pts": [[0.50, 0.00], [0.34, -0.10], [0.44, -0.16]]}
+  ]
+}
