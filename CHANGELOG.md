@@ -4,6 +4,8 @@ One-sentence summaries of significant commits.
 
 ## 2026-10-03 (phase 3 side and quarter)
 
+**517620a** - Sasha's quarter view passes its objective interpolation checks and reads cleanly (Tier C 6 / 5.5 / 7.5), judged without a reference since none of the nine characters has a quarter image; panel halves now take the depth of their outline so the far half of a jacket still covers what is under it.
+
 **015d87d** - Logged sasha's side iteration (IoU 0.05 to 0.847 over six rebuilds, front held at 0.8554, Tier C 6 / 5.5 / 7.5 capped by the Phase 4 hair and face) and added the side threshold test as a strict xfail until Task 8.
 **a9d16d1** - Patches now sit on the body surface and foreshorten by how far they face the camera, and look order became a one-fabric-thickness depth bias, so a vest covers its shirt but not the sleeve hanging in front of it.
 **c663d5b** - Added per-joint posture offsets to anatomy (sasha's chest forward, lower legs back, front geometry unchanged), with garments stacking by look order and path_of seams spaced as seen, lifting side IoU to 0.847.
