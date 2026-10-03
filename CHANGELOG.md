@@ -28,6 +28,8 @@ One-sentence summaries of significant commits.
 
 **a2b5828** - Base fill materials now outline themselves in the palette line colour (warm for skin and hair), so draw-engine figures get ink lines and the weight-class widths actually render.
 
+**184c681** - Sprite cameras now refresh the depsgraph before reading the GP bounding box, so they frame the figure actually drawn instead of the template's stale bounds.
+
 ## 2026-10-03 (phase 2 handoff)
 
 **0bed4d9** - Rewrote the session handoff for Phase 2 and added Phase 1 to CLAUDE.md, flagging that Phase 2 Task 8 cannot draw sasha's real looks until they are migrated to the wardrobe vocabulary.
