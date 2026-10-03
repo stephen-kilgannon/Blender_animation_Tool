@@ -20,6 +20,8 @@ One-sentence summaries of significant commits.
 
 **65cbee9** - Generated an emotions block for the six remaining humanoids from the documented default via scripts/gen_emotions.py, so no humanoid inherits Python emotion constants any more, and removed the last emotions skip from the test suite.
 
+**b5112c4** - Lifted face.py's strict scale_from resolution into pipeline/draw/scaling.py so hair and hands share one implementation with the face, with face output and the six emotion goldens unchanged.
+
 ## 2026-10-03 (phase 3 side and quarter)
 
 **c236ec8** - Updated the Phase 4 handoff for the merged state (master 3eb7b90, clean rebuild, GUI check over MCP) and added where the Phase 4 plan predates Phase 3: screen-u, the override budget, face placement in profile, and hair ordering.
