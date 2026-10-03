@@ -34,6 +34,8 @@ One-sentence summaries of significant commits.
 
 **d1bd4c1** - Sasha's six emotion frames were tuned through registry values alone to an emotion average of 7.03, which passes, though Neutral, Happy and Focused each sit below 7 and technical is 7.5 against a bar of 8.0, with the blockers that need Python named in docs/qa/sasha-emotions-iteration.md.
 
+**a61eac3** - Deleted _EMOTION_SPECS, _resolve_emotion_spec and apply_emotion_specs; emotion data now lives only in the registry, with EMOTION_FRAME_MAP kept until Phase 6 because render_batch imports it, and the eight legacy characters' emotion frames are empty until Phase 5.
+
 ## 2026-10-03 (phase 3 side and quarter)
 
 **c236ec8** - Updated the Phase 4 handoff for the merged state (master 3eb7b90, clean rebuild, GUI check over MCP) and added where the Phase 4 plan predates Phase 3: screen-u, the override budget, face placement in profile, and hair ordering.
