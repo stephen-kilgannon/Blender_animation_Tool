@@ -30,6 +30,8 @@ One-sentence summaries of significant commits.
 
 **e8bd6e8** - Hands now differ per view: front draws an edge-on hand and side/quarter an open palm hung below the cuff, and a new 'exposed' layer hint lets skin join the garment stack by depth so sasha's near hand shows over the blazer in profile while the far hand stays hidden (front IoU 0.8719).
 
+**9619dc4** - Re-counted the per-view override budget for the GO decision: 19 of 80 parts (23.8%; 15 of 63 bodyparts and wardrobe, 4 of 17 features) carry a views filter or per-view pts, all 14 new ones in face, hair and hands, as spec 12 expected.
+
 ## 2026-10-03 (phase 3 side and quarter)
 
 **c236ec8** - Updated the Phase 4 handoff for the merged state (master 3eb7b90, clean rebuild, GUI check over MCP) and added where the Phase 4 plan predates Phase 3: screen-u, the override budget, face placement in profile, and hair ordering.
