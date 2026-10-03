@@ -1,0 +1,140 @@
+from __future__ import annotations
+import os
+
+BACKGROUND_HEX = "#737373"
+
+REFERENCE_FILES = {
+    "sasha": "front.jpeg",
+    "trevor": "front.jpeg",
+    "neil": "front.jpeg",
+    "lynx": "front.jpeg",
+    "steve": "front.jpeg",
+    "auditor": "front.jpeg",
+    "cryptolocker": "reference_mockup.jpeg",
+    "enforcer": "reference_mockup.jpeg",
+    "syndicate": "reference_mockup.jpeg",
+}
+
+
+def reference_path(character: str, characters_dir: str = "characters") -> str:
+    if character not in REFERENCE_FILES:
+        raise KeyError(
+            f"no reference art registered for {character!r}; "
+            f"registered characters are {sorted(REFERENCE_FILES)}"
+        )
+    path = os.path.join(characters_dir, character, REFERENCE_FILES[character])
+    if not os.path.exists(path):
+        raise FileNotFoundError(f"reference art missing: {path}")
+    return path
+
+
+def _rgb(path: str):
+    import numpy as np
+    from PIL import Image
+    return np.asarray(Image.open(path).convert("RGB")).astype(np.int16)
+
+
+def _border_colour(img):
+    import numpy as np
+    border = np.concatenate([img[0], img[-1], img[:, 0], img[:, -1]])
+    return np.median(border, axis=0)
+
+
+def load_mask(path: str, background: str | None = None, tol: int = 28):
+    import numpy as np
+    img = _rgb(path)
+    # Renders and reference art sit on different flat greys (#3F3F3F vs ~#7A7B76),
+    # so by default the key colour is read from the image's own border.
+    if background is None:
+        bg = _border_colour(img)
+    else:
+        bg = np.array([int(background[i:i + 2], 16) for i in (1, 3, 5)])
+    return np.abs(img - bg).max(axis=2) > tol
+
+
+def _bbox(mask):
+    import numpy as np
+    rows = np.any(mask, axis=1)
+    cols = np.any(mask, axis=0)
+    if not rows.any() or not cols.any():
+        raise ValueError("mask is empty: background keying found no figure")
+    r0, r1 = np.where(rows)[0][[0, -1]]
+    c0, c1 = np.where(cols)[0][[0, -1]]
+    return int(r0), int(r1), int(c0), int(c1)
+
+
+def normalise_height(mask, size: int = 512):
+    import numpy as np
+    from PIL import Image
+
+    r0, r1, c0, c1 = _bbox(mask)
+    crop = mask[r0:r1 + 1, c0:c1 + 1]
+    h, w = crop.shape
+    target = (max(int(round(w * size / h)), 1), size)
+    resized = np.asarray(
+        Image.fromarray((crop * 255).astype("uint8")).resize(target, Image.NEAREST)
+    ) > 127
+    out = np.zeros((size, size), dtype=bool)
+    ow = min(resized.shape[1], size)
+    x0 = (size - ow) // 2
+    out[:, x0:x0 + ow] = resized[:, :ow]
+    return out
+
+
+def silhouette_iou(render_png: str, reference_jpeg: str) -> float:
+    import numpy as np
+    a = normalise_height(load_mask(render_png))
+    b = normalise_height(load_mask(reference_jpeg))
+    union = np.logical_or(a, b).sum()
+    if union == 0:
+        return 0.0
+    return float(np.logical_and(a, b).sum() / union)
+
+
+def _neck_row(crop) -> int:
+    import numpy as np
+    widths = crop.sum(axis=1)
+    h = crop.shape[0]
+    lo, hi = int(h * 0.10), int(h * 0.30)
+    if hi <= lo:
+        return 1
+    return max(int(np.argmin(widths[lo:hi]) + lo), 1)
+
+
+def proportion_ratios(render_png: str) -> dict:
+    mask = load_mask(render_png)
+    r0, r1, c0, c1 = _bbox(mask)
+    crop = mask[r0:r1 + 1, c0:c1 + 1]
+    h = crop.shape[0]
+    widths = crop.sum(axis=1)
+
+    def band(a, b):
+        seg = widths[int(h * a):int(h * b)]
+        return float(seg.max()) if len(seg) else 0.0
+
+    head = band(0.00, 0.16)
+    shoulder = band(0.16, 0.26)
+    waist = band(0.38, 0.48)
+    return {
+        "head_count": float(h / _neck_row(crop)),
+        "shoulder_over_head": shoulder / max(head, 1.0),
+        "waist_over_shoulder": waist / max(shoulder, 1.0),
+        "height_over_width": float(h / max(crop.shape[1], 1)),
+    }
+
+
+def palette_distance(render_png: str, reference_jpeg: str, k: int = 5) -> float:
+    import numpy as np
+    from sklearn.cluster import KMeans
+
+    def dominant(path):
+        pixels = _rgb(path)[load_mask(path)].astype(float)
+        if len(pixels) > 20000:
+            idx = np.random.RandomState(0).choice(len(pixels), 20000, replace=False)
+            pixels = pixels[idx]
+        km = KMeans(n_clusters=k, n_init=4, random_state=0).fit(pixels)
+        order = np.argsort(-np.bincount(km.labels_, minlength=k))
+        return km.cluster_centers_[order]
+
+    a, b = dominant(render_png), dominant(reference_jpeg)
+    return float(np.mean([np.linalg.norm(x - y) for x, y in zip(a, b)]))

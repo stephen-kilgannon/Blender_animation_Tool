@@ -1,0 +1,184 @@
+import pathlib
+
+import numpy as np
+import pytest
+from PIL import Image
+
+from pipeline.qa.reference_metrics import (
+    BACKGROUND_HEX, REFERENCE_FILES, load_mask, normalise_height,
+    palette_distance, proportion_ratios, reference_path, silhouette_iou,
+)
+
+ROOT = pathlib.Path(__file__).parent.parent
+GREY = tuple(int(BACKGROUND_HEX[i:i + 2], 16) for i in (1, 3, 5))
+
+
+def _write(path, blocks, size=(256, 256), background=GREY):
+    img = Image.new("RGB", size, background)
+    px = img.load()
+    for (x0, y0, x1, y1, colour) in blocks:
+        for x in range(x0, x1):
+            for y in range(y0, y1):
+                px[x, y] = colour
+    img.save(path)
+    return str(path)
+
+
+def test_the_reference_table_covers_all_nine_characters():
+    assert set(REFERENCE_FILES) == {
+        "sasha", "trevor", "neil", "lynx", "steve",
+        "auditor", "cryptolocker", "enforcer", "syndicate",
+    }
+
+
+def test_every_registered_reference_file_exists():
+    for character in REFERENCE_FILES:
+        assert pathlib.Path(reference_path(character, str(ROOT / "characters"))).exists()
+
+
+def test_an_unregistered_character_raises_and_names_the_registered_ones():
+    with pytest.raises(KeyError) as exc:
+        reference_path("hacker", str(ROOT / "characters"))
+    assert "sasha" in str(exc.value)
+
+
+def test_load_mask_keys_out_the_flat_grey_background(tmp_path):
+    p = _write(tmp_path / "a.png", [(100, 50, 150, 200, (20, 20, 20))])
+    mask = load_mask(p)
+    assert mask.any()
+    assert not mask[10, 10]
+    assert mask[100, 120]
+
+
+def test_load_mask_detects_a_background_that_is_not_the_nominal_grey(tmp_path):
+    p = _write(tmp_path / "a.png", [(100, 50, 150, 200, (200, 180, 150))],
+               background=(63, 63, 63))
+    mask = load_mask(p)
+    assert not mask[10, 10]
+    assert mask[100, 120]
+    assert mask.sum() == 50 * 150
+
+
+def test_an_explicit_background_overrides_detection(tmp_path):
+    p = _write(tmp_path / "a.png", [(100, 50, 150, 200, (20, 20, 20))])
+    assert load_mask(p, background="#141414").sum() == 256 * 256 - 50 * 150
+
+
+def test_load_mask_of_a_blank_image_is_empty(tmp_path):
+    p = _write(tmp_path / "blank.png", [])
+    assert not load_mask(p).any()
+
+
+def test_normalise_height_produces_a_square_of_the_requested_size(tmp_path):
+    p = _write(tmp_path / "a.png", [(100, 50, 150, 200, (20, 20, 20))])
+    assert normalise_height(load_mask(p), size=512).shape == (512, 512)
+
+
+def test_normalise_height_makes_two_scales_of_one_shape_identical(tmp_path):
+    small = _write(tmp_path / "s.png", [(60, 40, 90, 160, (20, 20, 20))])
+    big = _write(tmp_path / "b.png", [(40, 10, 100, 250, (20, 20, 20))])
+    a = normalise_height(load_mask(small))
+    b = normalise_height(load_mask(big))
+    iou = np.logical_and(a, b).sum() / np.logical_or(a, b).sum()
+    assert iou > 0.85, iou
+
+
+def test_normalise_height_raises_on_an_empty_mask(tmp_path):
+    p = _write(tmp_path / "blank.png", [])
+    with pytest.raises(ValueError) as exc:
+        normalise_height(load_mask(p))
+    assert "empty" in str(exc.value)
+
+
+def test_iou_of_an_image_against_itself_is_one(tmp_path):
+    p = _write(tmp_path / "a.png", [(100, 50, 150, 200, (20, 20, 20))])
+    assert silhouette_iou(p, p) == pytest.approx(1.0)
+
+
+def test_iou_of_differently_shaped_figures_is_low(tmp_path):
+    a = _write(tmp_path / "a.png", [(120, 20, 136, 236, (20, 20, 20))])
+    b = _write(tmp_path / "b.png", [(20, 20, 236, 236, (20, 20, 20))])
+    assert silhouette_iou(a, b) < 0.3
+
+
+def test_iou_is_symmetric(tmp_path):
+    a = _write(tmp_path / "a.png", [(100, 50, 150, 200, (20, 20, 20))])
+    b = _write(tmp_path / "b.png", [(110, 50, 140, 200, (20, 20, 20))])
+    assert silhouette_iou(a, b) == pytest.approx(silhouette_iou(b, a), abs=0.02)
+
+
+def test_iou_is_height_normalised_so_scale_does_not_matter(tmp_path):
+    a = _write(tmp_path / "a.png", [(100, 40, 150, 210, (20, 20, 20))])
+    b = _write(tmp_path / "b.png", [(112, 80, 137, 165, (20, 20, 20))])
+    assert silhouette_iou(a, b) > 0.85
+
+
+def test_proportion_ratios_returns_the_four_named_ratios(tmp_path):
+    p = _write(tmp_path / "a.png", [
+        (110, 20, 145, 60, (20, 20, 20)),
+        (85, 60, 170, 130, (20, 20, 20)),
+        (100, 130, 155, 230, (20, 20, 20)),
+    ])
+    got = proportion_ratios(p)
+    assert set(got) == {"head_count", "shoulder_over_head",
+                        "waist_over_shoulder", "height_over_width"}
+    assert all(v > 0 for v in got.values())
+
+
+def test_a_wider_shouldered_figure_scores_a_higher_shoulder_ratio(tmp_path):
+    narrow = _write(tmp_path / "n.png", [
+        (115, 20, 140, 60, (20, 20, 20)),
+        (105, 60, 150, 230, (20, 20, 20)),
+    ])
+    broad = _write(tmp_path / "b.png", [
+        (115, 20, 140, 60, (20, 20, 20)),
+        (70, 60, 185, 230, (20, 20, 20)),
+    ])
+    assert (proportion_ratios(broad)["shoulder_over_head"]
+            > proportion_ratios(narrow)["shoulder_over_head"])
+
+
+SILHOUETTE_IOU_MIN = 0.85
+PALETTE_DISTANCE_MAX = 54.21
+PROPORTION_TOLERANCE = 0.12
+SASHA_FRONT = ROOT / "renders" / "sasha" / "turnaround_office_front.png"
+_NO_RENDER = pytest.mark.skipif(not SASHA_FRONT.exists(),
+                                reason="no render present; run render_batch first")
+
+
+@_NO_RENDER
+@pytest.mark.xfail(reason="sasha front reaches the bar in Task 11", strict=True)
+def test_sasha_front_meets_the_silhouette_threshold():
+    ref = reference_path("sasha", str(ROOT / "characters"))
+    assert silhouette_iou(str(SASHA_FRONT), ref) >= SILHOUETTE_IOU_MIN
+
+
+@_NO_RENDER
+@pytest.mark.xfail(reason="sasha front reaches the bar in Task 11", strict=True)
+def test_sasha_front_meets_the_palette_threshold():
+    ref = reference_path("sasha", str(ROOT / "characters"))
+    assert palette_distance(str(SASHA_FRONT), ref) <= PALETTE_DISTANCE_MAX
+
+
+@_NO_RENDER
+@pytest.mark.xfail(reason="sasha front reaches the bar in Task 11", strict=True)
+def test_sasha_front_proportions_are_within_tolerance():
+    got = proportion_ratios(str(SASHA_FRONT))
+    want = proportion_ratios(reference_path("sasha", str(ROOT / "characters")))
+    for key in ("shoulder_over_head", "waist_over_shoulder", "height_over_width"):
+        assert abs(got[key] - want[key]) / want[key] <= PROPORTION_TOLERANCE, (
+            key, got[key], want[key]
+        )
+
+
+def test_palette_distance_of_an_image_against_itself_is_zero(tmp_path):
+    p = _write(tmp_path / "a.png", [(100, 50, 150, 120, (20, 40, 90)),
+                                    (100, 120, 150, 200, (200, 180, 150))])
+    assert palette_distance(p, p, k=2) == pytest.approx(0.0, abs=1e-6)
+
+
+def test_palette_distance_grows_with_colour_difference(tmp_path):
+    a = _write(tmp_path / "a.png", [(100, 50, 150, 200, (20, 40, 90))])
+    near = _write(tmp_path / "n.png", [(100, 50, 150, 200, (30, 50, 100))])
+    far = _write(tmp_path / "f.png", [(100, 50, 150, 200, (220, 40, 30))])
+    assert palette_distance(a, near, k=1) < palette_distance(a, far, k=1)
