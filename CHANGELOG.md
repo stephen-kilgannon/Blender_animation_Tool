@@ -34,6 +34,8 @@ One-sentence summaries of significant commits.
 
 **e34c0bb** - The sleeve primitive accepts girth_a for its upper tube and shoulder seam, because the shoulder joint's girth is the torso width and made every sleeve a 1.33-wide triangle.
 
+**1c69d38** - Tier B masks now drop detached specks, because the reference art's corner watermark was being keyed as figure and shifted every silhouette comparison sideways.
+
 ## 2026-10-03 (phase 2 handoff)
 
 **0bed4d9** - Rewrote the session handoff for Phase 2 and added Phase 1 to CLAUDE.md, flagging that Phase 2 Task 8 cannot draw sasha's real looks until they are migrated to the wardrobe vocabulary.
