@@ -15,7 +15,9 @@ HAND_REACH = 0.3
 BEFORE = ROOT / "tests" / "fixtures" / "sasha_hand_paths_before_parameters.json"
 # the views that draw the open palm; front draws the hand edge-on
 OPEN_VIEWS = ("side", "quarter")
-HAND_SCALE = 1.5
+HAND_SCALE = next(p["scale"] for p in json.loads(
+    (ROOT / "registry" / "bodyparts" / "hand.json").read_text(encoding="utf-8")
+)["parts"] if p.get("id") == "palm")
 # the open palm was re-hung below the sleeve's cuff in Task 10b, unchanged in shape
 HANG_DV = 0.08
 
@@ -200,12 +202,54 @@ def test_the_near_hand_draws_above_the_blazer_in_side_view():
             assert sort_key(p) > sort_key(b)
 
 
+@pytest.mark.parametrize("view", VIEWS)
+def test_each_visible_palm_keeps_its_shadow_seam_drawn_over_it(view):
+    from pipeline.draw.compositor import sort_key
+    from pipeline.draw.occlusion import occlude
+    drawn = sorted(occlude(build_paths(_cfg(), "office", view, REG), view), key=sort_key)
+    for side in ("L", "R"):
+        wrist = _wrist(_cfg(), side)
+        mine = [p for p in drawn if p.layer_hint == "exposed"
+                and all(abs(v.x - wrist.x) < HAND_REACH for v in p.points)]
+        palms = [p for p in mine if p.closed and p.weight == "contour"]
+        if not palms:
+            continue
+        seams = [p for p in mine if not p.closed]
+        assert seams, (view, side)
+        assert min(drawn.index(s) for s in seams) > drawn.index(palms[0]), (view, side)
+
+
 def test_the_far_hand_stays_hidden_in_side_view():
     from pipeline.draw.occlusion import occlude
     paths = build_paths(_cfg(), "office", "side", REG)
     _, far = _near_and_far(paths)
     visible = occlude(paths, "side")
-    assert far and not [p for p in far if p.closed and p in visible]
+    assert far and any(not p.closed for p in far)
+    assert not [p for p in far if p in visible]
+
+
+def _bounds(path, view):
+    from pipeline.draw.projection import project
+    uv = [project(v, view)[:2] for v in path.points]
+    return (min(u for u, _ in uv), max(u for u, _ in uv),
+            min(v for _, v in uv), max(v for _, v in uv))
+
+
+def _overlap(a, b, view):
+    au0, au1, av0, av1 = _bounds(a, view)
+    bu0, bu1, bv0, bv1 = _bounds(b, view)
+    return min(au1, bu1) > max(au0, bu0) and min(av1, bv1) > max(av0, bv0)
+
+
+def test_no_far_hand_stroke_draws_over_a_blazer_fill_it_lies_behind_in_quarter():
+    from pipeline.draw.compositor import sort_key
+    paths = build_paths(_cfg(), "office", "quarter", REG)
+    _, far = _near_and_far(paths)
+    blazer = [p for p in paths if p.order == 4 and p.closed]
+    pairs = [(p, b) for p in far for b in blazer
+             if b.depth < p.depth and _overlap(p, b, "quarter")]
+    assert pairs and any(not p.closed for p, _ in pairs)
+    assert not [(p.role, p.weight) for p, b in pairs if sort_key(p) > sort_key(b)]
 
 
 def test_finger_spread_widens_the_hand():

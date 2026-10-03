@@ -163,3 +163,20 @@ def test_occlude_is_defined_for_every_view():
 def test_an_unknown_view_raises():
     with pytest.raises(ValueError):
         occlude([_limb(0.6)], "back")
+
+
+def _noisy_pair():
+    from dataclasses import replace
+    fill = _limb(0.6)
+    seam = replace(fill, closed=False, weight="detail", depth=fill.depth + 1e-15)
+    return fill, seam
+
+
+def test_a_fill_never_hides_a_stroke_at_its_own_depth():
+    fill, seam = _noisy_pair()
+    assert not is_hidden(seam, [fill, seam], "side")
+
+
+def test_quarter_keeps_the_authored_order_of_paths_at_one_depth():
+    fill, seam = _noisy_pair()
+    assert occlude([fill, seam], "quarter") == [fill, seam]

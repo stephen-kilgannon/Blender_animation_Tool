@@ -67,7 +67,7 @@ fingers carry `views: [side, quarter]`.
 **GO.**
 
 The question is whether the views derive, and the evidence says they do. Five of 57 parts
-(8.8%) carry a per-view override, all of them organic blobs or edge-on seams, which is what
+(8.8%; 19 of 80 at the Phase 4 re-count, see the evidence table) carry a per-view override, all of them organic blobs or edge-on seams, which is what
 spec §12 predicted the escape hatch would be for. Every gain from side IoU 0.05 to 0.847,
 and every quarter fix, came from correcting how the engine derives a view: the picture
 plane each view is drawn in, panels spanning full depth in profile, posture as depth,

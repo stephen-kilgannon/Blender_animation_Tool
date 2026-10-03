@@ -21,6 +21,13 @@ _MATERIAL_NAMES = {
 _LINE_ROLES = ("line", "line.warm")
 
 LAYER_GAP = 0.05
+# A seam traced along a fill averages different points to the same depth, so the two
+# differ by float noise; rounding makes them tie and authored order decides.
+DEPTH_DIGITS = 9
+
+
+def depth_key(depth: float) -> float:
+    return round(depth, DEPTH_DIGITS)
 
 
 def material_name(role: str) -> str:
@@ -67,6 +74,11 @@ def layer_for(layer_hint: str, weight: str, role: str, sub_layer: str = "") -> s
         return "fx"
     if layer_hint == "face":
         return "face_base" if weight == "silhouette" else "face_features"
+    # exposed skin can hang in front of a garment, so all of it, shadow seams included,
+    # joins the garment fills and depth decides; the order bias still lets a garment at
+    # its depth cover it, and its own strokes keep their authored order over its fill
+    if layer_hint == "exposed":
+        return "garment_base"
     if role in _LINE_ROLES:
         return "line"
     if layer_hint == "hair":
@@ -79,9 +91,7 @@ def layer_for(layer_hint: str, weight: str, role: str, sub_layer: str = "") -> s
             ) from None
     if role.endswith(".shadow"):
         return "body_shadow" if layer_hint == "body" else "garment_shadow"
-    # exposed skin can hang in front of a garment, so it joins the garment stack and
-    # depth decides; the order bias still lets a garment at its depth cover it
-    if layer_hint in ("garment", "exposed"):
+    if layer_hint == "garment":
         return "garment_detail" if weight == "detail" else "garment_base"
     return "body_base"
 
@@ -91,7 +101,7 @@ def sort_key(path: Path) -> tuple:
     # cover the shirt beneath it, not a sleeve hanging in front of it.
     return (LAYER_STACK.index(layer_for(path.layer_hint, path.weight, path.role,
                                         path.sub_layer)),
-            -(path.depth - path.order * LAYER_GAP))
+            -depth_key(path.depth - path.order * LAYER_GAP))
 
 
 def composite(paths: list, view: str, style: dict, palette: dict,

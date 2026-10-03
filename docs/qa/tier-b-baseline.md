@@ -164,4 +164,5 @@ it. No threshold was changed.
 **After the Task 10b hands** (edge-on front hand, near hand over the blazer in profile):
 front IoU 0.8719, side IoU 0.8480, front palette 28.79, side palette 92.79 (still a strict
 xfail), and front height/width +2.5% (from −2.5%). The other proportion ratios are
-unchanged.
+unchanged. After the review fix (every exposed stroke on the fill's layer, depth ties broken
+by authored order), front palette is 28.80 and side palette 92.16; the other values hold.

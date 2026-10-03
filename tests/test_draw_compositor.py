@@ -67,6 +67,12 @@ def test_a_path_defaults_to_order_zero():
     assert _path().order == 0
 
 
+def test_sort_key_ties_depths_that_differ_only_by_float_noise():
+    fill = _path(role="skin", hint="exposed", depth=-0.556280904759457)
+    seam = _path(role="skin", hint="exposed", depth=-0.5562809047594569, closed=False)
+    assert sort_key(fill) == sort_key(seam)
+
+
 def test_sort_key_is_a_tuple_of_comparable_scalars():
     key = sort_key(_path())
     assert isinstance(key, tuple)
@@ -224,7 +230,14 @@ class TestLayers:
         from pipeline.draw.compositor import layer_for
         assert layer_for("exposed", "contour", "skin") == "garment_base"
         assert layer_for("exposed", "edge", "skin") == "garment_base"
-        assert layer_for("exposed", "detail", "skin.shadow") == "garment_shadow"
+        assert layer_for("exposed", "detail", "skin") == "garment_base"
+
+    def test_every_exposed_stroke_shares_its_fills_layer_whatever_role_or_weight(self):
+        from pipeline.draw.compositor import layer_for
+        from pipeline.draw.constants import ROLES, WEIGHT_CLASSES
+        for weight in WEIGHT_CLASSES:
+            for role in sorted(ROLES):
+                assert layer_for("exposed", weight, role) == "garment_base", (weight, role)
 
     def test_exposed_skin_draws_over_a_garment_only_when_nearer(self):
         from dataclasses import replace

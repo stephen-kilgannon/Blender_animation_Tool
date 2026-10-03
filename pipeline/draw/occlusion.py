@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from pipeline.draw.compositor import sort_key
+from pipeline.draw.compositor import depth_key, sort_key
 from pipeline.draw.projection import VIEW_AZIMUTH, project
 
 OVERLAP_MIN = 0.55
@@ -56,5 +56,5 @@ def occlude(paths: list, view: str) -> list:
     if view in _HIDE_IN:
         return [p for p in paths if not is_hidden(p, paths, view)]
     if view in _SORT_ONLY_IN:
-        return sorted(paths, key=lambda p: -p.depth)
+        return sorted(paths, key=lambda p: -depth_key(p.depth))
     return list(paths)
