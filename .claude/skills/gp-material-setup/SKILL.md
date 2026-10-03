@@ -1,6 +1,6 @@
 ---
 name: gp-material-setup
-description: Use when Grease Pencil fills are black, missing, or wrong colors — covers the GP v3 show_stroke/show_fill flag gotcha, the complete material table, 5-layer canonical architecture, frame numbering, and FX shader thresholds.
+description: Use when Grease Pencil fills are black, missing, or wrong colors — covers the GP v3 show_stroke/show_fill flag gotcha, the role material table, 11-layer canonical stack, frame numbering, and FX shader thresholds.
 ---
 
 # GP Material Setup
@@ -25,55 +25,70 @@ Both flags must be passed explicitly. Never rely on defaults.
 
 `stroke.fill_color` must be `(0,0,0,0)` on ALL strokes. Material `fill_color` is authoritative. The old `propagate_fill_colors()` workaround is removed — it set per-stroke fill which overrides material and causes color drift.
 
-## Complete Material Table
+## Role Material Table
 
-All 9 characters share this material set. Colors computed from hex values in `registry/characters.json` via `hex_to_rgba()` (sRGB→linear).
+Draw-engine characters (`"engine": "draw"`) get one material per **role**, built by
+`DrawAdapter.build_materials` from the character's `palette` block — the one colour source.
+`.shadow` and `.hi` are derived by `style.shadow_shift` / `style.highlight_shift`
+(`pipeline/draw/palette.py`) unless the palette names them explicitly.
 
-| Material | show_stroke | show_fill | stroke_color | fill_color |
-|---|---|---|---|---|
-| `GP.Skin` | False | True | `(0,0,0,0)` | skin hex |
-| `GP.Skin.Shadow` | False | True | `(0,0,0,0)` | skin × 0.55 |
-| `GP.Skin.Light` | False | True | `(0,0,0,0)` | skin × 1.35 (clamped) |
-| `GP.Hair` | False | True | `(0,0,0,0)` | hair hex |
-| `GP.Hair.Hi` | False | True | `(0,0,0,0)` | hair × 1.35 (clamped) |
-| `GP.Suit` | False | True | `(0,0,0,0)` | suit hex |
-| `GP.Suit.Shadow` | False | True | `(0,0,0,0)` | suit × 0.55 |
-| `GP.Suit.Light` | False | True | `(0,0,0,0)` | suit × 1.35 (clamped) |
-| `GP.Shirt` | False | True | `(0,0,0,0)` | shirt hex |
-| `GP.Accent` | False | True | `(0,0,0,0)` | accent hex |
-| `GP.Eye.White` | False | True | `(0,0,0,0)` | `#E0DDD8` |
-| `GP.Eye.Iris` | False | True | `(0,0,0,0)` | `face.eye_color` hex |
-| `GP.Eye.Pupil` | False | True | `(0,0,0,0)` | `#0A0A0A` |
-| `GP.Outline` | True | False | `#000000` | `(0,0,0,0)` |
-| `GP.Detail` | True | False | `#111111` | `(0,0,0,0)` |
+| Material | show_fill | show_stroke | stroke colour |
+|---|---|---|---|
+| `GP.Skin`, `GP.Hair` | True | True | `palette["line.warm"]` |
+| `GP.Suit`, `GP.Shirt`, `GP.Accent` | True | True | `palette["line"]` |
+| `GP.*.Shadow`, `GP.*.Hi`, `GP.Glow` | True | False | — (overlays carry no line) |
+| `GP.Line`, `GP.Line.Warm` | False | True | its own hex |
 
-Color arithmetic (functions in `pipeline/gp_utils.py`):
-- `GP.*.Shadow`: `darken(base, 0.55)` — multiply RGB channels by 0.55
-- `GP.*.Light` / `GP.*.Hi`: `lighten(base, 1.35)` — multiply RGB, clamp at 1.0
+A base fill outlines itself on the **same stroke** (`OUTLINE_ROLE` in
+`pipeline/draw/adapter.py`), so a later fill occludes an earlier part's outline; a separate
+outline layer would draw the body's outline over the garments. Line width comes from the
+path's weight class, never a number in code (see `gp-line-quality`).
 
-Eye color default: crew → `#7A9080`, corp → `#4A4A4A`.
+A role that does not resolve raises `KeyError`; there is no slot-0 fallback. Material names
+are reused by name (`reuse_or_make_gp_material`) because materials are file-global and the
+template already holds legacy `GP.*` datablocks — `materials.new` on a taken name returns
+`GP.Skin.001`.
 
-## 5 Canonical Layers (bottom → top)
+Legacy characters (no `engine` flag) still use the template's own material set until
+Phase 5 migrates them.
 
-Confirmed across all 7 production reference files. **All REGULAR blend mode — no MULTIPLY anywhere.**
+## 11 Canonical Layers (bottom → top)
+
+A stroke's layer is a function of its **role and depth**, not which body part it belongs to.
+Defined in `pipeline/draw/constants.py` as `LAYER_STACK`; created by
+`DrawAdapter.build_layers`. Identical for all nine characters and both archetypes — this is
+the interface rigging, animation and scene assembly bind against. All REGULAR blend mode.
 
 ```python
-LAYERS = [
-    ("color",  "REGULAR", 1.0),  # base fill shapes: skin, hair, suit, shirt
-    ("shadow", "REGULAR", 1.0),  # semi-transparent dark overlays
-    ("line",   "REGULAR", 1.0),  # outlines + internal detail strokes
-    ("face",   "REGULAR", 1.0),  # eyes/brows/nose/mouth
-    ("fx",     "REGULAR", 1.0),  # rim highlight fill strokes
-]
+LAYER_STACK = (
+    "back_hair",        # hair behind the head
+    "body_base",        # skin and chassis fills
+    "body_shadow",      # semi-transparent dark overlays on the body (opacity 0.4)
+    "garment_base",     # garment fills
+    "garment_shadow",   # garment shadow overlays (opacity 0.4)
+    "garment_detail",   # seams, creases, buttons, stitching
+    "face_base",        # the face silhouette
+    "face_features",    # eyes, brows, nose, mouth
+    "front_hair",       # hair in front of the face
+    "line",             # strokes whose role is line or line.warm
+    "fx",               # rim highlights and glow
+)
 ```
 
-Defined in `pipeline/character/infrastructure/gen_humanoid_template.py`. Already implemented.
+No layer is named after a body part. `torso`, `color`, `arm_l` and the rest are gone: a
+garment stroke has nowhere to land except a `garment_*` layer, which is what makes the
+old "everything draws into torso" bug inexpressible.
+
+For bots, `body_*` reads as chassis. The stack does not change.
 
 ## Frame Numbering
 
-- Front: frame 1 | Side: frame 10 | Quarter: frame 20 | Field offset: +30
-- Body layers (`color`, `shadow`, `line`): front + side + quarter frames, static
-- Face layer: same view frames + emotions 61 (Neutral) → 66 (Defeated)
+- Front: frame 1 | Side: frame 10 | Quarter: frame 20, plus 30 per look in the order the
+  character's `looks` block lists them (`pipeline/character/domain/look_frames.py`). No code
+  names a look.
+- Emotions: Neutral 1 → Defeated 6, per `EMOTION_FRAME_MAP`. Every character has all six
+  at the same numbers — asserted by `tests/test_draw_invariants.py`.
+- Every layer in the stack carries a frame at each view number.
 
 ## Shader Effects
 
@@ -116,3 +131,5 @@ Base stroke radii stay small (0.001–0.005 world-space). The modifier provides 
 | `stroke.fill_color` set | Color drift, wrong material colors | Set `stroke.fill_color=(0,0,0,0)` everywhere |
 | MULTIPLY blend mode | Over-dark artifacts | Change to REGULAR |
 | `propagate_fill_colors()` call | Per-stroke fill overrides material | Remove function and all calls |
+| Strokes sharing a `fill_id` | Overlapping fills cancel (even-odd), parts render as bare outlines | Each stroke gets its own id — `add_curve_stroke` does this |
+| `world.use_nodes = False` | Ignored in 5.1; renders sit on the default `#3F3F3F` world | Paint the world's Background node — `set_flat_background` |

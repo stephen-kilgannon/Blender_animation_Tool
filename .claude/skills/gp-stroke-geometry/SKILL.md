@@ -9,15 +9,26 @@ description: Use when writing or debugging GP stroke generators — covers point
 
 All stroke geometry helpers are in `pipeline/gp_utils.py`. This skill covers WHICH values to pass, not how to implement the helpers (those exist). The biggest quality gains come from hitting the point count targets — going from 16-pt ovals to 200-pt ovals eliminates all visible polygon edges.
 
-## Available Helpers (already in pipeline/gp_utils.py)
+## Available Helpers
+
+Curve maths is bpy-free, in `pipeline/draw/curves.py`. Stroke writing is in
+`pipeline/gp/infrastructure/gp_utils.py`.
 
 ```python
+# pipeline/draw/curves.py — no bpy
+catmull_rom(control_pts, subdivisions=12) -> list
+catmull_rom_closed(control_pts, subdivisions=12) -> list
+mirror_x(points) -> tuple
+
+# pipeline/gp/infrastructure/gp_utils.py — bpy
 bezier_oval(cx, cz, rx, rz, n=200, y=0.0) -> list
-catmull_rom(ctrl_pts, subdivisions=12, closed=False) -> list
-add_curve_stroke(frame, points, mat_idx, base_radius=0.002, taper=0.0, cyclic=True) -> None
+add_curve_stroke(frame, points, mat_idx=0, line_width=10, cyclic=False, taper=0.0) -> None
 ```
 
-Use these. Do not re-implement.
+`add_curve_stroke` takes **`line_width`**, an integer, not a float `base_radius`; the
+stroke radius is `line_width / 1000`. Do not pass a width yourself — the compositor derives
+it from the weight class. Each stroke also gets its own `fill_id`; strokes that share one
+are filled as a single even-odd shape and overlapping fills cancel.
 
 ## Point Count Targets
 
@@ -40,23 +51,20 @@ Calibrated against Pepe rig (head=309, body=2217, arm=1189), Pineapple robot (bo
 | Detail line stroke | 2–4 | 24–40 | `catmull_rom` |
 | Main silhouette outline | 4–8 | 100 | `catmull_rom` |
 
-## Taper Envelope Formula
+## Taper Envelope
 
-Implemented in `add_curve_stroke()`. Do not re-implement. Understand how to call it:
+Implemented in `_envelope` in `gp_utils.py`. Directional, not symmetric.
 
 ```python
-# taper=1.0 → full bell curve (0 at tips, peak at midpoint)
-# taper=0.0 → uniform base_radius
-# taper=0.7 → partial taper (fx/face strokes)
-add_curve_stroke(frame, pts, mat_idx, base_radius=0.004, taper=1.0, cyclic=False)
+# cyclic, or taper == 0, or fewer than 2 points -> uniform radius
+t = i / (n - 1)
+lead = 0.5 + 0.5 * min(t / 0.15, 1.0)   # short lead-in from half width
+falloff = 1.0 - taper * t              # thins monotonically toward the end
+envelope = max(min(lead, falloff), 0.05)
 ```
 
-Internal formula (reference only):
-```python
-t = i / max(n - 1, 1)
-envelope = 4 * t * (1 - t)          # bell: 0 → 1 → 0
-pt.radius = base_radius * (1 - taper + taper * envelope)
-```
+The previous bell `envelope = 4·t·(1−t)` was symmetric and peaked mid-stroke, which pinched
+closed loops shut at the seam. It is gone; do not reintroduce it.
 
 ## Cyclic Rules
 

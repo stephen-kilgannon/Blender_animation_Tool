@@ -34,6 +34,9 @@ See [vision.md](vision.md) for the full show premise, character backgrounds, and
 - `pipeline/scene/application/shot_expander.py` — Expands shot templates into concrete shot dicts (pure Python)
 - `pipeline/__init__.py` — Operator registration (follow `_classes` tuple pattern)
 - `tests/conftest.py` — bpy mock fixtures for testing
+- `pipeline/draw/` — the primitive draw engine: skeleton solver, eight primitives, engine,
+  palette, compositor, adapter. Only `adapter.py` imports bpy.
+- `pipeline/qa/reference_metrics.py` — Tier B metrics: silhouette IoU, proportions, palette
 
 **Blender import paths:**
 Inside Blender 5.1, use full extension namespace:
@@ -139,6 +142,15 @@ Group entries under `## YYYY-MM-DD (<topic>)` headers. Update the existing heade
 
 ## Visual Analysis Checklist (use with view_image)
 
+**Run Tier A and Tier B before spending any Tier C judgement** — they are cheap, objective
+and blocking:
+
+```powershell
+.venv\Scripts\python.exe -m pytest tests/test_draw_invariants.py tests/test_reference_metrics.py -v
+```
+
+Thresholds and their derivation: `docs/qa/tier-b-baseline.md`.
+
 Score each aspect 0-10. Pass thresholds:
 - **Silhouettes/Turnarounds/Emotions**: avg ≥ 7.0
 - **Technical Quality**: avg ≥ 8.0
@@ -170,7 +182,31 @@ Third-party dependencies are bundled as `.whl` files in `wheels/` and declared i
 
 ## Characters
 
-9 characters: sasha, trevor, neil, lynx, steve (crew) + enforcer, cryptolocker, syndicate, auditor (corp). Each character has its own self-contained file under `registry/characters/<name>.json` — anatomy, hair, skin, colors, accessories, FX, and looks are all inline (DDD pattern, no shared lookup tables). Adding a new character = adding a JSON file only, no Python changes needed.
+9 characters: sasha, trevor, neil, lynx, steve (crew) + enforcer, cryptolocker, syndicate,
+auditor (corp). A character's **visual identity** lives entirely in
+`registry/characters/<name>.json` — palette, style, anatomy overrides, face, hair,
+accessories, FX and looks. **Mechanical** constants identical across all nine live in
+shared files, with one documented resolution order: `registry/anatomy/<archetype>.json`
+provides defaults, the character file overrides key by key, and no other source
+contributes.
+
+```
+registry/anatomy/<archetype>.json    segment fractions, girth defaults, style,
+                                     primitive defaults
+registry/wardrobe/<piece>.json       garments as primitive stacks
+registry/bodyparts/<part>.json       head, neck, torso, arm, hand, leg, foot
+registry/characters/<name>.json      identity + overrides
+registry/schemas/*.schema.json       JSON Schema per file type, enforced in tests
+```
+
+Adding a character, a costume piece, a look or a body part is a JSON change. Only adding a
+new *shape primitive* is Python. The build is look-agnostic: looks are whatever a
+character's `looks` block names, and their frames follow the order it lists them in.
+
+A character with `"engine": "draw"` renders through `pipeline/draw/`; without it, through
+the legacy `gen_humanoid_template.py` path. The flag is a **migration counter, not a
+feature** — the final character migration deletes it. A draw-engine character's `palette`
+is its one colour source; its looks carry no `colors` block.
 
 ## Phase Status
 

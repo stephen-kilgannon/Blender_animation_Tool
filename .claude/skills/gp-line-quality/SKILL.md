@@ -1,25 +1,43 @@
 ---
 name: gp-line-quality
-description: Use when stroke taper, line weight, point density, shadow compositing, or rim highlight technique needs fixing — covers per-layer taper values, cyclic rules, base_radius ranges, and shadow/highlight patterns for GP v3 Grease Pencil characters.
+description: Use when stroke taper, line weight, point density, shadow compositing, or rim highlight technique needs fixing — covers the four weight classes, directional taper, cyclic rules, and shadow/highlight patterns for GP v3 Grease Pencil characters.
 ---
 
 # GP Line Quality
 
 ## The One Rule That Matters Most
 
-**Outline strokes taper to `radius = 0` at both tips.** This single characteristic separates organic hand-drawn line art from pipeline placeholders. Confirmed in all 7 production reference `.blend` files inspected via MCP.
+**Never write a raw width.** Every width comes from a weight class, and closed strokes never
+taper. Open strokes thin toward their end; a symmetric bell that pinches both tips (and the
+seam of a closed loop) was spec bug 6 and is gone.
 
-## Per-Layer Stroke Conventions
+## Weight Classes — Never Write a Raw Number
 
-All exact values from production references (Pepe rig, Pineapple robot, tutorial character):
+Line width is resolved centrally in `pipeline/draw/compositor.py`. No draw code and no
+registry file writes a numeric width; `registry/schemas/wardrobe.schema.json` rejects
+`line_width` and `base_radius` outright.
 
-| Layer | taper | cyclic | base_radius | Material type |
+```
+line_width = round(figure_height × style.base_radius_frac × style.weights[class] × 1000)
+```
+
+| Class | Relative weight | Taper (open) | Taper (closed) | Used for |
 |---|---|---|---|---|
-| `color` (fills) | 0.0 | True | 0.005–0.01 | show_fill only; stroke invisible under fill |
-| `shadow` | 0.0 | True | 0.005 | semi-transparent dark fill; open edge shapes use cyclic=False |
-| `line` (outlines) | 1.0 | False | 0.003–0.006 | show_stroke only |
-| `face` (detail) | 0.7–0.9 | False | 0.001–0.004 | show_stroke only; finer than body lines |
-| `fx` (highlights) | 0.7 | False | 0.003 | show_fill bright material; open strokes along lit edge |
+| `silhouette` | 1.00 | 0.0 | 0.0 | Outer contour of the whole figure |
+| `contour` | 0.62 | 0.0 | 0.0 | Garment and body-part outer edges |
+| `edge` | 0.40 | 0.15 | 0.0 | Lapel, collar, cuff, pocket-flap boundaries |
+| `detail` | 0.24 | 0.35 | 0.0 | Seams, creases, buttons, stitching, folds |
+
+Because the base is a fraction of *figure height*, the same registry values hold at any
+`head_count` and any render resolution. For a six-head figure at
+`base_radius_frac = 0.0035`: 21 / 13 / 8 / 5.
+
+**Closed strokes never taper.** A symmetric envelope pinches a cyclic loop shut at its
+seam; `taper_for(weight, closed=True)` returns 0.0 unconditionally, and
+`add_curve_stroke` ignores `taper` when `cyclic` is true.
+
+Base fills carry their own outline in the palette's `line` / `line.warm` colour at the
+path's weight-class width (see `gp-material-setup`).
 
 ## Shadow Compositing
 

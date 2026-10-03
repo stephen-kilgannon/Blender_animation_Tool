@@ -71,7 +71,7 @@ If any category fails, use the routing table below. Multiple failures → fix te
 | Silhouette: not distinctive | Invoke **`gp-character-design`** — switch `build` in registry |
 | Turnaround: proportions wrong | Invoke **`gp-character-design`** — adjust `head_count` ±0.25 |
 | Turnaround: equipment missing | Invoke **`character-registry`** — check `accessories` array |
-| Emotions: expressions unclear | Remove face-covering accessories; check emotion frame numbers (61–66) |
+| Emotions: expressions unclear | Remove face-covering accessories; check emotion frame numbers (1–6) |
 | Need live inspection | Invoke **`blender-mcp-iteration`** — inspect GP layers and materials in running Blender |
 
 ## Step 5 — Update Registry and Loop
