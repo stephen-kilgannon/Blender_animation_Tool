@@ -27,7 +27,7 @@ numpy + Pillow for reference metrics.
 | Phase | Plan | Deliverable | Status |
 |---|---|---|---|
 | 0 | [phase-0-debt-purge](2026-09-20-primitive-draw-engine-phase-0-debt-purge.md) | Dead code gone, shims gone, debt ratchet tests in place | ✅ Done — 640 tests pass, 967 lines deleted across the branch (net −483) |
-| 1 | [phase-1-skeleton-primitives-engine](2026-09-20-primitive-draw-engine-phase-1-skeleton-primitives-engine.md) | Pure-Python core: skeleton, 8 primitives, engine, golden path lists | ⬜ Not started |
+| 1 | [phase-1-skeleton-primitives-engine](2026-09-20-primitive-draw-engine-phase-1-skeleton-primitives-engine.md) | Pure-Python core: skeleton, 8 primitives, engine, golden path lists | ✅ Done — 1000 tests pass, 111/104/111 paths per view (front/side/quarter) |
 | 2 | [phase-2-compositor-sasha-front](2026-09-20-primitive-draw-engine-phase-2-compositor-sasha-front.md) | Compositor, adapter fixes, palette roles, schema; **sasha front view to the bar** | ⬜ Not started |
 | 3 | [phase-3-side-quarter-views](2026-09-20-primitive-draw-engine-phase-3-side-quarter-views.md) | Sasha side + quarter; ~60 per-view functions deleted | ⬜ Not started |
 | 4 | [phase-4-face-rig-emotions](2026-09-20-primitive-draw-engine-phase-4-face-rig-emotions.md) | Nine-feature face rig, emotions as transform data, all six frames | ⬜ Not started |
@@ -37,6 +37,51 @@ numpy + Pillow for reference metrics.
 Update the Status column as phases land. Phase 3 is deliberately early — view-aware
 primitives are the riskiest assumption in the design, and it must fail with one character
 migrated, not eight.
+
+---
+
+## Phase 1 findings carried forward
+
+Phase 1 met every exit criterion: 1000 tests pass with no skips or xfails, `pipeline/draw`
+imports with no bpy, the goldens are proven to fail against a deliberate registry edit, and the
+figure is six heads tall and stands on z=0 in every view. These items are unresolved and owned
+by a later phase:
+
+1. **`sasha.json`'s looks are not in the wardrobe vocabulary.** `looks.office.pieces` still
+   names legacy costume pieces (`lapels`, `collar_points`, `shirt_buttons`, `cuffs`,
+   `lapel_pin`) and semantic params (`lapel_width`, `button_count`, `cuff_visible`,
+   `collar_spread`, `visible_buttons`, `leg_taper`, `centre_crease`, `heel_height`) that no
+   primitive accepts. The legacy build still reads that block, so Phase 1 left it alone. Tests
+   and `scripts/regen_golden.py` draw instead from `tests/draw_helpers.sasha_draw_cfg()`, which
+   swaps in the four Phase 1 pieces. **No phase plan currently owns this migration**, and Phase 2
+   needs it before it can draw from the real file. `test_the_literal_sasha_office_look_is_not_yet_in_the_wardrobe_vocabulary`
+   pins this debt and will fail once the migration lands.
+2. **Right-side hand and foot blobs are unflipped.** A part-level `"mirror": true` means
+   "side-expand into L and R" to the engine, so `BlobParams.mirror` (flip about the anchor) cannot
+   be set from registry JSON. `hand.R` reuses the left-authored points, which puts the thumb on
+   the wrong side in front view. Side view is correct unflipped, so the fix needs a per-view rule
+   or a distinct `flip` key: a design call for whichever phase tunes hands visually (spec §12).
+   The goldens record the current output, so the fix will show as an intentional golden diff.
+3. **The shoe shape is an unreviewed placeholder.** The plan's ankle-anchored shoe blobs reached
+   only 0.105 below an ankle that the pixel-measured `shoe_frac` puts 0.565 above the floor, so
+   the figure floated. Each shoe body is now a flat-capped tube from `ankle.{side}` to `toe.{side}`,
+   which grounds the figure at any `head_count`. The heel detail blobs are still ankle-anchored,
+   so they sit in the upper shoe. Phase 2's visual loop owns the shape.
+4. **Garment geometry lies in the projection plane.** `panel` builds its points from a scalar
+   half-extent along screen-right, so they carry no genuine y. The Phase 2/3 compositor needs real
+   front-surface placement to interleave garments correctly in side and quarter views.
+5. **The `chest` girth `[0.520, 0.218]` is a mid-torso section**, but the `chest` joint sits at
+   pec height (`(neck_z + armpit_z) / 2`, matching legacy `compute_landmarks`). At that height
+   ~0.61 would fit. Phase 3 recalibrates girths.
+6. **`pipeline/__init__.py` now guards `import bpy`.** Task 1's bpy-free import test cannot pass
+   otherwise, because importing `pipeline.draw` runs the parent package. Under pytest (mocked bpy)
+   and inside Blender, behaviour is unchanged. The repo-root `__init__.py` remains the real
+   entry point.
+7. **Phase 1 plan errata, kept as written so the record stays truthful.** Task 1's Files list
+   omits `pipeline/__init__.py`. Task 3's `test_mirror_x_negates_only_x` has its expected tuples
+   transposed, and its expected count says 13 for 14 tests. Task 5's
+   `test_vertical_order_from_crown_to_toe` order list was wrong, not its `chest_z` formula.
+   Tasks 15–17's density, shoe and look data were corrected as items 1 and 3 describe.
 
 ---
 
