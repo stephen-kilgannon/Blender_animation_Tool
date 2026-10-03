@@ -187,3 +187,113 @@ def test_every_primitive_emits_in_every_view_through_emit_part():
             paths = emit_part(s, view, part, defaults)
             assert paths, f"{name} emitted nothing in {view}"
             assert_wellformed(paths, name)
+
+
+class TestViewFilter:
+    def _part(self, **over):
+        base = {"prim": "seam", "from": "neck", "to": "waist"}
+        base.update(over)
+        return base
+
+    def _defaults(self):
+        return {"seam": prim_defaults("seam")}
+
+    def test_a_part_with_no_views_key_emits_everywhere(self):
+        for view in VIEWS:
+            assert emit_part(sasha_skeleton(), view, self._part(), self._defaults())
+
+    def test_a_part_listing_only_front_emits_only_in_front(self):
+        part = self._part(views=["front"])
+        assert emit_part(sasha_skeleton(), "front", part, self._defaults())
+        assert emit_part(sasha_skeleton(), "side", part, self._defaults()) == []
+        assert emit_part(sasha_skeleton(), "quarter", part, self._defaults()) == []
+
+    def test_a_part_listing_two_views_emits_in_both(self):
+        part = self._part(views=["front", "quarter"])
+        assert emit_part(sasha_skeleton(), "front", part, self._defaults())
+        assert emit_part(sasha_skeleton(), "quarter", part, self._defaults())
+        assert emit_part(sasha_skeleton(), "side", part, self._defaults()) == []
+
+    def test_an_empty_views_list_raises_rather_than_silently_emitting_nothing(self):
+        with pytest.raises(ValueError) as exc:
+            emit_part(sasha_skeleton(), "front", self._part(views=[]),
+                      self._defaults())
+        assert "views" in str(exc.value)
+
+    def test_an_unknown_view_name_in_views_raises(self):
+        with pytest.raises(ValueError) as exc:
+            emit_part(sasha_skeleton(), "front", self._part(views=["back"]),
+                      self._defaults())
+        assert "back" in str(exc.value)
+
+    def test_a_filtered_out_part_does_not_register_its_id_for_seams(self):
+        emitted = {}
+        part = self._part(id="spine", views=["front"])
+        emit_part(sasha_skeleton(), "side", part, self._defaults(), emitted=emitted)
+        assert "spine" not in emitted
+
+
+class TestSideViewOutlinesMeasuredFromSideJpeg:
+    # Side view projects y to screen-u; sasha faces -u, so "behind" is +u.
+    def _paths(self, piece_kind, name, view="side"):
+        from pipeline.draw.engine import load_bodypart, load_wardrobe
+        load = load_bodypart if piece_kind == "bodyparts" else load_wardrobe
+        doc = load(name, "registry")
+        defaults = {p: prim_defaults(p) for p in PRIMITIVES}
+        out = []
+        for part in doc["parts"]:
+            if part["prim"] != "blob":
+                continue
+            # the engine consumes a wardrobe part's "mirror" as L/R expansion
+            part = {k: v for k, v in part.items() if k != "mirror"}
+            out.extend(emit_part(sasha_skeleton(), view, {**part, "side": "R"}, defaults))
+        return out
+
+    def _u(self, path, view="side"):
+        from pipeline.draw.projection import project
+        return [project(p, view)[0] for p in path.points]
+
+    def test_the_skull_profile_faces_forward(self):
+        skull = self._paths("bodyparts", "head")[0]
+        us = self._u(skull)
+        assert -min(us) > max(us) + 0.1, "the face should reach further forward than the skull's back"
+
+    def test_the_skull_is_unchanged_in_front_view(self):
+        skull = self._paths("bodyparts", "head", "front")[0]
+        us = self._u(skull, "front")
+        assert min(us) == pytest.approx(-max(us), abs=1e-6)
+
+    @pytest.mark.parametrize("kind,name", [("bodyparts", "foot"), ("wardrobe", "shoes_heeled")])
+    def test_the_heel_sits_behind_the_ankle_and_reaches_the_floor(self, kind, name):
+        from pipeline.draw.projection import project
+        heel = self._paths(kind, name)[0]
+        ankle = sasha_skeleton()["ankle.R"].pos
+        us = self._u(heel)
+        zs = [project(p, "side")[1] for p in heel.points]
+        assert min(us) > project(ankle, "side")[0]
+        assert min(zs) == pytest.approx(0.0, abs=0.03)
+
+    def test_edge_on_seams_are_dropped_in_side_view_only(self):
+        from pipeline.draw.engine import load_bodypart
+        seams = [p for p in load_bodypart("torso", "registry")["parts"] if p["prim"] == "seam"]
+        assert seams and all(p.get("views") == ["front", "quarter"] for p in seams)
+
+
+class TestPerViewOverrideBudget:
+    def test_the_view_filter_is_used_sparingly(self):
+        import glob
+        import json
+        total, filtered = 0, 0
+        for pattern in ("registry/wardrobe/*.json", "registry/bodyparts/*.json"):
+            for path in sorted(glob.glob(pattern)):
+                with open(path, encoding="utf-8") as f:
+                    doc = json.load(f)
+                for part in doc["parts"]:
+                    total += 1
+                    if "views" in part:
+                        filtered += 1
+        assert total > 0
+        assert filtered / total <= 0.25, (
+            f"{filtered} of {total} parts use a per-view filter; above 25% the "
+            f"derived-view design is not carrying its weight — see Phase 3 Task 6"
+        )

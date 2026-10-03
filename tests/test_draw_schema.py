@@ -134,6 +134,23 @@ def test_a_bodypart_with_an_unknown_name_is_rejected():
         validate("bodypart", doc, "tail", REG)
 
 
+@pytest.mark.parametrize("views", [[], ["back"], ["front", "front"], "front"])
+def test_a_malformed_views_filter_is_rejected(views):
+    doc = {"piece": "cape",
+           "parts": [{"prim": "seam", "mat": "suit", "weight": "detail",
+                      "layer_hint": "garment", "views": views}]}
+    with pytest.raises(ValueError) as exc:
+        validate("wardrobe", doc, "cape", REG)
+    assert "views" in str(exc.value)
+
+
+def test_a_views_filter_naming_known_views_is_accepted():
+    doc = {"piece": "cape",
+           "parts": [{"prim": "seam", "mat": "suit", "weight": "detail",
+                      "layer_hint": "garment", "views": ["front", "quarter"]}]}
+    validate("wardrobe", doc, "cape", REG)
+
+
 def test_the_part_definition_is_identical_in_both_schemas():
     w = load_schema("wardrobe", REG)["$defs"]["part"]
     b = load_schema("bodypart", REG)["$defs"]["part"]

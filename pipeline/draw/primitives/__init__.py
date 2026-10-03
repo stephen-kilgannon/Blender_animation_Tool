@@ -1,6 +1,7 @@
 from __future__ import annotations
 from dataclasses import fields
 
+from pipeline.draw.constants import VIEWS
 from pipeline.draw.primitives import band, blob, notch, panel, patch, seam, sleeve, tube
 from pipeline.draw.types import Path, Skeleton
 
@@ -71,6 +72,18 @@ def emit_part(skeleton: Skeleton, view: str, part: dict, defaults: dict,
         raise ValueError(
             f"unknown primitive {prim!r}; valid primitives are {sorted(PRIMITIVES)}"
         )
+
+    views = part.get("views")
+    if views is not None:
+        if not views:
+            raise ValueError(f"part has an empty 'views' list: {part!r}")
+        unknown = [v for v in views if v not in VIEWS]
+        if unknown:
+            raise ValueError(
+                f"part 'views' names unknown views {unknown}; valid views are {list(VIEWS)}"
+            )
+        if view not in views:
+            return []
 
     resolved = _substitute_side(part)
     params_cls, emit_fn = PRIMITIVES[prim]

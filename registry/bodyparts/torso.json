@@ -10,9 +10,9 @@
      "cap": "flat", "segments": 80},
     {"prim": "seam", "from": "shoulder.L", "to": "shoulder.R",
      "mat": "skin.shadow", "weight": "edge", "layer_hint": "body",
-     "offset": 0.0, "segments": 32},
+     "offset": 0.0, "segments": 32, "views": ["front", "quarter"]},
     {"prim": "seam", "from": "neck", "to": "waist", "mat": "skin.shadow",
      "weight": "detail", "layer_hint": "body", "offset": 0.0, "dash": 0.4,
-     "segments": 32}
+     "segments": 32, "views": ["front", "quarter"]}
   ]
 }

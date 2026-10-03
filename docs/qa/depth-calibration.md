@@ -72,6 +72,35 @@ property of the drawn anatomy, so the reference's landmarks are the right place 
   hand in front of the hip, so no row isolates them. Seeds kept: a forearm section is close
   to circular, which is what the seed says. sasha's own `girths.elbow` and `girths.wrist`
   overrides from Phase 2 are untouched.
-- **crown** and **head** include the bob's back volume. No primitive reads these girths
+- **crown** and **head** include the bob's back volume.
+
+## Per-view blob outlines measured from side.jpeg
+
+Read off the side reference at each part's height band, in head units (160px), relative to
+the anchor joint. Side view projects y to screen-u and sasha faces −u, so "forward" is
+negative. The figure's axis is column 198, the centre of the neck.
+
+| Part | View | Control points (du, dv in head units) | Measured from |
+|---|---|---|---|
+| head.skull | side | (−0.05, 0.48) (0.20, 0.42) (0.32, 0.20) (0.32, −0.05) (0.22, −0.30) (0.02, −0.46) (−0.20, −0.49) (−0.38, −0.46) (−0.43, −0.30) (−0.50, −0.15) (−0.44, 0.00) (−0.44, 0.12) (−0.40, 0.25) (−0.28, 0.42) | Face edge from skin pixels: forehead −0.41 at dv +0.20, nose tip −0.50 at −0.15, chin −0.41 at −0.45. The back of the skull is under the bob (hair to +0.40); taken as +0.32, one hair thickness in |
+| foot (heel blob) | side | (0.07, −0.36) (0.19, −0.36) (0.165, −0.50) (0.14, −0.57) (0.115, −0.50) | Stiletto behind the ankle: +0.10…+0.18 at the floor, from the ankle's centre (col 208) |
+| shoes_heeled (heel blob) | side | (0.08, −0.38) (0.18, −0.38) (0.16, −0.50) (0.14, −0.57) (0.12, −0.50) | Same heel, inside the foot's |
+| hand.palm | side | **none** — shared outline kept | See below |
+
+The heel ends in a point, not a flat base: a closed Catmull-Rom spline overshoots a flat
+bottom's corners by 0.026 and puts the figure below the floor, but passes exactly through a
+tip whose neighbours are symmetric.
+
+**The hand needs no side override.** The plan expected the side hand to be "a narrow wedge,
+about 40% of the front outline". The reference says otherwise: the hands hang palm-to-thigh,
+so the **front** view sees the hand edge-on (0.16 head units wide, two skin runs: thumb and
+fingers) and the **side** view sees the open palm (0.22 wide, four separate fingers at dv
+−0.25). The shared outline is already an open palm 0.23 wide with five fingers, which matches
+the side reference. If anything it is the front view that draws the wrong hand; that is a
+front-view finding outside this phase and is recorded in the iteration log.
+
+Two torso seams take a `views` filter instead of points: the clavicle (shoulder.L to
+shoulder.R) and the sternum line project edge-on in profile, as a stray tick, so they list
+`["front", "quarter"]`. No primitive reads these girths
   (the skull is a `blob` with its own per-view points), so the values are recorded for
   completeness and have no render effect.

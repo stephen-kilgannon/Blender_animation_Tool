@@ -8,8 +8,12 @@
     {"prim": "blob", "anchor": "ankle.{side}", "mat": "suit.shadow",
      "weight": "edge", "layer_hint": "garment", "subdivisions": 12,
      "mirror": true,
-     "pts": [[-0.080, -0.020], [-0.038, -0.020], [-0.038, -0.098],
-             [-0.082, -0.095]]},
+     "pts": {
+       "front": [[-0.080, -0.020], [-0.038, -0.020], [-0.038, -0.098],
+                 [-0.082, -0.095]],
+       "side": [[0.08, -0.38], [0.18, -0.38], [0.16, -0.50], [0.14, -0.57],
+                [0.12, -0.50]]
+     }},
     {"prim": "band", "at": "ankle.{side}", "mat": "suit.shadow",
      "weight": "detail", "layer_hint": "garment", "width": 0.022,
      "wrap": 0.30, "mirror": true}
