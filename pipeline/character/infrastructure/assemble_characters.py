@@ -422,6 +422,8 @@ def _add_sprite_cameras(scene, char_name: str, gp_obj) -> None:
     gp_height = 5.0
     center_z = 2.5
     if gp_obj is not None:
+        # bound_box is cached until the depsgraph re-evaluates the strokes just drawn
+        bpy.context.view_layer.update()
         bb = gp_obj.bound_box
         zs = [v[2] for v in bb]
         if zs:

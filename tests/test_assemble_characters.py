@@ -536,6 +536,19 @@ def test_add_sprite_cameras_uses_gp_obj_bounding_box():
     assert abs(mock_cam.data.ortho_scale - 5.0 * 0.22 / 0.97) < 0.01
 
 
+def test_add_sprite_cameras_refreshes_the_depsgraph_before_reading_bounds():
+    from pipeline.character.infrastructure.assemble_characters import _add_sprite_cameras
+    events = []
+    mock_gp = MagicMock()
+    type(mock_gp).bound_box = property(
+        lambda self: events.append("bounds") or [(0, 0, 0), (0, 0, 6)]
+    )
+    with patch("pipeline.character.infrastructure.assemble_characters.bpy") as mock_bpy:
+        mock_bpy.context.view_layer.update.side_effect = lambda: events.append("update")
+        _add_sprite_cameras(MagicMock(), "test_char", mock_gp)
+    assert events[:2] == ["update", "bounds"]
+
+
 def test_add_sprite_cameras_fallback_when_gp_obj_none():
     from pipeline.character.infrastructure.assemble_characters import _add_sprite_cameras
     mock_scene = MagicMock()
