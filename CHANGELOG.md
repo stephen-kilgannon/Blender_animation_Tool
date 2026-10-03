@@ -30,6 +30,8 @@ One-sentence summaries of significant commits.
 
 **184c681** - Sprite cameras now refresh the depsgraph before reading the GP bounding box, so they frame the figure actually drawn instead of the template's stale bounds.
 
+**2d95d22** - Every GP stroke now gets its own fill_id: a shared id made Blender 5.1 fill overlapping parts as one even-odd shape, cancelling fills wherever parts overlapped.
+
 ## 2026-10-03 (phase 2 handoff)
 
 **0bed4d9** - Rewrote the session handoff for Phase 2 and added Phase 1 to CLAUDE.md, flagging that Phase 2 Task 8 cannot draw sasha's real looks until they are migrated to the wardrobe vocabulary.
