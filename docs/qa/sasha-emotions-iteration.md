@@ -34,9 +34,11 @@ and sasha's parameters reproduce it exactly.
 | 1 | front edge-on blob plus thumb; open palm for side and quarter, hung 0.08 lower so it starts below the cuff; hand on the `exposed` hint | **0.8719** | **0.8480** | **28.79** | **92.79** | front: narrow edge-on hands below the cuff, thumb on the near face; side: the near open palm hangs over the blazer hem, with the thumb forward and four fingers; quarter: open palms below the cuffs |
 
 **How exposed skin crosses the body/garment boundary.** Hands now carry
-`layer_hint: "exposed"`. An exposed part joins the garment stack (`garment_base`, or
-`garment_shadow` / `garment_detail` by role and weight), so its depth decides whether it
-draws in front of a garment. The existing order bias still lets the garment at the same
+`layer_hint: "exposed"`. Every exposed stroke, whatever its role or weight, lands on
+`garment_base` with the garment fills. Its depth then decides whether it draws in front of
+a garment, and its shadow seams sort with their palm rather than above every fill. This was
+corrected in review, after the seams had first gone to `garment_shadow`. Depths equal to
+float precision tie, and authored order breaks the tie. The existing order bias still lets the garment at the same
 depth cover it, which keeps the cuff over the wrist. In profile the near hand (depth
 −0.79) therefore sorts above the blazer body (key 0.79 against 0.20) and survives
 occlusion. The far hand (+0.79) sorts below every garment and stays hidden.
