@@ -9,6 +9,15 @@ from pipeline.gp.infrastructure.gp_utils import (
 
 STROKE_ROLES = ("line", "line.warm")
 FILL_ROLES = tuple(sorted(ROLES - set(STROKE_ROLES)))
+# A base fill outlines itself on the same stroke, so a later fill occludes an
+# earlier part's outline; .shadow/.hi/glow are overlays and carry no line.
+OUTLINE_ROLE = {
+    "skin": "line.warm",
+    "hair": "line.warm",
+    "suit": "line",
+    "shirt": "line",
+    "accent": "line",
+}
 
 _LAYER_OPACITY = {
     "body_shadow": 0.4,
@@ -23,11 +32,18 @@ class DrawAdapter(GpAdapterBase):
             name = material_name(role)
             rgba = hex_to_rgba(palette[role])
             is_line = role in STROKE_ROLES
+            outline = OUTLINE_ROLE.get(role)
+            if is_line:
+                stroke = rgba
+            elif outline:
+                stroke = hex_to_rgba(palette[outline])
+            else:
+                stroke = (0.0, 0.0, 0.0, 0.0)
             mat = reuse_or_make_gp_material(
                 name,
                 fill_color=None if is_line else rgba,
-                stroke_color=rgba if is_line else (0.0, 0.0, 0.0, 0.0),
-                show_stroke=is_line,
+                stroke_color=stroke,
+                show_stroke=is_line or outline is not None,
                 show_fill=not is_line,
             )
             index[name] = len(gp_data.materials)

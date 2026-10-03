@@ -2,7 +2,7 @@ from unittest.mock import MagicMock, patch
 
 import pytest
 
-from pipeline.draw.adapter import DrawAdapter, FILL_ROLES, STROKE_ROLES
+from pipeline.draw.adapter import DrawAdapter, FILL_ROLES, OUTLINE_ROLE, STROKE_ROLES
 from pipeline.draw.compositor import material_name
 from pipeline.draw.constants import LAYER_STACK, ROLES
 from pipeline.draw.palette import build_palette
@@ -129,14 +129,43 @@ def test_material_names_are_the_gp_prefixed_role_names():
     assert "GP.Line.Warm" in idx
 
 
-def test_fill_roles_fill_and_do_not_stroke():
+def _by_name():
     gp = _FakeGpData()
     DrawAdapter().build_materials(gp, _palette())
-    by_name = {m.name: m for m in gp.materials}
+    return {m.name: m for m in gp.materials}
+
+
+def test_every_fill_role_fills():
+    by_name = _by_name()
     for role in FILL_ROLES:
-        mat = by_name[material_name(role)]
-        assert mat.grease_pencil.show_fill is True, role
-        assert mat.grease_pencil.show_stroke is False, role
+        assert by_name[material_name(role)].grease_pencil.show_fill is True, role
+
+
+def test_base_fill_roles_carry_their_own_outline():
+    by_name = _by_name()
+    for role in OUTLINE_ROLE:
+        assert by_name[material_name(role)].grease_pencil.show_stroke is True, role
+
+
+def test_skin_and_hair_outline_in_the_warm_line_and_garments_in_the_line():
+    from pipeline.gp.infrastructure.gp_utils import hex_to_rgba
+    palette, by_name = _palette(), _by_name()
+    for role in ("skin", "hair"):
+        assert by_name[material_name(role)].grease_pencil.color == hex_to_rgba(palette["line.warm"])
+    for role in ("suit", "shirt"):
+        assert by_name[material_name(role)].grease_pencil.color == hex_to_rgba(palette["line"])
+
+
+def test_shadow_highlight_and_glow_overlays_are_fill_only():
+    by_name = _by_name()
+    overlays = [r for r in FILL_ROLES if r.endswith((".shadow", ".hi"))] + ["glow"]
+    for role in overlays:
+        assert by_name[material_name(role)].grease_pencil.show_stroke is False, role
+
+
+def test_outline_roles_are_fill_roles_and_point_at_line_roles():
+    assert set(OUTLINE_ROLE) <= set(FILL_ROLES)
+    assert set(OUTLINE_ROLE.values()) <= set(STROKE_ROLES)
 
 
 def test_line_roles_stroke_and_do_not_fill():
@@ -159,7 +188,7 @@ def test_an_existing_material_of_the_same_name_is_reused_not_suffixed(_distinct_
     idx = DrawAdapter().build_materials(gp, _palette())
     assert gp.materials[idx["GP.Skin"]] is stale
     assert stale.grease_pencil.show_fill is True
-    assert stale.grease_pencil.show_stroke is False
+    assert stale.grease_pencil.show_stroke is True
     created = [c.args[0] if c.args else c.kwargs["name"]
                for c in _distinct_materials.data.materials.new.call_args_list]
     assert "GP.Skin" not in created
