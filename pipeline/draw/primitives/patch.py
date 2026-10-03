@@ -2,10 +2,11 @@ from __future__ import annotations
 import math
 from dataclasses import dataclass
 
-from pipeline.draw.projection import project, screen_right
+from pipeline.draw.projection import VIEW_AZIMUTH, project, screen_right
 from pipeline.draw.types import Path, Skeleton, Vec3
 
 PATCH_KINDS = ("welt", "flap", "cargo", "zip")
+_EDGE_ON = 0.15
 
 
 @dataclass(frozen=True)
@@ -50,14 +51,25 @@ def emit(skeleton: Skeleton, view: str, params: PatchParams) -> list[Path]:
         )
     joint = skeleton[params.anchor]
     right = screen_right(view)
-    depth = project(joint.pos, view)[2]
+
+    # The patch sits on the front of the anchor's elliptical cross-section at
+    # body offset du, and shows only as much width as its surface faces the camera.
+    w, d = joint.girth.w, joint.girth.d
+    x = max(-w, min(w, params.du))
+    y = -d * math.sqrt(max(0.0, 1.0 - (x / w) ** 2))
+    nx, ny = x / (w * w), y / (d * d)
+    a = VIEW_AZIMUTH[view]
+    facing = (nx * math.sin(a) - ny * math.cos(a)) / math.hypot(nx, ny)
+    if facing <= _EDGE_ON:
+        return []
+    centre = Vec3(joint.pos.x + x, joint.pos.y + y, 0.0)
+    depth = project(centre, view)[2]
 
     cv = joint.pos.z + params.dv
-    hw, hh = params.w * 0.5, params.h * 0.5
+    hw, hh = params.w * 0.5 * facing, params.h * 0.5
 
     def at(u, v):
-        du = params.du + u
-        return Vec3(joint.pos.x + du * right.x, joint.pos.y + du * right.y, v)
+        return Vec3(centre.x + u * right.x, centre.y + u * right.y, v)
 
     def path(points, closed, weight):
         return Path(points=tuple(points), closed=closed, role=params.role,

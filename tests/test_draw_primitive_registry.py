@@ -175,7 +175,7 @@ def test_every_primitive_emits_in_every_view_through_emit_part():
         "panel":  {"prim": "panel", "from": "shoulder", "to": "hip"},
         "sleeve": {"prim": "sleeve", "arm": "arm.L"},
         "band":   {"prim": "band", "at": "waist"},
-        "patch":  {"prim": "patch", "anchor": "hip.L", "kind": "welt"},
+        "patch":  {"prim": "patch", "anchor": "chest", "du": 0.2, "kind": "welt"},
         "notch":  {"prim": "notch", "anchor": "chest"},
         "seam":   {"prim": "seam", "from": "neck", "to": "waist"},
         "blob":   {"prim": "blob", "anchor": "hand.L",

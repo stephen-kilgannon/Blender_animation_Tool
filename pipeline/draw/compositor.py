@@ -20,6 +20,8 @@ _MATERIAL_NAMES = {
 
 _LINE_ROLES = ("line", "line.warm")
 
+LAYER_GAP = 0.05
+
 
 def material_name(role: str) -> str:
     try:
@@ -74,8 +76,10 @@ def layer_for(layer_hint: str, weight: str, role: str) -> str:
 
 
 def sort_key(path: Path) -> tuple:
+    # A piece worn over another sits a fabric's thickness further out: enough to
+    # cover the shirt beneath it, not a sleeve hanging in front of it.
     return (LAYER_STACK.index(layer_for(path.layer_hint, path.weight, path.role)),
-            path.order, -path.depth)
+            -(path.depth - path.order * LAYER_GAP))
 
 
 def composite(paths: list, view: str, style: dict, palette: dict,

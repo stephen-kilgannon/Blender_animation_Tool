@@ -514,11 +514,39 @@ class TestPatch:
             assert_wellformed(paths, "patch")
             assert_no_duplicate_consecutive_points(paths)
 
-    def test_every_kind_emits_in_every_view(self):
+    def test_every_kind_emits_in_every_view_it_faces(self):
         for kind in PATCH_KINDS:
-            assert_emits_in_every_view(
-                patch_emit, sasha_skeleton(), _patch(kind=kind), "patch"
-            )
+            for view in ("front", "quarter"):
+                assert patch_emit(sasha_skeleton(), view, _patch(kind=kind)), (kind, view)
+            assert patch_emit(sasha_skeleton(), "side",
+                              _patch(kind=kind, anchor="chest", du=0.2)), kind
+
+    # A patch sits on its anchor's elliptical cross-section at body offset du,
+    # foreshortened by how far its surface faces the camera (side camera at +X).
+    def test_a_front_facing_patch_is_edge_on_in_side_view_and_dropped(self):
+        assert patch_emit(sasha_skeleton(), "side", _patch(du=0.0)) == []
+
+    def test_a_patch_on_the_far_side_is_dropped_in_side_view(self):
+        assert patch_emit(sasha_skeleton(), "side",
+                          _patch(anchor="chest", du=-0.15)) == []
+
+    def test_a_near_side_patch_shows_foreshortened_on_the_front_surface(self):
+        s = sasha_skeleton()
+        p = patch_emit(s, "side", _patch(anchor="chest", du=0.15, w=0.16))[0]
+        umin, umax, _, _ = projected_bounds(p, "side")
+        chest_u = project(s["chest"].pos, "side")[0]
+        assert (umax - umin) < 0.16 * 0.5
+        assert (umin + umax) / 2 < chest_u - 0.5 * s["chest"].girth.d
+
+    def test_in_quarter_view_the_near_patch_is_wider_than_the_far_one(self):
+        s = sasha_skeleton()
+
+        def width(du):
+            b = projected_bounds(patch_emit(s, "quarter", _patch(anchor="chest", du=du))[0],
+                                 "quarter")
+            return b[1] - b[0]
+
+        assert width(0.15) > width(-0.15)
 
     def test_welt_is_a_single_closed_shape(self):
         paths = patch_emit(sasha_skeleton(), "front", _patch(kind="welt"))
@@ -556,13 +584,14 @@ class TestPatch:
         base = patch_emit(s, "front", _patch())[0]
         moved = patch_emit(s, "front", _patch(du=0.10, dv=-0.20))[0]
         bb, mb = projected_bounds(base, "front"), projected_bounds(moved, "front")
-        assert mb[0] == pytest.approx(bb[0] + 0.10, abs=1e-6)
+        assert (mb[0] + mb[1]) / 2 == pytest.approx((bb[0] + bb[1]) / 2 + 0.10, abs=1e-6)
         assert mb[2] == pytest.approx(bb[2] - 0.20, abs=1e-6)
 
-    def test_every_path_shares_the_anchor_depth(self):
+    def test_every_path_shares_one_depth_on_the_front_surface(self):
         s = sasha_skeleton()
         paths = patch_emit(s, "front", _patch(kind="flap"))
-        expected = project(s["hip.L"].pos, "front")[2]
+        joint = s["hip.L"]
+        expected = project(joint.pos, "front")[2] - joint.girth.d
         assert all(p.depth == pytest.approx(expected) for p in paths)
 
     def test_unknown_kind_raises_naming_the_valid_ones(self):

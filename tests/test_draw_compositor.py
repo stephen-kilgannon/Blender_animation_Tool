@@ -54,6 +54,15 @@ def test_sort_key_draws_an_outer_piece_over_an_inner_one_whatever_their_depth():
     assert sort_key(shirt) < sort_key(blazer)
 
 
+def test_a_limb_clearly_in_front_draws_over_an_outer_piece_behind_it():
+    # In profile a shirt sleeve hangs in front of a vest's side: an outer piece
+    # sits a fabric's thickness further out, not in front of everything.
+    from dataclasses import replace
+    sleeve = replace(_path(depth=-0.58), order=1)
+    vest = replace(_path(depth=-0.28), order=4)
+    assert sort_key(vest) < sort_key(sleeve)
+
+
 def test_a_path_defaults_to_order_zero():
     assert _path().order == 0
 
