@@ -86,6 +86,13 @@ def bezier_oval_side(cy: float, cz: float, ry: float, rz: float, n: int = 200, x
     return pts
 
 
+def _own_fill_id(drawing) -> int:
+    # Strokes sharing a fill_id are filled as one even-odd shape (verified in 5.1:
+    # a shared -1 dropped every overlapped fill, a shared 0 dropped all of them),
+    # so each stroke gets an id of its own.
+    return len(drawing.strokes)
+
+
 _LEAD_IN = 0.15
 _LEAD_IN_START = 0.5
 
@@ -113,7 +120,7 @@ def add_curve_stroke(
     stroke.material_index = mat_idx
     stroke.cyclic = cyclic
     stroke.fill_opacity = 1.0
-    stroke.fill_id = -1
+    stroke.fill_id = _own_fill_id(drawing)
     base_radius = line_width / 1000.0
     n = len(points)
     for i, co in enumerate(points):
@@ -132,7 +139,7 @@ def add_rect_stroke(frame, x0: float, y0: float, x1: float, y1: float,
     stroke.material_index = mat_idx
     stroke.cyclic = True
     stroke.fill_opacity = 1.0
-    stroke.fill_id = -1
+    stroke.fill_id = _own_fill_id(drawing)
     radius = line_width / 1000.0
     coords = [(x0, z, y0), (x1, z, y0), (x1, z, y1), (x0, z, y1)]
     for i, co in enumerate(coords):
@@ -150,7 +157,7 @@ def add_polyline_stroke(frame, points: list, mat_idx: int = 0,
     stroke.material_index = mat_idx
     stroke.cyclic = cyclic
     stroke.fill_opacity = 1.0
-    stroke.fill_id = -1
+    stroke.fill_id = _own_fill_id(drawing)
     radius = line_width / 1000.0
     for i, co in enumerate(points):
         stroke.points[i].position = co

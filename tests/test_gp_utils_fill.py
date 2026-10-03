@@ -30,10 +30,10 @@ def test_add_polyline_stroke_fill_color_param_accepted_but_ignored():
                         mat_idx=0, line_width=10, cyclic=True,
                         fill_color=(1.0, 0.0, 0.0, 1.0))
 
-    assert not hasattr(stroke, 'fill_id') or stroke.fill_id != 1
+    assert stroke.fill_id == 1, "a lone stroke's fill_id is its own, whatever fill_color says"
 
 
-def test_add_polyline_stroke_no_fill_color_leaves_fill_id_unset():
+def test_add_polyline_stroke_without_fill_color_gets_its_own_fill_id():
     from pipeline.gp.infrastructure.gp_utils import add_polyline_stroke
 
     stroke = _make_mock_stroke(3)
@@ -42,7 +42,7 @@ def test_add_polyline_stroke_no_fill_color_leaves_fill_id_unset():
     add_polyline_stroke(frame, [(0, 0, 0), (1, 0, 0), (0, 0, 1)],
                         mat_idx=0, line_width=10, cyclic=False)
 
-    assert not hasattr(stroke, 'fill_id') or stroke.fill_id != 1
+    assert stroke.fill_id == 1, "a lone stroke's fill_id is its own, whatever fill_color says"
 
 
 def test_add_rect_stroke_fill_color_param_accepted_but_ignored():
@@ -55,10 +55,10 @@ def test_add_rect_stroke_fill_color_param_accepted_but_ignored():
                     mat_idx=0, line_width=10,
                     fill_color=(0.0, 1.0, 0.0, 1.0))
 
-    assert not hasattr(stroke, 'fill_id') or stroke.fill_id != 1
+    assert stroke.fill_id == 1, "a lone stroke's fill_id is its own, whatever fill_color says"
 
 
-def test_add_rect_stroke_no_fill_color_leaves_fill_id_unset():
+def test_add_rect_stroke_without_fill_color_gets_its_own_fill_id():
     from pipeline.gp.infrastructure.gp_utils import add_rect_stroke
 
     stroke = _make_mock_stroke(4)
@@ -66,4 +66,4 @@ def test_add_rect_stroke_no_fill_color_leaves_fill_id_unset():
 
     add_rect_stroke(frame, 0.0, 0.0, 1.0, 1.0, mat_idx=0, line_width=10)
 
-    assert not hasattr(stroke, 'fill_id') or stroke.fill_id != 1
+    assert stroke.fill_id == 1, "a lone stroke's fill_id is its own, whatever fill_color says"

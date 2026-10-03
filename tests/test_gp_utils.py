@@ -289,6 +289,16 @@ def test_a_single_point_stroke_does_not_divide_by_zero():
     assert len(radii) == 1 and radii[0] > 0.0
 
 
+def test_every_stroke_in_a_drawing_gets_its_own_nonzero_fill_id():
+    from pipeline.gp.infrastructure.gp_utils import add_curve_stroke
+    frame = _FakeFrame()
+    for _ in range(3):
+        add_curve_stroke(frame, _LINE, line_width=13, cyclic=True, taper=0.0)
+    ids = [s.fill_id for s in frame.drawing.strokes]
+    assert len(set(ids)) == 3, ids
+    assert 0 not in ids and -1 not in ids, ids
+
+
 def test_cyclic_flag_reaches_the_stroke():
     from pipeline.gp.infrastructure.gp_utils import add_curve_stroke
     frame = _FakeFrame()
