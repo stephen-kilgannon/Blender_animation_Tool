@@ -26,6 +26,8 @@ One-sentence summaries of significant commits.
 
 **4ea58f7** - Hair became a primitive part list on the back_hair and front_hair layers, completing spec 6.2's schema extensions with the cap-plus-polyline keys now validation errors, and sasha's bob tuned to front IoU 0.868 / side 0.848 so the front palette and shoulder/head gates pass and lose their xfails.
 
+**b180dab** - Added sasha's side Tier B gates at the front's thresholds: side shoulder/head and waist/shoulder are live, and side palette (93.38) is a strict xfail because the render lacks the reference's suit-shading cluster, which no hair or palette value supplies.
+
 ## 2026-10-03 (phase 3 side and quarter)
 
 **c236ec8** - Updated the Phase 4 handoff for the merged state (master 3eb7b90, clean rebuild, GUI check over MCP) and added where the Phase 4 plan predates Phase 3: screen-u, the override budget, face placement in profile, and hair ordering.
