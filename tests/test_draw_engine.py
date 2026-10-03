@@ -195,6 +195,15 @@ def test_the_character_head_count_reaches_the_geometry():
     assert top(taller) > top(short)
 
 
+@pytest.mark.parametrize("head_count", (6.0, 7.5))
+@pytest.mark.parametrize("view", VIEWS)
+def test_the_figure_stands_on_the_floor_at_any_head_count(head_count, view):
+    cfg = sasha_draw_cfg()
+    cfg["anatomy"] = {**cfg["anatomy"], "head_count": head_count}
+    lowest = min(v.z for p in build_paths(cfg, "office", view, REG) for v in p.points)
+    assert lowest == pytest.approx(0.0, abs=1e-6), (head_count, view)
+
+
 def test_every_weight_class_appears_in_a_full_figure():
     weights = {p.weight for p in build_paths(sasha_draw_cfg(), "office", "front", REG)}
     assert weights == set(WEIGHT_CLASSES)
