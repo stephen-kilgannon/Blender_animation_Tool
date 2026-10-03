@@ -430,9 +430,7 @@ def test_build_humanoid_sets_show_fill_on_material():
          patch("pipeline.character.infrastructure.gen_humanoid_template.make_gp_material") as mock_mkmat, \
          patch("pipeline.character.infrastructure.gen_humanoid_template.new_gp_layer") as mock_layer, \
          patch("pipeline.character.infrastructure.gen_humanoid_template.new_gp_frame"), \
-         patch("pipeline.character.infrastructure.gen_humanoid_template._draw_front"), \
-         patch("pipeline.character.infrastructure.gen_humanoid_template._draw_side"), \
-         patch("pipeline.character.infrastructure.gen_humanoid_template._draw_quarter"):
+         patch("pipeline.character.infrastructure.gen_humanoid_template._draw_front"):
         mock_gp_obj = MagicMock()
         mock_gp_obj.data.materials.__len__ = MagicMock(return_value=0)
         mock_bpy.context.active_object = mock_gp_obj
@@ -726,3 +724,33 @@ def test_sasha_json_has_face_and_emotions_blocks():
     emo = cfg["emotions"]
     expected = {"Neutral", "Angry", "Stressed", "Happy", "Focused", "Defeated"}
     assert set(emo.keys()) == expected, f"emotions keys mismatch: {set(emo.keys())}"
+
+
+def _template_source():
+    import pathlib
+    return (pathlib.Path(__file__).parent.parent / "pipeline" / "character"
+            / "infrastructure" / "gen_humanoid_template.py").read_text(encoding="utf-8")
+
+
+def test_no_per_view_side_or_quarter_functions_remain():
+    import ast
+    offenders = [
+        n.name for n in ast.walk(ast.parse(_template_source()))
+        if isinstance(n, ast.FunctionDef)
+        and ("_side" in n.name or "_quarter" in n.name)
+    ]
+    assert not offenders, f"per-view functions still present: {offenders}"
+
+
+def test_the_module_is_substantially_smaller():
+    lines = len(_template_source().splitlines())
+    assert lines < 800, f"{lines} lines; the per-view path should have taken it well under 800"
+
+
+def test_the_front_view_path_still_exists():
+    from pipeline.character.infrastructure.gen_humanoid_template import (
+        build_humanoid_template, LAYERS, EMOTION_FRAME_MAP,
+    )
+    assert callable(build_humanoid_template)
+    assert LAYERS
+    assert EMOTION_FRAME_MAP
