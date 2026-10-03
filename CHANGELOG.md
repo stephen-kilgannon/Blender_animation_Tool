@@ -4,6 +4,8 @@ One-sentence summaries of significant commits.
 
 ## 2026-10-03 (phase 3 side and quarter)
 
+**e07c3d1** - Revised the Tier B thresholds with front and side evidence and a stroke-weight noise floor (the plan's pixel shift is normalised away by the bounding-box crop), setting sasha's side IoU gate at 0.84 and holding the front at 0.85.
+
 **8e10704** - Deleted the 25 per-view side and quarter draw functions from gen_humanoid_template.py (1282 to 796 lines); they existed only because the old 2D landmark solver had no depth axis, and legacy characters' side/quarter frames are empty until Phase 5 migrates them.
 
 **726dee6** - Recorded the derived-views decision as GO in docs/qa/derived-views-decision.md: 8.8% of parts carry a per-view override and every side/quarter gain came from fixing derivation, with Tier C re-scored after Phase 4's hair and face.
