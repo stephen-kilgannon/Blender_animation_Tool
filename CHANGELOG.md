@@ -20,6 +20,8 @@ One-sentence summaries of significant commits.
 
 **3455140** - Routed sasha through the draw engine and deleted the block carrying spec bugs 1-4 on that path, made look frames derive from JSON order instead of hardcoded look names, and migrated sasha's office and field looks to wardrobe JSON.
 
+**f74427f** - Added tests/test_draw_invariants.py: the Tier A gate, with the bug-guarding invariants each proven to fail against its bug deliberately reintroduced.
+
 ## 2026-10-03 (phase 2 handoff)
 
 **0bed4d9** - Rewrote the session handoff for Phase 2 and added Phase 1 to CLAUDE.md, flagging that Phase 2 Task 8 cannot draw sasha's real looks until they are migrated to the wardrobe vocabulary.
