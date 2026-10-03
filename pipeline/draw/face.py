@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import copy
+import dataclasses
 import json
 import math
 import os
@@ -8,7 +9,7 @@ import os
 from pipeline.draw.anatomy import load_anatomy
 from pipeline.draw.primitives import emit_part
 from pipeline.draw.projection import half_extent, project
-from pipeline.draw.types import Girth, Joint, Skeleton, Vec3
+from pipeline.draw.types import Girth, Joint, Path, Skeleton, Vec3
 
 FACE_FEATURES = (
     "jaw", "brow.L", "brow.R", "eye.L", "eye.R", "nose", "mouth",
@@ -258,7 +259,7 @@ def _resolve_face_part(part: dict, doc: dict, face: dict, transform: dict,
 
     total = float(spec.get("scale", 1.0)) * factor * scale
     pts = [(du * total, dv * total) for du, dv in _blob_points(spec["pts"], feature)]
-    # not reversed: path_of seams dash from the first point, so reversing would break the mirror
+    # not reversed here: path_of seams dash from the first point; build_face_paths reverses the emitted blob
     if side == "R":
         pts = [(-du, dv) for du, dv in pts]
     shaper = _SHAPERS.get(feature)
@@ -307,5 +308,14 @@ def build_face_paths(skeleton: Skeleton, face: dict, emotion: dict, view: str,
             emitted = {}
             for part in doc["parts"]:
                 spec = _resolve_face_part(part, doc, face, transform, scale, side)
-                paths.extend(emit_part(rig, view, spec, defaults, emitted=emitted))
+                out = emit_part(rig, view, spec, defaults, emitted=emitted)
+                if side == "R" and spec["prim"] == "blob":
+                    out = [_reversed(p) for p in out]
+                paths.extend(out)
     return paths
+
+
+# only the emitted copy is reversed: emitted[id] keeps the reflected order, so path_of
+# seams dash as an exact mirror while the blob keeps L's winding (CW inverts GP fills)
+def _reversed(path: Path) -> Path:
+    return dataclasses.replace(path, points=tuple(reversed(path.points)))

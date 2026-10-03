@@ -401,6 +401,22 @@ class TestEmotionGeometry:
             for m, r in zip(mirrored, actual):
                 assert m == pytest.approx(r, abs=1e-9)
 
+    @pytest.mark.parametrize("emotion", ["Neutral", "Angry"])
+    def test_right_blobs_wind_the_same_way_as_their_left_twins(self, emotion):
+        def signed_area(path):
+            pts = path.points
+            return 0.5 * sum(a.x * b.z - b.x * a.z
+                             for a, b in zip(pts, pts[1:] + pts[:1]))
+
+        closed = [p for p in _face_paths(emotion) if p.closed
+                  and abs(_mean_x(p)) > 0.1]
+        left = [p for p in closed if _side_of(p) == "L"]
+        right = [p for p in closed if _side_of(p) == "R"]
+        assert len(left) == len(right) > 0
+        for lp, rp in zip(left, right):
+            assert lp.role == rp.role
+            assert (signed_area(lp) > 0) == (signed_area(rp) > 0), lp.role
+
     def test_rot_turns_the_brow_points_not_just_the_anchor(self):
         def slope(path):
             lo = min(path.points, key=lambda q: q.x)
