@@ -70,8 +70,7 @@ def _humanoid_files():
 def test_all_six_emotion_frames_exist_at_the_same_numbers_for_every_character(path):
     cfg = json.loads(path.read_text(encoding="utf-8"))
     emotions = cfg.get("emotions")
-    if emotions is None:
-        pytest.skip(f"{path.stem} has no emotions block yet (Phase 4)")
+    assert emotions is not None, f"{path.stem} has no emotions block"
     assert set(emotions) == set(EMOTION_FRAMES), path.stem
 
 

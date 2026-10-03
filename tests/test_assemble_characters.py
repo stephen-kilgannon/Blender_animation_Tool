@@ -817,3 +817,9 @@ class TestDrawEngineRouting:
             face = [s.points for f, specs in applied if f == frame for s in specs]
             assert face != neutral, frame
 
+
+def test_apply_emotion_specs_ignores_the_draw_engine_vocabulary():
+    from pipeline.character.infrastructure.assemble_characters import apply_emotion_specs
+    gp = MagicMock()
+    apply_emotion_specs(gp, {"Angry": {"brow.L": {"inner_dz": -0.1}}}, {}, {})
+    gp.layers.__iter__.assert_not_called()

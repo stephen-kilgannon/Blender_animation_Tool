@@ -139,6 +139,11 @@ def apply_face_scale(gp_data, face_scale: float) -> None:
 
 
 def apply_emotion_specs(gp_data, emotions_cfg: dict, anatomy: dict, face_cfg: dict) -> None:
+    # The registry emotions block uses the draw-engine transform vocabulary
+    # (brow.L, eye.L, mouth). The legacy path cannot read it, so it falls back
+    # to _EMOTION_SPECS until Phase 5 migrates the character.
+    if any("." in key for block in emotions_cfg.values() for key in block):
+        emotions_cfg = {}
     if not emotions_cfg:
         return
     from pipeline.character.infrastructure.gen_humanoid_template import (
