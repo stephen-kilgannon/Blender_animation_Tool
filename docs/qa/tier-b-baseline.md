@@ -99,3 +99,19 @@ xfails, so they are recorded here and added with hair in Phase 4.
 
 **No threshold in this table was lowered to make a render pass.** The front IoU gate was
 held at 0.85 even though the noise-floor rule alone would have set it to 0.84.
+
+## Revision — Phase 4 hair (Task 10)
+
+Hair landed as a part list on `back_hair` / `front_hair`. Measured on the final render:
+
+| Metric | Gate | Before hair | With hair |
+|---|---|---|---|
+| front `silhouette_iou` | 0.85 | 0.8560 | 0.8680 |
+| side `silhouette_iou` | 0.84 | 0.8471 | 0.8480 |
+| front `palette_distance` | 54.21 | 96.38 | 29.41 |
+| front shoulder/head | ±12% | +15.2% | +2.1% |
+| side `palette_distance` | not gated | 90.03 | 93.38 |
+| side shoulder/head | not gated | +14.6% | −0.7% |
+
+The two front strict xfails pass and their markers are removed. Side palette and side
+proportions stay ungated until Task 10b. No threshold was changed.

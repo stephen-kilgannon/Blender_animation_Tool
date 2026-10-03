@@ -160,30 +160,13 @@
     "thumb": 0.40
   },
   "hair": {
-    "mode": "procedural",
-    "cap_top_z": 5.05,
-    "cap_bottom_z": 4.15,
-    "cap_half_w": 0.38,
-    "inward_curve": 0.05,
-    "strand_count": 0,
-    "strand_width": 15,
-    "highlight_pts": [
-      [
-        -0.05,
-        5.1
-      ],
-      [
-        0.18,
-        5.08
-      ],
-      [
-        0.3,
-        4.9
-      ]
-    ],
-    "highlight_width": 15,
-    "color": "#3D2B1A",
-    "shadow_color": "#1E150D",
+    "parts": {
+      "mass": {"width": 1.12},
+      "fringe": {"sweep": 0.35, "side": "L"},
+      "strand": {"count": 0},
+      "shadow": {"coverage": 0.38},
+      "highlight": {"length": 0.55}
+    },
     "volume": 1.0
   },
   "accessories": [

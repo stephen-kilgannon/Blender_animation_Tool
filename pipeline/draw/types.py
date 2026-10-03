@@ -50,3 +50,4 @@ class Path:
     layer_hint: str
     depth: float
     order: int = 0
+    sub_layer: str = ""

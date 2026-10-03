@@ -5,6 +5,9 @@ from pipeline.draw.projection import VIEW_AZIMUTH, project
 
 OVERLAP_MIN = 0.55
 _NEVER_HIDDEN = ("fx", "face", "hair")
+# hair overlays only part of the head it frames, so its bounding box says nothing
+# about what lies beneath it
+_NEVER_OCCLUDES = ("hair",)
 _HIDE_IN = ("side",)
 _SORT_ONLY_IN = ("quarter",)
 
@@ -30,7 +33,8 @@ def _overlap_fraction(a, b, view: str) -> float:
 def _paints_over(other, path) -> bool:
     # Hiding is only safe where the draw order would cover the path anyway: a
     # closed fill composited after it.
-    return other.closed and sort_key(other) > sort_key(path)
+    return (other.closed and other.layer_hint not in _NEVER_OCCLUDES
+            and sort_key(other) > sort_key(path))
 
 
 def is_hidden(path, occluders: list, view: str) -> bool:

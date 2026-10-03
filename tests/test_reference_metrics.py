@@ -191,16 +191,12 @@ def test_sasha_side_meets_the_silhouette_threshold():
 
 
 @_NO_RENDER
-@pytest.mark.xfail(reason="needs hair: the reference's second colour and its head width are the bob, "
-                          "which the draw engine gains in Phase 4 Task 10", strict=True)
 def test_sasha_front_meets_the_palette_threshold():
     ref = reference_path("sasha", str(ROOT / "characters"))
     assert palette_distance(str(SASHA_FRONT), ref) <= PALETTE_DISTANCE_MAX
 
 
 @_NO_RENDER
-@pytest.mark.xfail(reason="needs hair: the reference's second colour and its head width are the bob, "
-                          "which the draw engine gains in Phase 4 Task 10", strict=True)
 def test_sasha_front_proportions_are_within_tolerance():
     got = proportion_ratios(str(SASHA_FRONT))
     want = proportion_ratios(reference_path("sasha", str(ROOT / "characters")))

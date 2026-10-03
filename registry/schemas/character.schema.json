@@ -263,7 +263,28 @@
       }
     },
     "hair": {
-      "type": "object"
+      "type": "object",
+      "required": ["parts"],
+      "additionalProperties": false,
+      "properties": {
+        "parts": {
+          "type": "object",
+          "minProperties": 1,
+          "additionalProperties": false,
+          "properties": {
+            "mass": {"$ref": "#/$defs/hair_numbers"},
+            "fringe": {
+              "type": "object",
+              "additionalProperties": {"type": "number"},
+              "properties": {"side": {"enum": ["L", "R"]}}
+            },
+            "strand": {"$ref": "#/$defs/hair_numbers"},
+            "shadow": {"$ref": "#/$defs/hair_numbers"},
+            "highlight": {"$ref": "#/$defs/hair_numbers"}
+          }
+        },
+        "volume": {"type": "number", "exclusiveMinimum": 0, "maximum": 3}
+      }
     },
     "accessories": {
       "type": "array"
@@ -318,6 +339,7 @@
     }
   },
   "$defs": {
+    "hair_numbers": {"type": "object", "additionalProperties": {"type": "number"}},
     "hand_fraction": {"type": "number", "minimum": 0, "maximum": 1},
     "hand_override": {
       "type": "object",

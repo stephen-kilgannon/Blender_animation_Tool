@@ -7,6 +7,7 @@ from pipeline.draw.anatomy import load_anatomy, resolve_anatomy
 from pipeline.draw.face import build_face_paths, resolve_emotion
 from pipeline.draw.hands import shape_hand_part
 from pipeline.draw.primitives import JSON_KEY_ALIASES, PRIMITIVES, emit_part
+from pipeline.draw.scaling import scale_factor
 from pipeline.draw.skeleton import solve_skeleton
 
 SIDES = ("L", "R")
@@ -91,9 +92,41 @@ def _bodypart_parts(doc: dict) -> list:
     return [{**part, "side": side} for side in SIDES for part in doc["parts"]]
 
 
+FRINGE_SIDES = ("L", "R")
+
+
+def _block_text(block: dict, path: str, block_name: str, owner: str) -> str:
+    cur = block
+    for key in path.split("."):
+        if not isinstance(cur, dict) or key not in cur:
+            raise KeyError(f"{owner} reads {block_name}.{path}, which does not exist")
+        cur = cur[key]
+    return cur
+
+
+# hair is authored in the skull blob's frame (dv +-0.5 is the head height), so its
+# unit is the head itself, never the projected half-width the face features use
+def _resolve_hair_part(part: dict, hair: dict) -> dict:
+    spec = dict(part)
+    owner = f"hair part {spec.get('id', spec['prim'])!r}"
+    if "scale_from" in spec:
+        factor = scale_factor(hair, spec.pop("scale_from"), "hair", owner)
+        spec["scale"] = float(spec.get("scale", 1.0)) * factor
+    if "side_from" in spec:
+        side = _block_text(hair, spec.pop("side_from"), "hair", owner)
+        if side not in FRINGE_SIDES:
+            raise ValueError(
+                f"{owner} has side {side!r}; valid sides are {list(FRINGE_SIDES)}"
+            )
+        spec["mirror"] = side == "R"
+    return spec
+
+
 def resolve_bodypart(name: str, part: dict, cfg: dict) -> dict:
     if name == "hand":
         return shape_hand_part(part, cfg.get("hands", {}))
+    if name == "hair":
+        return _resolve_hair_part(part, cfg.get("hair", {}))
     return part
 
 

@@ -10,7 +10,7 @@ from pipeline.draw.primitives import PRIMITIVES, SIDE_TOKEN, emit_part
 from tests.draw_helpers import REG, assert_wellformed, sasha_skeleton
 
 BODYPARTS = pathlib.Path(REG) / "bodyparts"
-EXPECTED = ("head", "neck", "torso", "arm", "hand", "leg", "foot")
+EXPECTED = ("hair", "head", "neck", "torso", "arm", "hand", "leg", "foot")
 
 
 def _load(name):
@@ -26,7 +26,7 @@ def _defaults():
     return load_anatomy("humanoid", REG)["primitive_defaults"]
 
 
-def test_all_seven_files_exist():
+def test_all_eight_files_exist():
     assert sorted(p.stem for p in BODYPARTS.glob("*.json")) == sorted(EXPECTED)
 
 

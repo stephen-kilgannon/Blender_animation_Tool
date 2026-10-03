@@ -17,6 +17,7 @@ class SeamParams:
     offset: float = 0.02
     dash: float = 0.0
     segments: int = 32
+    sub_layer: str = ""
 
 
 def emit(skeleton: Skeleton, view: str, params: SeamParams,
@@ -58,7 +59,7 @@ def emit(skeleton: Skeleton, view: str, params: SeamParams,
         depth = sum(project(p, view)[2] for p in run) / len(run)
         out.append(Path(points=tuple(run), closed=False, role=params.role,
                         weight=params.weight, layer_hint=params.layer_hint,
-                        depth=depth))
+                        depth=depth, sub_layer=params.sub_layer))
     return out
 
 

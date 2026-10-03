@@ -46,6 +46,8 @@ def serialise(paths: list) -> list:
             "n": len(p.points),
             "points": [[round(v.x, 6), round(v.y, 6), round(v.z, 6)]
                        for v in p.points],
+            # only hair carries one; its layer_hint alone cannot show back from front
+            **({"sub_layer": p.sub_layer} if p.sub_layer else {}),
         }
         for p in paths
     ]

@@ -43,7 +43,7 @@
     "ankle":    [0.087, 0.112],
     "toe":      [0.110, 0.223]
   },
-  "bodyparts": ["head", "neck", "torso", "arm", "hand", "leg", "foot"],
+  "bodyparts": ["hair", "head", "neck", "torso", "arm", "hand", "leg", "foot"],
   "features": ["jaw", "ear", "eye", "brow", "nose", "mouth"],
   "style": {
     "base_radius_frac": 0.0035,

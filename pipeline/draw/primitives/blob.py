@@ -16,6 +16,7 @@ class BlobParams:
     scale: float = 1.0
     mirror: bool = False
     subdivisions: int = 12
+    sub_layer: str = ""
 
 
 def _points_for(pts, view: str):
@@ -47,4 +48,5 @@ def emit(skeleton: Skeleton, view: str, params: BlobParams) -> list[Path]:
 
     depth = sum(project(p, view)[2] for p in points) / len(points)
     return [Path(points=points, closed=True, role=params.role,
-                 weight=params.weight, layer_hint=params.layer_hint, depth=depth)]
+                 weight=params.weight, layer_hint=params.layer_hint, depth=depth,
+                 sub_layer=params.sub_layer)]

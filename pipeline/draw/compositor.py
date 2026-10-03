@@ -55,7 +55,10 @@ def taper_for(weight: str, closed: bool) -> float:
     return TAPER_BY_WEIGHT[weight]
 
 
-def layer_for(layer_hint: str, weight: str, role: str) -> str:
+HAIR_SUB_LAYERS = {"": "front_hair", "front": "front_hair", "back": "back_hair"}
+
+
+def layer_for(layer_hint: str, weight: str, role: str, sub_layer: str = "") -> str:
     if layer_hint not in LAYER_HINTS:
         raise KeyError(
             f"unknown layer hint {layer_hint!r}; valid hints are {list(LAYER_HINTS)}"
@@ -67,7 +70,13 @@ def layer_for(layer_hint: str, weight: str, role: str) -> str:
     if role in _LINE_ROLES:
         return "line"
     if layer_hint == "hair":
-        return "front_hair"
+        try:
+            return HAIR_SUB_LAYERS[sub_layer]
+        except KeyError:
+            raise KeyError(
+                f"unknown hair sub_layer {sub_layer!r}; valid sub_layers are "
+                f"{sorted(k for k in HAIR_SUB_LAYERS if k)}"
+            ) from None
     if role.endswith(".shadow"):
         return "body_shadow" if layer_hint == "body" else "garment_shadow"
     if layer_hint == "garment":
@@ -78,7 +87,8 @@ def layer_for(layer_hint: str, weight: str, role: str) -> str:
 def sort_key(path: Path) -> tuple:
     # A piece worn over another sits a fabric's thickness further out: enough to
     # cover the shirt beneath it, not a sleeve hanging in front of it.
-    return (LAYER_STACK.index(layer_for(path.layer_hint, path.weight, path.role)),
+    return (LAYER_STACK.index(layer_for(path.layer_hint, path.weight, path.role,
+                                        path.sub_layer)),
             -(path.depth - path.order * LAYER_GAP))
 
 
@@ -95,7 +105,7 @@ def composite(paths: list, view: str, style: dict, palette: dict,
             material=material_name(path.role),
             line_width=line_width_for(path.weight, style, height),
             cyclic=path.closed,
-            layer=layer_for(path.layer_hint, path.weight, path.role),
+            layer=layer_for(path.layer_hint, path.weight, path.role, path.sub_layer),
             taper=taper_for(path.weight, path.closed),
         ))
     return out
