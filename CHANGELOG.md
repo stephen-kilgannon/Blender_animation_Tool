@@ -2,6 +2,10 @@
 
 One-sentence summaries of significant commits.
 
+## 2026-10-03 (phase 3 side and quarter)
+
+**ef7bbc7** - Replaced the Phase 1 seeded girth depths with values measured from characters/sasha/side.jpeg, dividing garment multipliers back out so the side and quarter projections rest on measurement instead of a ratio guess; projected front output is unchanged.
+
 ## 2026-10-03 (phase 3 handoff)
 
 **7ce1925** - Rewrote the session prompt as the Phase 3 handoff, flagging that Phase 2's hair-dependent gates need a decision first and where the Phase 3 plan predates Phase 2's changes.
