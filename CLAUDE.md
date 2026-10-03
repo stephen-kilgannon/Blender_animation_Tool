@@ -223,3 +223,7 @@ is its one colour source; its looks carry no `colors` block.
   `registry/wardrobe/` into `Path` lists, golden lists in `tests/golden/draw/` (regenerate
   with `scripts/regen_golden.py`). 1000 tests pass. Next: Phase 2, see
   [docs/next_session_prompt.md](docs/next_session_prompt.md).
+- **Primitive Draw Engine — Phase 2** ⚠️ — Palette, compositor, adapter, JSON schemas and
+  look-agnostic routing; sasha builds through `pipeline/draw/` (eleven layers, fourteen role
+  materials) with Tier A/B gates. Front IoU 0.855 passes; palette, shoulder/head and Tier C
+  wait on Phase 4 hair and face. 1222 tests pass. Findings in the overview tracker.

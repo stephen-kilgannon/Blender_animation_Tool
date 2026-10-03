@@ -28,7 +28,7 @@ numpy + Pillow for reference metrics.
 |---|---|---|---|
 | 0 | [phase-0-debt-purge](2026-09-20-primitive-draw-engine-phase-0-debt-purge.md) | Dead code gone, shims gone, debt ratchet tests in place | ✅ Done — 640 tests pass, 967 lines deleted across the branch (net −483) |
 | 1 | [phase-1-skeleton-primitives-engine](2026-09-20-primitive-draw-engine-phase-1-skeleton-primitives-engine.md) | Pure-Python core: skeleton, 8 primitives, engine, golden path lists | ✅ Done — 1000 tests pass, 111/104/111 paths per view (front/side/quarter) |
-| 2 | [phase-2-compositor-sasha-front](2026-09-20-primitive-draw-engine-phase-2-compositor-sasha-front.md) | Compositor, adapter fixes, palette roles, schema; **sasha front view to the bar** | ⬜ Not started |
+| 2 | [phase-2-compositor-sasha-front](2026-09-20-primitive-draw-engine-phase-2-compositor-sasha-front.md) | Compositor, adapter fixes, palette roles, schema; **sasha front view to the bar** | ⚠️ Done with deferrals — 1222 tests pass, sasha front IoU 0.855; palette, shoulder/head and Tier C wait on Phase 4 hair and face (see findings) |
 | 3 | [phase-3-side-quarter-views](2026-09-20-primitive-draw-engine-phase-3-side-quarter-views.md) | Sasha side + quarter; ~60 per-view functions deleted | ⬜ Not started |
 | 4 | [phase-4-face-rig-emotions](2026-09-20-primitive-draw-engine-phase-4-face-rig-emotions.md) | Nine-feature face rig, emotions as transform data, all six frames | ⬜ Not started |
 | 5 | [phase-5-nine-characters](2026-09-20-primitive-draw-engine-phase-5-nine-characters.md) | Remaining 8 characters migrated | ⬜ Not started |
@@ -39,6 +39,49 @@ primitives are the riskiest assumption in the design, and it must fail with one 
 migrated, not eight.
 
 ---
+
+## Phase 2 findings carried forward
+
+Phase 2 shipped the palette, compositor, adapter, schemas, look-agnostic routing and Tier
+A/B gates, and took sasha's front view from IoU 0.383 to 0.855. Six pipeline defects surfaced
+only in real renders and were fixed in their own commits (world background, missing
+outlines, stale camera bounds, shared `fill_id`, sleeve sizing, the reference watermark);
+`docs/qa/sasha-front-iteration.md` has the detail. These items are unresolved:
+
+1. **The phase's visual bar is only partly met.** Tier B IoU passes. Palette distance (87.6
+   vs ≤ 54.21) and shoulder/head (15% vs ±12%) fail because the reference's second colour and
+   head width are the bob, and the draw engine has no hair until Phase 4 Task 10; both stay
+   as strict xfails naming that reason. Tier C sits at 5 / 5 / 6.5 against 7 / 7 / 8 on a
+   faceless, hairless figure. **Needs a human call**: accept these deferrals, or pull a
+   minimal hair and face pass forward before Phase 3.
+2. **The draw path draws no face, hair, accessories or FX.** It clears the template's legacy
+   GP data so the object has exactly the eleven layers and fourteen materials; the legacy
+   helpers all write legacy layers. Phase 4 brings face and hair through the engine;
+   accessories (the lapel pin, the tablet) and FX have no owning task yet.
+3. **Looks carry no colours on the draw engine.** The palette is the one colour source and
+   GP materials are per object, so a look cannot recolour a role. sasha's field trousers lost
+   their lighter slate (`#3A4A5A`) and her shoes their darker navy (`#1E2535`). Per-look
+   colour needs per-look materials — a design call.
+4. **The legacy branch keeps bugs 1–3 for the eight legacy characters.** Its costume
+   functions emit front-only geometry on the default `color` layer in a 5.0-head space; a
+   true-head_count trial put trevor's badge on his forehead. Bugs 1–4 are closed for
+   draw-engine characters (Tier A checks them); Phase 6 deletes the legacy branch.
+5. **Shoulders are flat-capped tubes at neck height.** The sleeve's upper tube starts at the
+   shoulder joint, which sits at `neck_z`, with a flat cap, so shoulders read square. That is
+   a primitive shape limit for Phase 3's visual work, not a registry value.
+6. **`palette_distance` pairs clusters by area rank**, so two images with the same colours in
+   different proportions score badly (skin vs hair-grey alone costs ~197). Worth revisiting
+   with the Phase 3 threshold review.
+7. **`characters/characters_registry.json` is a stale duplicate registry.** It is gen-only,
+   and `character_operators`, `validate_colors`, `validate_blend_colors` and
+   `iterate_quality` still default to it. Phase 2 deleted the one test that validated it
+   against the legacy validator. Needs a human call: delete it or repoint those tools.
+8. **The schema gate does not run inside Blender.** `jsonschema` is venv-only, so the plan's
+   build-time `validate_registry` call would be dead code there and was not added;
+   `validate_character` skips the schema in Blender. Registry validity is enforced by the
+   test suite.
+9. **Right hand and right foot blobs are still unflipped** (Phase 1 finding 2). Hands now
+   anchor at the wrist and scale 1.5×; the thumb side is unchanged.
 
 ## Phase 1 findings carried forward
 
