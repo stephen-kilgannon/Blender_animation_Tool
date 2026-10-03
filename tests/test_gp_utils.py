@@ -195,21 +195,105 @@ def test_add_curve_stroke_uniform_radius_when_taper_zero():
     r1 = mock_pts[1].radius
     assert r0 == pytest.approx(r1)
 
-def test_add_curve_stroke_tapered_tip_near_zero():
-    mock_frame = MagicMock()
-    mock_stroke = MagicMock()
-    n = 10
-    mock_pts = [MagicMock() for _ in range(n)]
-    mock_stroke.points = mock_pts
-    mock_frame.drawing.strokes.__getitem__ = MagicMock(return_value=mock_stroke)
+class _FakePoint:
+    def __init__(self):
+        self.position = None
+        self.radius = 0.0
+        self.opacity = 0.0
+
+
+class _FakeStroke:
+    def __init__(self, n):
+        self.points = [_FakePoint() for _ in range(n)]
+        self.material_index = 0
+        self.cyclic = False
+        self.fill_opacity = 0.0
+        self.fill_id = 0
+
+
+class _FakeDrawing:
+    def __init__(self):
+        self.strokes = []
+
+    def add_strokes(self, counts):
+        for n in counts:
+            self.strokes.append(_FakeStroke(n))
+
+
+class _FakeFrame:
+    def __init__(self):
+        self.drawing = _FakeDrawing()
+
+
+def _radii(points, **kwargs):
     from pipeline.gp.infrastructure.gp_utils import add_curve_stroke
-    pts = [(i*0.1, 0, 0) for i in range(n)]
-    add_curve_stroke(mock_frame, pts, mat_idx=0, line_width=20, cyclic=False, taper=1.0)
-    r_first = mock_pts[0].radius
-    r_mid = mock_pts[n//2].radius
-    r_last = mock_pts[-1].radius
-    assert r_first < r_mid
-    assert r_last < r_mid
+    frame = _FakeFrame()
+    add_curve_stroke(frame, points, **kwargs)
+    return [p.radius for p in frame.drawing.strokes[-1].points]
+
+
+_LINE = [(float(i), 0.0, 0.0) for i in range(40)]
+
+
+def test_cyclic_stroke_has_uniform_radius_even_with_taper():
+    radii = _radii(_LINE, line_width=13, cyclic=True, taper=1.0)
+    assert len(set(round(r, 12) for r in radii)) == 1
+
+
+def test_cyclic_stroke_does_not_pinch_at_the_seam():
+    radii = _radii(_LINE, line_width=13, cyclic=True, taper=1.0)
+    assert radii[0] == pytest.approx(radii[-1])
+    assert radii[0] == pytest.approx(max(radii))
+
+
+def test_open_stroke_with_zero_taper_is_uniform():
+    radii = _radii(_LINE, line_width=13, cyclic=False, taper=0.0)
+    assert len(set(round(r, 12) for r in radii)) == 1
+
+
+def test_open_taper_is_directional_not_a_mid_stroke_bulge():
+    radii = _radii(_LINE, line_width=13, cyclic=False, taper=0.8)
+    mid = radii[len(radii) // 2]
+    assert mid < max(radii), "taper must not peak mid-stroke"
+
+
+def test_open_taper_thins_toward_the_end():
+    radii = _radii(_LINE, line_width=13, cyclic=False, taper=0.8)
+    assert radii[-1] < radii[0]
+
+
+def test_open_taper_is_monotonic_after_the_lead_in():
+    radii = _radii(_LINE, line_width=13, cyclic=False, taper=0.8)
+    tail = radii[8:]
+    assert tail == sorted(tail, reverse=True), tail
+
+
+def test_base_radius_is_line_width_over_one_thousand():
+    radii = _radii(_LINE, line_width=21, cyclic=True, taper=0.0)
+    assert radii[0] == pytest.approx(0.021)
+
+
+def test_radius_is_always_positive():
+    radii = _radii(_LINE, line_width=5, cyclic=False, taper=1.0)
+    assert all(r > 0.0 for r in radii)
+
+
+def test_a_two_point_stroke_does_not_divide_by_zero():
+    radii = _radii([(0.0, 0.0, 0.0), (1.0, 0.0, 0.0)],
+                   line_width=13, cyclic=False, taper=1.0)
+    assert len(radii) == 2 and all(r > 0.0 for r in radii)
+
+
+def test_a_single_point_stroke_does_not_divide_by_zero():
+    radii = _radii([(0.0, 0.0, 0.0)], line_width=13, cyclic=False, taper=1.0)
+    assert len(radii) == 1 and radii[0] > 0.0
+
+
+def test_cyclic_flag_reaches_the_stroke():
+    from pipeline.gp.infrastructure.gp_utils import add_curve_stroke
+    frame = _FakeFrame()
+    add_curve_stroke(frame, _LINE, line_width=13, cyclic=True, taper=0.0)
+    assert frame.drawing.strokes[-1].cyclic is True
 
 # ── darken / lighten ──────────────────────────────────────────────────────────
 

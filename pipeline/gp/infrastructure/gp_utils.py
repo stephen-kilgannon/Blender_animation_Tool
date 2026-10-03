@@ -64,6 +64,19 @@ def bezier_oval_side(cy: float, cz: float, ry: float, rz: float, n: int = 200, x
     return pts
 
 
+_LEAD_IN = 0.15
+_LEAD_IN_START = 0.5
+
+
+def _envelope(i: int, n: int, cyclic: bool, taper: float) -> float:
+    if cyclic or taper <= 0.0 or n < 2:
+        return 1.0
+    t = i / (n - 1)
+    lead = _LEAD_IN_START + (1.0 - _LEAD_IN_START) * min(t / _LEAD_IN, 1.0)
+    falloff = 1.0 - taper * t
+    return max(min(lead, falloff), 0.05)
+
+
 def add_curve_stroke(
     frame,
     points: list,
@@ -82,9 +95,7 @@ def add_curve_stroke(
     base_radius = line_width / 1000.0
     n = len(points)
     for i, co in enumerate(points):
-        t = i / max(n - 1, 1)
-        envelope = (1.0 - taper) + taper * 4.0 * t * (1.0 - t)
-        r = base_radius * max(envelope, 0.001 if taper > 0 else 1.0)
+        r = base_radius * _envelope(i, n, cyclic, taper)
         stroke.points[i].position = co
         stroke.points[i].radius = r
         stroke.points[i].opacity = 1.0
