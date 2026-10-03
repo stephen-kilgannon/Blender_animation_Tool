@@ -52,6 +52,10 @@ One-sentence summaries of significant commits.
 
 **c70d33c** - Added pipeline/draw/engine.py and four wardrobe piece files: a registry look now resolves into Path geometry for all three views against the character's own skeleton, closing the front-view-only and hardcoded-head_count bugs by construction.
 
+**4edb940** - Replaced the ankle-anchored shoe blobs in foot.json and shoes_heeled.json with ankle-to-toe tubes, because the blobs left the whole figure floating 0.46 above the floor and fixed offsets cannot follow head_count.
+
+**59fd100** - Added golden Path lists for sasha front/side/quarter plus scripts/regen_golden.py, making every future art change a reviewable JSON diff and asserting the figure is six heads tall and grounded.
+
 ## 2026-09-20 (phase 1 handoff)
 
 **e85a7b8** - Replaced the shipped 2026-09-11 domain-separation handoff with a Phase 1 handoff covering current state, the environment traps (Blender exits 0 even when a --python script raises, the venv path from a worktree, two BOM-carrying test files) and the open decisions; corrected the Phase 0 test count from 638 to 640 in the tracker and CLAUDE.md.
