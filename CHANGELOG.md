@@ -32,6 +32,8 @@ One-sentence summaries of significant commits.
 
 **9619dc4** - Re-counted the per-view override budget for the GO decision: 19 of 80 parts (23.8%; 15 of 63 bodyparts and wardrobe, 4 of 17 features) carry a views filter or per-view pts, all 14 new ones in face, hair and hands, as spec 12 expected.
 
+**d1bd4c1** - Sasha's six emotion frames were tuned through registry values alone to an emotion average of 7.03, which passes, though Neutral, Happy and Focused each sit below 7 and technical is 7.5 against a bar of 8.0, with the blockers that need Python named in docs/qa/sasha-emotions-iteration.md.
+
 ## 2026-10-03 (phase 3 side and quarter)
 
 **c236ec8** - Updated the Phase 4 handoff for the merged state (master 3eb7b90, clean rebuild, GUI check over MCP) and added where the Phase 4 plan predates Phase 3: screen-u, the override budget, face placement in profile, and hair ordering.
