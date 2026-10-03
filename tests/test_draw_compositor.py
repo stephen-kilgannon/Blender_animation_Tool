@@ -319,3 +319,23 @@ class TestComposite:
     def test_an_empty_input_gives_an_empty_output(self):
         from pipeline.draw.compositor import composite
         assert composite([], "front", self.STYLE, self._palette(), 6.0) == []
+
+    def test_composite_runs_the_occlusion_pass(self):
+        from pipeline.draw.compositor import composite
+
+        def limb(x):
+            pts = (Vec3(x - 0.1, -0.1, 3.0), Vec3(x + 0.1, 0.1, 3.0),
+                   Vec3(x + 0.1, 0.1, 1.0), Vec3(x - 0.1, -0.1, 1.0))
+            return Path(points=pts, closed=True, role="skin", weight="contour",
+                        layer_hint="body", depth=-x)
+
+        paths = [limb(0.6), limb(-0.6)]
+        front = composite(paths, "front", self.STYLE, self._palette(), 6.0)
+        side = composite(paths, "side", self.STYLE, self._palette(), 6.0)
+        assert len(front) == 2
+        assert len(side) == 1
+
+    def test_front_view_output_is_unaffected_by_occlusion(self):
+        from pipeline.draw.compositor import composite
+        got = composite(self._paths(), "front", self.STYLE, self._palette(), 6.0)
+        assert len(got) == len(self._paths())

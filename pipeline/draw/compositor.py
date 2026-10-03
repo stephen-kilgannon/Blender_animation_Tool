@@ -80,8 +80,10 @@ def sort_key(path: Path) -> tuple:
 
 def composite(paths: list, view: str, style: dict, palette: dict,
               height: float) -> list:
+    from pipeline.draw.occlusion import occlude
+
     out = []
-    for path in sorted(paths, key=sort_key):
+    for path in sorted(occlude(paths, view), key=sort_key):
         resolve_role(palette, path.role)
         out.append(StrokeSpec(
             points=[_planar(project(v, view)) for v in path.points],
