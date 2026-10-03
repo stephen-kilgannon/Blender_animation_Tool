@@ -10,6 +10,8 @@ One-sentence summaries of significant commits.
 
 **46a67b7** - Line widths now derive centrally from figure height and the four weight classes (21/13/8/5 for a six-head figure), and closed paths are forced to zero taper so the cyclic-seam pinch of spec bug 6 cannot be expressed.
 
+**23c5ebe** - Added layer_for and composite: strokes are assigned to the eleven-layer stack by role and weight rather than body part, closing spec bug 1 by construction, and an unresolved role now raises instead of silently rendering slot 0.
+
 ## 2026-10-03 (phase 2 handoff)
 
 **0bed4d9** - Rewrote the session handoff for Phase 2 and added Phase 1 to CLAUDE.md, flagging that Phase 2 Task 8 cannot draw sasha's real looks until they are migrated to the wardrobe vocabulary.
