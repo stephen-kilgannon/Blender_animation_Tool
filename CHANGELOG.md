@@ -10,6 +10,8 @@ One-sentence summaries of significant commits.
 
 **61197ae** - Emotions are now transform sets over nine face anchors rather than re-emitted geometry, with every transform key reaching the control points, the six frames required by schema and a documented default in registry/faces/default.json.
 
+**2c56311** - Added tests/test_draw_emotions.py making the emotion model's guarantees structural: no geometry emitted, constant path count and role order, no contour the head already owns, and no brow wider than its eye.
+
 ## 2026-10-03 (phase 3 side and quarter)
 
 **c236ec8** - Updated the Phase 4 handoff for the merged state (master 3eb7b90, clean rebuild, GUI check over MCP) and added where the Phase 4 plan predates Phase 3: screen-u, the override budget, face placement in profile, and hair ordering.
