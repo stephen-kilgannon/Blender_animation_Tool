@@ -6,6 +6,8 @@ One-sentence summaries of significant commits.
 
 **49eede2** - Added per-character palette and style blocks plus pipeline/draw/palette.py, cutting the four competing colour sources down to one and deriving shadow/highlight from a registry shift instead of a hardcoded darken().
 
+**c51d5f8** - Added pipeline/draw/compositor.py with role-to-material-name derivation and a stable layer-then-depth z-order.
+
 ## 2026-10-03 (phase 2 handoff)
 
 **0bed4d9** - Rewrote the session handoff for Phase 2 and added Phase 1 to CLAUDE.md, flagging that Phase 2 Task 8 cannot draw sasha's real looks until they are migrated to the wardrobe vocabulary.
