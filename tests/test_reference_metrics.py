@@ -64,6 +64,14 @@ def test_an_explicit_background_overrides_detection(tmp_path):
     assert load_mask(p, background="#141414").sum() == 256 * 256 - 50 * 150
 
 
+def test_a_detached_speck_such_as_a_watermark_is_not_part_of_the_figure(tmp_path):
+    clean = _write(tmp_path / "c.png", [(100, 50, 150, 200, (20, 20, 20))])
+    marked = _write(tmp_path / "m.png", [(100, 50, 150, 200, (20, 20, 20)),
+                                         (230, 230, 236, 236, (250, 250, 250))])
+    assert load_mask(marked).sum() == load_mask(clean).sum()
+    assert silhouette_iou(marked, clean) == pytest.approx(1.0)
+
+
 def test_load_mask_of_a_blank_image_is_empty(tmp_path):
     p = _write(tmp_path / "blank.png", [])
     assert not load_mask(p).any()

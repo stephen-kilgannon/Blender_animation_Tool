@@ -49,7 +49,25 @@ def load_mask(path: str, background: str | None = None, tol: int = 28):
         bg = _border_colour(img)
     else:
         bg = np.array([int(background[i:i + 2], 16) for i in (1, 3, 5)])
-    return np.abs(img - bg).max(axis=2) > tol
+    return _drop_specks(np.abs(img - bg).max(axis=2) > tol)
+
+
+_SPECK_FRACTION = 0.01
+
+
+def _drop_specks(mask):
+    # The reference art carries a detached watermark (~0.2% of the figure's area)
+    # that would otherwise widen the bounding box and shift height normalisation.
+    import numpy as np
+    from scipy import ndimage
+
+    labels, count = ndimage.label(mask, structure=np.ones((3, 3)))
+    if count <= 1:
+        return mask
+    sizes = np.bincount(labels.ravel())
+    sizes[0] = 0
+    keep = sizes >= sizes.max() * _SPECK_FRACTION
+    return keep[labels]
 
 
 def _bbox(mask):
