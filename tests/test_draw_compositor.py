@@ -253,6 +253,21 @@ class TestComposite:
         assert [p[1] for p in got[0].points] == [0.0, 0.0]
         assert [p[2] for p in got[0].points] == [4.5, 5.0]
 
+    @pytest.mark.parametrize("view", ["front", "side", "quarter"])
+    def test_each_view_is_drawn_in_the_plane_its_camera_faces(self, view):
+        # The sprite cameras orbit the figure (front at -Y, side at +X, quarter
+        # between), as the legacy per-view frames assume; a stroke left in the
+        # front plane is seen edge-on by the side camera.
+        from pipeline.draw.compositor import composite
+        from pipeline.draw.projection import project, screen_right
+        v3 = Vec3(0.2, 0.3, 4.5)
+        path = Path(points=(v3, Vec3(0.4, 0.1, 5.0)), closed=False, role="suit",
+                    weight="contour", layer_hint="garment", depth=0.0)
+        got = composite([path], view, self.STYLE, self._palette(), 6.0)[0].points[0]
+        u, v, _ = project(v3, view)
+        r = screen_right(view)
+        assert got == pytest.approx((u * r.x, u * r.y, v))
+
     def test_material_is_a_gp_name_not_a_role(self):
         from pipeline.draw.compositor import composite
         got = composite(self._paths(), "front", self.STYLE, self._palette(), 6.0)

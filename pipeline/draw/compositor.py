@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from pipeline.draw.constants import LAYER_HINTS, LAYER_STACK, ROLES, WEIGHT_CLASSES
 from pipeline.draw.palette import resolve_role
-from pipeline.draw.projection import project
+from pipeline.draw.projection import project, screen_right
 from pipeline.draw.types import Path
 from pipeline.gp.domain.stroke_spec import StrokeSpec
 
@@ -82,11 +82,12 @@ def composite(paths: list, view: str, style: dict, palette: dict,
               height: float) -> list:
     from pipeline.draw.occlusion import occlude
 
+    right = screen_right(view)
     out = []
     for path in sorted(occlude(paths, view), key=sort_key):
         resolve_role(palette, path.role)
         out.append(StrokeSpec(
-            points=[_planar(project(v, view)) for v in path.points],
+            points=[_planar(project(v, view), right) for v in path.points],
             material=material_name(path.role),
             line_width=line_width_for(path.weight, style, height),
             cyclic=path.closed,
@@ -96,6 +97,7 @@ def composite(paths: list, view: str, style: dict, palette: dict,
     return out
 
 
-def _planar(projected: tuple) -> tuple:
+def _planar(projected: tuple, right) -> tuple:
+    # Each view is drawn flat in the plane its sprite camera faces.
     u, v, _ = projected
-    return (u, 0.0, v)
+    return (u * right.x, u * right.y, v)
