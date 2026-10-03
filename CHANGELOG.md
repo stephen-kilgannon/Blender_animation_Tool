@@ -56,6 +56,8 @@ One-sentence summaries of significant commits.
 
 **59fd100** - Added golden Path lists for sasha front/side/quarter plus scripts/regen_golden.py, making every future art change a reviewable JSON diff and asserting the figure is six heads tall and grounded.
 
+**113a041** - Phase 1 complete: skeleton solver, eight primitives, engine and golden path lists, all pure Python with no bpy anywhere in pipeline/draw; seven carried-forward findings recorded in the overview tracker.
+
 ## 2026-09-20 (phase 1 handoff)
 
 **e85a7b8** - Replaced the shipped 2026-09-11 domain-separation handoff with a Phase 1 handoff covering current state, the environment traps (Blender exits 0 even when a --python script raises, the venv path from a worktree, two BOM-carrying test files) and the open decisions; corrected the Phase 0 test count from 638 to 640 in the tracker and CLAUDE.md.
