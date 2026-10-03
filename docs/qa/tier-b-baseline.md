@@ -59,3 +59,43 @@ are not humanoid front views, so they do not enter the floor.
 Thresholds are revisited once — at the end of Phase 3, when side and quarter views exist and
 the metric has three views of evidence rather than one. They are not adjusted to make a
 failing render pass.
+
+## Revision — end of Phase 3
+
+Three views of evidence rather than one. A threshold sits one measured noise floor below the
+achieved value and above the highest unrelated humanoid, and is held rather than lowered
+where that rule would put it below the Phase 2 figure.
+
+**The noise floor is measured by stroke weight, not by shifting.** The plan specified a
+±2px horizontal shift. `normalise_height` crops to the figure's bounding box, so a shift is
+invisible to the metric and measured exactly 0.0 in both views. A render's real variation
+is line weight, so the floor is the largest IoU drop from eroding or dilating the render's
+mask by 1–2px (`scipy.ndimage`).
+
+| Metric | Phase 2 threshold | Achieved | Noise floor (±1–2px stroke) | Highest unrelated humanoid | Phase 3 threshold |
+|---|---|---|---|---|---|
+| front `silhouette_iou` | 0.85 | 0.8555 | 0.0092 | 0.8476 (lynx) | **0.85, held** |
+| side `silhouette_iou` | — | 0.8471 | 0.0069 | 0.7207 (neil) | **0.84** |
+| front `palette_distance` | 54.21 | 87.31 | — | — | 54.21, held; strict xfail (hair) |
+| side `palette_distance` | — | 90.41 | — | — | not gated (hair) |
+| proportion ratios | ±12% | front shoulder/head +15.2%, side +14.6% | — | — | ±12%, held; strict xfail (hair) |
+
+The side figures against sasha's `side.jpeg`: trevor 0.7170, neil 0.7207, lynx 0.7166,
+steve 0.5092. Side references are much less alike than front ones (lynx sits at 0.8476 in
+front), so the side gate is the more discriminating of the two.
+
+Front: 0.8555 − 0.0092 = 0.8463 falls below the Phase 2 gate, so the gate holds at 0.85. That
+leaves the front 0.0055 of headroom, less than its noise floor, and the gate should be
+expected to wobble with stroke-weight changes. Side: 0.8471 − 0.0069 = 0.8402, rounded to
+**0.84**.
+
+Quarter view has **no reference image** and therefore no IoU threshold. It is gated by the
+objective interpolation checks in `tests/test_draw_quarter.py` plus Tier C.
+
+**Hair-dependent gates stay deferred.** Side palette distance (90.41) and side
+shoulder/head (+14.6%) miss for the same reason as front: the reference's second colour and
+its head width are the bob. Adding failing side gates now would duplicate the front's
+xfails, so they are recorded here and added with hair in Phase 4.
+
+**No threshold in this table was lowered to make a render pass.** The front IoU gate was
+held at 0.85 even though the noise-floor rule alone would have set it to 0.84.

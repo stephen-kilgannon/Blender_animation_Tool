@@ -179,15 +179,13 @@ def test_sasha_front_meets_the_silhouette_threshold():
     assert silhouette_iou(str(SASHA_FRONT), ref) >= SILHOUETTE_IOU_MIN
 
 
-SIDE_IOU_MIN = None
+SIDE_IOU_MIN = 0.84
 SASHA_SIDE = ROOT / "renders" / "sasha" / "turnaround_office_side.png"
 
 
 @_NO_RENDER
-@pytest.mark.xfail(reason="side threshold is set in Phase 3 Task 8", strict=True)
 def test_sasha_side_meets_the_silhouette_threshold():
     from pipeline.qa.reference_metrics import side_reference_path
-    assert SIDE_IOU_MIN is not None, "side threshold not calibrated"
     ref = side_reference_path("sasha", str(ROOT / "characters"))
     assert silhouette_iou(str(SASHA_SIDE), ref) >= SIDE_IOU_MIN
 
