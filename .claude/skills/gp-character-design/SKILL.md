@@ -61,31 +61,46 @@ Target silhouettes:
 | `narrow_aged` | 0.72/1.00 | ±0.19 | 0.70 | 0.7 | Auditor, Syndicate |
 | `blank_visor` | 0.88/1.00 | — | 1.00 | — | Enforcer (no face features) |
 
-## Expression Grid — 6 Emotions
+## Expressions
 
-Frames 61–66 in the GP timeline. Brow drives 60% of read; mouth drives 40%.
+An emotion is data: a transform set over nine face anchors in the character's `emotions`
+block, applied by `pipeline/draw/face.py`. It never emits geometry, so every failure is a
+parameter failure. Frames 1 to 6: Neutral, Angry, Stressed, Happy, Focused, Defeated. Brow
+drives 60% of the read; mouth 40%.
 
-| Emotion | Frame | Brow | Mouth key |
+Sasha's tuned values, as a model (`brow.L` shown; `brow.R` mirrors it):
+
+| Emotion | Brow | Eye | Mouth shape, `corner_turn` |
 |---|---|---|---|
-| Neutral | 61 | level | `closed` |
-| Angry | 62 | inner down, outer level | `grimace` |
-| Stressed | 63 | inner up, outer down | `open_o` |
-| Happy | 64 | slight arch | `smile` |
-| Focused | 65 | flat, set low | `closed` |
-| Defeated | 66 | outer down, inner up | `frown` |
+| Neutral | `inner_dz` -0.03, `outer_dz` 0.01 | `lid_cover` 0.42 | `parted`, 0.0 |
+| Angry | `inner_dz` -0.14, `outer_dz` 0.06, `rot` -0.08 | `squint` 0.36 | `grimace`, -0.14 |
+| Stressed | `inner_dz` 0.18, `outer_dz` 0.02 | `lid_cover` 0.02 (wide) | `open_o`, -0.10 |
+| Happy | `inner_dz` 0.10, `outer_dz` 0.12 | `squint` 0.68 | `smile`, 0.45 |
+| Focused | `inner_dz` -0.12, `rot` -0.03 | `lid_cover` 0.50 | `closed`, -0.05 |
+| Defeated | `inner_dz` 0.06, `outer_dz` -0.10 | `lid_cover` 0.48 | `frown`, -0.25 |
 
-## Mouth Shape Table
-
-Each key is 4 catmull_rom control points interpolated to ~24 pts:
-
-| Key | Shape |
+| Emotion score failure | Where to fix it |
 |---|---|
-| `closed` | Neutral Cupid's bow; lips touching |
-| `parted` | Cupid's bow upper; relaxed lower; 3mm gap |
-| `grimace` | Flat/compressed both lips; no gap |
-| `open_o` | Rounded open; lower lip fuller |
-| `smile` | Upturned corners; fuller lower |
-| `frown` | Downturned corners; lower lip pulled in |
+| All six read the same | `emotions.<name>`: widen the spread of `inner_dz`, `outer_dz` and `lid_cover` between emotions |
+| One emotion reads as another | that emotion's `rot`, `corner_turn` and `shape` |
+| Expression does not match the character spec | `face.brows`, `face.eyes`: the resting face, not the emotion |
+| Eyes look dead | `face.eyes.catchlight` up; confirm the catchlight blob draws above the iris in `registry/features/eye.json` |
+| Brows too heavy or too long | `face.brows.thickness` / `.length`: fractions of eye width, never a stroke width |
+| Mouth shapes indistinct | `registry/features/mouth.json`, `shapes.<name>` control points |
+| Feature sits wrong on the head | `face.proportions.*_line`, not the emotion |
+| Asymmetry that should be symmetric | the emotion lists one side and the mirror rule is not firing |
+
+Legacy characters (no `"engine": "draw"`) have empty emotion frames until Phase 5; that is
+not a bug.
+
+**Never** fix an expression by editing Python. `tests/test_draw_emotions.py` fails if a mouth
+shape name or an emotion constant appears in `pipeline/draw/face.py`.
+
+Generate a missing block rather than authoring one from scratch:
+
+```powershell
+.venv\Scripts\python.exe scripts/gen_emotions.py --character <name>
+```
 
 ## Hair Styles
 

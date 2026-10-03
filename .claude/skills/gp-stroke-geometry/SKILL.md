@@ -25,7 +25,7 @@ bezier_oval(cx, cz, rx, rz, n=200, y=0.0) -> list
 add_curve_stroke(frame, points, mat_idx=0, line_width=10, cyclic=False, taper=0.0) -> None
 ```
 
-`add_curve_stroke` takes **`line_width`**, an integer, not a float `base_radius`; the
+`add_curve_stroke` takes **`line_width`**, an integer; the
 stroke radius is `line_width / 1000`. Do not pass a width yourself — the compositor derives
 it from the weight class. Each stroke also gets its own `fill_id`; strokes that share one
 are filled as a single even-odd shape and overlapping fills cancel.
@@ -85,24 +85,84 @@ Light from upper-left (10 o'clock). All materials `show_fill=True, show_stroke=F
 
 Shadow shapes = sub-region of body fill shapes: right/inner portion of each `bezier_oval` or `catmull_rom` body shape, closed with a vertical edge line.
 
-## Face Feature Point Counts
+## Face Features
 
-All face features on `face` layer unless noted. Drawn by `draw_face()` in `gen_humanoid_template.py`.
+Nine anchors, drawn from six files in `registry/features/*.json` (`ear`, `eye` and `brow`
+are mirrored). Features are primitive stacks anchored by `pipeline/draw/face.py`.
 
-| Feature | Layer | Material | ~pts | taper | base_radius |
-|---|---|---|---|---|---|
-| Eye white (×2) | face | GP.Eye.White | 80 | 0.0 | 0.005 |
-| Iris (×2) | face | GP.Eye.Iris | 48 | 0.0 | 0.005 |
-| Pupil (×2) | face | GP.Eye.Pupil | 24 | 0.0 | 0.005 |
-| Upper eyelid (×2) | face | GP.Outline | 28 | 0.8 | 0.002 |
-| Lower lash hint (×2) | face | GP.Detail | 14 | 0.9 | 0.001 |
-| Eyebrow (×2) | face | GP.Outline | 24 | 0.7 | 0.004 |
-| Nose bridge shadow | face | GP.Skin.Shadow | 20 | 0.0 | 0.005 |
-| Nostril hints (×2) | face | GP.Detail | 12 | 0.9 | 0.0015 |
-| Upper lip | face | GP.Outline | 28 | 0.7 | 0.003 |
-| Lower lip | face | GP.Outline | 22 | 0.7 | 0.003 |
-| Cheek/jaw shadow | shadow | GP.Skin.Shadow | 40 | 0.0 | 0.005 |
-| Chin shadow | shadow | GP.Skin.Shadow | 20 | 0.0 | 0.005 |
+```
+jaw   brow.L  brow.R   eye.L  eye.R   nose   mouth   ear.L  ear.R
+```
+
+Everything lands on `face_base` or `face_features`. Widths come from the weight classes
+(`contour`, `edge`, `detail`); **no face part writes a `taper` or a stroke radius**, and
+`registry/schemas/feature.schema.json` rejects both.
+
+| Feature | Parts | Role | Weight | ~pts |
+|---|---|---|---|---|
+| eye (x2) | sclera blob, iris blob, pupil blob, catchlight blob, lid seam, under-eye seam | shirt / shirt.shadow / line / skin.hi / line / skin.shadow | detail, edge, detail | 80 / 48 / 24 / 16 / 28 / 14 |
+| brow (x2) | one blob | hair.shadow | edge | 24 |
+| nose | bridge seam, two nostril blobs | skin.shadow / line | detail | 20 / 12 |
+| mouth | lip blob (shape-driven), lip seam, shadow seam | hair / line / skin.shadow | detail, edge, detail | 100 / 28 / 22 |
+| jaw | chin shadow blob, dashed seam over it | skin.shadow | detail | 28 / 24 |
+| ear (x2) | shell blob, fold seam | skin / skin.shadow | edge, detail | 64 / 24 |
+
+**The jaw emits no contour.** The `head` bodypart primitive owns the head silhouette. A jaw
+contour is what drew the chin over the jaw in the old angry render, and
+`tests/test_draw_emotions.py` fails if one reappears.
+
+**Anchors sit on the head surface.** `face_anchors` places each feature on an ellipsoid
+through the skeleton's head joint, at a height set by the character's
+`face.proportions` lines (`eye_line`, `brow_line`, `nose_line`, `mouth_line`, `ear_line`).
+Side and quarter foreshorten each feature by how squarely its anchor faces the camera
+(floor `FORESHORTEN_FLOOR`, 0.25) and fit it to the drawn skull outline, so a feature
+never leaves the head. Ears are exempt from both.
+
+**In profile only the near side of a mirrored feature is drawn.** Face paths are never
+occluded, so the far eye, brow and ear would otherwise draw over the near ones.
+
+**Sizes are products of registry fractions, never absolute weights.** A part's
+`scale_from` is a dotted path, or a list of them multiplied together, into the character's
+`face` block: the brow uses `["eyes.width", "brows.length"]`, the iris
+`["eyes.width", "eyes.iris_frac"]`. Resolution is strict (`pipeline/draw/scaling.py`): a
+path that is missing, or not a number, raises `KeyError` naming it. A test asserts a brow
+is never wider than its eye.
+
+## Emotions
+
+An emotion is a **transform set over the nine anchors** in the character's `emotions`
+block. It never emits geometry; it moves the anchors and reshapes the control points of
+the blobs that hang off them.
+
+| Key | Acts on | Effect |
+|---|---|---|
+| `du`, `dv` | any anchor | shifts the anchor, scaled by face size |
+| `rot`, `scale` | any blob | rotates and scales the feature about its anchor |
+| `inner_dz`, `outer_dz` | brow | tilts the brow; their mean also lifts the anchor |
+| `lid_cover`, `squint` | eye | closes the upper and lower lid; `lid_cover` overrides `face.eyes.lid_cover` |
+| `shape` | mouth | picks a named control-point set from the feature file |
+| `corner_turn` | mouth | lifts or drops both corners |
+| `openness` | mouth | scales the lip's vertical extent |
+| `mirror` | any | copies another listed feature's transform, negating `du` and `rot` |
+
+An unlisted paired feature mirrors its twin; an unlisted unpaired feature gets no
+transform. Unknown features and unknown keys raise. Six emotions at frames 1 to 6,
+`Neutral`, `Angry`, `Stressed`, `Happy`, `Focused`, `Defeated`, required by schema. The
+default set is `registry/faces/default.json`; each character tunes its own. Seven mouth
+shapes live in `registry/features/mouth.json`: `neutral`, `parted`, `closed`, `smile`,
+`frown`, `grimace`, `open_o`.
+
+Emotion frames key only the face layers, so Grease Pencil's hold keeps the frame-1 body.
+
+## Hair and Hands
+
+Hair is a part list on the `back_hair` and `front_hair` layers (`mass`, `fringe`, `strand`,
+`shadow`, `highlight`), sized by the character's `hair.parts` block, not by Python.
+
+Hands are parametric. `hands.finger_spread`, `hands.curl` and `hands.thumb` (sasha: 0.28,
+0.15, 0.40) reshape the `hand` bodypart's digit blobs through `pipeline/draw/hands.py`,
+with `hands.left` / `hands.right` overriding per side. Front draws an edge-on hand;
+side and quarter draw an open palm hung below the cuff.
 
 ## Common Mistakes
 
