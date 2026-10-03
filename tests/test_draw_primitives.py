@@ -292,6 +292,26 @@ def _sleeve(**over):
 
 
 class TestSleeve:
+    def test_girth_a_sizes_the_sleeve_at_the_shoulder(self):
+        s = sasha_skeleton()
+        full = sleeve_emit(s, "front", _sleeve(girth_a=1.0))
+        slim = sleeve_emit(s, "front", _sleeve(girth_a=0.35))
+
+        def width(paths):
+            b = projected_bounds(paths[0], "front")
+            return b[1] - b[0]
+
+        assert width(slim) < width(full) * 0.6
+        seam_full = projected_bounds(full[2], "front")
+        seam_slim = projected_bounds(slim[2], "front")
+        assert (seam_slim[1] - seam_slim[0]) < (seam_full[1] - seam_full[0]) * 0.6
+
+    def test_girth_a_leaves_the_forearm_alone(self):
+        s = sasha_skeleton()
+        a = sleeve_emit(s, "front", _sleeve(girth_a=1.0))[1]
+        b = sleeve_emit(s, "front", _sleeve(girth_a=0.35))[1]
+        assert a.points == b.points
+
     def test_emits_two_tubes_a_seam_and_a_cuff(self):
         paths = sleeve_emit(sasha_skeleton(), "front", _sleeve())
         assert len(paths) == 4

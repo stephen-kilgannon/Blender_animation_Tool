@@ -15,6 +15,7 @@ class SleeveParams:
     role: str = "suit"
     weight: str = "contour"
     layer_hint: str = "garment"
+    girth_a: float = 1.0
     taper: float = 0.82
     cuff: float = 0.04
     shoulder_seam: float = 0.5
@@ -37,7 +38,7 @@ def emit(skeleton: Skeleton, view: str, params: SleeveParams) -> list[Path]:
 
     paths = list(tube_emit(skeleton, view, TubeParams(
         from_joint=f"shoulder.{side}", to_joint=f"elbow.{side}",
-        taper=mid_taper, cap="flat", **common,
+        girth_a=params.girth_a, taper=mid_taper, cap="flat", **common,
     )))
     paths += list(tube_emit(skeleton, view, TubeParams(
         from_joint=f"elbow.{side}", to_joint=f"wrist.{side}",
@@ -61,7 +62,7 @@ def _across(centre: Vec3, right: Vec3, half: float, steps: int = 50) -> tuple:
 
 def _shoulder_seam(skeleton, view, params, shoulder, elbow) -> Path:
     centre = lerp_vec(shoulder.pos, elbow.pos, params.shoulder_seam * 0.25)
-    half = half_extent(shoulder.girth, view) * 0.9
+    half = half_extent(shoulder.girth, view) * params.girth_a * 0.9
     points = _across(centre, screen_right(view), half)
     return Path(points=points, closed=False, role=params.role, weight="edge",
                 layer_hint=params.layer_hint, depth=project(centre, view)[2])
