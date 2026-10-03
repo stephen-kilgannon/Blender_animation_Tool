@@ -28,7 +28,7 @@ def _sided(skeleton: Skeleton, base: str, side: str):
     return skeleton[base]
 
 
-def _half(skeleton: Skeleton, view: str, params: PanelParams, side: str) -> Path:
+def _edges(skeleton: Skeleton, view: str, params: PanelParams, side: str) -> tuple:
     sign = _SIDES[side]
     right = screen_right(view)
 
@@ -75,16 +75,17 @@ def _half(skeleton: Skeleton, view: str, params: PanelParams, side: str) -> Path
     # point (t never reaches 1.0) -- invisible on a closed loop, since every
     # point is also someone else's t=0, but real here since each chain has
     # a genuine open end. catmull_rom_chain appends that missing endpoint.
-    smooth = (
-        catmull_rom_chain(to_ctrl(outer_uv), subdivisions=params.subdivisions)
-        + catmull_rom_chain(to_ctrl(inner_uv), subdivisions=params.subdivisions)
-    )
-    points = tuple(Vec3(x, y, z) for x, y, z in smooth)
+    outer_pts = catmull_rom_chain(to_ctrl(outer_uv), subdivisions=params.subdivisions)
+    inner_pts = catmull_rom_chain(to_ctrl(inner_uv), subdivisions=params.subdivisions)
 
     depth_joints = (shoulder, armpit, waist, hip, chest)
     depth = sum(project(j.pos, view)[2] for j in depth_joints) / len(depth_joints)
+    return outer_pts, inner_pts, depth
+
+
+def _path(params: PanelParams, smooth: list, depth: float) -> Path:
     return Path(
-        points=points,
+        points=tuple(Vec3(x, y, z) for x, y, z in smooth),
         closed=True,
         role=params.role,
         weight=params.weight,
@@ -93,7 +94,20 @@ def _half(skeleton: Skeleton, view: str, params: PanelParams, side: str) -> Path
     )
 
 
+def _half(skeleton: Skeleton, view: str, params: PanelParams, side: str) -> Path:
+    outer, inner, depth = _edges(skeleton, view, params, side)
+    return _path(params, outer + inner, depth)
+
+
+def _profile(skeleton: Skeleton, view: str, params: PanelParams) -> Path:
+    # In profile the front opening is edge-on, so the body is one closed outline:
+    # the back edge (R, +u) down to the hem, then the front edge (L, -u) back up.
+    back, _, depth = _edges(skeleton, view, params, "R")
+    front, _, _ = _edges(skeleton, view, params, "L")
+    return _path(params, back + list(reversed(front)), depth)
+
+
 def emit(skeleton: Skeleton, view: str, params: PanelParams) -> list[Path]:
     if view == "side":
-        return [_half(skeleton, view, params, "R")]
+        return [_profile(skeleton, view, params)]
     return [_half(skeleton, view, params, s) for s in ("L", "R")]

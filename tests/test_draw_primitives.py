@@ -203,8 +203,20 @@ class TestPanel:
     def test_emits_in_every_view(self):
         assert_emits_in_every_view(panel_emit, sasha_skeleton(), _blazer(), "panel")
 
-    def test_side_view_emits_a_single_half(self):
-        assert len(panel_emit(sasha_skeleton(), "side", _blazer())) == 1
+    def test_side_view_emits_a_single_closed_body(self):
+        paths = panel_emit(sasha_skeleton(), "side", _blazer())
+        assert len(paths) == 1 and paths[0].closed
+        assert_density(paths, "panel")
+        assert_no_duplicate_consecutive_points(paths)
+
+    def test_side_view_spans_the_full_depth_front_to_back(self):
+        # In profile a garment body reaches from its front edge to its back edge;
+        # one half alone left the front of the torso bare.
+        s = sasha_skeleton()
+        (body,) = panel_emit(s, "side", _blazer())
+        umin, umax, _, _ = projected_bounds(body, "side")
+        assert umin == pytest.approx(-umax, abs=1e-6)
+        assert umax >= half_extent(s["armpit.R"].girth, "side") - 1e-6
 
     def test_the_two_halves_are_mirror_images(self):
         left, right = panel_emit(sasha_skeleton(), "front", _blazer())
