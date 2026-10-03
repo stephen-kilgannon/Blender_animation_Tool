@@ -63,3 +63,84 @@ def test_sorting_a_mixed_list_groups_by_layer():
     indices = [LAYER_STACK.index(layer_for(p.layer_hint, p.weight, p.role))
                for p in ordered]
     assert indices == sorted(indices)
+
+
+class TestWeights:
+    STYLE = {
+        "base_radius_frac": 0.0035,
+        "weights": {"silhouette": 1.00, "contour": 0.62, "edge": 0.40, "detail": 0.24},
+        "shadow_shift": -0.34,
+        "highlight_shift": 0.22,
+    }
+
+    def test_base_radius_is_a_fraction_of_figure_height(self):
+        from pipeline.draw.compositor import base_radius
+        assert base_radius(self.STYLE, 6.0) == pytest.approx(0.021)
+
+    def test_base_radius_scales_with_height(self):
+        from pipeline.draw.compositor import base_radius
+        assert base_radius(self.STYLE, 7.5) > base_radius(self.STYLE, 6.0)
+
+    def test_the_four_classes_come_out_in_descending_order(self):
+        from pipeline.draw.compositor import line_width_for
+        got = [line_width_for(w, self.STYLE, 6.0)
+               for w in ("silhouette", "contour", "edge", "detail")]
+        assert got == sorted(got, reverse=True), got
+        assert len(set(got)) == 4, got
+
+    def test_silhouette_width_matches_the_derivation(self):
+        from pipeline.draw.compositor import line_width_for
+        assert line_width_for("silhouette", self.STYLE, 6.0) == 21
+
+    def test_contour_edge_and_detail_match_the_derivation(self):
+        from pipeline.draw.compositor import line_width_for
+        assert line_width_for("contour", self.STYLE, 6.0) == 13
+        assert line_width_for("edge", self.STYLE, 6.0) == 8
+        assert line_width_for("detail", self.STYLE, 6.0) == 5
+
+    def test_ratios_hold_when_height_changes(self):
+        from pipeline.draw.compositor import line_width_for
+        a = line_width_for("silhouette", self.STYLE, 6.0)
+        b = line_width_for("contour", self.STYLE, 6.0)
+        a2 = line_width_for("silhouette", self.STYLE, 9.0)
+        b2 = line_width_for("contour", self.STYLE, 9.0)
+        assert (b / a) == pytest.approx(b2 / a2, rel=0.08)
+
+    def test_width_is_never_below_one(self):
+        from pipeline.draw.compositor import line_width_for
+        tiny = {**self.STYLE, "base_radius_frac": 0.00001}
+        assert line_width_for("detail", tiny, 1.0) >= 1
+
+    def test_unknown_weight_class_raises_and_names_the_valid_ones(self):
+        from pipeline.draw.compositor import line_width_for
+        with pytest.raises(KeyError) as exc:
+            line_width_for("hairline", self.STYLE, 6.0)
+        assert "hairline" in str(exc.value) and "silhouette" in str(exc.value)
+
+    def test_a_style_block_missing_a_weight_raises(self):
+        from pipeline.draw.compositor import line_width_for
+        broken = {**self.STYLE, "weights": {"silhouette": 1.0}}
+        with pytest.raises(KeyError):
+            line_width_for("contour", broken, 6.0)
+
+    def test_closed_paths_never_taper(self):
+        from pipeline.draw.compositor import taper_for
+        for weight in ("silhouette", "contour", "edge", "detail"):
+            assert taper_for(weight, closed=True) == 0.0, weight
+
+    def test_open_silhouette_and_contour_do_not_taper(self):
+        from pipeline.draw.compositor import taper_for
+        assert taper_for("silhouette", closed=False) == 0.0
+        assert taper_for("contour", closed=False) == 0.0
+
+    def test_edge_tapers_lightly_and_detail_tapers_more(self):
+        from pipeline.draw.compositor import taper_for
+        edge = taper_for("edge", closed=False)
+        detail = taper_for("detail", closed=False)
+        assert 0.0 < edge < detail <= 1.0
+
+    def test_taper_matches_the_published_table(self):
+        from pipeline.draw.compositor import TAPER_BY_WEIGHT
+        assert TAPER_BY_WEIGHT == {
+            "silhouette": 0.0, "contour": 0.0, "edge": 0.15, "detail": 0.35,
+        }
