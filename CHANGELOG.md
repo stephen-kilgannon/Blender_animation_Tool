@@ -22,6 +22,8 @@ One-sentence summaries of significant commits.
 
 **b5112c4** - Lifted face.py's strict scale_from resolution into pipeline/draw/scaling.py so hair and hands share one implementation with the face, with face output and the six emotion goldens unchanged.
 
+**92b3d02** - Hands gained finger_spread, curl and thumb (with per-hand overrides) resolved by the engine against tagged finger blobs, bit-identical to the old hand at sasha's values, and the dead open_relaxed preset is gone.
+
 ## 2026-10-03 (phase 3 side and quarter)
 
 **c236ec8** - Updated the Phase 4 handoff for the merged state (master 3eb7b90, clean rebuild, GUI check over MCP) and added where the Phase 4 plan predates Phase 3: screen-u, the override budget, face placement in profile, and hair ordering.
