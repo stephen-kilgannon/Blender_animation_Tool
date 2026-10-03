@@ -16372,7 +16372,7 @@
   "weight": "contour",
   "layer_hint": "garment",
   "closed": true,
-  "depth": -0.06,
+  "depth": -0.060981,
   "order": 1,
   "n": 122,
   "points": [
@@ -16993,7 +16993,7 @@
   "weight": "contour",
   "layer_hint": "garment",
   "closed": true,
-  "depth": -0.06,
+  "depth": -0.060981,
   "order": 1,
   "n": 122,
   "points": [
@@ -22394,7 +22394,7 @@
   "weight": "contour",
   "layer_hint": "garment",
   "closed": true,
-  "depth": -0.06,
+  "depth": -0.060981,
   "order": 2,
   "n": 122,
   "points": [
@@ -23015,7 +23015,7 @@
   "weight": "contour",
   "layer_hint": "garment",
   "closed": true,
-  "depth": -0.06,
+  "depth": -0.060981,
   "order": 2,
   "n": 122,
   "points": [
@@ -28138,7 +28138,7 @@
   "weight": "contour",
   "layer_hint": "garment",
   "closed": true,
-  "depth": -0.046,
+  "depth": -0.047782,
   "order": 4,
   "n": 122,
   "points": [
@@ -28759,7 +28759,7 @@
   "weight": "contour",
   "layer_hint": "garment",
   "closed": true,
-  "depth": -0.046,
+  "depth": -0.047782,
   "order": 4,
   "n": 122,
   "points": [

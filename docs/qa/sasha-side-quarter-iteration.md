@@ -77,4 +77,27 @@ from fixing how the engine derives a view, not from authoring one.
 
 ## Quarter
 
-See Task 5.
+**There is no quarter reference image** for any of the nine characters — `characters/<name>/`
+holds `front`, `side`, `back`, `silhouette` and `expressions` only. Tier B therefore cannot
+score this view. It is judged by the objective interpolation checks in
+`tests/test_draw_quarter.py` plus Tier C against the front and side references jointly: a
+quarter view is wrong if it could not be the same character seen from between them.
+
+| # | Change | Objective checks | Silhouette | Turnaround | Technical | Per-view overrides used |
+|---|---|---|---|---|---|---|
+| 0 | after the side work (Task 4) | 8 of 8 | 5.5 | 5 | 6 | 2 views + 3 pts |
+| 1 | panel depth is its points' mean, not its side's joints; `shirt_v` `shoulder_slope` 0.08 → 0.30 | 8 of 8 | 6 | 5.5 | 7.5 | 2 views + 3 pts |
+
+Row 0's technical faults were both ordering. The trouser waistband drew across the far half
+of the blazer, because a panel half took its depth from its side's joints, and in quarter
+the far side's joints are the far side of the body. A panel is a front-facing outline,
+so even the far half of a jacket is the jacket's front. It now takes the mean depth of its
+points, as blob, band, notch and seam already did. The shirt also showed past the blazer's
+far shoulder: the inner shirt's outline was wider than the jacket worn over it
+(`shoulder_slope` 0.08 against 0.30), which the front hides under the sleeves. That one is a
+registry value.
+
+At row 1 the quarter reads as the figure from the front and side turned 45°: the near
+shoulder and sleeve lead, the far sleeve tucks behind the torso edge, the feet point
+forward-left and the shirt shows only in the V. The scores are capped by the same missing
+hair and face as front and side, and the hand findings apply here too.

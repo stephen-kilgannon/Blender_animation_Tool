@@ -16666,7 +16666,7 @@
   "weight": "contour",
   "layer_hint": "garment",
   "closed": true,
-  "depth": -0.21344,
+  "depth": -0.0,
   "order": 1,
   "n": 146,
   "points": [
@@ -22187,7 +22187,7 @@
   "weight": "contour",
   "layer_hint": "garment",
   "closed": true,
-  "depth": -0.16244,
+  "depth": -0.0,
   "order": 2,
   "n": 146,
   "points": [
@@ -26956,7 +26956,7 @@
   "weight": "contour",
   "layer_hint": "garment",
   "closed": true,
-  "depth": -0.27844,
+  "depth": -0.0,
   "order": 4,
   "n": 146,
   "points": [

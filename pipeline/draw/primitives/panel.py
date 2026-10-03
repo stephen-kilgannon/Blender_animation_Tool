@@ -80,34 +80,34 @@ def _edges(skeleton: Skeleton, view: str, params: PanelParams, side: str) -> tup
     # a genuine open end. catmull_rom_chain appends that missing endpoint.
     outer_pts = catmull_rom_chain(to_ctrl(outer_uv), subdivisions=params.subdivisions)
     inner_pts = catmull_rom_chain(to_ctrl(inner_uv), subdivisions=params.subdivisions)
-
-    depth_joints = (shoulder, armpit, waist, hip, chest)
-    depth = sum(project(j.pos, view)[2] for j in depth_joints) / len(depth_joints)
-    return outer_pts, inner_pts, depth
+    return outer_pts, inner_pts
 
 
-def _path(params: PanelParams, smooth: list, depth: float) -> Path:
+def _path(params: PanelParams, view: str, smooth: list) -> Path:
+    # The outline is a front-facing shape, so even the far half of a jacket is
+    # the jacket's front: depth is where its points sit, not its joints.
+    points = tuple(Vec3(x, y, z) for x, y, z in smooth)
     return Path(
-        points=tuple(Vec3(x, y, z) for x, y, z in smooth),
+        points=points,
         closed=True,
         role=params.role,
         weight=params.weight,
         layer_hint=params.layer_hint,
-        depth=depth,
+        depth=sum(project(p, view)[2] for p in points) / len(points),
     )
 
 
 def _half(skeleton: Skeleton, view: str, params: PanelParams, side: str) -> Path:
-    outer, inner, depth = _edges(skeleton, view, params, side)
-    return _path(params, outer + inner, depth)
+    outer, inner = _edges(skeleton, view, params, side)
+    return _path(params, view, outer + inner)
 
 
 def _profile(skeleton: Skeleton, view: str, params: PanelParams) -> Path:
     # In profile the front opening is edge-on, so the body is one closed outline:
     # the back edge (R, +u) down to the hem, then the front edge (L, -u) back up.
-    back, _, depth = _edges(skeleton, view, params, "R")
-    front, _, _ = _edges(skeleton, view, params, "L")
-    return _path(params, back + list(reversed(front)), depth)
+    back, _ = _edges(skeleton, view, params, "R")
+    front, _ = _edges(skeleton, view, params, "L")
+    return _path(params, view, back + list(reversed(front)))
 
 
 def emit(skeleton: Skeleton, view: str, params: PanelParams) -> list[Path]:
