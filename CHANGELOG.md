@@ -2,6 +2,10 @@
 
 One-sentence summaries of significant commits.
 
+## 2026-10-03 (phase 2 handoff)
+
+**0bed4d9** - Rewrote the session handoff for Phase 2 and added Phase 1 to CLAUDE.md, flagging that Phase 2 Task 8 cannot draw sasha's real looks until they are migrated to the wardrobe vocabulary.
+
 ## 2026-09-20 (phase 1 draw engine core)
 
 **3ebc46b** - Added pipeline/draw/types.py and constants.py: the frozen dataclasses and the eleven-layer stack, weight classes and material roles that every later draw-engine phase binds to.
