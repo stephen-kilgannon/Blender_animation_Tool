@@ -155,12 +155,9 @@
     "elbow_bend_r": 0.0
   },
   "hands": {
-    "left": {
-      "preset": "open_relaxed"
-    },
-    "right": {
-      "preset": "open_relaxed"
-    }
+    "finger_spread": 0.28,
+    "curl": 0.15,
+    "thumb": 0.40
   },
   "hair": {
     "mode": "procedural",

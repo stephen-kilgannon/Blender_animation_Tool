@@ -251,7 +251,16 @@
       "type": "object"
     },
     "hands": {
-      "type": "object"
+      "type": "object",
+      "required": ["finger_spread", "curl", "thumb"],
+      "additionalProperties": false,
+      "properties": {
+        "finger_spread": {"$ref": "#/$defs/hand_fraction"},
+        "curl": {"$ref": "#/$defs/hand_fraction"},
+        "thumb": {"$ref": "#/$defs/hand_fraction"},
+        "left": {"$ref": "#/$defs/hand_override"},
+        "right": {"$ref": "#/$defs/hand_override"}
+      }
     },
     "hair": {
       "type": "object"
@@ -305,6 +314,18 @@
             }
           }
         }
+      }
+    }
+  },
+  "$defs": {
+    "hand_fraction": {"type": "number", "minimum": 0, "maximum": 1},
+    "hand_override": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "finger_spread": {"$ref": "#/$defs/hand_fraction"},
+        "curl": {"$ref": "#/$defs/hand_fraction"},
+        "thumb": {"$ref": "#/$defs/hand_fraction"}
       }
     }
   }

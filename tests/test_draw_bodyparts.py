@@ -5,6 +5,7 @@ import pytest
 
 from pipeline.draw.anatomy import load_anatomy
 from pipeline.draw.constants import LAYER_HINTS, MIN_POINTS, ROLES, VIEWS, WEIGHT_CLASSES
+from pipeline.draw.engine import resolve_bodypart
 from pipeline.draw.primitives import PRIMITIVES, SIDE_TOKEN, emit_part
 from tests.draw_helpers import REG, assert_wellformed, sasha_skeleton
 
@@ -14,6 +15,11 @@ EXPECTED = ("head", "neck", "torso", "arm", "hand", "leg", "foot")
 
 def _load(name):
     return json.loads((BODYPARTS / f"{name}.json").read_text(encoding="utf-8"))
+
+
+def _sasha():
+    return json.loads((pathlib.Path(REG) / "characters" / "sasha.json").read_text(
+        encoding="utf-8"))
 
 
 def _defaults():
@@ -79,6 +85,7 @@ def test_every_bodypart_emits_in_every_view(name, view):
             spec = dict(part)
             if side:
                 spec["side"] = side
+            spec = resolve_bodypart(name, spec, _sasha())
             produced += emit_part(skeleton, view, spec, defaults, emitted=emitted)
         assert produced, (name, view, side)
         assert_wellformed(produced, name)
@@ -112,6 +119,7 @@ def test_every_part_meets_its_density_floor(name, view):
             spec = dict(part)
             if side:
                 spec["side"] = side
+            spec = resolve_bodypart(name, spec, _sasha())
             paths = emit_part(skeleton, view, spec, defaults, emitted=emitted)
             dash = part.get("dash", 0.0)
             if dash:

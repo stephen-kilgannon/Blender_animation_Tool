@@ -5,6 +5,7 @@ from dataclasses import fields, replace
 
 from pipeline.draw.anatomy import load_anatomy, resolve_anatomy
 from pipeline.draw.face import build_face_paths, resolve_emotion
+from pipeline.draw.hands import shape_hand_part
 from pipeline.draw.primitives import JSON_KEY_ALIASES, PRIMITIVES, emit_part
 from pipeline.draw.skeleton import solve_skeleton
 
@@ -90,6 +91,12 @@ def _bodypart_parts(doc: dict) -> list:
     return [{**part, "side": side} for side in SIDES for part in doc["parts"]]
 
 
+def resolve_bodypart(name: str, part: dict, cfg: dict) -> dict:
+    if name == "hand":
+        return shape_hand_part(part, cfg.get("hands", {}))
+    return part
+
+
 def build_paths(cfg: dict, look_name: str, view: str,
                 registry_dir: str = "registry",
                 emotion: str | None = None) -> list:
@@ -113,7 +120,8 @@ def build_paths(cfg: dict, look_name: str, view: str,
     for name in anatomy["bodyparts"]:
         emitted = {}
         for part in _bodypart_parts(load_bodypart(name, registry_dir)):
-            paths.extend(emit_part(skeleton, view, part, defaults, emitted=emitted))
+            spec = resolve_bodypart(name, part, cfg)
+            paths.extend(emit_part(skeleton, view, spec, defaults, emitted=emitted))
 
     # A look lists its pieces inner to outer; order carries that into z-order so
     # a blazer covers its shirt whatever their joint depths say.
