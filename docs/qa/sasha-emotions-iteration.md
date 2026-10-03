@@ -25,3 +25,32 @@ draw over the hair in front and quarter, because they sit on the face layers abo
 `back_hair` and a front-hair curtain over them would cross the eye line; the reference
 hides them. No hand detail was reduced: the hand keeps its palm, thumb and four fingers
 and sasha's parameters reproduce it exactly.
+
+## Task 10b — hands per view
+
+| # | Change | front IoU | side IoU | front palette | side palette | Hands read |
+|---|---|---|---|---|---|---|
+| 0 | Task 10 final: one open palm in every view, on `body_base` | 0.8680 | 0.8480 | 29.41 | 93.38 | front: fists half under the cuff; side: near hand hidden |
+| 1 | front edge-on blob plus thumb; open palm for side and quarter, hung 0.08 lower so it starts below the cuff; hand on the `exposed` hint | **0.8719** | **0.8480** | **28.79** | **92.79** | front: narrow edge-on hands below the cuff, thumb on the near face; side: the near open palm hangs over the blazer hem, with the thumb forward and four fingers; quarter: open palms below the cuffs |
+
+**How exposed skin crosses the body/garment boundary.** Hands now carry
+`layer_hint: "exposed"`. An exposed part joins the garment stack (`garment_base`, or
+`garment_shadow` / `garment_detail` by role and weight), so its depth decides whether it
+draws in front of a garment. The existing order bias still lets the garment at the same
+depth cover it, which keeps the cuff over the wrist. In profile the near hand (depth
+−0.79) therefore sorts above the blazer body (key 0.79 against 0.20) and survives
+occlusion. The far hand (+0.79) sorts below every garment and stays hidden.
+
+This rule beat the alternatives because it adds no special case and no view test:
+- A near-hand `layer_hint` switch, or a compositor rule keyed on "side" and "near", would
+  have to define "near".
+- A garment occlusion exception would leave the hand under the blazer in the draw order.
+
+Any skin a garment would wrongly cover can opt in with one key: a bare forearm under a
+rolled sleeve, a neck in front of a collar, a knee below a skirt. The hand also had to
+hang below the sleeve's round cap. Before that, 67% of the palm's bounding box lay inside
+the near sleeve's, so occlusion hid it in profile, and in front the hands read as fists.
+
+**Quarter** keeps the open palm. At 45° a hand at the thigh shows more palm than edge, the
+fingers read in the render, and the hand parameters stay visible there. An edge-on quarter
+hand was not tried.

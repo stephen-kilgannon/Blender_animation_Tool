@@ -102,6 +102,7 @@
         "layer_hint": {
           "enum": [
             "body",
+            "exposed",
             "garment",
             "face",
             "hair",

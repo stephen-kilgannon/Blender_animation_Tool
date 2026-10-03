@@ -12,7 +12,7 @@ CURL_STEP = 0.6
 SPREAD_STEP = 0.35
 THUMB_STEP = 0.9
 
-PALM_CENTRE = (0.0, -0.02)
+PALM_CENTRE = (0.0, -0.10)
 SPREAD_MIDDLE = 1.5
 
 _SIDE_BLOCK = {"L": "left", "R": "right"}
@@ -46,14 +46,8 @@ def _thumb_pivot(pts: list) -> tuple:
     return (0.5 * (near[0][0] + near[1][0]), 0.5 * (near[0][1] + near[1][1]))
 
 
-def shape_hand_part(part: dict, hands: dict) -> dict:
-    spec = dict(part)
-    digit = spec.pop("digit", None)
-    index = spec.pop("spread_index", None)
-    if digit is None:
-        return spec
-    side = spec["side"]
-    pts = [(float(du), float(dv)) for du, dv in spec["pts"]]
+def _shape(pts: list, digit: str, index, hands: dict, side: str) -> list:
+    pts = [(float(du), float(dv)) for du, dv in pts]
     if digit == "finger":
         pts = _curl(pts, hand_value(hands, "curl", side))
         spread = hand_value(hands, "finger_spread", side) - SPREAD_REF
@@ -63,5 +57,19 @@ def shape_hand_part(part: dict, hands: dict) -> dict:
         pts = _rotate(pts, _thumb_pivot(pts), -swing * THUMB_STEP)
     else:
         raise ValueError(f"unknown digit {digit!r}; valid digits are ['finger', 'thumb']")
-    spec["pts"] = [[du, dv] for du, dv in pts]
+    return [[du, dv] for du, dv in pts]
+
+
+def shape_hand_part(part: dict, hands: dict) -> dict:
+    spec = dict(part)
+    digit = spec.pop("digit", None)
+    index = spec.pop("spread_index", None)
+    if digit is None:
+        return spec
+    side = spec["side"]
+    pts = spec["pts"]
+    if isinstance(pts, dict):
+        spec["pts"] = {view: _shape(v, digit, index, hands, side) for view, v in pts.items()}
+    else:
+        spec["pts"] = _shape(pts, digit, index, hands, side)
     return spec

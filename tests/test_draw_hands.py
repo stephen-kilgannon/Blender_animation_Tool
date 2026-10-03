@@ -1,16 +1,23 @@
 import json
+import math
 import pathlib
 
 import pytest
 
 from pipeline.draw.constants import VIEWS
 from pipeline.draw.engine import build_paths
+from pipeline.draw.projection import screen_right
 from pipeline.draw.schema import validate
 
 ROOT = pathlib.Path(__file__).parent.parent
 REG = str(ROOT / "registry")
 HAND_REACH = 0.3
 BEFORE = ROOT / "tests" / "fixtures" / "sasha_hand_paths_before_parameters.json"
+# the views that draw the open palm; front draws the hand edge-on
+OPEN_VIEWS = ("side", "quarter")
+HAND_SCALE = 1.5
+# the open palm was re-hung below the sleeve's cuff in Task 10b, unchanged in shape
+HANG_DV = 0.08
 
 
 def _cfg(**hands):
@@ -23,19 +30,36 @@ def _cfg(**hands):
     return cfg
 
 
-def _hand_span(cfg):
+def _wrist(cfg, side="L"):
     from pipeline.draw.anatomy import load_anatomy, resolve_anatomy
     from pipeline.draw.skeleton import solve_skeleton
     s = solve_skeleton(resolve_anatomy(load_anatomy("humanoid", REG),
                                        cfg["anatomy"]))
-    wrist = s["wrist.L"].pos
+    return s[f"wrist.{side}"].pos
+
+
+def _u(v, view):
+    r = screen_right(view)
+    return v.x * r.x + v.y * r.y
+
+
+def _hand_span(cfg, view="side"):
+    wrist = _wrist(cfg)
     # only skin wholly beside the wrist: the torso skin and the cuff also lie below the
     # wrist on this side, and their edges would fix the span whatever the fingers do
-    near = [v.x for p in build_paths(cfg, "office", "front", REG)
+    near = [_u(v, view) for p in build_paths(cfg, "office", view, REG)
             if p.role == "skin"
             and all(abs(v.x - wrist.x) < HAND_REACH for v in p.points)
             for v in p.points if v.z < wrist.z]
     return (max(near) - min(near)) if near else 0.0
+
+
+def _hand_blobs(view, side, cfg=None):
+    cfg = cfg or _cfg()
+    wrist = _wrist(cfg, side)
+    return [p for p in build_paths(cfg, "office", view, REG)
+            if p.layer_hint == "exposed" and p.closed
+            and all(abs(v.x - wrist.x) < HAND_REACH for v in p.points)]
 
 
 def _hand_doc():
@@ -93,16 +117,95 @@ def test_a_missing_parameter_raises_at_build_naming_it():
     assert "hands.curl" in str(exc.value)
 
 
-@pytest.mark.parametrize("view", VIEWS)
+@pytest.mark.parametrize("view", OPEN_VIEWS)
 def test_sasha_values_reproduce_the_hand_paths_from_before_the_parameters(view):
+    # The open palm moved down by HANG_DV in Task 10b and nothing else changed, so the
+    # pre-parameter paths must reappear exactly once translated by that hang.
+    drop = HANG_DV * HAND_SCALE
     want = json.loads(BEFORE.read_text(encoding="utf-8"))[view]
     got = [_exact(p) for p in build_paths(_cfg(), "office", view, REG)]
+
+    def same(g, w):
+        return (g["role"] == w["role"] and g["closed"] == w["closed"]
+                and g["depth"] == pytest.approx(w["depth"], abs=1e-12)
+                and len(g["points"]) == len(w["points"])
+                and all(gp == pytest.approx([wp[0], wp[1], wp[2] - drop], abs=1e-9)
+                        for gp, wp in zip(g["points"], w["points"])))
+
     starts = [i for i in range(len(got) - len(want) + 1)
-              if got[i:i + len(want)] == want]
+              if all(same(g, w) for g, w in zip(got[i:i + len(want)], want))]
     assert starts, (
-        f"{view}: sasha's hands no longer reproduce the pre-parameter hand paths "
-        f"exactly; her finger_spread/curl/thumb are the reference values"
+        f"{view}: sasha's open palm no longer reproduces the pre-parameter hand paths "
+        f"lowered by the cuff hang; her finger_spread/curl/thumb are the reference values"
     )
+
+
+def test_sasha_values_leave_every_authored_hand_point_untouched():
+    from pipeline.draw.engine import resolve_bodypart
+    for part in _hand_doc()["parts"]:
+        if "digit" not in part:
+            continue
+        for side in ("L", "R"):
+            got = resolve_bodypart("hand", {**part, "side": side}, _cfg())["pts"]
+            assert got == part["pts"], (part.get("id", part["digit"]), side)
+
+
+def test_the_front_hand_is_edge_on_and_narrower_than_the_open_palm():
+    def width(view):
+        us = [_u(v, view) for p in _hand_blobs(view, "L") for v in p.points]
+        return max(us) - min(us)
+
+    assert width("front") < 0.6 * width("side")
+
+
+def test_the_front_hand_draws_no_separate_fingers():
+    assert len(_hand_blobs("front", "L")) == 2
+    for view in OPEN_VIEWS:
+        assert len(_hand_blobs(view, "L")) == 6
+
+
+def test_the_hand_hangs_below_the_wrist_in_every_view():
+    wrist = _wrist(_cfg())
+    for view in VIEWS:
+        palm = _hand_blobs(view, "L")[0]
+        assert max(v.z for v in palm.points) < wrist.z, view
+
+
+def _near_and_far(paths):
+    near = [p for p in paths if p.layer_hint == "exposed" and p.depth < 0]
+    far = [p for p in paths if p.layer_hint == "exposed" and p.depth > 0]
+    return near, far
+
+
+def _blazer_body(paths):
+    return [p for p in paths if p.order == 4 and p.role == "suit" and p.closed
+            and p.weight == "contour" and abs(p.depth) < 1e-6]
+
+
+def test_the_near_hand_draws_above_the_blazer_in_side_view():
+    from pipeline.draw.compositor import layer_for, sort_key
+    from pipeline.draw.constants import LAYER_STACK
+    from pipeline.draw.occlusion import occlude
+    paths = build_paths(_cfg(), "office", "side", REG)
+    near, _ = _near_and_far(paths)
+    body = _blazer_body(paths)
+    assert near and body
+    visible = occlude(paths, "side")
+    palm = [p for p in near if p.closed and p.weight == "contour"]
+    assert palm and all(p in visible for p in palm)
+    for p in near:
+        for b in body:
+            assert (LAYER_STACK.index(layer_for(p.layer_hint, p.weight, p.role))
+                    >= LAYER_STACK.index(layer_for(b.layer_hint, b.weight, b.role)))
+            assert sort_key(p) > sort_key(b)
+
+
+def test_the_far_hand_stays_hidden_in_side_view():
+    from pipeline.draw.occlusion import occlude
+    paths = build_paths(_cfg(), "office", "side", REG)
+    _, far = _near_and_far(paths)
+    visible = occlude(paths, "side")
+    assert far and not [p for p in far if p.closed and p in visible]
 
 
 def test_finger_spread_widens_the_hand():
@@ -112,14 +215,14 @@ def test_finger_spread_widens_the_hand():
 
 
 def test_finger_spread_moves_only_the_fingers():
-    a = build_paths(_cfg(finger_spread=0.05), "office", "front", REG)
-    b = build_paths(_cfg(finger_spread=0.80), "office", "front", REG)
+    a = build_paths(_cfg(finger_spread=0.05), "office", "side", REG)
+    b = build_paths(_cfg(finger_spread=0.80), "office", "side", REG)
     assert len(_differing(a, b)) == 8
 
 
 def test_curl_changes_the_finger_geometry():
-    open_ = build_paths(_cfg(curl=0.05), "office", "front", REG)
-    closed = build_paths(_cfg(curl=0.90), "office", "front", REG)
+    open_ = build_paths(_cfg(curl=0.05), "office", "side", REG)
+    closed = build_paths(_cfg(curl=0.90), "office", "side", REG)
     assert [tuple((v.x, v.z) for v in p.points) for p in open_] != [
         tuple((v.x, v.z) for v in p.points) for p in closed
     ]
@@ -127,8 +230,8 @@ def test_curl_changes_the_finger_geometry():
 
 def test_more_curl_shortens_the_fingers():
     def length(cfg):
-        paths = build_paths(cfg, "office", "front", REG)
-        changed = _differing(paths, build_paths(_cfg(curl=0.5), "office", "front", REG))
+        paths = build_paths(cfg, "office", "side", REG)
+        changed = _differing(paths, build_paths(_cfg(curl=0.5), "office", "side", REG))
         return sum(max(v.z for v in paths[i].points) - min(v.z for v in paths[i].points)
                    for i in changed)
 
@@ -136,8 +239,8 @@ def test_more_curl_shortens_the_fingers():
 
 
 def test_curl_keeps_each_finger_on_its_base():
-    a = build_paths(_cfg(curl=0.05), "office", "front", REG)
-    b = build_paths(_cfg(curl=0.90), "office", "front", REG)
+    a = build_paths(_cfg(curl=0.05), "office", "side", REG)
+    b = build_paths(_cfg(curl=0.90), "office", "side", REG)
     for i in _differing(a, b):
         top_a = max(v.z for v in a[i].points)
         top_b = max(v.z for v in b[i].points)
@@ -145,8 +248,8 @@ def test_curl_keeps_each_finger_on_its_base():
 
 
 def test_thumb_changes_only_the_thumb():
-    a = build_paths(_cfg(thumb=0.10), "office", "front", REG)
-    b = build_paths(_cfg(thumb=0.90), "office", "front", REG)
+    a = build_paths(_cfg(thumb=0.10), "office", "side", REG)
+    b = build_paths(_cfg(thumb=0.90), "office", "side", REG)
     assert len(a) == len(b)
     differing = sum(1 for pa, pb in zip(a, b) if pa.points != pb.points)
     assert 0 < differing <= 4, (
@@ -155,13 +258,23 @@ def test_thumb_changes_only_the_thumb():
     )
 
 
+def test_thumb_swings_the_thumb_tip_away_from_the_palm():
+    def reach(cfg):
+        palm, thumb = _hand_blobs("side", "L", cfg)[:2]
+        cu = sum(_u(v, "side") for v in palm.points) / len(palm.points)
+        cz = sum(v.z for v in palm.points) / len(palm.points)
+        return max(math.hypot(_u(v, "side") - cu, v.z - cz) for v in thumb.points)
+
+    assert reach(_cfg(thumb=0.9)) > reach(_cfg(thumb=0.4)) > reach(_cfg(thumb=0.1))
+
+
 def test_a_per_hand_override_reaches_only_that_hand():
     base = _cfg()
     left = _cfg(left={"curl": 0.8})
     right = _cfg(right={"curl": 0.8})
-    a = build_paths(base, "office", "front", REG)
-    changed_l = _differing(a, build_paths(left, "office", "front", REG))
-    changed_r = _differing(a, build_paths(right, "office", "front", REG))
+    a = build_paths(base, "office", "side", REG)
+    changed_l = _differing(a, build_paths(left, "office", "side", REG))
+    changed_r = _differing(a, build_paths(right, "office", "side", REG))
     assert len(changed_l) == 4 and len(changed_r) == 4
     assert not set(changed_l) & set(changed_r)
     xs_l = [v.x for i in changed_l for v in a[i].points]
@@ -171,8 +284,8 @@ def test_a_per_hand_override_reaches_only_that_hand():
 
 def test_a_per_hand_override_wins_over_the_top_level_value():
     same = _cfg(curl=0.8, left={"curl": 0.15}, right={"curl": 0.15})
-    a = build_paths(_cfg(), "office", "front", REG)
-    assert not _differing(a, build_paths(same, "office", "front", REG))
+    a = build_paths(_cfg(), "office", "side", REG)
+    assert not _differing(a, build_paths(same, "office", "side", REG))
 
 
 def test_every_finger_has_an_explicit_spread_index():

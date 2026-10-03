@@ -79,7 +79,9 @@ def layer_for(layer_hint: str, weight: str, role: str, sub_layer: str = "") -> s
             ) from None
     if role.endswith(".shadow"):
         return "body_shadow" if layer_hint == "body" else "garment_shadow"
-    if layer_hint == "garment":
+    # exposed skin can hang in front of a garment, so it joins the garment stack and
+    # depth decides; the order bias still lets a garment at its depth cover it
+    if layer_hint in ("garment", "exposed"):
         return "garment_detail" if weight == "detail" else "garment_base"
     return "body_base"
 

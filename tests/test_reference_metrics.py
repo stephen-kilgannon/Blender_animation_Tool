@@ -208,7 +208,7 @@ def test_sasha_front_proportions_are_within_tolerance():
 
 @_NO_RENDER
 @pytest.mark.xfail(strict=True, reason=(
-    "side palette distance measures 93.38 against 54.21. The render has four flat "
+    "side palette distance measures 92.79 against 54.21. The render has four flat "
     "colours (suit, hair, line, skin); the reference's second cluster is suit shading "
     "(16.7%), which the draw engine paints only as thin seams, so the rank-matched "
     "k-means pairs render skin with reference black. Hair and palette values cannot "

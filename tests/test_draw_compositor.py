@@ -220,6 +220,22 @@ class TestLayers:
         assert layer_for("body", "silhouette", "line") == "line"
         assert layer_for("garment", "contour", "line.warm") == "line"
 
+    def test_exposed_skin_composites_in_the_garment_stack(self):
+        from pipeline.draw.compositor import layer_for
+        assert layer_for("exposed", "contour", "skin") == "garment_base"
+        assert layer_for("exposed", "edge", "skin") == "garment_base"
+        assert layer_for("exposed", "detail", "skin.shadow") == "garment_shadow"
+
+    def test_exposed_skin_draws_over_a_garment_only_when_nearer(self):
+        from dataclasses import replace
+        blazer = replace(_path(depth=0.0), order=4)
+        near = _path(role="skin", hint="exposed", depth=-0.8)
+        far = _path(role="skin", hint="exposed", depth=0.8)
+        level = _path(role="skin", hint="exposed", depth=0.0)
+        assert sort_key(near) > sort_key(blazer)
+        assert sort_key(far) < sort_key(blazer)
+        assert sort_key(level) < sort_key(blazer)
+
     def test_an_unknown_layer_hint_raises_and_names_the_valid_ones(self):
         from pipeline.draw.compositor import layer_for
         with pytest.raises(KeyError) as exc:

@@ -69,7 +69,7 @@ def test_roles_cover_the_spec_vocabulary():
 
 
 def test_layer_hints_and_views():
-    assert LAYER_HINTS == ("body", "garment", "face", "hair", "fx")
+    assert LAYER_HINTS == ("body", "exposed", "garment", "face", "hair", "fx")
     assert VIEWS == ("front", "side", "quarter")
 
 

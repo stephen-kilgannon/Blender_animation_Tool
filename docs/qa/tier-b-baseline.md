@@ -160,3 +160,8 @@ No hair or palette value fixes the ranking. Any darker hair breaks the front, by
 The one change that passes is suit shading over about a fifth of the suit in profile. That
 is a garment-shading feature, not a registry value, so the gate is a strict xfail that names
 it. No threshold was changed.
+
+**After the Task 10b hands** (edge-on front hand, near hand over the blazer in profile):
+front IoU 0.8719, side IoU 0.8480, front palette 28.79, side palette 92.79 (still a strict
+xfail), and front height/width +2.5% (from −2.5%). The other proportion ratios are
+unchanged.
