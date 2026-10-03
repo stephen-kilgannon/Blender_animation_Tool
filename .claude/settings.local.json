@@ -13,7 +13,10 @@
       "Skill(superpowers:subagent-driven-development)",
       "Skill(superpowers:writing-plans)",
       "mcp__blender__execute_blender_code",
-      "mcp__blender__get_screenshot_of_window_as_image"
+      "mcp__blender__get_screenshot_of_window_as_image",
+      "PowerShell(git add)",
+      "PowerShell(git commit)",
+      "PowerShell(git merge)"
     ],
     "defaultMode": "bypassPermissions"
   },
