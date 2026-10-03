@@ -14,6 +14,7 @@ from pipeline.character.infrastructure.character_library import load_registry
 from pipeline.character.domain.character_schema import validate_character
 from pipeline.character.infrastructure.registry_loader import Registry as _Registry
 from pipeline.character.domain.look_frames import VIEW_FRAMES, look_frame
+from pipeline.shared.infrastructure.world import set_flat_background
 
 _REGISTRY = None
 
@@ -401,8 +402,7 @@ def assemble_character(name: str, cfg: dict, library_dir: str, output_dir: str,
     if world is None:
         world = bpy.data.worlds.new("World")
         bpy.context.scene.world = world
-    world.use_nodes = False
-    world.color = (0.200, 0.200, 0.200)  # linear ~#737373
+    set_flat_background(world)
 
     # Standard (no tone mapping) — AgX crushes flat GP fills to near-black
     scene.view_settings.view_transform = "Standard"

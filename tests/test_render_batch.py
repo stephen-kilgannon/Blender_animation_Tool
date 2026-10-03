@@ -1,5 +1,14 @@
 from unittest.mock import MagicMock, patch
+
+import pytest
+
 import pipeline.render.infrastructure.render_batch as rb
+
+
+@pytest.fixture(autouse=True)
+def _flat_background():
+    with patch("pipeline.render.infrastructure.render_batch.set_flat_background") as paint:
+        yield paint
 
 
 def test_setup_render_uses_eevee_next():
@@ -10,20 +19,13 @@ def test_setup_render_uses_eevee_next():
     assert scene.render.engine == "BLENDER_EEVEE"
 
 
-def test_setup_render_world_uses_no_nodes():
+def test_setup_render_paints_the_world_flat_grey(_flat_background):
     mock_world = MagicMock()
     scene = MagicMock()
     with patch.object(rb.bpy.data.worlds, "new", return_value=mock_world):
         rb._set_render_settings(scene)
-    assert mock_world.use_nodes is False
-
-
-def test_setup_render_world_colour_is_grey():
-    mock_world = MagicMock()
-    scene = MagicMock()
-    with patch.object(rb.bpy.data.worlds, "new", return_value=mock_world):
-        rb._set_render_settings(scene)
-    assert mock_world.color == (0.200, 0.200, 0.200)
+    _flat_background.assert_called_once_with(mock_world)
+    assert scene.world is mock_world
 
 
 def test_setup_render_sets_png_format():

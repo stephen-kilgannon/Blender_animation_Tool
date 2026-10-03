@@ -10,6 +10,12 @@ from pipeline.character.infrastructure.assemble_characters import (
 )
 
 
+@pytest.fixture(autouse=True)
+def _flat_background():
+    with patch("pipeline.character.infrastructure.assemble_characters.set_flat_background"):
+        yield
+
+
 def test_get_template_path_humanoid():
     path = get_template_path("humanoid", library_dir="library")
     assert path == "library/humanoid_template.blend"

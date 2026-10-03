@@ -5,6 +5,7 @@ import bpy
 from pipeline.character.domain.look_frames import look_frame
 from pipeline.character.infrastructure.character_library import load_registry
 from pipeline.character.infrastructure.gen_humanoid_template import EMOTION_FRAME_MAP
+from pipeline.shared.infrastructure.world import set_flat_background
 
 RENDER_DIR = os.path.abspath("renders")
 
@@ -17,8 +18,7 @@ def _set_render_settings(scene) -> None:
     scene.view_settings.view_transform = "Standard"
     scene.view_settings.look = "None"
     world = bpy.data.worlds.new("RenderWorld")
-    world.use_nodes = False
-    world.color = (0.200, 0.200, 0.200)
+    set_flat_background(world)
     scene.world = world
 
 
