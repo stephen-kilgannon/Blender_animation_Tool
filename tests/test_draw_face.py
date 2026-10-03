@@ -211,7 +211,7 @@ class TestEmotions:
 
     def test_angry_drops_the_inner_brow(self):
         def inner_z(emotion):
-            brow = _one(_face_paths(emotion), "hair", "L")
+            brow = _one(_face_paths(emotion), "hair.shadow", "L")
             return max(brow.points, key=lambda q: q.x).z
 
         assert inner_z("Angry") < inner_z({})
@@ -362,7 +362,7 @@ def _one(paths, role, side=None, closed=True):
 
 
 def _lips(paths):
-    found = [p for p in paths if p.role == "accent" and p.closed
+    found = [p for p in paths if p.role == "hair" and p.closed
              and abs(_mean_x(p)) < 1e-6]
     assert len(found) == 1, len(found)
     return found[0]
@@ -423,18 +423,18 @@ class TestEmotionGeometry:
             hi = max(path.points, key=lambda q: q.x)
             return (hi.z - lo.z) / (hi.x - lo.x)
 
-        flat = _one(_face_paths({"brow.L": {"rot": 0.0}}), "hair", "L")
-        turned = _one(_face_paths({"brow.L": {"rot": 0.3}}), "hair", "L")
+        flat = _one(_face_paths({"brow.L": {"rot": 0.0}}), "hair.shadow", "L")
+        turned = _one(_face_paths({"brow.L": {"rot": 0.3}}), "hair.shadow", "L")
         assert slope(turned) != pytest.approx(slope(flat), abs=1e-3)
 
     def test_scale_widens_the_brow_by_exactly_that_factor(self):
-        base = _one(_face_paths({"brow.L": {}}), "hair", "L")
-        wide = _one(_face_paths({"brow.L": {"scale": 1.5}}), "hair", "L")
+        base = _one(_face_paths({"brow.L": {}}), "hair.shadow", "L")
+        wide = _one(_face_paths({"brow.L": {"scale": 1.5}}), "hair.shadow", "L")
         assert _x_extent(wide) == pytest.approx(1.5 * _x_extent(base), abs=1e-6)
 
     @staticmethod
     def _inner_minus_outer(emotion):
-        brow = _one(_face_paths(emotion), "hair", "L")
+        brow = _one(_face_paths(emotion), "hair.shadow", "L")
         inner = max(brow.points, key=lambda q: q.x)
         outer = min(brow.points, key=lambda q: q.x)
         return inner.z - outer.z
@@ -450,8 +450,8 @@ class TestEmotionGeometry:
 
     def test_the_inner_end_follows_inner_dz_on_both_sides(self):
         for side, pick in (("L", max), ("R", min)):
-            low = _one(_face_paths({"brow.L": {"inner_dz": -0.2}}), "hair", side)
-            high = _one(_face_paths({"brow.L": {"inner_dz": 0.2}}), "hair", side)
+            low = _one(_face_paths({"brow.L": {"inner_dz": -0.2}}), "hair.shadow", side)
+            high = _one(_face_paths({"brow.L": {"inner_dz": 0.2}}), "hair.shadow", side)
             assert (pick(low.points, key=lambda q: q.x).z
                     < pick(high.points, key=lambda q: q.x).z), side
 
@@ -490,7 +490,7 @@ class TestEmotionGeometry:
     def test_profile_draws_one_eye_one_brow_and_one_ear(self):
         front = _face_paths("Neutral", "front")
         side = _face_paths("Neutral", "side")
-        for role in ("shirt", "hair", "skin"):
+        for role in ("shirt", "hair.shadow", "skin"):
             n_front = sum(1 for p in front if p.role == role and p.closed)
             n_side = sum(1 for p in side if p.role == role and p.closed)
             assert n_front == 2 and n_side == 1, (role, n_front, n_side)
@@ -516,8 +516,8 @@ class TestEmotionGeometry:
         face = _cfg()["face"]
         long_brows = dict(face, brows={**face["brows"], "length": 1.0})
         short_brows = dict(face, brows={**face["brows"], "length": 0.5})
-        a = _one(_face_paths({}, face=long_brows), "hair", "L")
-        b = _one(_face_paths({}, face=short_brows), "hair", "L")
+        a = _one(_face_paths({}, face=long_brows), "hair.shadow", "L")
+        b = _one(_face_paths({}, face=short_brows), "hair.shadow", "L")
         assert _x_extent(b) == pytest.approx(0.5 * _x_extent(a), abs=1e-9)
 
     @pytest.mark.parametrize("view", ["front", "quarter", "side"])

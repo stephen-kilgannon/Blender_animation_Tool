@@ -3,10 +3,10 @@
   "mirror": true,
   "anchor": "brow.{side}",
   "parts": [
-    {"prim": "blob", "anchor": "brow.{side}", "mat": "hair",
+    {"prim": "blob", "anchor": "brow.{side}", "mat": "hair.shadow",
      "weight": "edge", "layer_hint": "face", "subdivisions": 10,
      "scale_from": ["eyes.width", "brows.length"],
-     "pts": [[-0.48, 0.00], [-0.16, 0.14], [0.20, 0.12], [0.46, -0.02],
-             [0.20, -0.10], [-0.16, -0.08]]}
+     "pts": [[-0.50, -0.03], [-0.18, 0.17], [0.20, 0.21], [0.46, 0.07],
+             [0.24, -0.12], [-0.18, -0.05]]}
   ]
 }

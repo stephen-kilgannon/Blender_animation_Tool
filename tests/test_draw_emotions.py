@@ -123,7 +123,7 @@ def test_a_brow_is_never_wider_than_its_eye():
     for name, cfg in _draw_characters():
         for emotion in EMOTIONS:
             paths = _paths(cfg, emotion)
-            brows = [p for p in paths if p.role == "hair"]
+            brows = [p for p in paths if p.role == "hair.shadow"]
             eyes = [p for p in paths if p.role == "shirt"]
             if not brows or not eyes:
                 continue
@@ -143,8 +143,8 @@ def test_a_brow_is_never_heavier_than_an_eye_lid():
         for emotion in EMOTIONS:
             weights = {p.role: p.weight for p in _paths(cfg, emotion)}
             order = ("detail", "edge", "contour", "silhouette")
-            if "hair" in weights and "line" in weights:
-                assert order.index(weights["hair"]) <= order.index(
+            if "hair.shadow" in weights and "line" in weights:
+                assert order.index(weights["hair.shadow"]) <= order.index(
                     weights["line"]
                 ) + 1, (name, emotion, weights)
 
