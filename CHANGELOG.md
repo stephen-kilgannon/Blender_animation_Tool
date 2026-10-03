@@ -2,6 +2,10 @@
 
 One-sentence summaries of significant commits.
 
+## 2026-10-03 (phase 2 compositor)
+
+**49eede2** - Added per-character palette and style blocks plus pipeline/draw/palette.py, cutting the four competing colour sources down to one and deriving shadow/highlight from a registry shift instead of a hardcoded darken().
+
 ## 2026-10-03 (phase 2 handoff)
 
 **0bed4d9** - Rewrote the session handoff for Phase 2 and added Phase 1 to CLAUDE.md, flagging that Phase 2 Task 8 cannot draw sasha's real looks until they are migrated to the wardrobe vocabulary.
