@@ -112,6 +112,20 @@ def test_a_garment_fill_is_not_hidden_by_a_nearer_body_fill_drawn_beneath_it():
     assert is_hidden(sleeve, [arm], "side") is False
 
 
+def test_a_nearer_inner_garment_never_hides_the_outer_one_drawn_over_it():
+    from dataclasses import replace
+    shirt = replace(_limb(0.7, role="shirt", hint="garment"), order=1)
+    blazer = replace(_limb(0.6, role="suit", hint="garment"), order=4)
+    assert is_hidden(blazer, [shirt], "side") is False
+
+
+def test_an_outer_garment_hides_an_inner_one_even_when_it_sits_farther():
+    from dataclasses import replace
+    shirt = replace(_limb(0.7, role="shirt", hint="garment"), order=1)
+    blazer = replace(_limb(0.6, role="suit", hint="garment"), order=4)
+    assert is_hidden(shirt, [blazer], "side") is True
+
+
 def test_is_hidden_needs_more_than_the_minimum_overlap():
     near = _limb(0.6)
     far = _limb(-0.6)

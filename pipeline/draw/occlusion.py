@@ -1,7 +1,6 @@
 from __future__ import annotations
 
-from pipeline.draw.compositor import layer_for
-from pipeline.draw.constants import LAYER_STACK
+from pipeline.draw.compositor import sort_key
 from pipeline.draw.projection import VIEW_AZIMUTH, project
 
 OVERLAP_MIN = 0.55
@@ -28,15 +27,10 @@ def _overlap_fraction(a, b, view: str) -> float:
     return (du * dv) / area
 
 
-def _stack_index(path) -> int:
-    return LAYER_STACK.index(layer_for(path.layer_hint, path.weight, path.role))
-
-
 def _paints_over(other, path) -> bool:
-    # Hiding is only safe where the layer stack would cover the path anyway: a
-    # nearer closed fill on the same layer (drawn after it) or a higher one.
-    return (other.closed and other.depth < path.depth
-            and _stack_index(other) >= _stack_index(path))
+    # Hiding is only safe where the draw order would cover the path anyway: a
+    # closed fill composited after it.
+    return other.closed and sort_key(other) > sort_key(path)
 
 
 def is_hidden(path, occluders: list, view: str) -> bool:

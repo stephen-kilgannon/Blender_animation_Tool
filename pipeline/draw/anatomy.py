@@ -7,7 +7,7 @@ GIRTH_KEYS = (
     "waist", "hip", "elbow", "wrist", "hand", "knee", "ankle", "toe",
 )
 
-_NESTED = ("segments", "widths", "girths", "style", "primitive_defaults")
+_NESTED = ("segments", "widths", "girths", "offsets", "style", "primitive_defaults")
 
 
 def load_anatomy(archetype: str, registry_dir: str = "registry") -> dict:

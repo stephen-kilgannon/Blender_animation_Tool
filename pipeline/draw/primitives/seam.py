@@ -40,7 +40,11 @@ def emit(skeleton: Skeleton, view: str, params: SeamParams,
         b = skeleton[params.to_joint].pos
         spine = tuple(lerp_vec(a, b, i / (n - 1)) for i in range(n))
     else:
-        spine = resample(source.points, n)
+        def seen(a, b):
+            (au, av, _), (bu, bv, _) = project(a, view), project(b, view)
+            return ((bu - au) ** 2 + (bv - av) ** 2) ** 0.5
+
+        spine = resample(source.points, n, seen)
 
     right = screen_right(view)
     shifted = tuple(

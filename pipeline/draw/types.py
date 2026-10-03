@@ -49,3 +49,4 @@ class Path:
     weight: str
     layer_hint: str
     depth: float
+    order: int = 0

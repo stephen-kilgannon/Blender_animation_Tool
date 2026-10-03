@@ -1,7 +1,7 @@
 from __future__ import annotations
 import json
 import os
-from dataclasses import fields
+from dataclasses import fields, replace
 
 from pipeline.draw.anatomy import load_anatomy, resolve_anatomy
 from pipeline.draw.primitives import JSON_KEY_ALIASES, PRIMITIVES, emit_part
@@ -64,19 +64,22 @@ def resolve_look(cfg: dict, look_name: str, registry_dir: str = "registry") -> d
         )
     look = looks[look_name]
 
-    parts = []
-    for entry in look.get("pieces", []):
+    parts, orders = [], []
+    for order, entry in enumerate(look.get("pieces", []), start=1):
         if isinstance(entry, str):
             name, params = entry, {}
         else:
             name, params = entry["type"], entry.get("params", {})
         doc = load_wardrobe(name, registry_dir)
-        parts.extend(_expand_sides(_apply_params(name, doc["parts"], params)))
+        expanded = _expand_sides(_apply_params(name, doc["parts"], params))
+        parts.extend(expanded)
+        orders.extend([order] * len(expanded))
 
     return {
         "pieces": list(look.get("pieces", [])),
         "colors": dict(look.get("colors", {})),
         "parts": parts,
+        "orders": orders,
     }
 
 
@@ -100,8 +103,12 @@ def build_paths(cfg: dict, look_name: str, view: str,
         for part in _bodypart_parts(load_bodypart(name, registry_dir)):
             paths.extend(emit_part(skeleton, view, part, defaults, emitted=emitted))
 
+    # A look lists its pieces inner to outer; order carries that into z-order so
+    # a blazer covers its shirt whatever their joint depths say.
     emitted = {}
-    for part in resolve_look(cfg, look_name, registry_dir)["parts"]:
-        paths.extend(emit_part(skeleton, view, part, defaults, emitted=emitted))
+    look = resolve_look(cfg, look_name, registry_dir)
+    for part, order in zip(look["parts"], look["orders"]):
+        paths.extend(replace(p, order=order)
+                     for p in emit_part(skeleton, view, part, defaults, emitted=emitted))
 
     return paths

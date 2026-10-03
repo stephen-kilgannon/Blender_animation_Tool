@@ -42,6 +42,25 @@ def test_an_unregistered_character_raises_and_names_the_registered_ones():
     assert "sasha" in str(exc.value)
 
 
+def test_the_side_reference_table_lists_exactly_the_characters_with_a_side_jpeg():
+    from pipeline.qa.reference_metrics import SIDE_REFERENCE_FILES
+    have = {p.parent.name for p in (ROOT / "characters").glob("*/side.jpeg")}
+    assert set(SIDE_REFERENCE_FILES) == have
+
+
+def test_side_reference_path_resolves_every_registered_character():
+    from pipeline.qa.reference_metrics import SIDE_REFERENCE_FILES, side_reference_path
+    for character in SIDE_REFERENCE_FILES:
+        assert pathlib.Path(side_reference_path(character, str(ROOT / "characters"))).exists()
+
+
+def test_a_character_without_a_side_reference_raises_and_names_those_with_one():
+    from pipeline.qa.reference_metrics import side_reference_path
+    with pytest.raises(KeyError) as exc:
+        side_reference_path("auditor", str(ROOT / "characters"))
+    assert "sasha" in str(exc.value)
+
+
 def test_load_mask_keys_out_the_flat_grey_background(tmp_path):
     p = _write(tmp_path / "a.png", [(100, 50, 150, 200, (20, 20, 20))])
     mask = load_mask(p)

@@ -36,6 +36,7 @@ def serialise(paths: list) -> list:
             "layer_hint": p.layer_hint,
             "closed": p.closed,
             "depth": round(p.depth, 6),
+            "order": p.order,
             "n": len(p.points),
             "points": [[round(v.x, 6), round(v.y, 6), round(v.z, 6)]
                        for v in p.points],

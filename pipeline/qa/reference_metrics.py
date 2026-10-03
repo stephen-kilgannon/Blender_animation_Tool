@@ -28,6 +28,27 @@ def reference_path(character: str, characters_dir: str = "characters") -> str:
     return path
 
 
+SIDE_REFERENCE_FILES = {
+    "sasha": "side.jpeg",
+    "trevor": "side.jpeg",
+    "neil": "side.jpeg",
+    "lynx": "side.jpeg",
+    "steve": "side.jpeg",
+}
+
+
+def side_reference_path(character: str, characters_dir: str = "characters") -> str:
+    if character not in SIDE_REFERENCE_FILES:
+        raise KeyError(
+            f"no side reference for {character!r}; "
+            f"characters with one are {sorted(SIDE_REFERENCE_FILES)}"
+        )
+    path = os.path.join(characters_dir, character, SIDE_REFERENCE_FILES[character])
+    if not os.path.exists(path):
+        raise FileNotFoundError(f"side reference missing: {path}")
+    return path
+
+
 def _rgb(path: str):
     import numpy as np
     from PIL import Image

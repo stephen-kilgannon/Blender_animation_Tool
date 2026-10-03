@@ -181,3 +181,40 @@ def test_agrees_with_the_legacy_landmark_solver_on_shared_landmarks():
     assert s["ankle.L"].pos.z == pytest.approx(lm["ankle_left"][1])
     assert s["shoulder.R"].pos.x == pytest.approx(lm["shoulder_right"][0])
     assert s["chest"].pos.z == pytest.approx(lm["chest"][1])
+
+
+class TestOffsets:
+    # Posture is a per-joint offset in head units, keyed like girths (so it
+    # applies to both sides of a pair); a y offset moves a joint in depth only.
+    def test_no_offsets_block_leaves_the_skeleton_unchanged(self):
+        a = _anatomy()
+        a.pop("offsets", None)
+        assert solve_skeleton(a).joints == solve_skeleton(_anatomy()).joints
+
+    def test_a_y_offset_moves_both_joints_of_a_pair_in_depth_only(self):
+        base = solve_skeleton(_anatomy())
+        moved = solve_skeleton(_anatomy(offsets={"knee": [0.0, 0.08, 0.0]}))
+        for name in ("knee.L", "knee.R"):
+            b, m = base[name].pos, moved[name].pos
+            assert (m.x, m.y, m.z) == pytest.approx((b.x, b.y + 0.08, b.z))
+
+    def test_an_x_offset_mirrors_to_the_left_side(self):
+        moved = solve_skeleton(_anatomy(offsets={"elbow": [0.05, 0.0, 0.0]}))
+        base = solve_skeleton(_anatomy())
+        assert moved["elbow.R"].pos.x == pytest.approx(base["elbow.R"].pos.x + 0.05)
+        assert moved["elbow.L"].pos.x == pytest.approx(base["elbow.L"].pos.x - 0.05)
+
+    def test_offsets_leave_unnamed_joints_alone(self):
+        base = solve_skeleton(_anatomy())
+        moved = solve_skeleton(_anatomy(offsets={"chest": [0.0, -0.08, 0.0]}))
+        assert moved["waist"].pos == base["waist"].pos
+
+    def test_an_unknown_offset_key_raises_and_names_the_valid_ones(self):
+        with pytest.raises(KeyError) as exc:
+            solve_skeleton(_anatomy(offsets={"tail": [0.0, 0.1, 0.0]}))
+        assert "knee" in str(exc.value)
+
+    def test_a_character_offset_merges_key_by_key_over_the_archetype(self):
+        a = resolve_anatomy({**load_anatomy("humanoid", REG), "offsets": {"knee": [0, 1, 0]}},
+                            {"offsets": {"ankle": [0, 2, 0]}})
+        assert a["offsets"] == {"knee": [0, 1, 0], "ankle": [0, 2, 0]}

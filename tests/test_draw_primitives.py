@@ -211,12 +211,33 @@ class TestPanel:
 
     def test_side_view_spans_the_full_depth_front_to_back(self):
         # In profile a garment body reaches from its front edge to its back edge;
-        # one half alone left the front of the torso bare.
-        s = sasha_skeleton()
+        # one half alone left the front of the torso bare. The archetype has no
+        # posture offsets, so the outline is symmetric about the centre line.
+        from pipeline.draw.anatomy import load_anatomy
+        from pipeline.draw.skeleton import solve_skeleton
+        s = solve_skeleton(load_anatomy("humanoid", "registry"))
         (body,) = panel_emit(s, "side", _blazer())
         umin, umax, _, _ = projected_bounds(body, "side")
         assert umin == pytest.approx(-umax, abs=1e-6)
         assert umax >= half_extent(s["armpit.R"].girth, "side") - 1e-6
+
+    def test_the_body_follows_its_joints_depth_offsets(self):
+        # Posture moves joints in y; the garment wraps the centre line where it is.
+        from dataclasses import replace
+        from pipeline.draw.types import Skeleton, Vec3
+        base = sasha_skeleton()
+        joints = {n: replace(j, pos=Vec3(j.pos.x, j.pos.y - 0.1, j.pos.z))
+                  for n, j in base.joints.items()}
+        moved = Skeleton(joints=joints, head_count=base.head_count, head_h=base.head_h)
+        (a,) = panel_emit(base, "side", _blazer())
+        (b,) = panel_emit(moved, "side", _blazer())
+        ab, bb = projected_bounds(a, "side"), projected_bounds(b, "side")
+        assert bb[0] == pytest.approx(ab[0] - 0.1) and bb[1] == pytest.approx(ab[1] - 0.1)
+        fa = panel_emit(base, "front", _blazer())
+        fb = panel_emit(moved, "front", _blazer())
+        for p, q in zip(fa, fb):
+            assert [project(v, "front")[:2] for v in p.points] == pytest.approx(
+                [project(v, "front")[:2] for v in q.points])
 
     def test_the_two_halves_are_mirror_images(self):
         left, right = panel_emit(sasha_skeleton(), "front", _blazer())
@@ -628,6 +649,22 @@ def _seam(**over):
 
 
 class TestSeam:
+    def test_a_path_of_seam_follows_the_source_as_seen_in_the_view(self):
+        # Depth (y) on the source must not move a front-view seam: it is
+        # spaced along the outline as drawn, not along its 3D length.
+        from pipeline.draw.types import Path, Vec3
+        flat = tuple(Vec3(0.1 * i, 0.0, 0.05 * i * i) for i in range(12))
+        deep = tuple(Vec3(v.x, 0.3 * (i % 3), v.z) for i, v in enumerate(flat))
+
+        def src(pts):
+            return Path(points=pts, closed=False, role="suit", weight="contour",
+                        layer_hint="garment", depth=0.0)
+
+        a = seam_emit(sasha_skeleton(), "front", _seam(path_of="x"), source=src(flat))
+        b = seam_emit(sasha_skeleton(), "front", _seam(path_of="x"), source=src(deep))
+        assert [(v.x, v.z) for v in a[0].points] == pytest.approx(
+            [(v.x, v.z) for v in b[0].points])
+
     def test_joint_mode_emits_one_open_path(self):
         paths = seam_emit(sasha_skeleton(), "front",
                           _seam(from_joint="neck", to_joint="waist"))

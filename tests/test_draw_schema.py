@@ -134,6 +134,15 @@ def test_a_bodypart_with_an_unknown_name_is_rejected():
         validate("bodypart", doc, "tail", REG)
 
 
+@pytest.mark.parametrize("offset", [[0.0, 0.1], [0.0, 0.1, 0.0, 0.0], [0.0, "x", 0.0], [0, 2.0, 0]])
+def test_a_malformed_anatomy_offset_is_rejected(offset):
+    cfg = _sasha()
+    cfg["anatomy"]["offsets"] = {"knee": offset}
+    with pytest.raises(ValueError) as exc:
+        validate("character", cfg, "sasha", REG)
+    assert "offsets" in str(exc.value)
+
+
 @pytest.mark.parametrize("views", [[], ["back"], ["front", "front"], "front"])
 def test_a_malformed_views_filter_is_rejected(views):
     doc = {"piece": "cape",

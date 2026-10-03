@@ -51,19 +51,22 @@ def _edges(skeleton: Skeleton, view: str, params: PanelParams, side: str) -> tup
     inner_collar = outer(shoulder) * params.open_front * 0.30
 
     outer_uv = [
-        (sh_u, shoulder.pos.z),
-        (ap_u, armpit.pos.z),
-        (wa_u, waist.pos.z),
-        (hp_u, hip.pos.z),
+        (sh_u, shoulder),
+        (ap_u, armpit),
+        (wa_u, waist),
+        (hp_u, hip),
     ]
     inner_uv = [
-        (inner_hem, hip.pos.z),
-        (inner_chest, chest.pos.z),
-        (inner_collar, shoulder.pos.z),
+        (inner_hem, hip),
+        (inner_chest, chest),
+        (inner_collar, shoulder),
     ]
 
+    # Widths come from girths, not joint x; only the centre line's depth (y)
+    # carries over, so posture moves the garment without widening it.
     def to_ctrl(uv):
-        return [(sign * u * right.x, sign * u * right.y, v) for u, v in uv]
+        return [(sign * u * right.x, j.pos.y + sign * u * right.y, j.pos.z)
+                for u, j in uv]
 
     # Two open catmull_rom chains, not one catmull_rom_closed loop: the outer
     # (shoulder->hip) and inner (hem->collar) edges meet at near-right-angle

@@ -215,3 +215,23 @@ def test_bodyparts_are_emitted_before_garments():
     assert full[:len(body)] == body
     assert len(full) > len(body)
     assert all(p.layer_hint == "garment" for p in full[len(body):])
+
+
+def test_paths_carry_their_piece_position_in_the_look_as_order():
+    from tests.draw_helpers import sasha_cfg
+    cfg = sasha_cfg()
+    pieces = [p if isinstance(p, str) else p["type"] for p in cfg["looks"]["office"]["pieces"]]
+    paths = build_paths(cfg, "office", "front", REG)
+    roles_by_order = {}
+    for p in paths:
+        roles_by_order.setdefault(p.order, set()).add(p.role)
+    assert sorted(roles_by_order) == list(range(len(pieces) + 1))
+    assert "skin" in roles_by_order[0]
+    assert "shirt" in roles_by_order[pieces.index("shirt_v") + 1]
+
+
+def test_order_is_the_same_in_every_view():
+    from tests.draw_helpers import sasha_cfg
+    cfg = sasha_cfg()
+    orders = {v: sorted({p.order for p in build_paths(cfg, "office", v, REG)}) for v in VIEWS}
+    assert orders["front"] == orders["side"] == orders["quarter"]

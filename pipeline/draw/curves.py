@@ -65,13 +65,17 @@ def mirror_x(points: tuple) -> tuple:
     return tuple(Vec3(-p.x, p.y, p.z) for p in reversed(points))
 
 
-def resample(points: tuple, count: int) -> tuple:
+def _distance(a, b) -> float:
+    return ((b.x - a.x) ** 2 + (b.y - a.y) ** 2 + (b.z - a.z) ** 2) ** 0.5
+
+
+def resample(points: tuple, count: int, distance=_distance) -> tuple:
     if count < 2 or len(points) < 2:
         return tuple(points)
     spans = []
     total = 0.0
     for a, b in zip(points, points[1:]):
-        d = ((b.x - a.x) ** 2 + (b.y - a.y) ** 2 + (b.z - a.z) ** 2) ** 0.5
+        d = distance(a, b)
         spans.append(d)
         total += d
     if total == 0.0:

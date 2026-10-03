@@ -49,6 +49,20 @@ _GIRTH_OF = {
 }
 
 
+def _apply_offsets(positions: dict, offsets: dict) -> None:
+    valid = set(_GIRTH_OF.values())
+    unknown = sorted(set(offsets) - valid)
+    if unknown:
+        raise KeyError(
+            f"unknown offset joints {unknown}; valid keys are {sorted(valid)}"
+        )
+    for name, (x, y, z) in positions.items():
+        dx, dy, dz = offsets.get(_GIRTH_OF[name], (0.0, 0.0, 0.0))
+        if name.endswith(".L"):
+            dx = -dx
+        positions[name] = (x + dx, y + dy, z + dz)
+
+
 def solve_skeleton(anatomy: dict) -> Skeleton:
     seg = anatomy["segments"]
     wid = anatomy["widths"]
@@ -101,6 +115,7 @@ def solve_skeleton(anatomy: dict) -> Skeleton:
     for name, (x, y, z) in list(positions.items()):
         if name.endswith(".R"):
             positions[name[:-2] + ".L"] = (-x, y, z)
+    _apply_offsets(positions, anatomy.get("offsets", {}))
 
     joints = {}
     for name in JOINT_NAMES:

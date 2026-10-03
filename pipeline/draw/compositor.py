@@ -75,7 +75,7 @@ def layer_for(layer_hint: str, weight: str, role: str) -> str:
 
 def sort_key(path: Path) -> tuple:
     return (LAYER_STACK.index(layer_for(path.layer_hint, path.weight, path.role)),
-            -path.depth)
+            path.order, -path.depth)
 
 
 def composite(paths: list, view: str, style: dict, palette: dict,

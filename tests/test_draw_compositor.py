@@ -45,6 +45,19 @@ def test_sort_key_puts_farther_paths_first_within_a_layer():
     assert sort_key(far) < sort_key(near)
 
 
+def test_sort_key_draws_an_outer_piece_over_an_inner_one_whatever_their_depth():
+    # The shirt panel's joints sit nearer than the blazer's once posture moves
+    # the chest forward; the blazer must still cover it.
+    from dataclasses import replace
+    shirt = replace(_path(depth=-0.05), order=1)
+    blazer = replace(_path(depth=0.0), order=4)
+    assert sort_key(shirt) < sort_key(blazer)
+
+
+def test_a_path_defaults_to_order_zero():
+    assert _path().order == 0
+
+
 def test_sort_key_is_a_tuple_of_comparable_scalars():
     key = sort_key(_path())
     assert isinstance(key, tuple)
