@@ -1,7 +1,8 @@
 {
   "piece": "shoes_heeled",
   "parts": [
-    {"prim": "tube", "from": "ankle.{side}", "to": "toe.{side}", "mat": "suit",
+    {"prim": "tube", "from": "ankle.{side}", "to": "toe.{side}", "girth_a": 1.5,
+     "girth_b": 1.2, "mat": "suit",
      "weight": "contour", "layer_hint": "garment", "cap": "flat",
      "segments": 50, "mirror": true},
     {"prim": "blob", "anchor": "ankle.{side}", "mat": "suit.shadow",

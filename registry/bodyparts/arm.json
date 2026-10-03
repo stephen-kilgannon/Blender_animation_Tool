@@ -4,7 +4,7 @@
   "parts": [
     {"id": "upper", "prim": "tube", "from": "shoulder.{side}", "to": "elbow.{side}",
      "mat": "skin", "weight": "contour", "layer_hint": "body",
-     "girth_a": 0.30, "taper": 0.92, "cap": "flat", "segments": 75},
+     "girth_a": 0.22, "taper": 0.92, "cap": "flat", "segments": 75},
     {"id": "fore", "prim": "tube", "from": "elbow.{side}", "to": "wrist.{side}",
      "mat": "skin", "weight": "contour", "layer_hint": "body",
      "girth_a": 0.92, "taper": 0.82, "cap": "flat", "segments": 75},

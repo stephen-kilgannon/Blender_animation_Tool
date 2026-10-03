@@ -2,10 +2,10 @@
   "piece": "blazer",
   "parts": [
     {"id": "body", "prim": "panel", "from": "shoulder", "to": "hip",
-     "open_front": 0.34, "hem_flare": 0.06, "waist_suppression": 0.88,
-     "shoulder_slope": 0.05, "mat": "suit", "weight": "contour",
+     "open_front": 0.14, "hem_flare": 1.00, "waist_suppression": 1.05,
+     "shoulder_slope": 0.30, "mat": "suit", "weight": "contour",
      "layer_hint": "garment"},
-    {"prim": "sleeve", "arm": "arm.{side}", "taper": 0.82, "cuff": 0.04,
+    {"prim": "sleeve", "arm": "arm.{side}", "girth_a": 0.18, "taper": 0.82, "cuff": 0.04,
      "shoulder_seam": 0.45, "break_at": 0.90, "mat": "suit",
      "weight": "contour", "layer_hint": "garment", "mirror": true},
     {"prim": "notch", "anchor": "chest", "width": 0.14, "gorge_z": 0.12,

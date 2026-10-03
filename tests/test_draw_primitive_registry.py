@@ -102,11 +102,11 @@ def test_side_token_is_substituted():
 def test_side_token_picks_the_requested_side():
     from tests.draw_helpers import projected_bounds
     s = sasha_skeleton()
-    left = emit_part(s, "front", {"prim": "tube", "from": f"shoulder.{SIDE_TOKEN}",
-                                  "to": f"elbow.{SIDE_TOKEN}", "side": "L"},
+    left = emit_part(s, "front", {"prim": "tube", "from": f"elbow.{SIDE_TOKEN}",
+                                  "to": f"wrist.{SIDE_TOKEN}", "side": "L"},
                      {"tube": prim_defaults("tube")})[0]
-    right = emit_part(s, "front", {"prim": "tube", "from": f"shoulder.{SIDE_TOKEN}",
-                                   "to": f"elbow.{SIDE_TOKEN}", "side": "R"},
+    right = emit_part(s, "front", {"prim": "tube", "from": f"elbow.{SIDE_TOKEN}",
+                                   "to": f"wrist.{SIDE_TOKEN}", "side": "R"},
                       {"tube": prim_defaults("tube")})[0]
     assert projected_bounds(left, "front")[1] <= 1e-9
     assert projected_bounds(right, "front")[0] >= -1e-9

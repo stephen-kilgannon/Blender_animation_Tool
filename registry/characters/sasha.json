@@ -30,7 +30,13 @@
     "jaw_taper": 0.68,
     "face_width": 0.85,
     "build": "lean",
-    "neck_hw": 0.225
+    "neck_hw": 0.225,
+    "arm_w": 0.46,
+    "torso_hw_s": 0.58,
+    "girths": {
+      "elbow": [0.15, 0.12],
+      "wrist": [0.10, 0.08]
+    }
   },
   "face": {
     "scale": 1.0,
@@ -175,18 +181,18 @@
   "looks": {
     "office": {
       "pieces": [
-        "blazer",
         "shirt_v",
         "trousers_slim",
-        "shoes_heeled"
+        "shoes_heeled",
+        "blazer"
       ]
     },
     "field": {
       "pieces": [
-        "field_vest",
         "shirt_collar",
         "cargo_trousers",
         "boots_tactical",
+        "field_vest",
         "belt_glow"
       ]
     }

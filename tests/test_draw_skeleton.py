@@ -153,7 +153,7 @@ def test_sasha_golden_positions():
     assert s["crown"].pos.z == pytest.approx(6.0)
     assert s["chin"].pos.z == pytest.approx(5.0)
     assert s["neck"].pos.z == pytest.approx(5.0 - 5.0 * 0.068)
-    assert s["shoulder.R"].pos.x == pytest.approx(0.665)
+    assert s["shoulder.R"].pos.x == pytest.approx(0.58)
     assert s["ankle.R"].pos.x == pytest.approx(0.380)
 
 

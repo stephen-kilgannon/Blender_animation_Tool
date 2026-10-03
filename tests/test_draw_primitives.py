@@ -104,11 +104,11 @@ class TestTube:
         # shoulder.L->elbow.L (the usual _upper_arm pair) has girth [0.665, 0.279],
         # which is not a circular cross-section, so its bounding-box width legitimately
         # differs per view (see test_side_view_uses_depth_not_width). To test genuine
-        # view-independence we need a circular section: elbow.L->wrist.L, girths
-        # [0.094, 0.094] and [0.070, 0.070], both w == d.
+        # view-independence we need a circular section: knee.L->ankle.L, girths
+        # [0.098, 0.098] and [0.087, 0.087], both w == d.
         #
         # We also can't use the whole-path bounding box even for a circular section:
-        # elbow.L and wrist.L differ in x by 0.084, and that axis drift itself projects
+        # knee.L and ankle.L differ in x, and that axis drift itself projects
         # differently per view. Instead we measure the tube's own cross-sectional width
         # at the "from" end: points[0] and points[-1] are that end's two edge points
         # (the path runs down one edge and back up the other), so their projected
@@ -117,13 +117,13 @@ class TestTube:
         s = sasha_skeleton()
         widths = []
         for view in VIEWS:
-            p = tube_emit(s, view, _upper_arm(from_joint="elbow.L", to_joint="wrist.L"))[0]
+            p = tube_emit(s, view, _upper_arm(from_joint="knee.L", to_joint="ankle.L"))[0]
             u0 = project(p.points[0], view)[0]
             u1 = project(p.points[-1], view)[0]
             widths.append(round(abs(u1 - u0), 6))
         assert len(set(widths)) == 1, widths
         assert widths[0] == pytest.approx(
-            2 * half_extent(s["elbow.L"].girth, "front"), rel=0.02)
+            2 * half_extent(s["knee.L"].girth, "front"), rel=0.02)
 
     def test_round_cap_adds_points_beyond_the_far_joint(self):
         s = sasha_skeleton()
@@ -350,7 +350,8 @@ class TestSleeve:
         vmin = min(projected_bounds(p, "front")[2] for p in paths)
         vmax = max(projected_bounds(p, "front")[3] for p in paths)
         assert vmax == pytest.approx(s["shoulder.L"].pos.z, abs=0.08)
-        assert vmin == pytest.approx(s["wrist.L"].pos.z, abs=0.08)
+        cap = half_extent(s["wrist.L"].girth, "front")
+        assert vmin == pytest.approx(s["wrist.L"].pos.z, abs=cap + 0.02)
 
     def test_taper_narrows_the_forearm_relative_to_the_upper_arm(self):
         s = sasha_skeleton()

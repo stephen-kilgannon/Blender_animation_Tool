@@ -2,7 +2,7 @@
   "piece": "field_vest",
   "parts": [
     {"id": "body", "prim": "panel", "from": "shoulder", "to": "hip",
-     "open_front": 0.04, "hem_flare": 0.03, "waist_suppression": 0.97,
+     "open_front": 0.04, "hem_flare": 0.80, "waist_suppression": 1.05,
      "shoulder_slope": 0.08, "mat": "suit", "weight": "contour",
      "layer_hint": "garment"},
     {"prim": "seam", "from": "shoulder.{side}", "to": "hip.{side}",

@@ -1,7 +1,7 @@
 {
   "piece": "shirt_v",
   "parts": [
-    {"prim": "panel", "from": "shoulder", "to": "waist", "open_front": 0.10,
+    {"prim": "panel", "from": "shoulder", "to": "waist", "open_front": 0.0,
      "hem_flare": 0.0, "waist_suppression": 0.94, "shoulder_slope": 0.08,
      "mat": "shirt", "weight": "contour", "layer_hint": "garment"},
     {"prim": "band", "at": "neck", "width": 0.05, "wrap": 0.60,

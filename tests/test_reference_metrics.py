@@ -155,21 +155,22 @@ _NO_RENDER = pytest.mark.skipif(not SASHA_FRONT.exists(),
 
 
 @_NO_RENDER
-@pytest.mark.xfail(reason="sasha front reaches the bar in Task 11", strict=True)
 def test_sasha_front_meets_the_silhouette_threshold():
     ref = reference_path("sasha", str(ROOT / "characters"))
     assert silhouette_iou(str(SASHA_FRONT), ref) >= SILHOUETTE_IOU_MIN
 
 
 @_NO_RENDER
-@pytest.mark.xfail(reason="sasha front reaches the bar in Task 11", strict=True)
+@pytest.mark.xfail(reason="needs hair: the reference's second colour and its head width are the bob, "
+                          "which the draw engine gains in Phase 4 Task 10", strict=True)
 def test_sasha_front_meets_the_palette_threshold():
     ref = reference_path("sasha", str(ROOT / "characters"))
     assert palette_distance(str(SASHA_FRONT), ref) <= PALETTE_DISTANCE_MAX
 
 
 @_NO_RENDER
-@pytest.mark.xfail(reason="sasha front reaches the bar in Task 11", strict=True)
+@pytest.mark.xfail(reason="needs hair: the reference's second colour and its head width are the bob, "
+                          "which the draw engine gains in Phase 4 Task 10", strict=True)
 def test_sasha_front_proportions_are_within_tolerance():
     got = proportion_ratios(str(SASHA_FRONT))
     want = proportion_ratios(reference_path("sasha", str(ROOT / "characters")))
