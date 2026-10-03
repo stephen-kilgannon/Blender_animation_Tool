@@ -444,6 +444,12 @@ decisions, carried into the phase plans.
    sasha has `silhouette.jpeg`. Phase 2 Task 9 encodes an explicit
    `REFERENCE_FILES` table rather than globbing, and Tier B skips a character with no entry.
 
+6. **Derived views: GO.** Decided 2026-10-03 on measured evidence — see
+   [`docs/qa/derived-views-decision.md`](../../qa/derived-views-decision.md). Five of 57
+   parts (8.8%) carry a per-view override, and every side and quarter gain came from fixing
+   derivation rather than authoring a view; Tier C is re-scored for side and quarter once
+   Phase 4 brings hair and face.
+
 ---
 
 ## Spec coverage map

@@ -1,0 +1,80 @@
+# Derived Views — Go/No-Go Decision
+
+**Date:** 2026-10-03
+**Question:** can a side and a quarter view be derived cleanly from a 3D skeleton, or does
+each view need to be drawn?
+
+## Evidence
+
+| Criterion | Threshold | Measured | Pass |
+|---|---|---|---|
+| Per-view overrides as a share of all parts | ≤ 25% | 8.8% (5 of 57) | yes |
+| Side IoU vs `side.jpeg` | ≥ Task 8 threshold | 0.8471 | yes — see note 1 |
+| Front IoU (no regression) | ≥ 0.8554, the Phase 2 figure | 0.8555 | yes |
+| Objective quarter checks | 8 of 8 | 8 of 8 (plus 2 added: 10 of 10) | yes |
+| Tier C side — silhouette / turnaround / technical | 7.0 / 7.0 / 8.0 | 6.0 / 5.5 / 7.5 | **no** — see note 2 |
+| Tier C quarter — silhouette / turnaround / technical | 7.0 / 7.0 / 8.0 | 6.0 / 5.5 / 7.5 | **no** — see note 2 |
+
+**Note 1.** Task 8 sets the side threshold one measured noise floor below the achieved
+value, so criterion 2 cannot fail against it by construction. The meaningful number is the
+trajectory: side IoU 0.05 → 0.847 with the front held, against 0.855 for a front view that
+took all of Phase 2 to tune.
+
+**Note 2.** Tier C is capped by what the figure does not have yet, not by how its views
+are derived. The draw engine has no hair or face until Phase 4. The front view, which no
+derivation touches, scored 5 / 5 / 6.5 for the same reason at the end of Phase 2, and the
+user accepted that as deferred to Phase 4 on 2026-10-03. In profile the bob is the largest
+shape above the collar: the back of the head loses 13–19px a row at 0.10–0.20 of the height
+in every side render. Two further faults are real but not derivation failures either: the
+near hand is hidden under the garment layers in profile (a layer-stack design limit), and
+the blazer is too long in every view (the Phase 2 front-calibrated hem and crotch).
+
+## Parts that needed a per-view override, and why
+
+- `bodyparts/head.json` skull — per-view `pts` (front, side, quarter). A head profile is
+  not a rotated oval; the side outline is measured from `side.jpeg`. These have existed
+  since Phase 1; Phase 3 replaced the estimated side points with measured ones.
+- `bodyparts/foot.json` heel blob — side `pts`. One point list cannot put a heel under the
+  ankle in front and behind it in profile.
+- `wardrobe/shoes_heeled.json` heel blob — side `pts`. Same.
+- `bodyparts/torso.json` clavicle seam — `views: [front, quarter]`. Edge-on in profile, a
+  stray tick.
+- `bodyparts/torso.json` sternum seam — `views: [front, quarter]`. Same.
+
+No override was added after Task 3. The hand, which the plan expected to need a side
+override, needed none: the reference shows the open palm in profile, which the shared
+outline already draws.
+
+## Decision
+
+**GO.**
+
+The question is whether the views derive, and the evidence says they do. Five of 57 parts
+(8.8%) carry a per-view override, all of them organic blobs or edge-on seams, which is what
+spec §12 predicted the escape hatch would be for. Every gain from side IoU 0.05 to 0.847,
+and every quarter fix, came from correcting how the engine derives a view: the picture
+plane each view is drawn in, panels spanning full depth in profile, posture as depth,
+patches on the body surface, depth for front-facing outlines, garment stacking. None came
+from authoring a view. The one failing criterion, Tier C, fails for the same reason the
+non-derived front view fails it, and that reason is already scheduled.
+
+This is a GO with one condition: **Tier C for side and quarter is re-scored after Phase 4
+brings hair and face**, alongside the front's deferred gates. If side or quarter then stay
+below 7 / 7 / 8 while front clears it, the gap is a derivation fault and this decision is
+reopened.
+
+## Consequences
+
+Phases 4–6 proceed as planned. Task 7 deletes all of the legacy per-view side and quarter
+functions, not only the side ones.
+
+Expected to recur for other characters:
+
+- **Heel and toe blobs** will need side points for any heeled or shaped shoe; a flat boot
+  should not.
+- **Posture offsets** (`anatomy.offsets`) are per-character identity. Each Phase 5
+  character needs them measured from its own `side.jpeg`; the four corp characters have no
+  side reference.
+- **The hidden near hand** affects every character whose hands hang inside a garment's
+  profile, so Phase 4 or 5 should give exposed limbs a way to draw above garments in side
+  view.
