@@ -154,3 +154,361 @@ def test_anchor_computation_is_deterministic():
     a = face_anchors(s, _cfg()["face"])
     b = face_anchors(s, _cfg()["face"])
     assert a == b
+
+
+class TestEmotions:
+    def _face(self):
+        return _cfg()["face"]
+
+    def _emotions(self):
+        return _cfg()["emotions"]
+
+    def _anchors(self):
+        return face_anchors(_skeleton(), self._face())
+
+    def _scale(self):
+        return feature_scale(_skeleton(), self._face())
+
+    def test_there_are_exactly_six_emotions_in_frame_order(self):
+        from pipeline.draw.face import EMOTIONS, EMOTION_FRAMES
+        assert EMOTIONS == ("Neutral", "Angry", "Stressed", "Happy",
+                            "Focused", "Defeated")
+        assert EMOTION_FRAMES == {"Neutral": 1, "Angry": 2, "Stressed": 3,
+                                  "Happy": 4, "Focused": 5, "Defeated": 6}
+
+    def test_the_frame_numbers_match_the_legacy_map(self):
+        from pipeline.character.infrastructure.gen_humanoid_template import (
+            EMOTION_FRAME_MAP,
+        )
+        from pipeline.draw.face import EMOTION_FRAMES
+        assert EMOTION_FRAMES == EMOTION_FRAME_MAP
+
+    def test_sasha_declares_all_six(self):
+        from pipeline.draw.face import EMOTIONS
+        assert set(self._emotions()) == set(EMOTIONS)
+
+    def test_the_documented_default_declares_all_six(self):
+        from pipeline.draw.face import EMOTIONS
+        default = json.loads(
+            (ROOT / "registry" / "faces" / "default.json").read_text(
+                encoding="utf-8")
+        )
+        assert set(default["emotions"]) == set(EMOTIONS)
+
+    def test_apply_emotion_returns_an_anchor_per_feature(self):
+        from pipeline.draw.face import apply_emotion, resolve_emotion
+        emo = resolve_emotion(self._face(), self._emotions(), "Angry")
+        got = apply_emotion(self._anchors(), emo, self._scale())
+        assert set(got) == set(FACE_FEATURES)
+
+    def test_neutral_barely_moves_the_anchors(self):
+        from pipeline.draw.face import apply_emotion, resolve_emotion
+        base = self._anchors()
+        emo = resolve_emotion(self._face(), self._emotions(), "Neutral")
+        got = apply_emotion(base, emo, self._scale())
+        for name in ("nose", "ear.L", "ear.R"):
+            assert got[name] == base[name], name
+
+    def test_angry_drops_the_inner_brow(self):
+        def inner_z(emotion):
+            brow = _one(_face_paths(emotion), "hair", "L")
+            return max(brow.points, key=lambda q: q.x).z
+
+        assert inner_z("Angry") < inner_z({})
+
+    def test_happy_raises_the_outer_brow(self):
+        from pipeline.draw.face import apply_emotion, resolve_emotion
+        base = self._anchors()
+        emo = resolve_emotion(self._face(), self._emotions(), "Happy")
+        got = apply_emotion(base, emo, self._scale())
+        assert got["brow.L"].z > base["brow.L"].z
+
+    def test_the_six_emotions_produce_six_distinct_anchor_sets(self):
+        from pipeline.draw.face import EMOTIONS, apply_emotion, resolve_emotion
+        seen = set()
+        for name in EMOTIONS:
+            emo = resolve_emotion(self._face(), self._emotions(), name)
+            got = apply_emotion(self._anchors(), emo, self._scale())
+            seen.add(tuple(sorted((k, v.x, v.y, v.z) for k, v in got.items())))
+        assert len(seen) == 6
+
+    def test_an_unlisted_paired_feature_mirrors_its_twin(self):
+        from pipeline.draw.face import resolve_emotion
+        emo = resolve_emotion(self._face(), self._emotions(), "Angry")
+        assert "eye.R" in emo
+        assert emo["eye.R"]["lid_cover"] == pytest.approx(
+            emo["eye.L"]["lid_cover"]
+        )
+
+    def test_an_explicit_mirror_entry_reflects_the_rotation(self):
+        from pipeline.draw.face import resolve_emotion
+        emotions = {"X": {"brow.L": {"rot": 0.2}, "brow.R": {"mirror": "brow.L"}}}
+        emo = resolve_emotion(self._face(), emotions, "X")
+        assert emo["brow.R"]["rot"] == pytest.approx(-0.2)
+
+    def test_a_mirror_entry_reflects_the_horizontal_translation(self):
+        from pipeline.draw.face import resolve_emotion
+        emotions = {"X": {"eye.L": {"du": 0.1}, "eye.R": {"mirror": "eye.L"}}}
+        emo = resolve_emotion(self._face(), emotions, "X")
+        assert emo["eye.R"]["du"] == pytest.approx(-0.1)
+
+    def test_a_mirror_entry_does_not_reflect_the_vertical_translation(self):
+        from pipeline.draw.face import resolve_emotion
+        emotions = {"X": {"eye.L": {"dv": 0.1}, "eye.R": {"mirror": "eye.L"}}}
+        emo = resolve_emotion(self._face(), emotions, "X")
+        assert emo["eye.R"]["dv"] == pytest.approx(0.1)
+
+    def test_mirror_naming_an_absent_feature_raises(self):
+        from pipeline.draw.face import resolve_emotion
+        with pytest.raises(KeyError) as exc:
+            resolve_emotion(self._face(), {"X": {"brow.R": {"mirror": "brow.Q"}}},
+                            "X")
+        assert "brow.Q" in str(exc.value)
+
+    def test_an_unknown_emotion_raises_and_names_the_six(self):
+        from pipeline.draw.face import resolve_emotion
+        with pytest.raises(KeyError) as exc:
+            resolve_emotion(self._face(), self._emotions(), "Smug")
+        assert "Smug" in str(exc.value) and "Defeated" in str(exc.value)
+
+    def test_an_unknown_transform_key_raises_and_names_the_valid_ones(self):
+        from pipeline.draw.face import resolve_emotion
+        with pytest.raises(ValueError) as exc:
+            resolve_emotion(self._face(),
+                            {"X": {"brow.L": {"inner_dy": 0.1}}}, "X")
+        assert "inner_dy" in str(exc.value)
+        assert "inner_dz" in str(exc.value)
+
+    def test_an_unknown_feature_name_raises(self):
+        from pipeline.draw.face import resolve_emotion
+        with pytest.raises(KeyError) as exc:
+            resolve_emotion(self._face(), {"X": {"cheek.L": {"dv": 0.1}}}, "X")
+        assert "cheek.L" in str(exc.value)
+
+    def test_an_unknown_mouth_shape_raises_and_names_the_seven(self):
+        from pipeline.draw.face import build_face_paths, resolve_emotion
+        emo = resolve_emotion(self._face(), {"X": {"mouth": {"shape": "smirk"}}},
+                              "X")
+        with pytest.raises(ValueError) as exc:
+            build_face_paths(_skeleton(), self._face(), emo, "front", REG)
+        assert "smirk" in str(exc.value) and "grimace" in str(exc.value)
+
+    def test_the_spec_example_resolves_verbatim(self):
+        from pipeline.draw.face import apply_emotion, resolve_emotion
+        spec_example = {
+            "Angry": {
+                "brow.L": {"inner_dz": -0.10, "outer_dz": 0.14, "rot": -0.08},
+                "brow.R": {"mirror": "brow.L"},
+                "eye.L": {"lid_cover": 0.38, "squint": 0.22},
+                "mouth": {"shape": "grimace", "corner_turn": -0.3,
+                          "openness": 0.55},
+            }
+        }
+        emo = resolve_emotion(self._face(), spec_example, "Angry")
+        got = apply_emotion(self._anchors(), emo, self._scale())
+        assert set(got) == set(FACE_FEATURES)
+        assert emo["brow.R"]["rot"] == pytest.approx(0.08)
+
+    def test_transforms_are_applied_in_scale_units_not_absolute_units(self):
+        from pipeline.draw.face import apply_emotion
+        emo = {"jaw": {"dv": 0.5}}
+        small = apply_emotion(
+            face_anchors(_skeleton(girths={"head": [0.30, 0.44]}), self._face()),
+            emo, feature_scale(_skeleton(girths={"head": [0.30, 0.44]}),
+                               self._face()))
+        big = apply_emotion(
+            face_anchors(_skeleton(girths={"head": [0.60, 0.44]}), self._face()),
+            emo, feature_scale(_skeleton(girths={"head": [0.60, 0.44]}),
+                               self._face()))
+        base_small = face_anchors(_skeleton(girths={"head": [0.30, 0.44]}),
+                                  self._face())
+        base_big = face_anchors(_skeleton(girths={"head": [0.60, 0.44]}),
+                                self._face())
+        assert (big["jaw"].z - base_big["jaw"].z) > (
+            small["jaw"].z - base_small["jaw"].z
+        )
+
+    def test_resolution_does_not_mutate_the_input(self):
+        from pipeline.draw.face import resolve_emotion
+        emotions = self._emotions()
+        before = json.dumps(emotions, sort_keys=True)
+        resolve_emotion(self._face(), emotions, "Angry")
+        assert json.dumps(emotions, sort_keys=True) == before
+
+
+def _face_paths(emotion, view="front", face=None, registry=REG):
+    from pipeline.draw.face import build_face_paths, resolve_emotion
+    face = face or _cfg()["face"]
+    if isinstance(emotion, str):
+        emo = resolve_emotion(face, _cfg()["emotions"], emotion)
+    else:
+        emo = resolve_emotion(face, {"X": emotion}, "X")
+    return build_face_paths(_skeleton(), face, emo, view, registry)
+
+
+def _mean_x(path):
+    return sum(p.x for p in path.points) / len(path.points)
+
+
+def _side_of(path):
+    return "L" if _mean_x(path) < 0 else "R"
+
+
+def _one(paths, role, side=None, closed=True):
+    found = [p for p in paths if p.role == role and p.closed == closed
+             and (side is None or _side_of(p) == side)]
+    assert len(found) == 1, (role, side, len(found))
+    return found[0]
+
+
+def _lips(paths):
+    found = [p for p in paths if p.role == "accent" and p.closed
+             and abs(_mean_x(p)) < 1e-6]
+    assert len(found) == 1, len(found)
+    return found[0]
+
+
+def _z_extent(path):
+    zs = [p.z for p in path.points]
+    return max(zs) - min(zs)
+
+
+def _x_extent(path):
+    xs = [p.x for p in path.points]
+    return max(xs) - min(xs)
+
+
+def _eye_and_brow_paths(paths):
+    a = face_anchors(_skeleton(), _cfg()["face"])
+    floor = 0.5 * (a["nose"].z + a["eye.L"].z)
+    reach = 0.5 * (abs(a["eye.L"].x) + abs(a["ear.L"].x))
+    return [p for p in paths
+            if min(q.z for q in p.points) > floor and abs(_mean_x(p)) < reach]
+
+
+class TestEmotionGeometry:
+    @pytest.mark.parametrize("emotion", ["Neutral", "Angry"])
+    def test_left_and_right_eyes_and_brows_are_mirror_images(self, emotion):
+        paths = _eye_and_brow_paths(_face_paths(emotion))
+        left = [p for p in paths if _side_of(p) == "L"]
+        right = [p for p in paths if _side_of(p) == "R"]
+        assert len(left) == len(right) > 0
+        for lp, rp in zip(left, right):
+            assert (lp.role, lp.closed) == (rp.role, rp.closed)
+            mirrored = sorted((-q.x, q.y, q.z) for q in lp.points)
+            actual = sorted((q.x, q.y, q.z) for q in rp.points)
+            assert len(mirrored) == len(actual)
+            for m, r in zip(mirrored, actual):
+                assert m == pytest.approx(r, abs=1e-9)
+
+    def test_rot_turns_the_brow_points_not_just_the_anchor(self):
+        def slope(path):
+            lo = min(path.points, key=lambda q: q.x)
+            hi = max(path.points, key=lambda q: q.x)
+            return (hi.z - lo.z) / (hi.x - lo.x)
+
+        flat = _one(_face_paths({"brow.L": {"rot": 0.0}}), "hair", "L")
+        turned = _one(_face_paths({"brow.L": {"rot": 0.3}}), "hair", "L")
+        assert slope(turned) != pytest.approx(slope(flat), abs=1e-3)
+
+    def test_scale_widens_the_brow_by_exactly_that_factor(self):
+        base = _one(_face_paths({"brow.L": {}}), "hair", "L")
+        wide = _one(_face_paths({"brow.L": {"scale": 1.5}}), "hair", "L")
+        assert _x_extent(wide) == pytest.approx(1.5 * _x_extent(base), abs=1e-6)
+
+    @staticmethod
+    def _inner_minus_outer(emotion):
+        brow = _one(_face_paths(emotion), "hair", "L")
+        inner = max(brow.points, key=lambda q: q.x)
+        outer = min(brow.points, key=lambda q: q.x)
+        return inner.z - outer.z
+
+    def test_angry_drops_the_inner_end_below_the_outer_end(self):
+        assert self._inner_minus_outer("Angry") < 0
+
+    def test_happy_is_tilted_far_less_than_angry(self):
+        happy = self._inner_minus_outer("Happy")
+        angry = self._inner_minus_outer("Angry")
+        assert happy > angry
+        assert abs(happy) < 0.5 * abs(angry)
+
+    def test_the_inner_end_follows_inner_dz_on_both_sides(self):
+        for side, pick in (("L", max), ("R", min)):
+            low = _one(_face_paths({"brow.L": {"inner_dz": -0.2}}), "hair", side)
+            high = _one(_face_paths({"brow.L": {"inner_dz": 0.2}}), "hair", side)
+            assert (pick(low.points, key=lambda q: q.x).z
+                    < pick(high.points, key=lambda q: q.x).z), side
+
+    def test_lid_cover_shortens_the_eye(self):
+        wide_open = _one(_face_paths({"eye.L": {"lid_cover": 0.1}}), "shirt", "L")
+        hooded = _one(_face_paths({"eye.L": {"lid_cover": 0.6}}), "shirt", "L")
+        assert _z_extent(hooded) < _z_extent(wide_open)
+
+    def test_squint_lifts_the_lower_lid(self):
+        plain = _one(_face_paths({"eye.L": {"squint": 0.0}}), "shirt", "L")
+        squint = _one(_face_paths({"eye.L": {"squint": 0.5}}), "shirt", "L")
+        assert min(q.z for q in squint.points) > min(q.z for q in plain.points)
+
+    def test_lid_cover_defaults_to_the_face_block(self):
+        face = _cfg()["face"]
+        heavy = dict(face, eyes={**face["eyes"], "lid_cover": 0.7})
+        light = dict(face, eyes={**face["eyes"], "lid_cover": 0.0})
+        a = _one(_face_paths({}, face=heavy), "shirt", "L")
+        b = _one(_face_paths({}, face=light), "shirt", "L")
+        assert _z_extent(a) < _z_extent(b)
+
+    def test_openness_makes_the_mouth_taller(self):
+        shut = _lips(_face_paths({"mouth": {"openness": 0.5}}))
+        wide = _lips(_face_paths({"mouth": {"openness": 1.6}}))
+        assert _z_extent(wide) > _z_extent(shut)
+
+    def test_corner_turn_lifts_the_corners(self):
+        def corners(path):
+            return (min(path.points, key=lambda q: q.x).z
+                    + max(path.points, key=lambda q: q.x).z)
+
+        down = _lips(_face_paths({"mouth": {"corner_turn": -0.5}}))
+        up = _lips(_face_paths({"mouth": {"corner_turn": 0.5}}))
+        assert corners(up) > corners(down)
+
+    def test_profile_draws_one_eye_one_brow_and_one_ear(self):
+        front = _face_paths("Neutral", "front")
+        side = _face_paths("Neutral", "side")
+        for role in ("shirt", "hair", "skin"):
+            n_front = sum(1 for p in front if p.role == role and p.closed)
+            n_side = sum(1 for p in side if p.role == role and p.closed)
+            assert n_front == 2 and n_side == 1, (role, n_front, n_side)
+
+    def test_profile_keeps_the_side_nearer_the_camera(self):
+        a = face_anchors(_skeleton(), _cfg()["face"])
+        near = min(("L", "R"), key=lambda s: project(a[f"eye.{s}"], "side")[2])
+        eye = _one(_face_paths("Neutral", "side"), "shirt")
+        assert (_mean_x(eye) < 0) == (near == "L")
+
+    def test_a_missing_scale_from_path_raises_and_names_it(self, tmp_path):
+        import shutil
+        reg = tmp_path / "registry"
+        shutil.copytree(ROOT / "registry", reg)
+        eye = json.loads((reg / "features" / "eye.json").read_text(encoding="utf-8"))
+        eye["parts"][0]["scale_from"] = "eyes.widht"
+        (reg / "features" / "eye.json").write_text(json.dumps(eye), encoding="utf-8")
+        with pytest.raises(KeyError) as exc:
+            _face_paths("Neutral", registry=str(reg))
+        assert "eyes.widht" in str(exc.value) and "eye" in str(exc.value)
+
+    def test_a_scale_from_list_multiplies_its_factors(self):
+        face = _cfg()["face"]
+        long_brows = dict(face, brows={**face["brows"], "length": 1.0})
+        short_brows = dict(face, brows={**face["brows"], "length": 0.5})
+        a = _one(_face_paths({}, face=long_brows), "hair", "L")
+        b = _one(_face_paths({}, face=short_brows), "hair", "L")
+        assert _x_extent(b) == pytest.approx(0.5 * _x_extent(a), abs=1e-9)
+
+    @pytest.mark.parametrize("view", ["front", "quarter", "side"])
+    def test_every_emotion_emits_the_same_number_of_paths(self, view):
+        from pipeline.draw.face import EMOTIONS
+        counts = {name: len(_face_paths(name, view)) for name in EMOTIONS}
+        assert len(set(counts.values())) == 1, counts
+
+    def test_face_paths_sit_on_the_face_layer(self):
+        assert {p.layer_hint for p in _face_paths("Angry")} == {"face"}

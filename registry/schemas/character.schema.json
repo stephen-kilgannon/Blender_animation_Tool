@@ -211,7 +211,38 @@
       }
     },
     "emotions": {
-      "type": "object"
+      "type": "object",
+      "required": ["Neutral", "Angry", "Stressed", "Happy", "Focused",
+                   "Defeated"],
+      "additionalProperties": false,
+      "patternProperties": {
+        "^(Neutral|Angry|Stressed|Happy|Focused|Defeated)$": {
+          "type": "object",
+          "additionalProperties": false,
+          "patternProperties": {
+            "^(jaw|nose|mouth|brow\\.[LR]|eye\\.[LR]|ear\\.[LR])$": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "du": {"type": "number", "minimum": -1, "maximum": 1},
+                "dv": {"type": "number", "minimum": -1, "maximum": 1},
+                "rot": {"type": "number", "minimum": -1.6, "maximum": 1.6},
+                "scale": {"type": "number", "exclusiveMinimum": 0,
+                          "maximum": 3},
+                "inner_dz": {"type": "number", "minimum": -1, "maximum": 1},
+                "outer_dz": {"type": "number", "minimum": -1, "maximum": 1},
+                "lid_cover": {"type": "number", "minimum": 0, "maximum": 1},
+                "squint": {"type": "number", "minimum": -1, "maximum": 1},
+                "shape": {"enum": ["neutral", "parted", "closed", "smile",
+                                   "frown", "grimace", "open_o"]},
+                "corner_turn": {"type": "number", "minimum": -1, "maximum": 1},
+                "openness": {"type": "number", "minimum": 0, "maximum": 2},
+                "mirror": {"type": "string"}
+              }
+            }
+          }
+        }
+      }
     },
     "skin": {
       "type": "object"
