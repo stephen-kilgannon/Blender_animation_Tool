@@ -4,6 +4,8 @@ One-sentence summaries of significant commits.
 
 ## 2026-10-03 (phase 3 side and quarter)
 
+**7153a87** - Rewrote the session prompt as the Phase 4 handoff: the side/quarter Tier C re-score the GO decision depends on, the hair xfails, the hidden near hand, and the engine changes the Phase 4 plan predates.
+
 **8ca3934** - Phase 3 complete: girth depths measured, occlusion pass added, every view drawn in its camera's plane, sasha's side (IoU 0.847) and quarter views through their gates with Tier C deferred to Phase 4, the 25 legacy per-view functions deleted and derived views decided GO.
 
 **e07c3d1** - Revised the Tier B thresholds with front and side evidence and a stroke-weight noise floor (the plan's pixel shift is normalised away by the bounding-box crop), setting sasha's side IoU gate at 0.84 and holding the front at 0.85.
