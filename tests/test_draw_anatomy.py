@@ -44,9 +44,10 @@ def test_style_weights_are_the_four_classes_descending():
     assert w["silhouette"] > w["contour"] > w["edge"] > w["detail"]
 
 
-def test_primitive_defaults_cover_all_eight():
+def test_primitive_defaults_cover_the_eight_primitives_and_two_face_kinds():
     d = load_anatomy("humanoid", str(ROOT / "registry"))["primitive_defaults"]
-    assert set(d) == {"tube", "panel", "sleeve", "band", "patch", "notch", "seam", "blob"}
+    assert set(d) == {"tube", "panel", "sleeve", "band", "patch", "notch", "seam", "blob",
+                  "face_blob", "face_seam"}
 
 
 def test_character_override_wins_key_by_key():

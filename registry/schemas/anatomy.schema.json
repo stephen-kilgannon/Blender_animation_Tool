@@ -60,6 +60,12 @@
         }
       }
     },
+    "features": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
     "bodyparts": {
       "type": "array",
       "minItems": 1,

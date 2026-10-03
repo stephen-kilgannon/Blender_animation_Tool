@@ -718,9 +718,9 @@ def test_sasha_json_has_face_and_emotions_blocks():
     assert "face" in cfg, "sasha.json missing 'face' block"
     assert "emotions" in cfg, "sasha.json missing 'emotions' block"
     face = cfg["face"]
-    assert "iris_color"  in face, "face block missing iris_color"
-    assert "lip_color"   in face, "face block missing lip_color"
-    assert "brow_arch"   in face, "face block missing brow_arch"
+    assert "iris_color"  in face["eyes"], "face.eyes missing iris_color"
+    assert "lip_color"   in face["mouth"], "face.mouth missing lip_color"
+    assert "arch"        in face["brows"], "face.brows missing arch"
     emo = cfg["emotions"]
     expected = {"Neutral", "Angry", "Stressed", "Happy", "Focused", "Defeated"}
     assert set(emo.keys()) == expected, f"emotions keys mismatch: {set(emo.keys())}"

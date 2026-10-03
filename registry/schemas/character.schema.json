@@ -190,7 +190,25 @@
       }
     },
     "face": {
-      "type": "object"
+      "type": "object",
+      "required": ["proportions", "eyes", "brows", "nose", "mouth", "ears", "detail"],
+      "additionalProperties": false,
+      "properties": {
+        "proportions": {
+          "type": "object",
+          "required": ["eye_line", "brow_line", "nose_line", "mouth_line", "ear_line", "cheekbone_line", "jaw_width", "chin_width", "forehead_width", "cheekbone_width"],
+          "additionalProperties": false,
+          "patternProperties": {
+            "^.*$": {"type": "number", "exclusiveMinimum": 0, "maximum": 2.0}
+          }
+        },
+        "eyes": {"type": "object", "additionalProperties": true},
+        "brows": {"type": "object", "additionalProperties": true},
+        "nose": {"type": "object", "additionalProperties": true},
+        "mouth": {"type": "object", "additionalProperties": true},
+        "ears": {"type": "object", "additionalProperties": true},
+        "detail": {"type": "object", "additionalProperties": true}
+      }
     },
     "emotions": {
       "type": "object"

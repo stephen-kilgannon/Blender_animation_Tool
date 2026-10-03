@@ -46,11 +46,63 @@
     }
   },
   "face": {
-    "scale": 1.0,
-    "iris_color": "#6E8E7A",
-    "lip_color": "#7A5548",
-    "highlight_color": "#C4A882",
-    "brow_arch": 0.06
+    "proportions": {
+      "eye_line": 0.44,
+      "brow_line": 0.56,
+      "nose_line": 0.245,
+      "mouth_line": 0.135,
+      "ear_line": 0.42,
+      "cheekbone_line": 0.36,
+      "jaw_width": 0.68,
+      "chin_width": 0.34,
+      "forehead_width": 0.82,
+      "cheekbone_width": 1.0
+    },
+    "eyes": {
+      "spacing": 0.46,
+      "width": 0.30,
+      "height": 0.17,
+      "tilt": 0.03,
+      "lid_cover": 0.22,
+      "crease": 0.08,
+      "lash_weight": 0.6,
+      "iris_frac": 0.78,
+      "pupil_frac": 0.42,
+      "catchlight": 0.16,
+      "iris_color": "#6E8E7A"
+    },
+    "brows": {
+      "thickness": 0.055,
+      "length": 0.90,
+      "arch": 0.06,
+      "inner_drop": 0.0,
+      "lift": 0.0
+    },
+    "nose": {
+      "length": 0.20,
+      "bridge_width": 0.10,
+      "tip_width": 0.17,
+      "nostril_flare": 0.55
+    },
+    "mouth": {
+      "width": 0.42,
+      "upper_fullness": 0.055,
+      "lower_fullness": 0.075,
+      "corner_turn": 0.0,
+      "philtrum": 0.05,
+      "lip_color": "#7A5548"
+    },
+    "ears": {
+      "height": 0.28,
+      "width": 0.12,
+      "protrusion": 0.06
+    },
+    "detail": {
+      "nasolabial": 0.0,
+      "under_eye": 0.25,
+      "stubble": 0.0,
+      "highlight_color": "#C4A882"
+    }
   },
   "emotions": {
     "Neutral": {

@@ -44,6 +44,7 @@
     "toe":      [0.110, 0.223]
   },
   "bodyparts": ["head", "neck", "torso", "arm", "hand", "leg", "foot"],
+  "features": ["jaw", "ear", "eye", "brow", "nose", "mouth"],
   "style": {
     "base_radius_frac": 0.0035,
     "weights": {
@@ -65,6 +66,8 @@
     "patch":  {"kind": "welt", "w": 0.18, "h": 0.05, "segments": 10},
     "notch":  {"width": 0.14, "gorge_z": 0.12, "peak": 0.35, "roll": 0.12, "subdivisions": 10},
     "seam":   {"offset": 0.02, "dash": 0.0, "segments": 32},
-    "blob":   {"scale": 1.0, "subdivisions": 12}
+    "blob":   {"scale": 1.0, "subdivisions": 12},
+    "face_blob": {"subdivisions": 20},
+    "face_seam": {"segments": 28}
   }
 }
