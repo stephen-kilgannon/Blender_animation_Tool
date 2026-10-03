@@ -9,6 +9,7 @@ each view need to be drawn?
 | Criterion | Threshold | Measured | Pass |
 |---|---|---|---|
 | Per-view overrides as a share of all parts | ≤ 25% | 8.8% (5 of 57) | yes |
+| Per-view overrides, re-counted at Phase 4 (Task 10b) | ≤ 25% | bodyparts + wardrobe 23.8% (15 of 63); features 23.5% (4 of 17); all 23.8% (19 of 80) | yes — see note 3 |
 | Side IoU vs `side.jpeg` | ≥ Task 8 threshold | 0.8471 | yes — see note 1 |
 | Front IoU (no regression) | ≥ 0.8554, the Phase 2 figure | 0.8555 | yes |
 | Objective quarter checks | 8 of 8 | 8 of 8 (plus 2 added: 10 of 10) | yes |
@@ -19,6 +20,20 @@ each view need to be drawn?
 value, so criterion 2 cannot fail against it by construction. The meaningful number is the
 trajectory: side IoU 0.05 → 0.847 with the front held, against 0.855 for a front view that
 took all of Phase 2 to tune.
+
+**Note 3.** The count uses the same definition as Phase 3: a part carries an override if it
+has a `views` filter **or** per-view `pts`. Counted by `views` filter alone, the figures are
+bodyparts + wardrobe 12.7% (8 of 63), features 23.5% (4 of 17) and all 15.0% (12 of 80).
+`TestPerViewOverrideBudget` gates only that `views`-only bodyparts + wardrobe share, against
+its 25% ceiling. Of the 14 overrides added since Phase 3, all are in face, hair and hands:
+- four face-feature seams, which are edge-on in profile;
+- four hair parts (mass, lock, fringe, shadow);
+- six hand parts: front draws the hand edge-on, side and quarter the open palm.
+
+Spec §12 expected the escape hatch to be used for face and hair. No torso, limb or
+garment part gained an override. The combined share is now 1.2 points under the ceiling,
+so the next character's organic parts will need the ceiling revisited, or will need
+sharing between views, rather than more filters.
 
 **Note 2.** Tier C is capped by what the figure does not have yet, not by how its views
 are derived. The draw engine has no hair or face until Phase 4. The front view, which no
@@ -43,7 +58,9 @@ the blazer is too long in every view (the Phase 2 front-calibrated hem and crotc
 
 No override was added after Task 3. The hand, which the plan expected to need a side
 override, needed none: the reference shows the open palm in profile, which the shared
-outline already draws.
+outline already draws. Phase 4 (Task 10b) added the override on the other side: the front
+reference shows the hand edge-on, so the palm and thumb carry front `pts` and the four
+fingers carry `views: [side, quarter]`.
 
 ## Decision
 
@@ -77,4 +94,7 @@ Expected to recur for other characters:
   side reference.
 - **The hidden near hand** affects every character whose hands hang inside a garment's
   profile, so Phase 4 or 5 should give exposed limbs a way to draw above garments in side
-  view.
+  view. *Resolved in Phase 4 (Task 10b):* skin with `layer_hint: "exposed"` joins the garment
+  stack, where depth decides. The near hand draws over the blazer in profile and the far
+  hand stays hidden. No view-specific rule is needed. The WHY is in
+  `docs/qa/sasha-emotions-iteration.md`, under "Task 10b".
