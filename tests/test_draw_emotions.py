@@ -263,3 +263,11 @@ def test_every_front_feature_sits_inside_the_skull_outline(
         f"{feature} in {view}: {len(outside)} points outside the skull, worst "
         f"{max(outside, key=lambda o: o[2])}"
     )
+
+
+@pytest.mark.parametrize("view", VIEWS)
+def test_eyes_spaced_to_the_head_edge_still_build(view):
+    cfg = dict(_draw_characters())["sasha"]
+    face = {**cfg["face"], "eyes": {**cfg["face"]["eyes"], "spacing": 1.2}}
+    emo = resolve_emotion(face, cfg["emotions"], "Neutral")
+    assert build_face_paths(_skeleton(cfg), face, emo, view, REG)

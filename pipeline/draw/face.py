@@ -43,6 +43,7 @@ def feature_scale(skeleton: Skeleton, face: dict) -> float:
 
 _MIN_SECTION = 0.05
 FORESHORTEN_FLOOR = 0.25
+_EDGE_ON = 1e-6
 _OUTLINE_INSET = 0.01
 
 
@@ -104,9 +105,12 @@ def _facing(skeleton: Skeleton, anchor: Vec3, view: str) -> float:
     return (nx * math.sin(a) - ny * math.cos(a)) / math.hypot(nx, ny)
 
 
-def foreshortening(skeleton: Skeleton, anchor: Vec3, view: str) -> float:
-    return _clamp(_facing(skeleton, anchor, view) / _facing(skeleton, anchor, "front"),
-                  FORESHORTEN_FLOOR, 1.0)
+# a feature edge-on from the front is not front-facing, so no view shows it at full width
+def _foreshortening(skeleton: Skeleton, anchor: Vec3, view: str) -> float:
+    front = _facing(skeleton, anchor, "front")
+    if front < _EDGE_ON:
+        return FORESHORTEN_FLOOR
+    return _clamp(_facing(skeleton, anchor, view) / front, FORESHORTEN_FLOOR, 1.0)
 
 
 def _skull_outline(registry_dir: str, view: str) -> list:
@@ -396,7 +400,7 @@ def build_face_paths(skeleton: Skeleton, face: dict, emotion: dict, view: str,
             key = f"{feature_name}.{side}" if side else feature_name
             transform = emotion.get(key, {})
             squash = (1.0 if feature_name == "ear"
-                      else foreshortening(skeleton, base[key], view))
+                      else _foreshortening(skeleton, base[key], view))
             emitted = {}
             for part in doc["parts"]:
                 spec = _resolve_face_part(part, doc, face, transform, scale, side, squash)
