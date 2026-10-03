@@ -4,6 +4,8 @@ One-sentence summaries of significant commits.
 
 ## 2026-10-03 (phase 3 side and quarter)
 
+**b740a7e** - Added pipeline/draw/occlusion.py: in side view a path is dropped only when a nearer closed fill the layer stack draws over it covers most of it, so 'near edge only' becomes one depth decision instead of per-view geometry in every primitive.
+
 **ef7bbc7** - Replaced the Phase 1 seeded girth depths with values measured from characters/sasha/side.jpeg, dividing garment multipliers back out so the side and quarter projections rest on measurement instead of a ratio guess; projected front output is unchanged.
 
 ## 2026-10-03 (phase 3 handoff)
