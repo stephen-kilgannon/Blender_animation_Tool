@@ -7,6 +7,7 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from pipeline.draw.constants import VIEWS
 from pipeline.draw.engine import build_paths
+from pipeline.draw.face import EMOTIONS
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 REGISTRY = os.path.join(ROOT, "registry")
@@ -28,6 +29,11 @@ def golden_cases(registry: str = REGISTRY) -> list:
             for look in cfg["looks"]]
 
 
+def emotion_golden_cases(registry: str = REGISTRY) -> list:
+    return [(name, next(iter(cfg["looks"])))
+            for name, cfg in draw_characters(registry).items() if cfg.get("emotions")]
+
+
 def serialise(paths: list) -> list:
     return [
         {
@@ -45,17 +51,26 @@ def serialise(paths: list) -> list:
     ]
 
 
+def _write(out: str, paths: list) -> None:
+    with open(out, "w", encoding="utf-8", newline="\n") as f:
+        json.dump(serialise(paths), f, indent=1)
+        f.write("\n")
+    print(f"[regen_golden] {out} ({len(paths)} paths)")
+
+
 def main() -> None:
     os.makedirs(GOLDEN_DIR, exist_ok=True)
     characters = draw_characters()
     for character, look in golden_cases():
         for view in VIEWS:
             paths = build_paths(characters[character], look, view, REGISTRY)
-            out = os.path.join(GOLDEN_DIR, f"{character}_{look}_{view}.json")
-            with open(out, "w", encoding="utf-8", newline="\n") as f:
-                json.dump(serialise(paths), f, indent=1)
-                f.write("\n")
-            print(f"[regen_golden] {out} ({len(paths)} paths)")
+            _write(os.path.join(GOLDEN_DIR, f"{character}_{look}_{view}.json"), paths)
+    for character, look in emotion_golden_cases():
+        for emotion in EMOTIONS:
+            paths = build_paths(characters[character], look, "front", REGISTRY,
+                                emotion=emotion)
+            _write(os.path.join(GOLDEN_DIR, f"{character}_emotion_{emotion.lower()}.json"),
+                   paths)
 
 
 if __name__ == "__main__":

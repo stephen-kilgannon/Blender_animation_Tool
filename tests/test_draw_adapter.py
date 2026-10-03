@@ -295,6 +295,17 @@ def test_frames_for_reuses_an_existing_frame_number():
     assert first["line"] is second["line"]
 
 
+def test_frames_for_can_key_only_the_named_layers():
+    gp = _FakeGpData()
+    adapter = DrawAdapter()
+    adapter.build_layers(gp)
+    frames = adapter.frames_for(gp, 2, layers={"face_features"})
+    assert set(frames) == {"face_features"}
+    keyed = {layer.name for layer in gp.layers
+             if any(f.frame_number == 2 for f in layer.frames)}
+    assert keyed == {"face_features"}
+
+
 def test_the_adapter_is_a_gpadapterbase():
     from pipeline.gp.domain.stroke_spec import GpAdapterBase
     assert isinstance(DrawAdapter(), GpAdapterBase)

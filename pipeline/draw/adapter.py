@@ -60,9 +60,10 @@ class DrawAdapter(GpAdapterBase):
             out[name] = layer
         return out
 
-    def frames_for(self, gp_data, frame_number: int) -> dict:
+    def frames_for(self, gp_data, frame_number: int, layers=None) -> dict:
         return {name: new_gp_frame(layer, frame_number)
-                for name, layer in self.build_layers(gp_data).items()}
+                for name, layer in self.build_layers(gp_data).items()
+                if layers is None or name in layers}
 
     def material_index(self, gp_data, name: str) -> int:
         for i, mat in enumerate(gp_data.materials):

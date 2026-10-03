@@ -4,6 +4,7 @@ import os
 from dataclasses import fields, replace
 
 from pipeline.draw.anatomy import load_anatomy, resolve_anatomy
+from pipeline.draw.face import build_face_paths, resolve_emotion
 from pipeline.draw.primitives import JSON_KEY_ALIASES, PRIMITIVES, emit_part
 from pipeline.draw.skeleton import solve_skeleton
 
@@ -90,11 +91,22 @@ def _bodypart_parts(doc: dict) -> list:
 
 
 def build_paths(cfg: dict, look_name: str, view: str,
-                registry_dir: str = "registry") -> list:
+                registry_dir: str = "registry",
+                emotion: str | None = None) -> list:
     archetype = cfg.get("archetype", "humanoid")
     anatomy = resolve_anatomy(load_anatomy(archetype, registry_dir),
                               cfg.get("anatomy", {}))
     skeleton = solve_skeleton(anatomy)
+
+    if emotion is not None:
+        if "emotions" not in cfg:
+            raise KeyError(
+                f"character has no 'emotions' block, so emotion {emotion!r} "
+                f"cannot be built; every character requires all six"
+            )
+        resolved = resolve_emotion(cfg["face"], cfg["emotions"], emotion)
+        return build_face_paths(skeleton, cfg["face"], resolved, view, registry_dir)
+
     defaults = anatomy["primitive_defaults"]
 
     paths = []

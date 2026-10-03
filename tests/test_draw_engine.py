@@ -235,3 +235,45 @@ def test_order_is_the_same_in_every_view():
     cfg = sasha_cfg()
     orders = {v: sorted({p.order for p in build_paths(cfg, "office", v, REG)}) for v in VIEWS}
     assert orders["front"] == orders["side"] == orders["quarter"]
+
+
+class TestFaceAndEmotions:
+    def test_build_paths_without_an_emotion_emits_no_face(self):
+        paths = build_paths(sasha_cfg(), "office", "front", REG)
+        assert not [p for p in paths if p.layer_hint == "face"]
+
+    def test_build_paths_with_an_emotion_emits_face_paths(self):
+        paths = build_paths(sasha_cfg(), "office", "front", REG, emotion="Neutral")
+        assert [p for p in paths if p.layer_hint == "face"]
+
+    def test_an_emotion_frame_carries_the_face_only(self):
+        paths = build_paths(sasha_cfg(), "office", "front", REG, emotion="Angry")
+        assert {p.layer_hint for p in paths} == {"face"}
+
+    def test_every_emotion_builds_in_every_view(self):
+        from pipeline.draw.face import EMOTIONS
+        for emotion in EMOTIONS:
+            for view in VIEWS:
+                assert build_paths(sasha_cfg(), "office", view, REG,
+                                   emotion=emotion), (emotion, view)
+
+    def test_an_unknown_emotion_raises_and_names_the_six(self):
+        with pytest.raises(KeyError) as exc:
+            build_paths(sasha_cfg(), "office", "front", REG, emotion="Smug")
+        assert "Smug" in str(exc.value) and "Defeated" in str(exc.value)
+
+    def test_the_emotion_argument_is_keyword_optional(self):
+        import inspect
+        assert inspect.signature(build_paths).parameters["emotion"].default is None
+
+    def test_a_character_with_no_emotions_block_raises_a_clear_error(self):
+        cfg = dict(sasha_cfg())
+        del cfg["emotions"]
+        with pytest.raises(KeyError) as exc:
+            build_paths(cfg, "office", "front", REG, emotion="Neutral")
+        assert "emotions" in str(exc.value)
+
+    def test_the_body_and_garment_output_is_unchanged_by_the_new_argument(self):
+        before = build_paths(sasha_cfg(), "office", "front", REG)
+        after = build_paths(sasha_cfg(), "office", "front", REG, emotion=None)
+        assert before == after

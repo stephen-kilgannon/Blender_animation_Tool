@@ -277,6 +277,7 @@ def _draw_engine_looks(gp_obj, cfg: dict, registry_dir: str) -> None:
     from pipeline.draw.anatomy import load_anatomy, resolve_anatomy
     from pipeline.draw.compositor import composite
     from pipeline.draw.engine import build_paths
+    from pipeline.draw.face import EMOTION_FRAMES
     from pipeline.draw.palette import build_palette
     from pipeline.draw.skeleton import solve_skeleton
 
@@ -288,12 +289,28 @@ def _draw_engine_looks(gp_obj, cfg: dict, registry_dir: str) -> None:
     anatomy = resolve_anatomy(load_anatomy(cfg["archetype"], registry_dir),
                               cfg.get("anatomy", {}))
     height = solve_skeleton(anatomy).height()
+
+    def specs_for(paths, view):
+        return composite(paths, view, cfg["style"], palette, height)
+
     for index, look_name in enumerate(cfg["looks"]):
         for view in VIEW_FRAMES:
             frames = adapter.frames_for(gp_obj.data, look_frame(index, view))
-            paths = build_paths(cfg, look_name, view, registry_dir)
-            adapter.apply(frames, composite(paths, view, cfg["style"], palette, height),
-                          gp_obj.data)
+            for emotion in (None, "Neutral"):
+                paths = build_paths(cfg, look_name, view, registry_dir, emotion=emotion)
+                adapter.apply(frames, specs_for(paths, view), gp_obj.data)
+
+    # Frame 1 is both the front view and Neutral, so only the other five get their own
+    # frame. They key only the face layers: an empty key on a body layer would end
+    # Grease Pencil's hold of frame 1's body.
+    first_look = next(iter(cfg["looks"]))
+    for emotion, frame in EMOTION_FRAMES.items():
+        if emotion == "Neutral":
+            continue
+        specs = specs_for(build_paths(cfg, first_look, "front", registry_dir,
+                                      emotion=emotion), "front")
+        frames = adapter.frames_for(gp_obj.data, frame, layers={s.layer for s in specs})
+        adapter.apply(frames, specs, gp_obj.data)
 
 
 def assemble_character(name: str, cfg: dict, library_dir: str, output_dir: str,

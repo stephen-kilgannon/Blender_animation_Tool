@@ -766,12 +766,51 @@ class TestDrawEngineRouting:
             "beta": self._cfg()["looks"][next(iter(self._cfg()["looks"]))],
         }}
         adapter = MagicMock()
-        adapter.frames_for.side_effect = lambda gp, n: {"frame": n}
+        adapter.frames_for.side_effect = lambda gp, n, **k: {"frame": n}
         with patch("pipeline.draw.adapter.DrawAdapter", return_value=adapter):
             ac._draw_engine_looks(MagicMock(), cfg, "registry")
         requested = [c.args[1] for c in adapter.frames_for.call_args_list]
         assert requested == [look_frame(i, v) for i in range(2)
-                             for v in ("front", "side", "quarter")]
-        assert adapter.apply.call_count == 6
+                             for v in ("front", "side", "quarter")] + [2, 3, 4, 5, 6]
+        assert adapter.apply.call_count == 6 * 2 + 5
         adapter.build_materials.assert_called_once()
+
+    def _applied(self):
+        from pipeline.character.infrastructure import assemble_characters as ac
+        adapter = MagicMock()
+        adapter.frames_for.side_effect = lambda gp, n, *a, **k: {"frame": n}
+        with patch("pipeline.draw.adapter.DrawAdapter", return_value=adapter):
+            ac._draw_engine_looks(MagicMock(), self._cfg(), "registry")
+        return [(c.args[0]["frame"], c.args[1]) for c in adapter.apply.call_args_list]
+
+    def test_every_view_frame_carries_a_neutral_face(self):
+        from pipeline.character.domain.look_frames import look_frame
+        face_frames = {frame for frame, specs in self._applied()
+                       if specs and {s.layer for s in specs} <= {"face_base", "face_features"}}
+        assert face_frames == {look_frame(i, v) for i in range(len(self._cfg()["looks"]))
+                               for v in ("front", "side", "quarter")} | {2, 3, 4, 5, 6}
+
+    def test_emotion_frames_two_to_six_carry_the_face_only(self):
+        for frame, specs in self._applied():
+            if 2 <= frame <= 6:
+                assert specs
+                assert {s.layer for s in specs} <= {"face_base", "face_features"}, frame
+
+    def test_emotion_frames_key_only_the_face_layers_so_the_body_holds(self):
+        from pipeline.character.infrastructure import assemble_characters as ac
+        adapter = MagicMock()
+        adapter.frames_for.side_effect = lambda gp, n, *a, **k: {"frame": n}
+        with patch("pipeline.draw.adapter.DrawAdapter", return_value=adapter):
+            ac._draw_engine_looks(MagicMock(), self._cfg(), "registry")
+        for call in adapter.frames_for.call_args_list:
+            if 2 <= call.args[1] <= 6:
+                assert set(call.kwargs["layers"]) <= {"face_base", "face_features"}
+
+    def test_each_emotion_frame_differs_from_neutral(self):
+        applied = self._applied()
+        neutral = [s.points for f, specs in applied if f == 1 for s in specs
+                   if s.layer.startswith("face")]
+        for frame in (2, 3, 4, 5, 6):
+            face = [s.points for f, specs in applied if f == frame for s in specs]
+            assert face != neutral, frame
 
