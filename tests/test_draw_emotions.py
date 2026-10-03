@@ -1,4 +1,5 @@
 import json
+import math
 import pathlib
 
 import pytest
@@ -8,6 +9,7 @@ from pipeline.draw.constants import VIEWS
 from pipeline.draw.face import (
     EMOTIONS, EMOTION_FRAMES, build_face_paths, resolve_emotion,
 )
+from pipeline.draw.projection import project
 from pipeline.draw.skeleton import solve_skeleton
 
 ROOT = pathlib.Path(__file__).parent.parent
@@ -187,3 +189,77 @@ def test_the_two_nostrils_sit_on_opposite_sides_of_the_nose():
                        for p in nostrils)
         assert len(means) == 2, (name, means)
         assert means[0] < 0 < means[1], (name, means)
+
+
+_SURFACE_TOLERANCE = 0.03
+_FRONT_FEATURES = ("jaw", "eye", "brow", "nose", "mouth")
+
+
+@pytest.fixture(scope="module")
+def _one_feature_registries(tmp_path_factory):
+    import shutil
+    out = {}
+    for feature in _FRONT_FEATURES:
+        reg = tmp_path_factory.mktemp(f"reg_{feature}")
+        for sub in ("features", "bodyparts"):
+            shutil.copytree(ROOT / "registry" / sub, reg / sub)
+        (reg / "anatomy").mkdir()
+        anatomy = json.loads((ROOT / "registry" / "anatomy" / "humanoid.json")
+                             .read_text(encoding="utf-8"))
+        anatomy["features"] = [feature]
+        (reg / "anatomy" / "humanoid.json").write_text(json.dumps(anatomy),
+                                                       encoding="utf-8")
+        out[feature] = str(reg)
+    return out
+
+
+def _skull_outline(skeleton, view):
+    from pipeline.draw.engine import load_bodypart
+    from pipeline.draw.primitives import emit_part
+    defaults = load_anatomy("humanoid", REG)["primitive_defaults"]
+    skull = load_bodypart("head", REG)["parts"][0]
+    path = emit_part(skeleton, view, skull, defaults, emitted={})[0]
+    return [(project(p, view)[0], p.z) for p in path.points]
+
+
+def _inside(pt, poly):
+    u, v = pt
+    hit = False
+    for (u1, v1), (u2, v2) in zip(poly, poly[1:] + poly[:1]):
+        if (v1 > v) != (v2 > v) and u < u1 + (v - v1) * (u2 - u1) / (v2 - v1):
+            hit = not hit
+    return hit
+
+
+def _edge_distance(pt, poly):
+    u, v = pt
+    best = math.inf
+    for (u1, v1), (u2, v2) in zip(poly, poly[1:] + poly[:1]):
+        du, dv = u2 - u1, v2 - v1
+        t = max(0.0, min(1.0, ((u - u1) * du + (v - v1) * dv) / (du * du + dv * dv)))
+        best = min(best, math.hypot(u - u1 - t * du, v - v1 - t * dv))
+    return best
+
+
+@pytest.mark.parametrize("view", VIEWS)
+@pytest.mark.parametrize("feature", _FRONT_FEATURES)
+def test_every_front_feature_sits_inside_the_skull_outline(
+        feature, view, _one_feature_registries):
+    cfg = dict(_draw_characters())["sasha"]
+    skeleton = _skeleton(cfg)
+    outline = _skull_outline(skeleton, view)
+    outside = []
+    for emotion in EMOTIONS:
+        emo = resolve_emotion(cfg["face"], cfg["emotions"], emotion)
+        for path in build_face_paths(skeleton, cfg["face"], emo, view,
+                                     _one_feature_registries[feature]):
+            for p in path.points:
+                pt = (project(p, view)[0], p.z)
+                if not _inside(pt, outline):
+                    gap = _edge_distance(pt, outline)
+                    if gap > _SURFACE_TOLERANCE:
+                        outside.append((emotion, path.role, round(gap, 3)))
+    assert not outside, (
+        f"{feature} in {view}: {len(outside)} points outside the skull, worst "
+        f"{max(outside, key=lambda o: o[2])}"
+    )

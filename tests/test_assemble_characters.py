@@ -796,15 +796,18 @@ class TestDrawEngineRouting:
                 assert specs
                 assert {s.layer for s in specs} <= {"face_base", "face_features"}, frame
 
-    def test_emotion_frames_key_only_the_face_layers_so_the_body_holds(self):
+    def test_emotion_frames_key_every_face_layer_and_only_those(self):
         from pipeline.character.infrastructure import assemble_characters as ac
         adapter = MagicMock()
         adapter.frames_for.side_effect = lambda gp, n, *a, **k: {"frame": n}
-        with patch("pipeline.draw.adapter.DrawAdapter", return_value=adapter):
+        # an emotion that emits on no face layer must still key both, or the last face holds
+        with patch("pipeline.draw.adapter.DrawAdapter", return_value=adapter), \
+                patch("pipeline.draw.engine.build_paths", return_value=[]):
             ac._draw_engine_looks(MagicMock(), self._cfg(), "registry")
-        for call in adapter.frames_for.call_args_list:
-            if 2 <= call.args[1] <= 6:
-                assert set(call.kwargs["layers"]) <= {"face_base", "face_features"}
+        keyed = [c for c in adapter.frames_for.call_args_list if 2 <= c.args[1] <= 6]
+        assert len(keyed) == 5
+        for call in keyed:
+            assert set(call.kwargs["layers"]) == {"face_base", "face_features"}
 
     def test_each_emotion_frame_differs_from_neutral(self):
         applied = self._applied()

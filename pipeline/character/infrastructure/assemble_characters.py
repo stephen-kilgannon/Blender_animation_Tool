@@ -276,6 +276,7 @@ def _draw_engine_looks(gp_obj, cfg: dict, registry_dir: str) -> None:
     from pipeline.draw.adapter import DrawAdapter
     from pipeline.draw.anatomy import load_anatomy, resolve_anatomy
     from pipeline.draw.compositor import composite
+    from pipeline.draw.constants import LAYER_STACK
     from pipeline.draw.engine import build_paths
     from pipeline.draw.face import EMOTION_FRAMES
     from pipeline.draw.palette import build_palette
@@ -301,15 +302,17 @@ def _draw_engine_looks(gp_obj, cfg: dict, registry_dir: str) -> None:
                 adapter.apply(frames, specs_for(paths, view), gp_obj.data)
 
     # Frame 1 is both the front view and Neutral, so only the other five get their own
-    # frame. They key only the face layers: an empty key on a body layer would end
-    # Grease Pencil's hold of frame 1's body.
+    # frame. They key every face layer and nothing else: an empty key on a body layer
+    # would end Grease Pencil's hold of frame 1's body, and an unkeyed face layer would
+    # hold the previous emotion's strokes.
+    face_layers = {name for name in LAYER_STACK if name.startswith("face")}
     first_look = next(iter(cfg["looks"]))
     for emotion, frame in EMOTION_FRAMES.items():
         if emotion == "Neutral":
             continue
         specs = specs_for(build_paths(cfg, first_look, "front", registry_dir,
                                       emotion=emotion), "front")
-        frames = adapter.frames_for(gp_obj.data, frame, layers={s.layer for s in specs})
+        frames = adapter.frames_for(gp_obj.data, frame, layers=face_layers)
         adapter.apply(frames, specs, gp_obj.data)
 
 

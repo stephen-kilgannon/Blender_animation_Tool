@@ -8,7 +8,7 @@ import os
 
 from pipeline.draw.anatomy import load_anatomy
 from pipeline.draw.primitives import emit_part
-from pipeline.draw.projection import half_extent, project
+from pipeline.draw.projection import VIEW_AZIMUTH, half_extent, project, screen_right
 from pipeline.draw.types import Girth, Joint, Path, Skeleton, Vec3
 
 FACE_FEATURES = (
@@ -41,6 +41,27 @@ def feature_scale(skeleton: Skeleton, face: dict) -> float:
     return half_extent(skeleton["head"].girth, "front")
 
 
+_MIN_SECTION = 0.05
+FORESHORTEN_FLOOR = 0.25
+_OUTLINE_INSET = 0.01
+
+
+def _section(skeleton: Skeleton, z: float) -> float:
+    head = skeleton["head"].pos
+    half_h = 0.5 * (skeleton["crown"].pos.z - skeleton["chin"].pos.z)
+    rel = (z - head.z) / half_h
+    return max(_MIN_SECTION, math.sqrt(max(0.0, 1.0 - rel * rel)))
+
+
+def _on_surface(skeleton: Skeleton, x: float, z: float) -> Vec3:
+    head = skeleton["head"]
+    k = _section(skeleton, z)
+    hw, hd = head.girth.w * k, head.girth.d * k
+    x = _clamp(x, -hw, hw)
+    y = -hd * math.sqrt(max(0.0, 1.0 - (x / hw) ** 2))
+    return Vec3(head.pos.x + x, head.pos.y + y, z)
+
+
 def face_anchors(skeleton: Skeleton, face: dict) -> dict:
     prop = _proportions(face)
     eyes = face.get("eyes", {})
@@ -49,25 +70,92 @@ def face_anchors(skeleton: Skeleton, face: dict) -> dict:
     chin_z = skeleton["chin"].pos.z
     head_h = skeleton["crown"].pos.z - chin_z
     scale = feature_scale(skeleton, face)
-    depth = -skeleton["head"].girth.d * 0.85
+    head = skeleton["head"]
 
-    def at(line: str, x: float = 0.0, y: float = depth) -> Vec3:
-        return Vec3(x, y, chin_z + head_h * prop[line])
+    def at(line: str, x: float = 0.0) -> Vec3:
+        return _on_surface(skeleton, x, chin_z + head_h * prop[line])
+
+    def ear(sign: float) -> Vec3:
+        z = chin_z + head_h * prop["ear_line"]
+        reach = head.girth.w * _section(skeleton, z) * (1.0 - protrusion)
+        return Vec3(head.pos.x + sign * reach, head.pos.y, z)
 
     eye_x = scale * float(eyes.get("spacing", 0.46))
-    ear_x = scale * (1.0 - float(ears.get("protrusion", 0.06)))
+    protrusion = float(ears.get("protrusion", 0.06))
 
     return {
-        "jaw": Vec3(0.0, depth, chin_z + head_h * 0.02),
+        "jaw": _on_surface(skeleton, 0.0, chin_z + head_h * 0.02),
         "brow.L": at("brow_line", -eye_x),
         "brow.R": at("brow_line", eye_x),
         "eye.L": at("eye_line", -eye_x),
         "eye.R": at("eye_line", eye_x),
         "nose": at("nose_line"),
         "mouth": at("mouth_line"),
-        "ear.L": Vec3(-ear_x, 0.0, chin_z + head_h * prop["ear_line"]),
-        "ear.R": Vec3(ear_x, 0.0, chin_z + head_h * prop["ear_line"]),
+        "ear.L": ear(-1.0),
+        "ear.R": ear(1.0),
     }
+
+
+def _facing(skeleton: Skeleton, anchor: Vec3, view: str) -> float:
+    head = skeleton["head"]
+    nx = (anchor.x - head.pos.x) / head.girth.w ** 2
+    ny = (anchor.y - head.pos.y) / head.girth.d ** 2
+    a = VIEW_AZIMUTH[view]
+    return (nx * math.sin(a) - ny * math.cos(a)) / math.hypot(nx, ny)
+
+
+def foreshortening(skeleton: Skeleton, anchor: Vec3, view: str) -> float:
+    return _clamp(_facing(skeleton, anchor, view) / _facing(skeleton, anchor, "front"),
+                  FORESHORTEN_FLOOR, 1.0)
+
+
+def _skull_outline(registry_dir: str, view: str) -> list:
+    path = os.path.join(registry_dir, "bodyparts", "head.json")
+    with open(path, encoding="utf-8") as f:
+        skull = json.load(f)["parts"][0]
+    pts = skull["pts"]
+    if isinstance(pts, dict):
+        pts = pts.get(view) or pts["front"]
+    s = float(skull.get("scale", 1.0))
+    return [(float(du) * s, float(dv) * s) for du, dv in pts]
+
+
+def _outline_reach(outline: list, dv: float, sign: float) -> float | None:
+    crossings = [u1 + (dv - v1) * (u2 - u1) / (v2 - v1)
+                 for (u1, v1), (u2, v2) in zip(outline, outline[1:] + outline[:1])
+                 if (v1 > dv) != (v2 > dv)]
+    reach = [abs(u) for u in crossings if u * sign > 0]
+    return max(reach) if reach else None
+
+
+# the authored skull is narrower than the girth ellipsoid in some views (quarter: 0.37 vs
+# 0.45 at the eyes, far less at the chin), so each point is pulled toward the head centre
+# by the ratio of the skull's reach to the ellipsoid's limb at its height
+def _limb_fit(skeleton: Skeleton, point: Vec3, view: str, outline: list) -> float:
+    if view == "front":
+        return 1.0
+    head = skeleton["head"]
+    rel = project(Vec3(point.x - head.pos.x, point.y - head.pos.y, 0.0), view)[0]
+    vs = [v for _, v in outline]
+    dv = _clamp(point.z - head.pos.z, min(vs) + _OUTLINE_INSET, max(vs) - _OUTLINE_INSET)
+    reach = _outline_reach(outline, dv, -1.0 if rel <= 0 else 1.0)
+    if reach is None:
+        return 1.0
+    k = _section(skeleton, head.pos.z + dv)
+    a = VIEW_AZIMUTH[view]
+    limb = k * math.hypot(head.girth.w * math.cos(a), head.girth.d * math.sin(a))
+    return min(1.0, reach / limb)
+
+
+def _fitted(skeleton: Skeleton, path: Path, view: str, outline: list) -> Path:
+    head = skeleton["head"].pos
+    right = screen_right(view)
+    points = []
+    for p in path.points:
+        rel = project(Vec3(p.x - head.x, p.y - head.y, 0.0), view)[0]
+        shift = rel * (_limb_fit(skeleton, p, view, outline) - 1.0)
+        points.append(Vec3(p.x + shift * right.x, p.y + shift * right.y, p.z))
+    return dataclasses.replace(path, points=tuple(points))
 
 
 EMOTIONS = ("Neutral", "Angry", "Stressed", "Happy", "Focused", "Defeated")
@@ -242,7 +330,7 @@ def _blob_points(pts, feature: str) -> list:
 
 
 def _resolve_face_part(part: dict, doc: dict, face: dict, transform: dict,
-                       scale: float, side: str | None) -> dict:
+                       scale: float, side: str | None, squash: float = 1.0) -> dict:
     feature = doc["feature"]
     spec = dict(part)
     if side:
@@ -268,7 +356,8 @@ def _resolve_face_part(part: dict, doc: dict, face: dict, transform: dict,
     k = float(transform.get("scale", 1.0))
     rot = float(transform.get("rot", 0.0))
     c, s = math.cos(rot), math.sin(rot)
-    spec["pts"] = [[(du * c - dv * s) * k, (du * s + dv * c) * k] for du, dv in pts]
+    spec["pts"] = [[(du * c - dv * s) * k * squash, (du * s + dv * c) * k]
+                   for du, dv in pts]
     spec["scale"] = 1.0
     return spec
 
@@ -296,6 +385,7 @@ def build_face_paths(skeleton: Skeleton, face: dict, emotion: dict, view: str,
     anatomy = load_anatomy("humanoid", registry_dir)
     scale = feature_scale(skeleton, face)
     base = face_anchors(skeleton, face)
+    outline = _skull_outline(registry_dir, view)
     rig = _anchored(skeleton, apply_emotion(base, emotion, scale))
     defaults = anatomy["primitive_defaults"]
 
@@ -305,12 +395,16 @@ def build_face_paths(skeleton: Skeleton, face: dict, emotion: dict, view: str,
         for side in _sides(doc, base, view):
             key = f"{feature_name}.{side}" if side else feature_name
             transform = emotion.get(key, {})
+            squash = (1.0 if feature_name == "ear"
+                      else foreshortening(skeleton, base[key], view))
             emitted = {}
             for part in doc["parts"]:
-                spec = _resolve_face_part(part, doc, face, transform, scale, side)
+                spec = _resolve_face_part(part, doc, face, transform, scale, side, squash)
                 out = emit_part(rig, view, spec, defaults, emitted=emitted)
                 if side == "R" and spec["prim"] == "blob":
                     out = [_reversed(p) for p in out]
+                if feature_name != "ear" and view != "front":
+                    out = [_fitted(skeleton, p, view, outline) for p in out]
                 paths.extend(out)
     return paths
 
