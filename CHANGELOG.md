@@ -4,6 +4,8 @@ One-sentence summaries of significant commits.
 
 ## 2026-10-03 (phase 3 side and quarter)
 
+**726dee6** - Recorded the derived-views decision as GO in docs/qa/derived-views-decision.md: 8.8% of parts carry a per-view override and every side/quarter gain came from fixing derivation, with Tier C re-scored after Phase 4's hair and face.
+
 **517620a** - Sasha's quarter view passes its objective interpolation checks and reads cleanly (Tier C 6 / 5.5 / 7.5), judged without a reference since none of the nine characters has a quarter image; panel halves now take the depth of their outline so the far half of a jacket still covers what is under it.
 
 **015d87d** - Logged sasha's side iteration (IoU 0.05 to 0.847 over six rebuilds, front held at 0.8554, Tier C 6 / 5.5 / 7.5 capped by the Phase 4 hair and face) and added the side threshold test as a strict xfail until Task 8.
