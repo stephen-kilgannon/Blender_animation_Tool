@@ -1,0 +1,18 @@
+{
+  "piece": "trousers_slim",
+  "parts": [
+    {"prim": "band", "at": "waist", "width": 0.07, "wrap": 0.50,
+     "mat": "suit", "weight": "edge", "layer_hint": "garment"},
+    {"id": "thigh", "prim": "tube", "from": "hip.{side}", "to": "knee.{side}",
+     "girth_a": 1.45, "taper": 0.80, "cap": "flat", "segments": 75,
+     "mat": "suit", "weight": "contour", "layer_hint": "garment",
+     "mirror": true},
+    {"prim": "tube", "from": "knee.{side}", "to": "ankle.{side}",
+     "girth_a": 1.05, "taper": 0.90, "cap": "flat", "segments": 75,
+     "mat": "suit", "weight": "contour", "layer_hint": "garment",
+     "mirror": true},
+    {"prim": "seam", "from": "hip.{side}", "to": "ankle.{side}",
+     "mat": "suit.shadow", "weight": "detail", "layer_hint": "garment",
+     "offset": 0.0, "segments": 40, "mirror": true}
+  ]
+}

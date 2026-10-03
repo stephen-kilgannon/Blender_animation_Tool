@@ -1,0 +1,107 @@
+from __future__ import annotations
+import json
+import os
+from dataclasses import fields
+
+from pipeline.draw.anatomy import load_anatomy, resolve_anatomy
+from pipeline.draw.primitives import JSON_KEY_ALIASES, PRIMITIVES, emit_part
+from pipeline.draw.skeleton import solve_skeleton
+
+SIDES = ("L", "R")
+
+
+def _load(kind: str, label: str, name: str, registry_dir: str) -> dict:
+    path = os.path.join(registry_dir, kind, f"{name}.json")
+    if not os.path.exists(path):
+        raise FileNotFoundError(f"no {label} {name!r} at {path}")
+    with open(path, encoding="utf-8") as f:
+        return json.load(f)
+
+
+def load_wardrobe(piece: str, registry_dir: str = "registry") -> dict:
+    return _load("wardrobe", "wardrobe piece", piece, registry_dir)
+
+
+def load_bodypart(part: str, registry_dir: str = "registry") -> dict:
+    return _load("bodyparts", "bodypart", part, registry_dir)
+
+
+def _accepts(prim: str, key: str) -> bool:
+    params_cls = PRIMITIVES[prim][0]
+    return JSON_KEY_ALIASES.get(key, key) in {f.name for f in fields(params_cls)}
+
+
+def _apply_params(piece: str, parts: list, params: dict) -> list:
+    unused = [k for k in params if not any(_accepts(p["prim"], k) for p in parts)]
+    if unused:
+        prims = sorted({p["prim"] for p in parts})
+        raise ValueError(
+            f"wardrobe piece {piece!r} has no part accepting {unused}; "
+            f"its primitives are {prims}"
+        )
+    return [
+        {**part, **{k: v for k, v in params.items() if _accepts(part["prim"], k)}}
+        for part in parts
+    ]
+
+
+def _expand_sides(parts: list) -> list:
+    out = []
+    for part in parts:
+        part = dict(part)
+        if part.pop("mirror", False):
+            out.extend({**part, "side": side} for side in SIDES)
+        else:
+            out.append(part)
+    return out
+
+
+def resolve_look(cfg: dict, look_name: str, registry_dir: str = "registry") -> dict:
+    looks = cfg.get("looks", {})
+    if look_name not in looks:
+        raise KeyError(
+            f"no look {look_name!r}; available looks are {sorted(looks)}"
+        )
+    look = looks[look_name]
+
+    parts = []
+    for entry in look.get("pieces", []):
+        if isinstance(entry, str):
+            name, params = entry, {}
+        else:
+            name, params = entry["type"], entry.get("params", {})
+        doc = load_wardrobe(name, registry_dir)
+        parts.extend(_expand_sides(_apply_params(name, doc["parts"], params)))
+
+    return {
+        "pieces": list(look.get("pieces", [])),
+        "colors": dict(look.get("colors", {})),
+        "parts": parts,
+    }
+
+
+def _bodypart_parts(doc: dict) -> list:
+    if not doc["mirror"]:
+        return list(doc["parts"])
+    return [{**part, "side": side} for side in SIDES for part in doc["parts"]]
+
+
+def build_paths(cfg: dict, look_name: str, view: str,
+                registry_dir: str = "registry") -> list:
+    archetype = cfg.get("archetype", "humanoid")
+    anatomy = resolve_anatomy(load_anatomy(archetype, registry_dir),
+                              cfg.get("anatomy", {}))
+    skeleton = solve_skeleton(anatomy)
+    defaults = anatomy["primitive_defaults"]
+
+    paths = []
+    for name in anatomy["bodyparts"]:
+        emitted = {}
+        for part in _bodypart_parts(load_bodypart(name, registry_dir)):
+            paths.extend(emit_part(skeleton, view, part, defaults, emitted=emitted))
+
+    emitted = {}
+    for part in resolve_look(cfg, look_name, registry_dir)["parts"]:
+        paths.extend(emit_part(skeleton, view, part, defaults, emitted=emitted))
+
+    return paths

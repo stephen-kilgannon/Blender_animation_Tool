@@ -60,3 +60,16 @@ def assert_emits_in_every_view(emit_fn, skeleton, params, prim_name):
         paths = emit_fn(skeleton, view, params)
         assert paths, f"{prim_name} emitted nothing for view {view!r}"
         assert_wellformed(paths, prim_name)
+
+
+PHASE1_OFFICE_PIECES = ("blazer", "shirt_v", "trousers_slim", "shoes_heeled")
+
+
+def sasha_draw_cfg():
+    cfg = json.loads(
+        (ROOT / "registry" / "characters" / "sasha.json").read_text(encoding="utf-8")
+    )
+    office = dict(cfg["looks"]["office"])
+    office["pieces"] = list(PHASE1_OFFICE_PIECES)
+    cfg["looks"] = {**cfg["looks"], "office": office}
+    return cfg
