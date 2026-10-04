@@ -24,6 +24,8 @@ OUTLINE_ROLE = {
 
 _LAYER_OPACITY = {
     "body_shadow": 0.4,
+    # at 0.4 the shade band merged into the suit; at 1.0 every garment shadow is
+    # opaque, so occlusion has to hide the covered ones
     "garment_shadow": 1.0,
 }
 

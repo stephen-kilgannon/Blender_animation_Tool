@@ -88,10 +88,43 @@ def _seam(x, depth):
                 layer_hint="garment", depth=depth)
 
 
-def test_a_line_on_a_higher_layer_is_not_hidden_by_the_fill_beneath_it():
-    panel = _limb(0.0, role="suit", hint="garment", depth=-0.2)
+def test_a_line_on_a_higher_layer_is_not_hidden_by_a_farther_fill_beneath_it():
+    panel = _limb(0.0, role="suit", hint="garment", depth=0.2)
     seam = _seam(0.0, depth=0.0)
     assert is_hidden(seam, [panel], "side") is False
+
+
+def test_a_shadow_seam_is_hidden_by_a_nearer_garment_fill_in_side_view():
+    sleeve = _limb(0.0, role="suit", hint="garment", depth=-0.655)
+    placket = _seam(0.0, depth=0.0)
+    assert is_hidden(placket, [sleeve], "side") is True
+
+
+def test_a_highlight_overlay_is_hidden_by_a_nearer_fill_in_side_view():
+    from dataclasses import replace
+    near_leg = _limb(0.0, role="suit", hint="garment", depth=-0.353)
+    far_hi = replace(_seam(0.0, depth=0.352), role="skin.hi")
+    assert is_hidden(far_hi, [near_leg], "side") is True
+
+
+def test_a_shade_band_is_never_hidden_by_its_own_fill():
+    from dataclasses import replace
+    fill = _limb(0.6, role="suit", hint="garment")
+    band = replace(fill, role="suit.shadow", depth=fill.depth + 1e-15)
+    assert is_hidden(band, [fill], "side") is False
+
+
+def test_a_base_fill_is_still_not_hidden_by_a_nearer_fill_drawn_beneath_it():
+    arm = _limb(0.6)
+    sleeve = _limb(-0.6, role="suit", hint="garment")
+    assert is_hidden(sleeve, [arm], "side") is False
+
+
+def test_overlays_are_hidden_by_depth_in_side_view_only():
+    sleeve = _limb(0.0, role="suit", hint="garment", depth=-0.655)
+    placket = _seam(0.0, depth=0.0)
+    assert occlude([placket, sleeve], "front") == [placket, sleeve]
+    assert placket in occlude([placket, sleeve], "quarter")
 
 
 def test_an_open_path_never_occludes():
@@ -205,3 +238,33 @@ def test_a_fill_never_hides_a_stroke_at_its_own_depth():
 def test_quarter_keeps_the_authored_order_of_paths_at_one_depth():
     fill, seam = _noisy_pair()
     assert occlude([fill, seam], "quarter") == [fill, seam]
+
+
+def _bbox_covered(path, by, view="side"):
+    from pipeline.draw.occlusion import _overlap_fraction
+    return _overlap_fraction(path, by, view)
+
+
+def test_sasha_office_side_drops_the_shirt_seams_the_near_sleeve_covers():
+    import json
+    from pipeline.draw.engine import build_paths
+    with open("registry/characters/sasha.json", encoding="utf-8") as f:
+        cfg = json.load(f)
+    paths = build_paths(cfg, "office", "side", "registry")
+    sleeves = [p for p in paths if p.closed and p.role == "suit" and p.depth < -0.5]
+    seams = [p for p in paths if p.role == "shirt.shadow"]
+    covered = [s for s in seams if any(_bbox_covered(s, sl) >= 0.80 for sl in sleeves)]
+    assert covered, "the near sleeve should cover at least one shirt seam"
+    kept = occlude(paths, "side")
+    assert not [s for s in covered if s in kept]
+
+
+def test_sasha_office_side_keeps_the_near_trouser_outseam():
+    import json
+    from pipeline.draw.engine import build_paths
+    with open("registry/characters/sasha.json", encoding="utf-8") as f:
+        cfg = json.load(f)
+    kept = occlude(build_paths(cfg, "office", "side", "registry"), "side")
+    near_outseam = [p for p in kept if p.role == "suit.shadow" and not p.closed
+                    and -0.36 < p.depth < -0.34]
+    assert len(near_outseam) == 1

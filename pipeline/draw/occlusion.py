@@ -10,6 +10,7 @@ _NEVER_HIDDEN = ("fx", "face", "hair")
 _NEVER_OCCLUDES = ("hair",)
 _HIDE_IN = ("side",)
 _SORT_ONLY_IN = ("quarter",)
+_OVERLAY_SUFFIXES = (".shadow", ".hi")
 
 
 def _bounds(path, view: str) -> tuple:
@@ -30,11 +31,19 @@ def _overlap_fraction(a, b, view: str) -> float:
     return (du * dv) / area
 
 
+def _in_front_of(other, path) -> bool:
+    # Overlays sit on the shadow layers above every base fill, so draw order never
+    # covers them and depth must. Strictly nearer: a shade band shares its own
+    # fill's depth and must survive it.
+    return (path.role.endswith(_OVERLAY_SUFFIXES)
+            and depth_key(other.depth) < depth_key(path.depth))
+
+
 def _paints_over(other, path) -> bool:
-    # Hiding is only safe where the draw order would cover the path anyway: a
-    # closed fill composited after it.
+    # Hiding is only safe where a closed fill would cover the path anyway: one
+    # composited after it, or one standing in front of an overlay.
     return (other.closed and other.layer_hint not in _NEVER_OCCLUDES
-            and sort_key(other) > sort_key(path))
+            and (sort_key(other) > sort_key(path) or _in_front_of(other, path)))
 
 
 def is_hidden(path, occluders: list, view: str) -> bool:
