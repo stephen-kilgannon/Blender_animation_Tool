@@ -677,3 +677,5 @@ One-sentence summaries of significant commits.
 
 **b640b4a** - Add Sasha visual quality implementation plan — 9-task plan covering organic body geometry, jacket lapel architecture, cel shadows, hair volume, face features, and hard quality-gate iteration loop
 **84b7aaa** - Fix GP v3 fill rendering: propagate_fill_colors() pushes mat fill colors into stroke.fill_id and stroke.fill_color; removes deprecated show_fill/show_stroke no-ops; all character renders now show skin/hair/costume color fills
+
+**14ad800** - Recorded Phase 4.5: the independent Tier C re-score (5.5 / 5.2 / 6.5 / 6.5, all below the bar) shows the shape pass did not lift it, with the objective gains, findings and Phase 5 handoff written up and the BOM stripped from one test file.
