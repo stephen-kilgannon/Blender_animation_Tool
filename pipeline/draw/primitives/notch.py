@@ -17,6 +17,7 @@ class NotchParams:
     peak: float = 0.35
     roll: float = 0.12
     length: float = 1.0
+    inset: float = 0.0
     subdivisions: int = 10
 
 
@@ -40,7 +41,8 @@ def emit(skeleton: Skeleton, view: str, params: NotchParams) -> list[Path]:
     left_pts = []
     for u, v, _ in smooth_uv:
         u = min(u, 0.0)
-        point = Vec3(joint.pos.x + u * right.x, joint.pos.y + u * right.y, v)
+        # inset runs along world x, the front plane, so in profile it is depth only
+        point = Vec3(joint.pos.x + u * right.x - params.inset, joint.pos.y + u * right.y, v)
         if left_pts and left_pts[-1] == point:
             continue
         left_pts.append(point)

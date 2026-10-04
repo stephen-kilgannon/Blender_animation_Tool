@@ -752,6 +752,30 @@ class TestNotch:
         assert long_[2] < short[2] - 0.2
         assert long_[3] == pytest.approx(short[3], abs=0.02)
 
+    @pytest.mark.parametrize("view", VIEWS)
+    def test_inset_zero_is_the_default_shape(self, view):
+        sk = sasha_skeleton()
+        assert notch_emit(sk, view, _notch()) == notch_emit(sk, view, _notch(inset=0.0))
+
+    def test_inset_moves_each_front_lapel_out_from_the_centre_line(self):
+        sk = sasha_skeleton()
+        base = notch_emit(sk, "front", _notch())
+        moved = notch_emit(sk, "front", _notch(inset=0.17))
+        for b, m, sign in zip(base, moved, (-1.0, 1.0)):
+            for p, q in zip(b.points, m.points):
+                assert q.x == pytest.approx(p.x + sign * 0.17, abs=1e-12)
+                assert (q.y, q.z) == (p.y, p.z)
+
+    def test_inset_is_depth_in_profile(self):
+        sk = sasha_skeleton()
+        base = notch_emit(sk, "side", _notch())[0]
+        moved = notch_emit(sk, "side", _notch(inset=0.17))[0]
+
+        def flat(path):
+            return [c for p in path.points for c in project(p, "side")[:2]]
+
+        assert flat(moved) == pytest.approx(flat(base), abs=1e-12)
+
     def test_unknown_anchor_raises_naming_the_candidates(self):
         with pytest.raises(KeyError) as exc:
             notch_emit(sasha_skeleton(), "front", _notch(anchor="sternum"))
