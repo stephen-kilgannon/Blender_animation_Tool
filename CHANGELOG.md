@@ -14,6 +14,8 @@ One-sentence summaries of significant commits.
 
 **7d3742a** - Opened the field vest's neckline (vest collar_rise 0.03, shirt_collar 0) so the field look reads as a vest instead of a funnel collar, and made a negative collar_rise raise; office renders and goldens are unchanged.
 
+**e9188b5** - Recorded that the shirt's neck band cannot read as sasha's collar within width/rise/wrap (the closed panel peak hides any V and the band overhangs the neck), so no band rise was added.
+
 ## 2026-10-04 (phase 4.5 shape pass)
 
 **c53fbc8** - Merged Phase 4.5 into master by fast-forward, rebuilt every render clean on master, and rewrote the Phase 5 handoff for the merged state with origin/master corrected to 145a786.
