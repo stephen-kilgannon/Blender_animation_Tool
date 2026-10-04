@@ -3,6 +3,7 @@ import math
 from dataclasses import dataclass
 
 from pipeline.draw.curves import lerp, lerp_vec
+from pipeline.draw.primitives.shading import SHADE_SIDES, check_shade, shade_role, wants_shade
 from pipeline.draw.projection import half_extent, project, screen_right
 from pipeline.draw.types import Path, Skeleton, Vec3
 
@@ -19,6 +20,9 @@ class TubeParams:
     taper: float = 1.0
     cap: str = "flat"
     segments: int = 50
+    shade: float = 0.0
+    shade_side: str = "right"
+    shade_views: tuple = ("front", "side", "quarter")
 
 
 def _offset(centre: Vec3, right: Vec3, amount: float) -> Vec3:
@@ -36,6 +40,10 @@ def _axis_dir(a: Vec3, b: Vec3) -> Vec3:
 
 
 def emit(skeleton: Skeleton, view: str, params: TubeParams) -> list[Path]:
+    check_shade(params.shade, params.shade_side, params.shade_views)
+    shaded = wants_shade(params.shade, params.shade_views, view)
+    if shaded:
+        shade_role(params.role)
     a = skeleton[params.from_joint]
     b = skeleton[params.to_joint]
 
@@ -67,14 +75,22 @@ def emit(skeleton: Skeleton, view: str, params: TubeParams) -> list[Path]:
         points.extend(_cap_arc(b.pos, _axis_dir(a.pos, b.pos), right, hb))
     points.extend(reversed(far))
 
-    return [Path(
-        points=tuple(points),
-        closed=True,
-        role=params.role,
-        weight=params.weight,
-        layer_hint=params.layer_hint,
-        depth=(da + db) / 2.0,
-    )]
+    fill = Path(points=tuple(points), closed=True, role=params.role, weight=params.weight,
+                layer_hint=params.layer_hint, depth=(da + db) / 2.0)
+    if not shaded:
+        return [fill]
+    sign = SHADE_SIDES[params.shade_side]
+    edge, inner = [], []
+    for i in range(n + 1):
+        t = i / n
+        centre = lerp_vec(a.pos, b.pos, t)
+        h = lerp(ha, hb, t)
+        edge.append(_offset(centre, right, sign * h))
+        inner.append(_offset(centre, right, sign * h * (1.0 - 2.0 * params.shade)))
+    band = Path(points=tuple(edge + list(reversed(inner))), closed=True,
+                role=shade_role(params.role), weight="detail",
+                layer_hint=params.layer_hint, depth=(da + db) / 2.0)
+    return [fill, band]
 
 
 def _cap_arc(centre: Vec3, axis_dir: Vec3, right: Vec3, radius: float, steps: int = 12) -> list:

@@ -894,3 +894,66 @@ class TestBlob:
         with pytest.raises(KeyError) as exc:
             blob_emit(sasha_skeleton(), "front", _blob(anchor="palm.L"))
         assert "hand.L" in str(exc.value)
+
+
+class TestShade:
+    @pytest.mark.parametrize("view", VIEWS)
+    def test_no_shade_is_byte_identical(self, view):
+        sk = sasha_skeleton()
+        assert panel_emit(sk, view, _blazer()) == panel_emit(sk, view, _blazer(shade=0.0))
+        assert tube_emit(sk, view, _upper_arm()) == tube_emit(sk, view, _upper_arm(shade=0.0))
+
+    def test_a_shaded_tube_adds_one_closed_shadow_band(self):
+        paths = tube_emit(sasha_skeleton(), "side", _upper_arm(shade=0.3))
+        assert [p.role for p in paths] == ["skin", "skin.shadow"]
+        assert paths[1].closed and paths[1].weight == "detail"
+
+    def test_the_band_hugs_the_chosen_edge_and_stays_inside_the_outline(self):
+        sk = sasha_skeleton()
+        for side, pick in (("right", max), ("left", min)):
+            fill, band = tube_emit(sk, "side", _upper_arm(shade=0.3, shade_side=side))
+            fu = [project(p, "side")[0] for p in fill.points]
+            bu = [project(p, "side")[0] for p in band.points]
+            assert pick(bu) == pytest.approx(pick(fu), abs=1e-9), side
+            assert min(fu) - 1e-9 <= min(bu) and max(bu) <= max(fu) + 1e-9, side
+            width = abs(fu[-1] - fu[0])
+            assert abs(bu[0] - bu[-1]) == pytest.approx(0.3 * width, rel=0.15), side
+
+    def test_a_shaded_profile_panel_adds_one_band_on_the_back_edge(self):
+        sk = sasha_skeleton()
+        paths = panel_emit(sk, "side", _blazer(shade=0.3, shade_side="right"))
+        assert [p.role for p in paths] == ["suit", "suit.shadow"]
+        fu = [project(p, "side")[0] for p in paths[0].points]
+        bu = [project(p, "side")[0] for p in paths[1].points]
+        assert max(bu) == pytest.approx(max(fu), abs=1e-6)
+        assert min(bu) > min(fu)
+
+    def test_front_halves_shade_only_the_half_on_the_chosen_side(self):
+        paths = panel_emit(sasha_skeleton(), "front", _blazer(shade=0.3, shade_side="right"))
+        bands = [p for p in paths if p.role == "suit.shadow"]
+        assert len(paths) == 3 and len(bands) == 1
+        assert min(project(p, "front")[0] for p in bands[0].points) > 0.0
+
+    def test_shade_views_limits_the_band_to_those_views(self):
+        sk = sasha_skeleton()
+        params = _blazer(shade=0.3, shade_views=("side",))
+        assert len(panel_emit(sk, "front", params)) == 2
+        assert len(panel_emit(sk, "side", params)) == 2
+
+    def test_a_shaded_band_is_wellformed(self):
+        for view in VIEWS:
+            paths = tube_emit(sasha_skeleton(), view, _upper_arm(shade=0.3))
+            assert_no_duplicate_consecutive_points(paths)
+
+    def test_shading_a_role_without_a_shadow_raises_and_names_it(self):
+        with pytest.raises(ValueError, match="accent.shadow"):
+            tube_emit(sasha_skeleton(), "side", _upper_arm(shade=0.3, role="accent"))
+
+    @pytest.mark.parametrize("over,match", [
+        ({"shade": 0.6}, "shade must be"),
+        ({"shade": 0.3, "shade_side": "up"}, "shade_side"),
+        ({"shade": 0.3, "shade_views": ()}, "shade_views"),
+    ])
+    def test_bad_shade_settings_raise(self, over, match):
+        with pytest.raises(ValueError, match=match):
+            panel_emit(sasha_skeleton(), "side", _blazer(**over))

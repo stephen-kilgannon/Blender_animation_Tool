@@ -227,11 +227,11 @@ def test_build_layers_creates_no_body_part_named_layer():
     assert not names & {"torso", "color", "arm_l", "shoe_r", "head"}
 
 
-def test_shadow_layers_are_semi_transparent():
+def test_body_shadow_is_semi_transparent_and_garment_shadow_is_opaque():
     gp = _FakeGpData()
     layers = DrawAdapter().build_layers(gp)
     assert layers["body_shadow"].opacity == pytest.approx(0.4)
-    assert layers["garment_shadow"].opacity == pytest.approx(0.4)
+    assert layers["garment_shadow"].opacity == pytest.approx(1.0)
     assert layers["body_base"].opacity == pytest.approx(1.0)
 
 

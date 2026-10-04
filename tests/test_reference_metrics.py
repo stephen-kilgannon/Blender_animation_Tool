@@ -208,12 +208,12 @@ def test_sasha_front_proportions_are_within_tolerance():
 
 @_NO_RENDER
 @pytest.mark.xfail(strict=True, reason=(
-    "side palette distance measures 92.16 against 54.21. The render has four flat "
-    "colours (suit, hair, line, skin); the reference's second cluster is suit shading "
-    "(16.7%), which the draw engine paints only as thin seams, so the rank-matched "
-    "k-means pairs render skin with reference black. Hair and palette values cannot "
-    "fix the ranking (docs/qa/tier-b-baseline.md, Revision - Phase 4); it waits on "
-    "garment shading"
+    "side palette distance measures 89.30 against 54.21. Garment shading now gives the "
+    "render its second suit cluster (24%, reference 16.7%), but the reference's fourth "
+    "cluster is near-black line work (12%) which the render's thin strokes never form, "
+    "so rank-matched k-means pairs render skin with reference black and render hair "
+    "highlight with reference skin (docs/qa/sasha-shape-pass.md rows 12-16); it waits "
+    "on line weight"
 ))
 def test_sasha_side_meets_the_palette_threshold():
     from pipeline.qa.reference_metrics import side_reference_path

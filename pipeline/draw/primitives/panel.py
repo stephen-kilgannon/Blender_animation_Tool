@@ -1,7 +1,8 @@
 from __future__ import annotations
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 from pipeline.draw.curves import catmull_rom_chain, lerp, lerp_vec
+from pipeline.draw.primitives.shading import SHADE_SIDES, check_shade, shade_role, wants_shade
 from pipeline.draw.projection import half_extent, project, screen_right
 from pipeline.draw.types import Girth, Joint, Path, Skeleton, Vec3
 
@@ -21,6 +22,9 @@ class PanelParams:
     shoulder_slope: float = 0.06
     hem_at: float = 1.0
     subdivisions: int = 24
+    shade: float = 0.0
+    shade_side: str = "right"
+    shade_views: tuple = ("front", "side", "quarter")
 
 
 def _sided(skeleton: Skeleton, base: str, side: str):
@@ -38,45 +42,43 @@ def _hem(waist, end, t: float):
                  parent=None)
 
 
+def _outer_uv(skeleton: Skeleton, view: str, params: PanelParams, side: str) -> list:
+    shoulder = _sided(skeleton, params.from_joint, side)
+    hip = _hem(skeleton["waist"], _sided(skeleton, params.to_joint, side), params.hem_at)
+    armpit = _sided(skeleton, "armpit", side)
+    waist = skeleton["waist"]
+
+    def outer(joint):
+        return half_extent(joint.girth, view)
+
+    return [
+        (outer(shoulder) * (1.0 - params.shoulder_slope), shoulder),
+        (outer(armpit), armpit),
+        (outer(waist) * params.waist_suppression, waist),
+        (outer(hip) * (1.0 + params.hem_flare), hip),
+    ]
+
+
+# Widths come from girths, not joint x; only the centre line's depth (y)
+# carries over, so posture moves the garment without widening it.
+def _chain(uv: list, sign: float, right: Vec3, subdivisions: int) -> list:
+    return catmull_rom_chain([(sign * u * right.x, j.pos.y + sign * u * right.y, j.pos.z)
+                              for u, j in uv], subdivisions=subdivisions)
+
+
 def _edges(skeleton: Skeleton, view: str, params: PanelParams, side: str) -> tuple:
     sign = _SIDES[side]
     right = screen_right(view)
 
     shoulder = _sided(skeleton, params.from_joint, side)
     hip = _hem(skeleton["waist"], _sided(skeleton, params.to_joint, side), params.hem_at)
-    armpit = _sided(skeleton, "armpit", side)
     chest = skeleton["chest"]
-    waist = skeleton["waist"]
 
-    def outer(joint):
-        return half_extent(joint.girth, view)
-
-    sh_u = outer(shoulder) * (1.0 - params.shoulder_slope)
-    ap_u = outer(armpit)
-    wa_u = outer(waist) * params.waist_suppression
-    hp_u = outer(hip) * (1.0 + params.hem_flare)
-
-    inner_hem = outer(hip) * params.open_front
-    inner_chest = outer(chest) * params.open_front
-    inner_collar = outer(shoulder) * params.open_front * 0.30
-
-    outer_uv = [
-        (sh_u, shoulder),
-        (ap_u, armpit),
-        (wa_u, waist),
-        (hp_u, hip),
-    ]
     inner_uv = [
-        (inner_hem, hip),
-        (inner_chest, chest),
-        (inner_collar, shoulder),
+        (half_extent(hip.girth, view) * params.open_front, hip),
+        (half_extent(chest.girth, view) * params.open_front, chest),
+        (half_extent(shoulder.girth, view) * params.open_front * 0.30, shoulder),
     ]
-
-    # Widths come from girths, not joint x; only the centre line's depth (y)
-    # carries over, so posture moves the garment without widening it.
-    def to_ctrl(uv):
-        return [(sign * u * right.x, j.pos.y + sign * u * right.y, j.pos.z)
-                for u, j in uv]
 
     # Two open catmull_rom chains, not one catmull_rom_closed loop: the outer
     # (shoulder->hip) and inner (hem->collar) edges meet at near-right-angle
@@ -88,8 +90,8 @@ def _edges(skeleton: Skeleton, view: str, params: PanelParams, side: str) -> tup
     # point (t never reaches 1.0) -- invisible on a closed loop, since every
     # point is also someone else's t=0, but real here since each chain has
     # a genuine open end. catmull_rom_chain appends that missing endpoint.
-    outer_pts = catmull_rom_chain(to_ctrl(outer_uv), subdivisions=params.subdivisions)
-    inner_pts = catmull_rom_chain(to_ctrl(inner_uv), subdivisions=params.subdivisions)
+    outer_pts = _chain(_outer_uv(skeleton, view, params, side), sign, right, params.subdivisions)
+    inner_pts = _chain(inner_uv, sign, right, params.subdivisions)
     return outer_pts, inner_pts
 
 
@@ -120,9 +122,32 @@ def _profile(skeleton: Skeleton, view: str, params: PanelParams) -> Path:
     return _path(params, view, back + list(reversed(front)))
 
 
+def _band(skeleton: Skeleton, view: str, params: PanelParams, side: str, scale: float) -> Path:
+    sign = _SIDES[side]
+    right = screen_right(view)
+    uv = _outer_uv(skeleton, view, params, side)
+    edge = _chain(uv, sign, right, params.subdivisions)
+    inner = _chain([(u * scale, j) for u, j in uv], sign, right, params.subdivisions)
+    return replace(_path(params, view, edge + list(reversed(inner))),
+                   role=shade_role(params.role), weight="detail")
+
+
 def emit(skeleton: Skeleton, view: str, params: PanelParams) -> list[Path]:
     if not 0.0 < params.hem_at <= 1.0:
         raise ValueError(f"panel hem_at must be in (0, 1], got {params.hem_at!r}")
+    check_shade(params.shade, params.shade_side, params.shade_views)
+    shaded = wants_shade(params.shade, params.shade_views, view)
+    if shaded:
+        shade_role(params.role)
+    shade_sign = SHADE_SIDES[params.shade_side]
     if view == "side":
-        return [_profile(skeleton, view, params)]
-    return [_half(skeleton, view, params, s) for s in ("L", "R")]
+        paths = [_profile(skeleton, view, params)]
+        if shaded:
+            edge = "R" if shade_sign > 0 else "L"
+            paths.append(_band(skeleton, view, params, edge, 1.0 - 2.0 * params.shade))
+        return paths
+    paths = [_half(skeleton, view, params, s) for s in ("L", "R")]
+    if shaded:
+        edge = "R" if shade_sign > 0 else "L"
+        paths.append(_band(skeleton, view, params, edge, 1.0 - params.shade))
+    return paths

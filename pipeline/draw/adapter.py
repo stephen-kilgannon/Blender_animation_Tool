@@ -24,7 +24,7 @@ OUTLINE_ROLE = {
 
 _LAYER_OPACITY = {
     "body_shadow": 0.4,
-    "garment_shadow": 0.4,
+    "garment_shadow": 1.0,
 }
 
 

@@ -14,6 +14,11 @@
 | 9 | Row 7, seat `hem_flare` 0.6 | 0.8631 | 0.8631 | 28.43 | 91.22 | Also passes; seat 0.8 kept for the closer front. |
 | 10 | Row 8, blazer `hem_flare` 0.75 | 0.8724 | 0.8527 | 37.55 | 91.25 | Also passes; 0.62 kept, it is the measured value. |
 | 11 | Row 7, blazer `hem_flare` 0.50, seat 1.0 | 0.8721 | 0.8505 | 62.63 | 91.46 | Front palette fails. |
+| 12 | Task 3: blazer and leg `shade` 0.30 side, `garment_shadow` opacity 0.4 | 0.8696 | 0.8566 | 28.19 | 91.74 | Band invisible at 0.4: it merges into the suit cluster. |
+| 13 | Row 12, opacity 0.7 | 0.8697 | 0.8563 | 27.81 | 91.98 | Still merged. |
+| 14 | Row 12, opacity 1.0 | 0.8697 | 0.8561 | 36.68 | 89.30 | **Chosen.** Band is a distinct 24% cluster; side palette still xfail (missing: near-black line cluster). |
+| 15 | Row 14, `shade` 0.20 | 0.8697 | 0.8561 | 36.68 | 89.37 | No gain. 0.30 kept. |
+| 16 | Row 14, blazer `shade_views` + front, quarter | 0.8697 | 0.8561 | 35.30 | 89.30 | Gates hold but only the screen-right half is darkened, a lopsided stripe the reference does not show; reverted. |
 
 Hem measurement (rows 2-11): `characters/sasha/front.jpeg` masked with `load_mask`, height-normalised to 512 px
 (one head = 512 / 6 = 85.3 px). At the hem row (0.51 of the height) the figure row is 151 px wide, but that run

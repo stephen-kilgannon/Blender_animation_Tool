@@ -8,6 +8,7 @@
      "mat": "suit", "weight": "edge", "layer_hint": "garment"},
     {"id": "leg", "prim": "tube", "from": "hip.{side}", "to": "ankle.{side}",
      "girth_a": 0.95, "taper": 1.70, "cap": "flat", "segments": 100,
+     "shade": 0.30, "shade_side": "right", "shade_views": ["side"],
      "mat": "suit", "weight": "contour", "layer_hint": "garment",
      "mirror": true},
     {"prim": "seam", "from": "hip.{side}", "to": "ankle.{side}",
