@@ -339,6 +339,9 @@ def _resolve_face_part(part: dict, doc: dict, face: dict, transform: dict,
     clips = {} if clips is None else clips
     spec = dict(part)
     clip_to = spec.pop("clip_to", None)
+    if clip_to and spec["prim"] != "blob":
+        raise ValueError(
+            f"feature {feature!r} part {spec['prim']!r} sets clip_to={clip_to!r}; only blob parts clip")
     if side:
         spec["side"] = side
     factor = scale_factor(face, spec.pop("scale_from", ()), "face",

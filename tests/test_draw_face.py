@@ -537,6 +537,54 @@ class TestEmotionGeometry:
         assert min(q.z for q in iris_hooded.points) == pytest.approx(
             min(q.z for q in iris_open.points), abs=0.01)
 
+    def test_the_hooded_iris_top_sits_on_the_lid_line_not_under_a_squash(self):
+        from pipeline.draw.face import _envelope
+        az = face_anchors(_skeleton(), _cfg()["face"])["eye.L"].z
+        iris_open = self._closed(_face_paths({"eye.L": {"lid_cover": 0.0}}), "iris", "L")
+        hooded = _face_paths({"eye.L": {"lid_cover": 0.6}})
+        iris = self._closed(hooded, "iris", "L")
+        sclera = self._closed(hooded, "shirt", "L")
+        top = max(iris.points, key=lambda q: q.z)
+        outline = [(q.x, q.z) for q in sclera.points]
+        assert top.z == pytest.approx(_envelope(outline, top.x)[1], abs=0.01)
+        squashed_top = 0.4 * (max(q.z for q in iris_open.points) - az)
+        assert top.z - az > 1.2 * squashed_top
+
+    def test_every_hooded_iris_point_is_on_its_open_outline_or_the_lid_line(self):
+        az = face_anchors(_skeleton(), _cfg()["face"])["eye.L"].z
+        iris_open = self._closed(_face_paths({"eye.L": {"lid_cover": 0.0}}), "iris", "L")
+        hooded = _face_paths({"eye.L": {"lid_cover": 0.6}})
+        iris = self._closed(hooded, "iris", "L")
+        sclera = self._closed(hooded, "shirt", "L")
+        def gap(pt, poly):
+            best = float("inf")
+            for a, b in zip(poly, poly[1:] + poly[:1]):
+                dx, dz = b[0] - a[0], b[1] - a[1]
+                t = ((pt[0] - a[0]) * dx + (pt[1] - a[1]) * dz) / (dx * dx + dz * dz or 1.0)
+                t = max(0.0, min(1.0, t))
+                best = min(best, math.hypot(pt[0] - a[0] - t * dx, pt[1] - a[1] - t * dz))
+            return best
+        import math
+        outline = [(q.x, q.z) for q in iris_open.points]
+        from pipeline.draw.face import _envelope
+        lid = [(q.x, q.z) for q in sclera.points]
+        assert any(q.z >= az for q in iris.points)
+        for q in iris.points:
+            assert (gap((q.x, q.z), outline) < 1e-3
+                    or abs(q.z - _envelope(lid, q.x)[1]) < 0.01), (q.x, q.z)
+
+    def test_clip_to_on_a_non_blob_part_raises_and_names_it(self, tmp_path):
+        import shutil
+        reg = tmp_path / "registry"
+        shutil.copytree(ROOT / "registry", reg)
+        eye = json.loads((reg / "features" / "eye.json").read_text(encoding="utf-8"))
+        seam = next(p for p in eye["parts"] if p["prim"] == "seam")
+        seam["clip_to"] = "sclera"
+        (reg / "features" / "eye.json").write_text(json.dumps(eye), encoding="utf-8")
+        with pytest.raises(ValueError) as exc:
+            _face_paths("Neutral", registry=str(reg))
+        assert "clip_to" in str(exc.value) and "seam" in str(exc.value)
+
     def test_an_open_lid_leaves_the_iris_unclipped(self):
         face = _cfg()["face"]
         unclipped = dict(face, eyes={**face["eyes"], "lid_cover": 0.0})
