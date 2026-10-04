@@ -99,3 +99,31 @@ The field look is not Tier B gated; office numbers must not move. `field_vest`'s
 | # | Change | front IoU | side IoU | front palette | side palette | notes |
 |---|--------|-----------|----------|---------------|--------------|-------|
 | 9 | field only: `field_vest` `collar_rise` 0.25 -> 0.03, `shirt_collar` `collar_rise` 0.25 -> 0 | 0.8511 | 0.8760 | 35.96 | 33.20 | office unchanged. Three builds: vest rise 0 alone exposed the shirt_collar panel's own 0.25 peak as a pale tent to the chin (shirt_collar is worn only in the field look); shirt at 0 too opened the neck in front and quarter but left the side vest top at the dropped shoulder with the collar band floating; vest 0.03 closes the profile at the neck base. Final: front and quarter read as a vest with an open neck at the neck base and gently sloped shoulders, shirt collar corners showing; side vest top at the neck base, neck about baseline length. No-puff test still green for the shirt_collar sleeves |
+
+## Task 3: shirt collar band
+
+**No change.** Within `width`, `rise` and `wrap`, the band can't give the reference's shirt-collar read, so `rise` was
+not added (YAGNI). Checked at f4a9661 against `front.jpeg`, using two throwaway builds that were then reverted and
+rebuilt.
+
+What the committed renders show: the band (`at` neck, width 0.05, wrap 0.60) can't be seen in any view. It spans
+v 4.635 to 4.685 (head units, neck joint 4.66), but the shirt and jacket panels now rise to 4.91, and in front and
+quarter their collar points meet at the centre top. The band sorts under them (depth 0, order 1, against the
+jacket's order 4).
+
+| # | Change (throwaway) | front IoU | side IoU | front palette | side palette | notes |
+|---|--------------------|-----------|----------|---------------|--------------|-------|
+| 10 | temporary `rise` 0.22, width 0.08, wrap 1.0 | not measured | | | | front and quarter: only two pale tips show, one outside each side of the neck column, where the panels slope away. The sagging centre (4.73) sinks under the panels' centre peak. It reads as wings, not a collar |
+| 11 | temporary `rise` 0.28, width 0.06, wrap 0.2 | 0.8520 | 0.8775 | 35.88 | 32.18 | gates hold. Front and quarter: a flat, outlined pale bar sits over the jacket peak just under the chin. It is wider than the neck column (±0.225 against ±0.184), leaves a 0.04-head neck stub and has no V. It reads as a neck brace, not a shirt collar. Side: a thin pale strip on top of the jacket |
+
+Why no tuning within the brief helps:
+- The reference collar is an open V, with neck skin between two points that spread over the lapels. The panels
+  close at the centre top, so a band with `wrap` sag hides its centre under them. Without sag it becomes a bar
+  above them. `open_front` and the panel neckline are outside this task.
+- The band's horizontal extent comes from the `neck` joint girth (half 0.225), and the drawn neck tube is narrower
+  (`girth_a` 0.52, half 0.184). The band always overhangs the neck, and none of `width`, `rise` or `wrap` controls
+  that.
+- The band and the shirt panel are the same colour (`shirt`), so wherever the band lies over the shirt, its edge
+  stroke is the only thing that separates them.
+
+Office numbers are unchanged: front IoU 0.8511, side 0.8760, front palette 35.96, side palette 33.20.
