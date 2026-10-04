@@ -5,7 +5,7 @@
     {"id": "chest", "prim": "tube", "from": "neck", "to": "waist",
      "mat": "skin", "weight": "silhouette", "layer_hint": "body",
      "girth_a": 0.42, "cap": "flat", "segments": 80},
-    {"id": "trunk", "prim": "tube", "from": "chest", "to": "hip.C",
+    {"id": "trunk", "prim": "tube", "from": "chest", "to": "hip.C", "girth_a": 0.82,
      "mat": "skin", "weight": "silhouette", "layer_hint": "body",
      "cap": "flat", "segments": 80},
     {"prim": "seam", "from": "shoulder.L", "to": "shoulder.R",

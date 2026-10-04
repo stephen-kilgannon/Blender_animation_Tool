@@ -1,18 +1,23 @@
 {
   "piece": "shoes_heeled",
   "parts": [
-    {"prim": "tube", "from": "ankle.{side}", "to": "toe.{side}", "girth_a": 1.5,
-     "girth_b": 1.2, "mat": "suit",
-     "weight": "contour", "layer_hint": "garment", "cap": "flat",
-     "segments": 50, "mirror": true},
     {"prim": "blob", "anchor": "ankle.{side}", "mat": "suit.shadow",
      "weight": "edge", "layer_hint": "garment", "subdivisions": 12,
      "mirror": true,
+     "pts": [[0.08, -0.38], [0.18, -0.38], [0.16, -0.50], [0.14, -0.57],
+             [0.12, -0.50]]},
+    {"id": "shoe", "prim": "blob", "anchor": "ankle.{side}", "mat": "suit",
+     "weight": "contour", "layer_hint": "garment", "subdivisions": 12,
+     "mirror": true,
      "pts": {
-       "front": [[-0.080, -0.020], [-0.038, -0.020], [-0.038, -0.098],
-                 [-0.082, -0.095]],
-       "side": [[0.08, -0.38], [0.18, -0.38], [0.16, -0.50], [0.14, -0.57],
-                [0.12, -0.50]]
+       "front": [[-0.095, -0.020], [0.095, -0.020], [0.120, -0.280], [0.150, -0.430],
+                 [0.120, -0.540], [0.000, -0.570], [-0.120, -0.540], [-0.150, -0.430],
+                 [-0.120, -0.280]],
+       "side": [[-0.100, -0.020], [0.200, -0.100], [0.210, -0.300], [0.160, -0.380],
+                [-0.100, -0.480], [-0.330, -0.565], [-0.500, -0.520], [-0.400, -0.330]],
+       "quarter": [[-0.100, -0.020], [0.100, -0.020], [0.140, -0.300], [0.120, -0.500],
+                   [0.050, -0.555], [-0.200, -0.555], [-0.380, -0.500], [-0.360, -0.360],
+                   [-0.200, -0.200]]
      }},
     {"prim": "band", "at": "ankle.{side}", "mat": "suit.shadow",
      "weight": "detail", "layer_hint": "garment", "width": 0.022,
