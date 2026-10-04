@@ -40,6 +40,10 @@ One-sentence summaries of significant commits.
 
 **4d823d4** - `seam.span` keeps a stretch of a seam's spine, so the eye gets a heavy upper lid and a light lower one instead of a black ring, and the nose shadow seam stops above the lip.
 
+**b8f1413** - The hair-mass shadow seam is a screen-x-shifted copy of the outline, so its left dash stood outside the bob; it now keeps only the hem stretch.
+
+**b8d7449** - The dashed skin.shadow seams on the eye lid, lips and ear were light beads on black line seams once overlay roles stroked in their own colour, so they are removed.
+
 ## 2026-10-04 (phase 4 record)
 
 **f62f2a4** - The character schema now rejects an unknown face proportion key, which a catch-all patternProperties had let through despite additionalProperties false.
