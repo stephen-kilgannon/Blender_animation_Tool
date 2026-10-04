@@ -75,6 +75,21 @@ def test_an_unknown_top_level_key_is_rejected():
     assert "mood" in str(exc.value)
 
 
+def test_an_unknown_face_proportion_key_is_rejected():
+    cfg = _sasha()
+    cfg["face"]["proportions"]["temple_line"] = 0.5
+    with pytest.raises(ValueError) as exc:
+        validate("character", cfg, "sasha", REG)
+    assert "temple_line" in str(exc.value)
+
+
+def test_a_face_proportion_out_of_range_is_rejected():
+    cfg = _sasha()
+    cfg["face"]["proportions"]["eye_line"] = 3.0
+    with pytest.raises(ValueError):
+        validate("character", cfg, "sasha", REG)
+
+
 def test_a_look_with_no_pieces_is_rejected():
     cfg = _sasha()
     look = next(iter(cfg["looks"]))
