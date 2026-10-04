@@ -21,7 +21,7 @@
                  [0.14, -0.24], [-0.14, -0.24]]
   },
   "parts": [
-    {"id": "lips", "prim": "blob", "anchor": "mouth", "mat": "hair",
+    {"id": "lips", "prim": "blob", "anchor": "mouth", "mat": "lip",
      "weight": "detail", "layer_hint": "face", "subdivisions": 20,
      "scale_from": "mouth.width", "pts_from_shape": true},
     {"prim": "seam", "path_of": "lips", "mat": "line", "weight": "edge",

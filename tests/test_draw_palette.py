@@ -136,3 +136,20 @@ def test_no_character_file_still_uses_a_faction_palette_string():
             assert cfg.get("engine") != "draw", (
                 f"{path.name} is on the draw engine but still has a palette string"
             )
+
+
+def test_iris_and_lip_are_base_roles_a_palette_must_declare():
+    assert {"iris", "lip"} <= set(BASE_ROLES)
+    cfg = _sasha()
+    palette = dict(cfg["palette"])
+    del palette["lip"]
+    with pytest.raises(KeyError, match="lip"):
+        build_palette(palette, cfg["style"])
+
+
+def test_sasha_declares_her_iris_and_lip_colours_in_the_palette():
+    cfg = _sasha()
+    assert cfg["palette"]["iris"] == "#6E8E7A"
+    assert cfg["palette"]["lip"] == "#7A5548"
+    assert "iris_color" not in cfg["face"]["eyes"]
+    assert "lip_color" not in cfg["face"]["mouth"]

@@ -64,7 +64,7 @@ def test_roles_cover_the_spec_vocabulary():
         "skin", "skin.shadow", "skin.hi",
         "hair", "hair.shadow", "hair.hi",
         "suit", "suit.shadow", "shirt", "shirt.shadow",
-        "accent", "glow", "line", "line.warm",
+        "accent", "glow", "line", "line.warm", "iris", "lip",
     })
 
 

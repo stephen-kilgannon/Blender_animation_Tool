@@ -362,7 +362,7 @@ def _one(paths, role, side=None, closed=True):
 
 
 def _lips(paths):
-    found = [p for p in paths if p.role == "hair" and p.closed
+    found = [p for p in paths if p.role == "lip" and p.closed
              and abs(_mean_x(p)) < 1e-6]
     assert len(found) == 1, len(found)
     return found[0]
@@ -528,3 +528,8 @@ class TestEmotionGeometry:
 
     def test_face_paths_sit_on_the_face_layer(self):
         assert {p.layer_hint for p in _face_paths("Angry")} == {"face"}
+
+
+def test_the_iris_and_lips_draw_in_their_own_roles():
+    roles = {p.role for p in _face_paths("Neutral") if p.closed}
+    assert {"iris", "lip"} <= roles

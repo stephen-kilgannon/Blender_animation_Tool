@@ -2377,7 +2377,7 @@
   ]
  },
  {
-  "role": "shirt.shadow",
+  "role": "iris",
   "weight": "edge",
   "layer_hint": "face",
   "closed": true,
@@ -4116,7 +4116,7 @@
   ]
  },
  {
-  "role": "shirt.shadow",
+  "role": "iris",
   "weight": "edge",
   "layer_hint": "face",
   "closed": true,
@@ -6099,7 +6099,7 @@
   ]
  },
  {
-  "role": "hair",
+  "role": "lip",
   "weight": "detail",
   "layer_hint": "face",
   "closed": true,

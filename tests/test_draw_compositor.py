@@ -265,6 +265,7 @@ class TestComposite:
             "skin": "#B89870", "hair": "#3D2B1A", "suit": "#2A3447",
             "shirt": "#B8D0E4", "accent": "#00FFFF", "glow": "#00FFFF",
             "line": "#1A1410", "line.warm": "#4A3528",
+            "iris": "#6E8E7A", "lip": "#7A5548",
         }, self.STYLE)
 
     def _paths(self):

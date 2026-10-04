@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from pipeline.draw.constants import ROLES
 
-BASE_ROLES = ("skin", "hair", "suit", "shirt", "accent", "glow", "line", "line.warm")
+BASE_ROLES = ("skin", "hair", "suit", "shirt", "accent", "glow", "line", "line.warm", "iris", "lip")
 DERIVED_SUFFIXES = (".shadow", ".hi")
 
 _SHIFTS = {".shadow": "shadow_shift", ".hi": "highlight_shift"}

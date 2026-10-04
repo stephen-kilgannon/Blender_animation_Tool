@@ -1,4 +1,4 @@
-import pytest
+﻿import pytest
 from unittest.mock import MagicMock, patch
 from pipeline.character.infrastructure.gen_humanoid_template import compute_landmarks
 
@@ -659,8 +659,8 @@ def test_sasha_json_has_face_and_emotions_blocks():
     assert "face" in cfg, "sasha.json missing 'face' block"
     assert "emotions" in cfg, "sasha.json missing 'emotions' block"
     face = cfg["face"]
-    assert "iris_color"  in face["eyes"], "face.eyes missing iris_color"
-    assert "lip_color"   in face["mouth"], "face.mouth missing lip_color"
+    assert "iris" in cfg["palette"], "palette missing iris"
+    assert "lip" in cfg["palette"], "palette missing lip"
     assert "arch"        in face["brows"], "face.brows missing arch"
     emo = cfg["emotions"]
     expected = {"Neutral", "Angry", "Stressed", "Happy", "Focused", "Defeated"}

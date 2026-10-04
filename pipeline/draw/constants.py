@@ -18,7 +18,7 @@ ROLES = frozenset({
     "skin", "skin.shadow", "skin.hi",
     "hair", "hair.shadow", "hair.hi",
     "suit", "suit.shadow", "shirt", "shirt.shadow",
-    "accent", "glow", "line", "line.warm",
+    "accent", "glow", "line", "line.warm", "iris", "lip",
 })
 
 LAYER_HINTS = ("body", "exposed", "garment", "face", "hair", "fx")

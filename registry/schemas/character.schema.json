@@ -105,7 +105,9 @@
         "accent",
         "glow",
         "line",
-        "line.warm"
+        "line.warm",
+        "iris",
+        "lip"
       ],
       "propertyNames": {
         "enum": [
@@ -114,8 +116,10 @@
           "hair",
           "hair.hi",
           "hair.shadow",
+          "iris",
           "line",
           "line.warm",
+          "lip",
           "shirt",
           "shirt.shadow",
           "skin",
@@ -200,10 +204,10 @@
           "propertyNames": {"enum": ["eye_line", "brow_line", "nose_line", "mouth_line", "ear_line", "cheekbone_line", "jaw_width", "chin_width", "forehead_width", "cheekbone_width"]},
           "additionalProperties": {"type": "number", "exclusiveMinimum": 0, "maximum": 2.0}
         },
-        "eyes": {"type": "object", "additionalProperties": true},
+        "eyes": {"type": "object", "additionalProperties": true, "not": {"required": ["iris_color"]}},
         "brows": {"type": "object", "additionalProperties": true},
         "nose": {"type": "object", "additionalProperties": true},
-        "mouth": {"type": "object", "additionalProperties": true},
+        "mouth": {"type": "object", "additionalProperties": true, "not": {"required": ["lip_color"]}},
         "ears": {"type": "object", "additionalProperties": true},
         "detail": {"type": "object", "additionalProperties": true}
       }

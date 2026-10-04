@@ -34,6 +34,7 @@ def _palette():
         "skin": "#B89870", "hair": "#3D2B1A", "suit": "#2A3447",
         "shirt": "#B8D0E4", "accent": "#00FFFF", "glow": "#00FFFF",
         "line": "#1A1410", "line.warm": "#4A3528",
+        "iris": "#6E8E7A", "lip": "#7A5548",
     }, STYLE)
 
 
@@ -161,6 +162,8 @@ def test_overlay_roles_stroke_in_their_own_colour():
     by_name = _by_name()
     assert set(OVERLAY_ROLES) == {r for r in FILL_ROLES
                                   if r.endswith((".shadow", ".hi")) or r == "glow"}
+    assert not {"iris", "lip"} & set(OVERLAY_ROLES)
+    assert not {"iris", "lip"} & set(OUTLINE_ROLE)
     for role in OVERLAY_ROLES:
         gpm = by_name[material_name(role)].grease_pencil
         assert gpm.show_stroke is True, role

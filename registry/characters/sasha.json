@@ -10,7 +10,9 @@
     "accent": "#00FFFF",
     "glow": "#00FFFF",
     "line": "#1A1410",
-    "line.warm": "#4A3528"
+    "line.warm": "#4A3528",
+    "iris": "#6E8E7A",
+    "lip": "#7A5548"
   },
   "style": {
     "base_radius_frac": 0.0035,
@@ -68,8 +70,7 @@
       "lash_weight": 0.6,
       "iris_frac": 0.66,
       "pupil_frac": 0.32,
-      "catchlight": 0.24,
-      "iris_color": "#6E8E7A"
+      "catchlight": 0.24
     },
     "brows": {
       "thickness": 0.055,
@@ -89,8 +90,7 @@
       "upper_fullness": 0.055,
       "lower_fullness": 0.075,
       "corner_turn": 0.0,
-      "philtrum": 0.05,
-      "lip_color": "#7A5548"
+      "philtrum": 0.05
     },
     "ears": {
       "height": 0.28,

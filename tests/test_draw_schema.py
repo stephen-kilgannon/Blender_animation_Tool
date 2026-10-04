@@ -214,3 +214,12 @@ def test_validate_character_routes_a_draw_character_through_the_schema():
     with pytest.raises(ValueError) as exc:
         validate_character("sasha", cfg)
     assert "mood" in str(exc.value)
+
+
+@pytest.mark.parametrize("block,key", [("eyes", "iris_color"), ("mouth", "lip_color")])
+def test_the_old_face_colour_keys_are_schema_errors(block, key):
+    cfg = _sasha()
+    cfg["face"][block][key] = "#6E8E7A"
+    with pytest.raises(ValueError) as exc:
+        validate("character", cfg, "sasha", REG)
+    assert key in str(exc.value)

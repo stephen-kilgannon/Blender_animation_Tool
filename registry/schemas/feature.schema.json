@@ -33,7 +33,8 @@
           "mat": {"enum": ["skin", "skin.shadow", "skin.hi",
                            "hair", "hair.shadow", "hair.hi",
                            "suit", "suit.shadow", "shirt", "shirt.shadow",
-                           "accent", "glow", "line", "line.warm"]},
+                           "accent", "glow", "line", "line.warm",
+                           "iris", "lip"]},
           "weight": {"enum": ["silhouette", "contour", "edge", "detail"]},
           "layer_hint": {"enum": ["face"]},
           "scale_from": {"oneOf": [
