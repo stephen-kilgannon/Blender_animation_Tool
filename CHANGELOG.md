@@ -46,6 +46,18 @@ One-sentence summaries of significant commits.
 
 **14ad800** - Recorded Phase 4.5: the independent Tier C re-score (5.5 / 5.2 / 6.5 / 6.5, all below the bar) shows the shape pass did not lift it, with the objective gains, findings and Phase 5 handoff written up and the BOM stripped from one test file.
 
+**94fbf67** - The heeled shoe's heel blob now spans du 0.02..0.10, so it sits inside the shoe in front and quarter instead of a 0.07 spur, with no new per-view override (share stays 25.0%).
+
+**ecb7ca3** - In side view a strictly nearer closed fill now hides a `.shadow`/`.hi` overlay, so the placket dashes over the near arm and the far trouser outseam no longer draw at full strength in profile.
+
+**79635da** - A front or quarter panel shade band now covers `shade` of the drawn width, matching side panels and tubes.
+
+**eb9935f** - `check_shade` rejects a bare string or an unknown view in `shade_views` instead of silently drawing no band.
+
+**c592e6d** - Tests tie the feature schema's role enum and the palette's propertyNames and required lists to ROLES and BASE_ROLES.
+
+**07441dd** - Recorded the final-review fixes, the GP.Lip legacy collision as a Phase 5 item, and corrected the Phase 4.5 status lines.
+
 ## 2026-10-04 (phase 4 record)
 
 **f62f2a4** - The character schema now rejects an unknown face proportion key, which a catch-all patternProperties had let through despite additionalProperties false.
