@@ -22,6 +22,8 @@ One-sentence summaries of significant commits.
 
 **5fdb9ab** - `notch.length` stretches a lapel vertically down from its gorge (default 1.0, today's shape), so a lapel can run from the collar to the top button.
 
+**0b8ff02** - `notch.inset` moves each lapel's inner edge out from the centre line along world x (default 0, today's shape), so lapels can lie along an open blazer front and the shirt shows between them.
+
 ## 2026-10-04 (phase 4 record)
 
 **f62f2a4** - The character schema now rejects an unknown face proportion key, which a catch-all patternProperties had let through despite additionalProperties false.
