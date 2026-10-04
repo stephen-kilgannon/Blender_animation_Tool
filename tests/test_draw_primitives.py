@@ -204,13 +204,11 @@ class TestTubeExtend:
         assert vmax == pytest.approx(hip + 0.5 * (hip - ankle), abs=1e-9)
         assert vmin == pytest.approx(ankle, abs=1e-9)
 
-    def test_the_extension_continues_the_taper(self):
+    def test_the_extension_keeps_the_from_end_girth(self):
         sk = sasha_skeleton()
         p = tube_emit(sk, "front", _leg(extend_a=0.5, taper=0.5, cap="flat"))[0]
         top = abs(project(p.points[0], "front")[0] - project(p.points[-1], "front")[0])
-        ha = half_extent(sk["hip.L"].girth, "front")
-        hb = half_extent(sk["ankle.L"].girth, "front") * 0.5
-        assert top == pytest.approx(2 * (ha + 0.5 * (ha - hb)), rel=1e-9)
+        assert top == pytest.approx(2 * half_extent(sk["hip.L"].girth, "front"), rel=1e-9)
 
     def test_the_shade_band_extends_with_the_fill(self):
         sk = sasha_skeleton()

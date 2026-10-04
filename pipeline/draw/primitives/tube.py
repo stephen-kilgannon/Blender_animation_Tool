@@ -68,7 +68,7 @@ def emit(skeleton: Skeleton, view: str, params: TubeParams) -> list[Path]:
     left, far = [], []
     for t in ts:
         centre = lerp_vec(a.pos, b.pos, t)
-        h = lerp(ha, hb, t)
+        h = lerp(ha, hb, max(t, 0.0))
         left.append(_offset(centre, right, -h))
         far.append(_offset(centre, right, h))
 
@@ -85,7 +85,7 @@ def emit(skeleton: Skeleton, view: str, params: TubeParams) -> list[Path]:
     edge, inner = [], []
     for t in ts:
         centre = lerp_vec(a.pos, b.pos, t)
-        h = lerp(ha, hb, t)
+        h = lerp(ha, hb, max(t, 0.0))
         edge.append(_offset(centre, right, sign * h))
         inner.append(_offset(centre, right, sign * h * (1.0 - 2.0 * params.shade)))
     band = Path(points=tuple(edge + list(reversed(inner))), closed=True,
