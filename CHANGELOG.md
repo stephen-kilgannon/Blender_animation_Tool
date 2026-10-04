@@ -20,6 +20,8 @@ One-sentence summaries of significant commits.
 
 **9ec4e8e** - Fixed the final-review findings in code: the panel profile collar now follows a dropped shoulder at zero rise (field side golden gains it), and collar_rise raises on non-shoulder panels and when it reaches the chin.
 
+**cb13846** - Corrected the docs: squared sleeve tips are the implementer's finding (all three scorers named only the sleeve-yoke notch), Phase 4.5 side IoU is 0.8636, the new collar_rise raise rules are documented, and the Phase 5 Task 2 note points at the full shared-file list.
+
 ## 2026-10-04 (phase 4.5 shape pass)
 
 **c53fbc8** - Merged Phase 4.5 into master by fast-forward, rebuilt every render clean on master, and rewrote the Phase 5 handoff for the merged state with origin/master corrected to 145a786.
