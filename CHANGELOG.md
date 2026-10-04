@@ -2,6 +2,12 @@
 
 One-sentence summaries of significant commits.
 
+## 2026-10-04 (phase 4.5 shape pass)
+
+**418a05b** - Wrote the Phase 4.5 plan: a body/garment shape pass and four face blockers before Phase 5, with per-emotion pose carried.
+
+**25ae275** - Overlay roles (.shadow, .hi, glow) now stroke in their own colour, so open seams draw as lines instead of the sliver a fill-only material leaves.
+
 ## 2026-10-04 (phase 4 record)
 
 **f62f2a4** - The character schema now rejects an unknown face proportion key, which a catch-all patternProperties had let through despite additionalProperties false.
