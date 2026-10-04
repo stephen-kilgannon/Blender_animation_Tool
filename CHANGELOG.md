@@ -24,6 +24,8 @@ One-sentence summaries of significant commits.
 
 **0b8ff02** - `notch.inset` moves each lapel's inner edge out from the centre line along world x (default 0, today's shape), so lapels can lie along an open blazer front and the shirt shows between them.
 
+**2743c20** - Sasha's neck (0.35 of the head), tapered legs (ankle/thigh 0.61) that run up under the hem so the trousers read as one garment, lapels from collar (0.24) to top button (0.43) along an open front, heeled shoes in profile, and the profile chest sliver removed; front IoU 0.8603, side 0.8634, override share 20/80.
+
 ## 2026-10-04 (phase 4 record)
 
 **f62f2a4** - The character schema now rejects an unknown face proportion key, which a catch-all patternProperties had let through despite additionalProperties false.
