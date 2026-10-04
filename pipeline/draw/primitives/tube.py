@@ -18,6 +18,7 @@ class TubeParams:
     girth_a: float = 1.0
     girth_b: float = 1.0
     taper: float = 1.0
+    extend_a: float = 0.0
     cap: str = "flat"
     segments: int = 50
     shade: float = 0.0
@@ -62,9 +63,10 @@ def emit(skeleton: Skeleton, view: str, params: TubeParams) -> list[Path]:
     right = screen_right(view)
 
     n = max(int(params.segments), 2)
+    t0 = -params.extend_a
+    ts = [t0 + (1.0 - t0) * (i / n) for i in range(n + 1)]
     left, far = [], []
-    for i in range(n + 1):
-        t = i / n
+    for t in ts:
         centre = lerp_vec(a.pos, b.pos, t)
         h = lerp(ha, hb, t)
         left.append(_offset(centre, right, -h))
@@ -81,8 +83,7 @@ def emit(skeleton: Skeleton, view: str, params: TubeParams) -> list[Path]:
         return [fill]
     sign = SHADE_SIDES[params.shade_side]
     edge, inner = [], []
-    for i in range(n + 1):
-        t = i / n
+    for t in ts:
         centre = lerp_vec(a.pos, b.pos, t)
         h = lerp(ha, hb, t)
         edge.append(_offset(centre, right, sign * h))

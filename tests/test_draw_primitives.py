@@ -181,6 +181,49 @@ class TestTube:
         assert "waist" in str(exc.value)
 
 
+def _leg(**over):
+    base = dict(from_joint="hip.L", to_joint="ankle.L", role="suit",
+                weight="contour", layer_hint="garment", **prim_defaults("tube"))
+    base.update(over)
+    return TubeParams(**base)
+
+
+class TestTubeExtend:
+    @pytest.mark.parametrize("view", VIEWS)
+    def test_extend_a_zero_is_byte_identical_to_the_default(self, view):
+        sk = sasha_skeleton()
+        assert tube_emit(sk, view, _leg()) == tube_emit(sk, view, _leg(extend_a=0.0))
+        assert (tube_emit(sk, view, _leg(shade=0.3))
+                == tube_emit(sk, view, _leg(shade=0.3, extend_a=0.0)))
+
+    def test_extend_a_carries_the_start_past_the_from_joint_along_the_axis(self):
+        sk = sasha_skeleton()
+        hip, ankle = sk["hip.L"].pos.z, sk["ankle.L"].pos.z
+        p = tube_emit(sk, "front", _leg(extend_a=0.5))[0]
+        _, _, vmin, vmax = projected_bounds(p, "front")
+        assert vmax == pytest.approx(hip + 0.5 * (hip - ankle), abs=1e-9)
+        assert vmin == pytest.approx(ankle, abs=1e-9)
+
+    def test_the_extension_continues_the_taper(self):
+        sk = sasha_skeleton()
+        p = tube_emit(sk, "front", _leg(extend_a=0.5, taper=0.5, cap="flat"))[0]
+        top = abs(project(p.points[0], "front")[0] - project(p.points[-1], "front")[0])
+        ha = half_extent(sk["hip.L"].girth, "front")
+        hb = half_extent(sk["ankle.L"].girth, "front") * 0.5
+        assert top == pytest.approx(2 * (ha + 0.5 * (ha - hb)), rel=1e-9)
+
+    def test_the_shade_band_extends_with_the_fill(self):
+        sk = sasha_skeleton()
+        fill, band = tube_emit(sk, "side", _leg(extend_a=0.4, shade=0.3))
+        assert projected_bounds(band, "side")[3] == pytest.approx(
+            projected_bounds(fill, "side")[3], abs=1e-9)
+
+    def test_depth_still_comes_from_the_two_joints(self):
+        sk = sasha_skeleton()
+        assert (tube_emit(sk, "quarter", _leg(extend_a=0.5))[0].depth
+                == tube_emit(sk, "quarter", _leg())[0].depth)
+
+
 def _blazer(**over):
     base = dict(from_joint="shoulder", to_joint="hip", role="suit",
                 weight="contour", layer_hint="garment", **prim_defaults("panel"))
