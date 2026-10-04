@@ -10,6 +10,8 @@ One-sentence summaries of significant commits.
 
 **5b16e59** - Sloped sasha's shoulders (drop measured at 0.035 from front.jpeg, tuned to 0.025 to hold front IoU) into round sleeve heads and narrowed the skin upper arm inside every sleeve, removing the outline past the front sleeves; front IoU 0.8517, side 0.8502.
 
+**9d42de4** - Added a panel collar_rise (head units, profile included) so sasha's shoulder slope starts above the neck joint as in the reference, with flat sleeve heads under the panel and a no-puff invariant; the neck is shorter in every view and front IoU is 0.8511, side 0.8760.
+
 ## 2026-10-04 (phase 4.5 shape pass)
 
 **c53fbc8** - Merged Phase 4.5 into master by fast-forward, rebuilt every render clean on master, and rewrote the Phase 5 handoff for the merged state with origin/master corrected to 145a786.
