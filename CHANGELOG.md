@@ -18,6 +18,8 @@ One-sentence summaries of significant commits.
 
 **8cb0960** - Recorded the Phase 4.6 blind checkpoint (18/18 pairwise votes for the change, but it fails its absolute criterion at mean front silhouette 5.83 and turnaround 5.67), the GUI check, the carried findings and the handoff to Phase 5 Task 1 in the amended order.
 
+**9ec4e8e** - Fixed the final-review findings in code: the panel profile collar now follows a dropped shoulder at zero rise (field side golden gains it), and collar_rise raises on non-shoulder panels and when it reaches the chin.
+
 ## 2026-10-04 (phase 4.5 shape pass)
 
 **c53fbc8** - Merged Phase 4.5 into master by fast-forward, rebuilt every render clean on master, and rewrote the Phase 5 handoff for the merged state with origin/master corrected to 145a786.
