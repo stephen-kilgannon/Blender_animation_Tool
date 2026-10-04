@@ -2,7 +2,7 @@
   "piece": "shirt_collar",
   "parts": [
     {"prim": "panel", "from": "shoulder", "to": "waist", "open_front": 0.0,
-     "hem_flare": 0.0, "waist_suppression": 0.94, "shoulder_slope": 0.08, "collar_rise": 0.25,
+     "hem_flare": 0.0, "waist_suppression": 0.94, "shoulder_slope": 0.08,
      "mat": "shirt", "weight": "contour", "layer_hint": "garment"},
     {"prim": "sleeve", "arm": "arm.{side}", "girth_a": 0.14, "taper": 0.85, "cuff": 0.05,
      "shoulder_seam": 0.45, "break_at": 0.92, "mat": "shirt",

@@ -90,3 +90,12 @@ by dropping the shoulder below the band (drop 0.03, against the measured -0.021)
 gate 0.85). Narrower sleeves widen the window only at 0.10, which makes the upper arm thinner than the forearm. A
 profile-only shoulder depth, separate from `shoulder_slope`, would remove the conflict; that is Python outside this
 round's tuning set.
+
+## Fix round 2: field vest neckline
+
+The field look is not Tier B gated; office numbers must not move. `field_vest`'s rise 0.25 pulled its narrow opening
+(`open_front` 0.04) into a peak up to the chin.
+
+| # | Change | front IoU | side IoU | front palette | side palette | notes |
+|---|--------|-----------|----------|---------------|--------------|-------|
+| 9 | field only: `field_vest` `collar_rise` 0.25 -> 0.03, `shirt_collar` `collar_rise` 0.25 -> 0 | 0.8511 | 0.8760 | 35.96 | 33.20 | office unchanged. Three builds: vest rise 0 alone exposed the shirt_collar panel's own 0.25 peak as a pale tent to the chin (shirt_collar is worn only in the field look); shirt at 0 too opened the neck in front and quarter but left the side vest top at the dropped shoulder with the collar band floating; vest 0.03 closes the profile at the neck base. Final: front and quarter read as a vest with an open neck at the neck base and gently sloped shoulders, shirt collar corners showing; side vest top at the neck base, neck about baseline length. No-puff test still green for the shirt_collar sleeves |

@@ -1207,6 +1207,10 @@ class TestPanelCollarRise:
         tops = [u for u, v in uv if v == pytest.approx(top_v, abs=1e-9)]
         assert min(tops) <= centre_u <= max(tops)
 
+    def test_a_negative_collar_rise_raises(self):
+        with pytest.raises(ValueError, match="collar_rise"):
+            panel_emit(sasha_skeleton(), "front", _blazer(collar_rise=-0.1))
+
     def test_a_waist_panel_ignores_the_collar_rise(self):
         sk = sasha_skeleton()
         params = dict(from_joint="waist", open_front=0.0, shoulder_slope=0.0)

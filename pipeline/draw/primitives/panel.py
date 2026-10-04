@@ -158,6 +158,8 @@ def _band(skeleton: Skeleton, view: str, params: PanelParams, side: str, scale: 
 def emit(skeleton: Skeleton, view: str, params: PanelParams) -> list[Path]:
     if not 0.0 < params.hem_at <= 1.0:
         raise ValueError(f"panel hem_at must be in (0, 1], got {params.hem_at!r}")
+    if params.collar_rise < 0.0:
+        raise ValueError(f"panel collar_rise must be >= 0, got {params.collar_rise!r}")
     check_shade(params.shade, params.shade_side, params.shade_views)
     shaded = wants_shade(params.shade, params.shade_views, view)
     if params.shade > 0.0:
