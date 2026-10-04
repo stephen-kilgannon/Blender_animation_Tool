@@ -12,6 +12,8 @@ One-sentence summaries of significant commits.
 
 **9d42de4** - Added a panel collar_rise (head units, profile included) so sasha's shoulder slope starts above the neck joint as in the reference, with flat sleeve heads under the panel and a no-puff invariant; the neck is shorter in every view and front IoU is 0.8511, side 0.8760.
 
+**7d3742a** - Opened the field vest's neckline (vest collar_rise 0.03, shirt_collar 0) so the field look reads as a vest instead of a funnel collar, and made a negative collar_rise raise; office renders and goldens are unchanged.
+
 ## 2026-10-04 (phase 4.5 shape pass)
 
 **c53fbc8** - Merged Phase 4.5 into master by fast-forward, rebuilt every render clean on master, and rewrote the Phase 5 handoff for the merged state with origin/master corrected to 145a786.
