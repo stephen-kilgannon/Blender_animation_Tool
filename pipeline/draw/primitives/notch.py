@@ -16,6 +16,7 @@ class NotchParams:
     gorge_z: float = 0.12
     peak: float = 0.35
     roll: float = 0.12
+    length: float = 1.0
     subdivisions: int = 10
 
 
@@ -25,13 +26,15 @@ def emit(skeleton: Skeleton, view: str, params: NotchParams) -> list[Path]:
     z = joint.pos.z
     w = params.width
 
+    gorge = z + params.gorge_z * 1.6
     ctrl_uv = [
-        (-w * 0.15, z + params.gorge_z * 1.6, 0.0),
+        (-w * 0.15, gorge, 0.0),
         (-w * (1.0 + params.roll), z + params.gorge_z, 0.0),
         (-w * (1.0 + params.roll * 0.4), z - params.gorge_z * params.peak, 0.0),
         (-w * 0.45, z - params.gorge_z, 0.0),
         (0.0, z - params.gorge_z * 0.2, 0.0),
     ]
+    ctrl_uv = [(u, gorge + (v - gorge) * params.length, d) for u, v, d in ctrl_uv]
     smooth_uv = catmull_rom_closed(ctrl_uv, subdivisions=params.subdivisions)
 
     left_pts = []

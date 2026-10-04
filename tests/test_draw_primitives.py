@@ -733,6 +733,25 @@ class TestNotch:
 
         assert area(0.30) > area(0.0)
 
+    @pytest.mark.parametrize("view", VIEWS)
+    def test_length_one_is_the_default_shape(self, view):
+        sk = sasha_skeleton()
+        assert notch_emit(sk, view, _notch()) == notch_emit(sk, view, _notch(length=1.0))
+
+    def test_length_two_doubles_the_z_extent_and_keeps_the_u_extent(self):
+        sk = sasha_skeleton()
+        short = projected_bounds(notch_emit(sk, "front", _notch())[0], "front")
+        long_ = projected_bounds(notch_emit(sk, "front", _notch(length=2.0))[0], "front")
+        assert (long_[3] - long_[2]) == pytest.approx(2 * (short[3] - short[2]), rel=1e-9)
+        assert (long_[0], long_[1]) == pytest.approx((short[0], short[1]), abs=1e-12)
+
+    def test_length_hangs_the_lapel_from_its_gorge(self):
+        sk = sasha_skeleton()
+        short = projected_bounds(notch_emit(sk, "front", _notch())[0], "front")
+        long_ = projected_bounds(notch_emit(sk, "front", _notch(length=2.0))[0], "front")
+        assert long_[2] < short[2] - 0.2
+        assert long_[3] == pytest.approx(short[3], abs=0.02)
+
     def test_unknown_anchor_raises_naming_the_candidates(self):
         with pytest.raises(KeyError) as exc:
             notch_emit(sasha_skeleton(), "front", _notch(anchor="sternum"))

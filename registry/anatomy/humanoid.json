@@ -64,7 +64,7 @@
     "sleeve": {"taper": 0.82, "cuff": 0.04, "shoulder_seam": 0.5, "break_at": 0.88},
     "band":   {"width": 0.06, "wrap": 0.55, "segments": 24},
     "patch":  {"kind": "welt", "w": 0.18, "h": 0.05, "segments": 10},
-    "notch":  {"width": 0.14, "gorge_z": 0.12, "peak": 0.35, "roll": 0.12, "subdivisions": 10},
+    "notch":  {"width": 0.14, "gorge_z": 0.12, "peak": 0.35, "roll": 0.12, "length": 1.0, "subdivisions": 10},
     "seam":   {"offset": 0.02, "dash": 0.0, "segments": 32},
     "blob":   {"scale": 1.0, "subdivisions": 12},
     "face_blob": {"subdivisions": 20},
