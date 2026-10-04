@@ -38,6 +38,8 @@ One-sentence summaries of significant commits.
 
 **aa9f710** - Tests now distinguish a lid cut from a squash on the iris, and clip_to on a non-blob part raises.
 
+**4d823d4** - `seam.span` keeps a stretch of a seam's spine, so the eye gets a heavy upper lid and a light lower one instead of a black ring, and the nose shadow seam stops above the lip.
+
 ## 2026-10-04 (phase 4 record)
 
 **f62f2a4** - The character schema now rejects an unknown face proportion key, which a catch-all patternProperties had let through despite additionalProperties false.
