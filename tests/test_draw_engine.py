@@ -237,6 +237,31 @@ def test_order_is_the_same_in_every_view():
     assert orders["front"] == orders["side"] == orders["quarter"]
 
 
+def _u_range(path, view):
+    from pipeline.draw.projection import project
+    us = [project(v, view)[0] for v in path.points]
+    return min(us), max(us)
+
+
+@pytest.mark.parametrize("view", ["front", "quarter"])
+def test_no_shoe_overlay_sticks_out_of_its_own_shoe(view):
+    cfg = sasha_cfg()
+    pieces = [p if isinstance(p, str) else p["type"] for p in cfg["looks"]["office"]["pieces"]]
+    shoe_order = pieces.index("shoes_heeled") + 1
+    paths = build_paths(cfg, "office", view, REG)
+    # the foot's "last" tube: the widest closed suit fill the body draws
+    lasts = sorted((p for p in paths if p.order == 0 and p.role == "suit" and p.closed),
+                   key=lambda p: _u_range(p, view)[1] - _u_range(p, view)[0])[-2:]
+    overlays = [p for p in paths if p.order == shoe_order and p.role.endswith(".shadow")]
+    assert len(lasts) == 2 and overlays
+    for path in overlays:
+        lo, hi = _u_range(path, view)
+        mid = (lo + hi) / 2
+        last = min(lasts, key=lambda t: abs(sum(_u_range(t, view)) / 2 - mid))
+        t_lo, t_hi = _u_range(last, view)
+        assert lo >= t_lo - 0.01 and hi <= t_hi + 0.01, (path.role, lo, hi, t_lo, t_hi)
+
+
 class TestFaceAndEmotions:
     def test_build_paths_without_an_emotion_emits_no_face(self):
         paths = build_paths(sasha_cfg(), "office", "front", REG)
