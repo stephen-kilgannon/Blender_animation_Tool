@@ -34,6 +34,8 @@ One-sentence summaries of significant commits.
 
 **03dc8b4** - The palette ceiling stays at 54.21 as a provisional gross-error gate (the halved-anchor 15.36 was rejected: five clusters cannot tell same-style characters apart), and the side palette xfail is lifted.
 
+**d66413a** - Face parts can `clip_to` an earlier blob, so a lowered lid now cuts sasha's iris, pupil and catchlight instead of squashing them.
+
 ## 2026-10-04 (phase 4 record)
 
 **f62f2a4** - The character schema now rejects an unknown face proportion key, which a catch-all patternProperties had let through despite additionalProperties false.
