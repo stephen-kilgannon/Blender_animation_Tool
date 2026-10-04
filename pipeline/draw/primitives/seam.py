@@ -1,4 +1,5 @@
 from __future__ import annotations
+import math
 from dataclasses import dataclass
 
 from pipeline.draw.curves import lerp_vec, resample
@@ -18,6 +19,7 @@ class SeamParams:
     dash: float = 0.0
     segments: int = 32
     sub_layer: str = ""
+    span: tuple = (0.0, 1.0)
 
 
 def emit(skeleton: Skeleton, view: str, params: SeamParams,
@@ -35,17 +37,25 @@ def emit(skeleton: Skeleton, view: str, params: SeamParams,
     if params.path_of is not None and source is None:
         raise ValueError(f"seam path_of={params.path_of!r} was given no source path")
 
+    start, end = (float(x) for x in params.span)
+    if not 0.0 <= start < end <= 1.0:
+        raise ValueError(
+            f"seam span must satisfy 0 <= start < end <= 1, got {params.span!r}")
     n = max(int(params.segments), 24)
+    full = n if (start, end) == (0.0, 1.0) else math.ceil(n / (end - start))
     if joint_mode:
         a = skeleton[params.from_joint].pos
         b = skeleton[params.to_joint].pos
-        spine = tuple(lerp_vec(a, b, i / (n - 1)) for i in range(n))
+        spine = tuple(lerp_vec(a, b, i / (full - 1)) for i in range(full))
     else:
         def seen(a, b):
             (au, av, _), (bu, bv, _) = project(a, view), project(b, view)
             return ((bu - au) ** 2 + (bv - av) ** 2) ** 0.5
 
-        spine = resample(source.points, n, seen)
+        spine = resample(source.points, full, seen)
+
+    if (start, end) != (0.0, 1.0):
+        spine = spine[round(start * (full - 1)):round(end * (full - 1)) + 1]
 
     right = screen_right(view)
     shifted = tuple(

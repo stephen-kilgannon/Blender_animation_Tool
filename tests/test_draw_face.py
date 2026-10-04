@@ -631,3 +631,32 @@ class TestEmotionGeometry:
 def test_the_iris_and_lips_draw_in_their_own_roles():
     roles = {p.role for p in _face_paths("Neutral") if p.closed}
     assert {"iris", "lip"} <= roles
+
+
+def _lid_seams(paths):
+    return [p for p in paths if not p.closed and p.role == "line" and p.weight == "edge"
+            and p.points[0].z > _face_anchor_floor()]
+
+
+def _face_anchor_floor():
+    a = face_anchors(_skeleton(), _cfg()["face"])
+    return 0.5 * (a["nose"].z + a["eye.L"].z)
+
+
+def test_the_upper_lid_line_runs_over_the_top_of_the_eye_only():
+    paths = _face_paths("Neutral")
+    sclera = next(p for p in paths if p.closed and p.role == "shirt" and _side_of(p) == "L")
+    mid = 0.5 * (max(q.z for q in sclera.points) + min(q.z for q in sclera.points))
+    lid = [p for p in _lid_seams(paths)
+           if _side_of(p) == "L" and abs(_mean_x(p) - _mean_x(sclera)) < 0.2]
+    assert lid, "no upper lid seam"
+    assert all(q.z >= mid - 0.005 for p in lid for q in p.points)
+
+
+def test_the_upper_lid_seams_are_mirror_images():
+    paths = _lid_seams(_face_paths("Neutral"))
+    left = sorted((round(-q.x, 9), round(q.z, 9)) for p in paths if _side_of(p) == "L"
+                  for q in p.points)
+    right = sorted((round(q.x, 9), round(q.z, 9)) for p in paths if _side_of(p) == "R"
+                   for q in p.points)
+    assert left and left == right

@@ -5,7 +5,7 @@
   "parts": [
     {"prim": "seam", "from": "nose", "to": "mouth", "mat": "skin.shadow",
      "weight": "detail", "layer_hint": "face", "offset": 0.03,
-     "segments": 20, "views": ["front", "quarter"]},
+     "segments": 20, "span": [0.0, 0.45], "views": ["front", "quarter"]},
     {"prim": "blob", "anchor": "nose", "mat": "line", "weight": "detail",
      "layer_hint": "face", "subdivisions": 6,
      "scale_from": "nose.tip_width",

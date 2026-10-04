@@ -905,6 +905,36 @@ class TestSeam:
             seam_emit(s, "front", _seam(path_of="upper", from_joint="neck"),
                       source=source)
         assert "from_joint" in str(exc.value) and "to_joint" in str(exc.value)
+    @pytest.mark.parametrize("view", VIEWS)
+    def test_a_full_span_is_byte_identical(self, view):
+        params = _seam(from_joint="neck", to_joint="waist")
+        assert seam_emit(sasha_skeleton(), view, params) == seam_emit(
+            sasha_skeleton(), view, _seam(from_joint="neck", to_joint="waist", span=(0.0, 1.0)))
+
+    def test_a_span_keeps_only_that_stretch_at_full_density(self):
+        sk = sasha_skeleton()
+        top, bottom = sk["neck"].pos.z, sk["waist"].pos.z
+        half = seam_emit(sk, "front", _seam(from_joint="neck", to_joint="waist",
+                                            span=(0.0, 0.5), segments=32))
+        zs = [p.z for path in half for p in path.points]
+        assert min(zs) == pytest.approx(top + 0.5 * (bottom - top), abs=0.02)
+        assert max(zs) == pytest.approx(top, abs=1e-9)
+        assert sum(len(p.points) for p in half) >= 32
+
+    def test_a_span_works_on_a_path_of_seam(self):
+        from pipeline.draw.types import Path, Vec3
+        src = Path(points=tuple(Vec3(0.1 * i, 0.0, 0.0) for i in range(11)), closed=False,
+                   role="suit", weight="contour", layer_hint="garment", depth=0.0)
+        out = seam_emit(sasha_skeleton(), "front", _seam(path_of="x", offset=0.0, span=(0.5, 1.0)),
+                        source=src)
+        xs = [p.x for path in out for p in path.points]
+        assert min(xs) == pytest.approx(0.5, abs=0.02) and max(xs) == pytest.approx(1.0)
+
+    @pytest.mark.parametrize("span", [(0.5, 0.5), (0.6, 0.2), (-0.1, 0.5), (0.0, 1.1)])
+    def test_a_bad_span_raises(self, span):
+        with pytest.raises(ValueError, match="span"):
+            seam_emit(sasha_skeleton(), "front", _seam(from_joint="neck", to_joint="waist",
+                                                       span=span))
 
 
 _HAND = ((-0.09, 0.02), (0.02, 0.05), (0.10, -0.02),
