@@ -1083,10 +1083,14 @@ class TestShade:
         ({"shade": 0.6}, "shade must be"),
         ({"shade": 0.3, "shade_side": "up"}, "shade_side"),
         ({"shade": 0.3, "shade_views": ()}, "shade_views"),
+        ({"shade": 0.3, "shade_views": "side"}, "shade_views"),
+        ({"shade": 0.3, "shade_views": ("side", "back")}, "back"),
     ])
     def test_bad_shade_settings_raise(self, over, match):
         with pytest.raises(ValueError, match=match):
             panel_emit(sasha_skeleton(), "side", _blazer(**over))
+        with pytest.raises(ValueError, match=match):
+            tube_emit(sasha_skeleton(), "side", _upper_arm(**over))
 
 
 class TestShadeValidation:
