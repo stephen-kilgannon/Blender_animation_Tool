@@ -103,5 +103,6 @@ def emit_part(skeleton: Skeleton, view: str, part: dict, defaults: dict,
         paths = emit_fn(skeleton, view, params)
 
     if emitted is not None and resolved.get("id") and paths:
+        # path_of must trace the part's own fill, not its shade band
         emitted[resolved["id"]] = [p for p in paths if p.role == params.role]
     return list(paths)

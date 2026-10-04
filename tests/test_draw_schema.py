@@ -186,6 +186,20 @@ def test_the_schema_role_enum_matches_the_role_vocabulary():
     assert set(load_schema("wardrobe", REG)["$defs"]["part"]["properties"]["mat"]["enum"]) == ROLES
 
 
+@pytest.mark.parametrize("schema,keys,want", [
+    ("feature", ("properties", "parts", "items", "properties", "mat", "enum"), "ROLES"),
+    ("character", ("properties", "palette", "propertyNames", "enum"), "ROLES"),
+    ("character", ("properties", "palette", "required"), "BASE_ROLES"),
+])
+def test_every_schema_role_list_matches_its_vocabulary(schema, keys, want):
+    from pipeline.draw.constants import ROLES
+    from pipeline.draw.palette import BASE_ROLES
+    node = load_schema(schema, REG)
+    for key in keys:
+        node = node[key]
+    assert sorted(node) == sorted({"ROLES": ROLES, "BASE_ROLES": BASE_ROLES}[want])
+
+
 def test_the_legacy_humanoid_validator_is_gone():
     import pipeline.character.domain.character_schema as cs
     assert not hasattr(cs, "_validate_humanoid_legacy")
