@@ -1059,7 +1059,10 @@ class TestShade:
         paths = panel_emit(sasha_skeleton(), "front", _blazer(shade=0.3, shade_side="right"))
         bands = [p for p in paths if p.role == "suit.shadow"]
         assert len(paths) == 3 and len(bands) == 1
-        assert min(project(p, "front")[0] for p in bands[0].points) > 0.0
+        bu = [project(p, "front")[0] for p in bands[0].points]
+        assert min(bu) > 0.0
+        # the row's drawn width is both halves, 2 * its outer u
+        assert bu[0] - bu[-1] == pytest.approx(0.3 * 2.0 * bu[0], rel=1e-6)
 
     def test_shade_views_limits_the_band_to_those_views(self):
         sk = sasha_skeleton()

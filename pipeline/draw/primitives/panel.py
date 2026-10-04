@@ -142,12 +142,10 @@ def emit(skeleton: Skeleton, view: str, params: PanelParams) -> list[Path]:
     shade_sign = SHADE_SIDES[params.shade_side]
     if view == "side":
         paths = [_profile(skeleton, view, params)]
-        if shaded:
-            edge = "R" if shade_sign > 0 else "L"
-            paths.append(_band(skeleton, view, params, edge, 1.0 - 2.0 * params.shade))
-        return paths
-    paths = [_half(skeleton, view, params, s) for s in ("L", "R")]
+    else:
+        paths = [_half(skeleton, view, params, s) for s in ("L", "R")]
     if shaded:
+        # the band covers `shade` of the drawn width: a profile's or both halves'
         edge = "R" if shade_sign > 0 else "L"
-        paths.append(_band(skeleton, view, params, edge, 1.0 - params.shade))
+        paths.append(_band(skeleton, view, params, edge, 1.0 - 2.0 * params.shade))
     return paths
