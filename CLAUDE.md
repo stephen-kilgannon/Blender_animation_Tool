@@ -239,5 +239,5 @@ is its one colour source; its looks carry no `colors` block.
   front hair xfails lifted. Open: emotions 7.03 (at the bar), technical 7.5 (< 8.0), views
   unchanged and capped by body and garment shape, face blockers that need Python, and a
   side palette strict xfail. Legacy characters' faces are empty until Phase 5. 1619 tests
-  pass. Branch `phase-4-face-rig`, not merged. Findings in the overview tracker.
+  pass. Merged into master 2026-10-04. Findings in the overview tracker.
   Next: see [docs/next_session_prompt.md](docs/next_session_prompt.md).

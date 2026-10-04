@@ -4,11 +4,11 @@
 
 ## Where things stand
 
-Phase 4 is on branch **`phase-4-face-rig`** in `.worktrees/phase-4-face-rig`. It is **not
-merged**: the branch is about 45 commits ahead of local `master` (`889395c`), and nothing has
-been pushed. `origin/master` is 421 commits behind local. The suite on the branch is **1619
-passing, 0 skipped, 1 xfailed** (the side palette strict xfail). A clean `build_all.py`
-from the branch had 0 tracebacks and produced 12 PNGs per character, 18 for sasha.
+Phase 4 is **merged into master at `b84f61b`** (fast-forward, 43 commits, from branch
+`phase-4-face-rig`). Nothing has been pushed, and `origin/master` is about 490 commits behind local.
+The suite is **1619 passing, 0 skipped, 1 xfailed** (the side palette strict xfail). A clean
+`build_all.py` from the branch had 0 tracebacks and produced 12 PNGs per character, 18 for
+sasha.
 
 Sasha's figures:
 - front IoU **0.8718** (gate 0.85);
@@ -44,10 +44,7 @@ The full ledger with rulings R1–R25 is in the git-ignored
 
 ## Decide this before starting
 
-**1. Merge.** Phase 5 should branch from Phase 4. Fast-forward `master` to `phase-4-face-rig`
-first (it is a clean descendant of `889395c`), or branch Phase 5 from it directly.
-
-**2. Phase 4 is only partly at its bar.** The Phase 5 plan depends on "Phases 0–4 complete
+**1. Phase 4 is only partly at its bar.** The Phase 5 plan depends on "Phases 0–4 complete
 (all exit criteria met)". Two criteria are not met:
 - **Tier C.**
   - Emotions average 7.03 by the log and about 6.9 by the independent review, so they are
@@ -65,7 +62,7 @@ blazer hem, neck, tapered legs, suit shading in profile). It would also settle t
 long-blazer call below, and Tier C for Phase 5 would then be scored against a figure that
 can pass.
 
-**3. Face blockers that need Python.** Each needs a design decision; registry tuning cannot
+**2. Face blockers that need Python.** Each needs a design decision; registry tuning cannot
 reach them:
 - the lid squashes the iris instead of covering it;
 - there is no lip or iris colour role (`lip_color` and `iris_color` are unread);
@@ -144,13 +141,15 @@ Check each task against the code:
 ```
 
 **3. Put worktrees under `.worktrees/`.** It is gitignored; `.claude/worktrees/` is not. The
-native worktree tool branches from `origin/master`, which is 421 commits stale, so create the
-worktree from local `master` (or `phase-4-face-rig`) with `git worktree add` and enter it by
+native worktree tool branches from `origin/master`, which is about 490 commits stale, so create the
+worktree from local `master` with `git worktree add` and enter it by
 path.
 
 **4. A fresh worktree has no `library/` or `renders/`.** A single-character legacy build fails
 in `attach_hair` for want of the hair library, and the Tier B tests skip. Run
-`pipeline/build_all.py` once before trusting either.
+`pipeline/build_all.py` once before trusting either. The same applies after a merge: the
+main checkout's gitignored `renders/` stay stale, and three Tier B tests fail against them
+until a rebuild.
 
 **5. The git stash stack is shared across worktrees.** Never use a bare `git stash` or
 `git stash pop`. Use a WIP commit instead.
@@ -183,7 +182,6 @@ checkout's dirty session was backed up to the Phase 4 session's scratchpad as
 
 ## Still waiting for a human call
 
-- **Merge `phase-4-face-rig`** (above).
 - **A body/garment shape pass before Phase 5**, or accept Tier C below the bar for all nine
   (above).
 - **The face Python blockers** (above): fix them before Phase 5, or carry them.
