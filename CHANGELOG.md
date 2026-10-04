@@ -4,8 +4,6 @@ One-sentence summaries of significant commits.
 
 ## 2026-10-04 (phase 4.6 shoulders and collar)
 
-**eae6dd0** - Merged Phase 4.6 into master by fast-forward to 354684f, rebuilt every render clean on master (1744 passed, Tier B unchanged), and rewrote the Phase 5 Task 1 handoff for the merged state.
-
 **6701dd8** - Planned Phase 4.6 (sloped shoulders, skin inside the sleeves, a standing shirt collar, then a blind three-scorer before/after checkpoint) and added Phase 5 errata recording the human calls: trevor follows 4.6, head count stays at the reference's 5.65, Task 1 gains a per-role colour gate, and emotion frames key the body from Task 3.
 
 **5eb7f31** - Added shoulder_drop_frac, tube cap_a and sleeve head_cap plus a panel collar point at the neck, all defaulting to today's output so goldens are unchanged.
@@ -23,6 +21,8 @@ One-sentence summaries of significant commits.
 **9ec4e8e** - Fixed the final-review findings in code: the panel profile collar now follows a dropped shoulder at zero rise (field side golden gains it), and collar_rise raises on non-shoulder panels and when it reaches the chin.
 
 **cb13846** - Corrected the docs: squared sleeve tips are the implementer's finding (all three scorers named only the sleeve-yoke notch), Phase 4.5 side IoU is 0.8636, the new collar_rise raise rules are documented, and the Phase 5 Task 2 note points at the full shared-file list.
+
+**eae6dd0** - Merged Phase 4.6 into master by fast-forward to 354684f, rebuilt every render clean on master (1744 passed, Tier B unchanged), and rewrote the Phase 5 Task 1 handoff for the merged state.
 
 ## 2026-10-04 (phase 4.5 shape pass)
 
