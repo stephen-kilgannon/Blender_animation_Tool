@@ -137,7 +137,7 @@ def emit(skeleton: Skeleton, view: str, params: PanelParams) -> list[Path]:
         raise ValueError(f"panel hem_at must be in (0, 1], got {params.hem_at!r}")
     check_shade(params.shade, params.shade_side, params.shade_views)
     shaded = wants_shade(params.shade, params.shade_views, view)
-    if shaded:
+    if params.shade > 0.0:
         shade_role(params.role)
     shade_sign = SHADE_SIDES[params.shade_side]
     if view == "side":

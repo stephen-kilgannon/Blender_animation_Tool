@@ -957,3 +957,30 @@ class TestShade:
     def test_bad_shade_settings_raise(self, over, match):
         with pytest.raises(ValueError, match=match):
             panel_emit(sasha_skeleton(), "side", _blazer(**over))
+
+
+class TestShadeValidation:
+    def test_a_bad_shade_role_raises_even_in_a_view_without_a_band(self):
+        sk = sasha_skeleton()
+        with pytest.raises(ValueError, match="accent.shadow"):
+            tube_emit(sk, "front", _upper_arm(shade=0.3, role="accent", shade_views=("side",)))
+        with pytest.raises(ValueError, match="accent.shadow"):
+            panel_emit(sk, "front", _blazer(shade=0.3, role="accent", shade_views=("side",)))
+
+    @pytest.mark.parametrize("shade", [0.0, 0.3])
+    def test_a_path_of_seam_traces_only_the_fill_of_a_shaded_part(self, shade):
+        from pipeline.draw.primitives import emit_part
+        sk = sasha_skeleton()
+        defaults = {"panel": {"shade_views": ["side"]}}
+        emitted = {}
+        body = {"prim": "panel", "id": "body", "from": "shoulder", "to": "hip",
+                "mat": "suit", "shade": shade}
+        emit_part(sk, "side", body, defaults, emitted=emitted)
+        seams = emit_part(sk, "side", {"prim": "seam", "path_of": "body", "mat": "suit.shadow"},
+                          defaults, emitted=emitted)
+        ref = {}
+        emit_part(sk, "side", {**body, "shade": 0.0}, defaults, emitted=ref)
+        want = emit_part(sk, "side", {"prim": "seam", "path_of": "body", "mat": "suit.shadow"},
+                         defaults, emitted=ref)
+        assert len(emitted["body"]) == 1
+        assert seams == want

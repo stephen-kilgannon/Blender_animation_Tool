@@ -42,7 +42,7 @@ def _axis_dir(a: Vec3, b: Vec3) -> Vec3:
 def emit(skeleton: Skeleton, view: str, params: TubeParams) -> list[Path]:
     check_shade(params.shade, params.shade_side, params.shade_views)
     shaded = wants_shade(params.shade, params.shade_views, view)
-    if shaded:
+    if params.shade > 0.0:
         shade_role(params.role)
     a = skeleton[params.from_joint]
     b = skeleton[params.to_joint]
