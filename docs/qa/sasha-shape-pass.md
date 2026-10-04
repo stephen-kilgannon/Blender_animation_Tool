@@ -26,3 +26,7 @@ Note on the occlusion change: the side occlusion pass hides any path whose bound
 closed fill. Raising the hem leaves the trouser seat panel (whose bbox runs to the chest control point at z 4.28)
 71% covered and the pelvis skin 74% covered, so both vanished in profile. Raising `OVERLAP_MIN` to 0.80 is the
 smallest change that stops that.
+
+## Carried to Phase 5
+
+- The `trousers_slim` seat panel's `hem_flare` 0.8 is tuned on sasha; syndicate also wears `trousers_slim`, so its migration to the draw engine must re-check it or override it per character.

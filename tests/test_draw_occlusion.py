@@ -141,6 +141,31 @@ def test_a_partial_overlap_below_the_minimum_is_not_hidden():
     assert is_hidden(far, [near], "side") is False
 
 
+def test_a_seventy_percent_covered_path_stays_visible_in_side_view():
+    near = _limb(0.6)
+    far = _limb(-0.6, y=0.06)
+    assert is_hidden(far, [near], "side") is False
+
+
+def test_a_ninety_percent_covered_path_is_hidden_in_side_view():
+    near = _limb(0.6)
+    far = _limb(-0.6, y=0.02)
+    assert is_hidden(far, [near], "side") is True
+
+
+def test_sasha_office_side_keeps_the_trouser_seat_panel():
+    import json
+    from pipeline.draw.engine import build_paths
+    with open("registry/characters/sasha.json", encoding="utf-8") as f:
+        cfg = json.load(f)
+    kept = occlude(build_paths(cfg, "office", "side", "registry"), "side")
+    seat = [p for p in kept
+            if p.role == "suit" and p.layer_hint == "garment" and p.closed
+            and abs(min(v.z for v in p.points) - 2.39) < 0.02
+            and max(v.z for v in p.points) > 3.5]
+    assert len(seat) == 1
+
+
 def test_the_near_limb_is_never_hidden_by_the_far_one():
     near = _limb(0.6)
     far = _limb(-0.6)
