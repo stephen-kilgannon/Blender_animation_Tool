@@ -9,6 +9,7 @@
     "waist_to_hip_frac": 0.223,
     "hip_to_crotch_frac": 0.020,
     "armpit_drop_frac": 0.165,
+    "shoulder_drop_frac": 0.0,
     "thigh_frac": 0.177,
     "shin_frac": 0.187,
     "shoe_frac": 0.113
@@ -59,9 +60,9 @@
     "highlight_shift": 0.22
   },
   "primitive_defaults": {
-    "tube":   {"taper": 1.0, "extend_a": 0.0, "cap": "flat", "segments": 50, "shade": 0.0, "shade_side": "right", "shade_views": ["front", "side", "quarter"]},
+    "tube":   {"taper": 1.0, "extend_a": 0.0, "cap": "flat", "cap_a": "flat", "segments": 50, "shade": 0.0, "shade_side": "right", "shade_views": ["front", "side", "quarter"]},
     "panel":  {"open_front": 0.30, "hem_flare": 0.05, "waist_suppression": 0.95, "shoulder_slope": 0.06, "hem_at": 1.0, "subdivisions": 24, "shade": 0.0, "shade_side": "right", "shade_views": ["front", "side", "quarter"]},
-    "sleeve": {"taper": 0.82, "cuff": 0.04, "shoulder_seam": 0.5, "break_at": 0.88},
+    "sleeve": {"head_cap": "flat", "taper": 0.82, "cuff": 0.04, "shoulder_seam": 0.5, "break_at": 0.88},
     "band":   {"width": 0.06, "wrap": 0.55, "segments": 24},
     "patch":  {"kind": "welt", "w": 0.18, "h": 0.05, "segments": 10},
     "notch":  {"width": 0.14, "gorge_z": 0.12, "peak": 0.35, "roll": 0.12, "length": 1.0, "inset": 0.0, "subdivisions": 10},

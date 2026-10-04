@@ -218,3 +218,30 @@ class TestOffsets:
         a = resolve_anatomy({**load_anatomy("humanoid", REG), "offsets": {"knee": [0, 1, 0]}},
                             {"offsets": {"ankle": [0, 2, 0]}})
         assert a["offsets"] == {"knee": [0, 1, 0], "ankle": [0, 2, 0]}
+
+
+def _with_drop(drop):
+    anatomy = _anatomy()
+    return {**anatomy, "segments": {**anatomy["segments"], "shoulder_drop_frac": drop}}
+
+
+def test_shoulder_drop_lowers_only_the_shoulder_joints():
+    flat = solve_skeleton(_with_drop(0.0))
+    dropped = solve_skeleton(_with_drop(0.04))
+    body_h = flat.head_count - flat.head_h
+    for side in ("L", "R"):
+        assert dropped[f"shoulder.{side}"].pos.z == pytest.approx(
+            flat[f"shoulder.{side}"].pos.z - body_h * 0.04)
+        assert dropped[f"shoulder.{side}"].pos.x == pytest.approx(flat[f"shoulder.{side}"].pos.x)
+    for name in ("neck", "chest", "armpit.L", "elbow.L", "waist"):
+        assert dropped[name].pos == flat[name].pos, name
+
+
+def test_zero_drop_keeps_the_shoulders_at_the_neck():
+    s = solve_skeleton(_with_drop(0.0))
+    assert s["shoulder.L"].pos.z == pytest.approx(s["neck"].pos.z)
+
+
+def test_a_drop_below_the_chest_raises():
+    with pytest.raises(ValueError, match="shoulder_drop_frac"):
+        solve_skeleton(_with_drop(0.20))

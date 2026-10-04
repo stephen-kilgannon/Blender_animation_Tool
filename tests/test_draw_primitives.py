@@ -1118,3 +1118,49 @@ class TestShadeValidation:
                          defaults, emitted=ref)
         assert len(emitted["body"]) == 1
         assert seams == want
+
+
+class TestTubeStartCap:
+    def test_a_round_start_rises_above_the_from_joint(self):
+        s = sasha_skeleton()
+        flat = tube_emit(s, "front", _upper_arm(cap_a="flat"))[0]
+        round_ = tube_emit(s, "front", _upper_arm(cap_a="round"))[0]
+        assert projected_bounds(flat, "front")[3] == pytest.approx(s["shoulder.L"].pos.z, abs=0.05)
+        assert projected_bounds(round_, "front")[3] > projected_bounds(flat, "front")[3] + 0.03
+
+    def test_a_round_start_is_wellformed_in_every_view(self):
+        assert_emits_in_every_view(tube_emit, sasha_skeleton(), _upper_arm(cap_a="round"), "tube")
+        for view in VIEWS:
+            paths = tube_emit(sasha_skeleton(), view, _upper_arm(cap_a="round"))
+            assert_wellformed(paths, "tube")
+            assert_no_duplicate_consecutive_points(paths)
+
+    @pytest.mark.parametrize("key", ["cap", "cap_a"])
+    def test_an_unknown_cap_raises(self, key):
+        with pytest.raises(ValueError, match=key):
+            tube_emit(sasha_skeleton(), "front", _upper_arm(**{key: "rounded"}))
+
+
+class TestSleeveHeadCap:
+    def test_a_round_head_rises_above_the_shoulder_joint(self):
+        s = sasha_skeleton()
+        def top(head_cap):
+            paths = sleeve_emit(s, "front", SleeveParams(arm="arm.L", girth_a=0.18, head_cap=head_cap))
+            return max(projected_bounds(p, "front")[3] for p in paths if p.closed)
+        assert top("round") > top("flat") + 0.02
+
+
+class TestPanelCollarPoint:
+    def test_the_collar_point_stays_at_the_neck_when_the_shoulder_drops(self):
+        from pipeline.draw.skeleton import solve_skeleton
+        from tests.draw_helpers import sasha_anatomy
+        anatomy = sasha_anatomy()
+        anatomy = {**anatomy, "segments": {**anatomy["segments"], "shoulder_drop_frac": 0.04}}
+        s = solve_skeleton(anatomy)
+        left = panel_emit(s, "front", _blazer())[0]
+        top = max(project(p, "front")[1] for p in left.points)
+        assert top == pytest.approx(s["neck"].pos.z, abs=0.02)
+        shoulder_u = half_extent(s["shoulder.L"].girth, "front") * (1.0 - _blazer().shoulder_slope)
+        above = [abs(project(p, "front")[0]) for p in left.points
+                 if project(p, "front")[1] > s["shoulder.L"].pos.z + 0.02]
+        assert above and max(above) < shoulder_u

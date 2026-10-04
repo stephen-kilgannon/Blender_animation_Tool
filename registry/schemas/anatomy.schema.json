@@ -33,6 +33,7 @@
     },
     "segments": {
       "type": "object",
+      "required": ["shoulder_drop_frac"],
       "additionalProperties": {
         "type": "number",
         "minimum": 0,

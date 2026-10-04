@@ -16,6 +16,7 @@ class SleeveParams:
     weight: str = "contour"
     layer_hint: str = "garment"
     girth_a: float = 1.0
+    head_cap: str = "flat"
     taper: float = 0.82
     cuff: float = 0.04
     shoulder_seam: float = 0.5
@@ -38,7 +39,7 @@ def emit(skeleton: Skeleton, view: str, params: SleeveParams) -> list[Path]:
 
     paths = list(tube_emit(skeleton, view, TubeParams(
         from_joint=f"shoulder.{side}", to_joint=f"elbow.{side}",
-        girth_a=params.girth_a, taper=mid_taper, cap="flat", **common,
+        girth_a=params.girth_a, taper=mid_taper, cap="flat", cap_a=params.head_cap, **common,
     )))
     paths += list(tube_emit(skeleton, view, TubeParams(
         from_joint=f"elbow.{side}", to_joint=f"wrist.{side}",

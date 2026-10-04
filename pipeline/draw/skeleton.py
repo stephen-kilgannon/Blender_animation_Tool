@@ -78,6 +78,12 @@ def solve_skeleton(anatomy: dict) -> Skeleton:
     neck_z = chin_z - body_h * seg["neck_frac"]
     armpit_z = neck_z - body_h * seg["armpit_drop_frac"]
     chest_z = (neck_z + armpit_z) * 0.5
+    shoulder_z = neck_z - body_h * seg["shoulder_drop_frac"]
+    if shoulder_z <= chest_z:
+        raise ValueError(
+            f"shoulder_drop_frac {seg['shoulder_drop_frac']!r} puts the shoulder at or below the chest "
+            f"(shoulder z {shoulder_z:.3f}, chest z {chest_z:.3f})"
+        )
     waist_z = neck_z - body_h * seg["torso_to_waist_frac"]
     hip_z = waist_z - body_h * seg["waist_to_hip_frac"]
     crotch_z = hip_z - body_h * seg["hip_to_crotch_frac"]
@@ -102,7 +108,7 @@ def solve_skeleton(anatomy: dict) -> Skeleton:
         "chest": (0.0, 0.0, chest_z),
         "waist": (0.0, 0.0, waist_z),
         "hip.C": (0.0, 0.0, hip_z),
-        "shoulder.R": (shoulder_x, 0.0, neck_z),
+        "shoulder.R": (shoulder_x, 0.0, shoulder_z),
         "armpit.R": (armpit_x, 0.0, armpit_z),
         "elbow.R": (elbow_x, 0.0, elbow_z),
         "wrist.R": (wrist_x, 0.0, wrist_z),

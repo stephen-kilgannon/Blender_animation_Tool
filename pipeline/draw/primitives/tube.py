@@ -8,6 +8,9 @@ from pipeline.draw.projection import half_extent, project, screen_right
 from pipeline.draw.types import Path, Skeleton, Vec3
 
 
+TUBE_CAPS = ("flat", "round")
+
+
 @dataclass(frozen=True)
 class TubeParams:
     from_joint: str
@@ -20,6 +23,7 @@ class TubeParams:
     taper: float = 1.0
     extend_a: float = 0.0
     cap: str = "flat"
+    cap_a: str = "flat"
     segments: int = 50
     shade: float = 0.0
     shade_side: str = "right"
@@ -41,6 +45,9 @@ def _axis_dir(a: Vec3, b: Vec3) -> Vec3:
 
 
 def emit(skeleton: Skeleton, view: str, params: TubeParams) -> list[Path]:
+    for key in ("cap", "cap_a"):
+        if getattr(params, key) not in TUBE_CAPS:
+            raise ValueError(f"tube {key} must be one of {list(TUBE_CAPS)}, got {getattr(params, key)!r}")
     if params.extend_a < 0.0:
         raise ValueError(f"tube extend_a must be >= 0, got {params.extend_a!r}")
     check_shade(params.shade, params.shade_side, params.shade_views)
@@ -78,6 +85,10 @@ def emit(skeleton: Skeleton, view: str, params: TubeParams) -> list[Path]:
     if params.cap == "round":
         points.extend(_cap_arc(b.pos, _axis_dir(a.pos, b.pos), right, hb))
     points.extend(reversed(far))
+    if params.cap_a == "round":
+        start = lerp_vec(a.pos, b.pos, t0)
+        points.extend(_cap_arc(start, _axis_dir(b.pos, a.pos),
+                               Vec3(-right.x, -right.y, -right.z), ha))
 
     fill = Path(points=tuple(points), closed=True, role=params.role, weight=params.weight,
                 layer_hint=params.layer_hint, depth=(da + db) / 2.0)

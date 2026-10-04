@@ -73,11 +73,15 @@ def _edges(skeleton: Skeleton, view: str, params: PanelParams, side: str) -> tup
     shoulder = _sided(skeleton, params.from_joint, side)
     hip = _hem(skeleton["waist"], _sided(skeleton, params.to_joint, side), params.hem_at)
     chest = skeleton["chest"]
+    # The top edge runs from the collar at the neck down to the shoulder point; a dropped shoulder is what slopes it.
+    collar_z = skeleton["neck"].pos.z if params.from_joint == "shoulder" else shoulder.pos.z
+    collar = Joint(name="collar", pos=Vec3(shoulder.pos.x, shoulder.pos.y, collar_z),
+                   girth=shoulder.girth, parent=None)
 
     inner_uv = [
         (half_extent(hip.girth, view) * params.open_front, hip),
         (half_extent(chest.girth, view) * params.open_front, chest),
-        (half_extent(shoulder.girth, view) * params.open_front * 0.30, shoulder),
+        (half_extent(shoulder.girth, view) * params.open_front * 0.30, collar),
     ]
 
     # Two open catmull_rom chains, not one catmull_rom_closed loop: the outer
