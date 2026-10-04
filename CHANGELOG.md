@@ -30,6 +30,8 @@ One-sentence summaries of significant commits.
 
 **f104bc3** - `iris` and `lip` become palette roles and sasha's face colour keys move into her palette (now schema errors), so the iris and lips draw in their own colours instead of borrowing shirt.shadow and hair; the front palette gate flips to 97.55 on its known k-means tipping point.
 
+**08ccf07** - `palette_distance` pairs k-means clusters by optimal colour assignment instead of size rank, ending the 40/97 front flip; threshold re-derived to 15.36, which sasha's front (36.25) does not yet meet.
+
 ## 2026-10-04 (phase 4 record)
 
 **f62f2a4** - The character schema now rejects an unknown face proportion key, which a catch-all patternProperties had let through despite additionalProperties false.
