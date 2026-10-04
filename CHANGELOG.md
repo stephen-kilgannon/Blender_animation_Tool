@@ -28,6 +28,8 @@ One-sentence summaries of significant commits.
 
 **2286d19** - `tube.extend_a` < 0, `notch.length` <= 0 and `notch.inset` < 0 now raise ValueError, and the shape-pass log records where Task 4 ran past the four-iteration stop rule.
 
+**f104bc3** - `iris` and `lip` become palette roles and sasha's face colour keys move into her palette (now schema errors), so the iris and lips draw in their own colours instead of borrowing shirt.shadow and hair; the front palette gate flips to 97.55 on its known k-means tipping point.
+
 ## 2026-10-04 (phase 4 record)
 
 **f62f2a4** - The character schema now rejects an unknown face proportion key, which a catch-all patternProperties had let through despite additionalProperties false.
