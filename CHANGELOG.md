@@ -18,6 +18,8 @@ One-sentence summaries of significant commits.
 
 **9e5a7dd** - `tube.extend_a` carries a tube past its from-joint along its axis and taper (default 0, byte-identical), so a trouser leg can reach up under the blazer hem instead of meeting the seat at hip height.
 
+**fb998c4** - A tube's `extend_a` extension now holds the from-joint's girth rather than extrapolating the taper, so an extended trouser leg stays inside the blazer hem.
+
 ## 2026-10-04 (phase 4 record)
 
 **f62f2a4** - The character schema now rejects an unknown face proportion key, which a catch-all patternProperties had let through despite additionalProperties false.
