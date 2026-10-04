@@ -20,6 +20,8 @@ One-sentence summaries of significant commits.
 
 **fb998c4** - A tube's `extend_a` extension now holds the from-joint's girth rather than extrapolating the taper, so an extended trouser leg stays inside the blazer hem.
 
+**5fdb9ab** - `notch.length` stretches a lapel vertically down from its gorge (default 1.0, today's shape), so a lapel can run from the collar to the top button.
+
 ## 2026-10-04 (phase 4 record)
 
 **f62f2a4** - The character schema now rejects an unknown face proportion key, which a catch-all patternProperties had let through despite additionalProperties false.
