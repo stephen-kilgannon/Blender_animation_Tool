@@ -8,6 +8,8 @@ One-sentence summaries of significant commits.
 
 **5eb7f31** - Added shoulder_drop_frac, tube cap_a and sleeve head_cap plus a panel collar point at the neck, all defaulting to today's output so goldens are unchanged.
 
+**5b16e59** - Sloped sasha's shoulders (drop measured at 0.035 from front.jpeg, tuned to 0.025 to hold front IoU) into round sleeve heads and narrowed the skin upper arm inside every sleeve, removing the outline past the front sleeves; front IoU 0.8517, side 0.8502.
+
 ## 2026-10-04 (phase 4.5 shape pass)
 
 **c53fbc8** - Merged Phase 4.5 into master by fast-forward, rebuilt every render clean on master, and rewrote the Phase 5 handoff for the merged state with origin/master corrected to 145a786.
