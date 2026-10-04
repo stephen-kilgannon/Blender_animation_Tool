@@ -44,8 +44,9 @@ dependencies.
 >   Tasks 4–10. The "Depends on: Phases 0–4 complete" line is waived for Tasks 1–3 only.
 > - **Head count.** The reference wins over `character_spec.md` for proportions: sasha stays at the measured 5.65,
 >   not the spec's 6.8. Each migration measures head count from its own reference with `measure_proportions`.
-> - **Task 2** must classify Phase 4.6's `segments.shoulder_drop_frac` (measured on sasha) as shared or sasha's own,
->   by the same rule as every other value it moves.
+> - **Task 2** must classify every shared-file value Phase 4.6 set on sasha (`segments.shoulder_drop_frac`, `arm.json`
+>   girth and taper, the `collar_rise` values, sleeve `girth_a` 0.14; the full list is in the overview tracker's "Phase 4.6
+>   findings carried forward") as shared or sasha's own, by the same rule as every other value it moves.
 > - **Task 1, Step 4b: per-role colour check.** `palette_distance` stays as the gross-error ceiling (54.21). Add a
 >   second gate that compares each large role's colour to the reference pixels under it. Append to
 >   `pipeline/qa/reference_metrics.py`:

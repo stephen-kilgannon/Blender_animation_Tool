@@ -47,7 +47,7 @@ migrated, not eight.
 **What landed.** Four tasks on sasha's shoulder line, in shared registry and primitive code:
 - `segments.shoulder_drop_frac`, tube `cap_a`, sleeve `head_cap`, and a panel collar point at the neck for
   shoulder-origin panels (all defaulting to the old output, goldens unchanged at the time);
-- panel `collar_rise` (head units, profile included; negative raises), 0.25 on sasha's `blazer` and `shirt_v`, which
+- panel `collar_rise` (head units, profile included; a negative value raises ValueError, as does a rise on a non-shoulder panel or one that reaches the chin), 0.25 on sasha's `blazer` and `shirt_v`, which
   starts the shoulder slope above the neck joint and shortens the neck in front, quarter and side;
 - the skin upper arm narrowed to sit inside every sleeve, pinned by a new invariant test, which removed the outline
   past the front sleeves; flat sleeve heads with a no-puff invariant;
@@ -80,8 +80,8 @@ long neck in office front, quarter and side.
    sets both the front shoulder width and the profile's shoulder depth. A profile-only shoulder depth (Python) would
    remove the conflict. No test pins the neck staying visible in profile at rise 0.25 (the occlusion pass hides it
    above about 0.27).
-4. **Squared sleeve tips** (a short flat about 0.13 head at the sleeve head), and **the notch where the sleeve meets
-   the yoke**, which all three scorers still named.
+4. **Squared sleeve tips** (a short flat about 0.13 head at the sleeve head; the implementer's own finding, not
+   scorer-named), and **the notch where the sleeve meets the yoke**, which all three scorers still named.
 5. **Collar spikes** at the neck in front (one scorer also in quarter and field).
 6. **The field look was not tuned.** `shirt_collar` has no `collar_rise`, so the field look keeps the long neck and
    flat shoulders, and the scorers noticed; the field side heel still floats.

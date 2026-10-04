@@ -134,7 +134,7 @@ Technical averages 6.5 (Phase 4 about 7.0). Scorer variance is about ±0.5, so m
 silhouette average fell from 6.2 to 5.5.
 
 **The GO condition is still not met.** Front, side and quarter do not clear 7, and none improved. The shape pass
-gained objective numbers (side IoU 0.8479 to 0.8634, the side palette xfail lifted by the metric fix, four face
+gained objective numbers (side IoU 0.8479 to 0.8636, the side palette xfail lifted by the metric fix, four face
 blockers fixed, a stray stroke and beads removed) but not scored quality. As in Phase 4, all three views trail
 together, so the reopen condition (side or quarter trailing a front that clears the bar) is not triggered either.
 

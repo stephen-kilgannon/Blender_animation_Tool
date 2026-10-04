@@ -25,7 +25,7 @@ is git-ignored.
 
 - `segments.shoulder_drop_frac` (0.03), tube `cap_a`, sleeve `head_cap`, and a panel collar point at the neck.
 - Panel `collar_rise`, 0.25 on sasha's `blazer` and `shirt_v`. The shoulder slope now starts above the neck joint, so
-  the shoulder line slopes and the neck is shorter in front, quarter and side. A negative rise raises.
+  the shoulder line slopes and the neck is shorter in front, quarter and side. A negative rise raises ValueError, as does a rise on a non-shoulder panel or one that reaches the chin.
 - The skin upper arm sits inside every sleeve, pinned by a new invariant test. This removed the outline past the
   front sleeves. Sleeve heads are flat, with a no-puff invariant.
 - A fix for a field-vest regression: `field_vest` rise 0.03, `shirt_collar` rise 0. Office output was unchanged.
@@ -105,8 +105,8 @@ The `shoulder_drop_frac` of 0.03 is opposite in sign to the measurement (-0.021)
 
 - **The caps all three scorers named:** the rectilinear body (box torso, no waist, tube arms with hard elbow and wrist
   seams, column trousers, feet that read as boots); the side jacket back's shade band reading as a separate slab; quarter
-  arms merged into the torso and a ring artifact at the face edge; lapels as floating lozenges; squared sleeve tips and
-  the notch where the sleeve meets the yoke; collar spikes at the neck; a chin-shadow band over the neck in the emotion
+  arms merged into the torso and a ring artifact at the face edge; lapels as floating lozenges; the notch where the
+  sleeve meets the yoke (the implementer, not the scorers, also found squared sleeve tips); collar spikes at the neck; a chin-shadow band over the neck in the emotion
   frames; brown hair ink; emotions face-only with no head or shoulder change.
 - **The shirt collar's real causes** (Task 3): the raised panels' collar points meet at the centre top; the band's
   width comes from the `neck` joint girth, wider than the drawn neck tube; the band is the same colour as the shirt.
@@ -114,7 +114,7 @@ The `shoulder_drop_frac` of 0.03 is opposite in sign to the measurement (-0.021)
   `face.eyes.iris_color` and `face.mouth.lip_color` move into the palette, and the `face` block must drop them,
   otherwise the schema rejects it.
 - **Vocabulary available to every migration:** `hem_at`; `shade`, `shade_side`, `shade_views` on `panel` and `tube`;
-  `seam.span`; `clip_to`; tube `extend_a` and `cap_a`; sleeve `head_cap`; panel `collar_rise`; notch `length` and
+  `seam.span`; `clip_to`; tube `extend_a` and `cap_a`; sleeve `head_cap`; panel `collar_rise` (a non-shoulder panel or a rise to the chin raises ValueError); notch `length` and
   `inset`; `segments.shoulder_drop_frac`.
 - **Per-view overrides are exactly 25.0% (20/80), at the ceiling.** Phase 4.6 added none. `TestPerViewOverrideBudget`
   counts only `views` filters (8/63); per-view `pts` have no automated guard.
