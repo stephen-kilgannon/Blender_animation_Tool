@@ -31,12 +31,67 @@ numpy + Pillow for reference metrics.
 | 2 | [phase-2-compositor-sasha-front](2026-09-20-primitive-draw-engine-phase-2-compositor-sasha-front.md) | Compositor, adapter fixes, palette roles, schema; **sasha front view to the bar** | ⚠️ Done with deferrals — 1222 tests pass, sasha front IoU 0.855; palette, shoulder/head and Tier C wait on Phase 4 hair and face (see findings) |
 | 3 | [phase-3-side-quarter-views](2026-09-20-primitive-draw-engine-phase-3-side-quarter-views.md) | Sasha side + quarter; ~60 per-view functions deleted | ✅ Done — 1315 tests, front IoU 0.8555, side IoU 0.8471 (gate 0.84), gen_humanoid_template down to 796 lines, decision: GO (Tier C re-scored after Phase 4 hair and face; see findings) |
 | 4 | [phase-4-face-rig-emotions](2026-09-20-primitive-draw-engine-phase-4-face-rig-emotions.md) | Nine-feature face rig, emotions as transform data, all six frames | ⚠️ Done with deferrals — 1619 tests, front IoU 0.8718, side 0.8479, both front hair xfails lifted; emotions 7.03 (at the bar), technical 7.5 (< 8.0), views unchanged; side palette strict xfail (see findings) |
+| 4.5 | [phase-4-5-shape-pass](2026-10-04-primitive-draw-engine-phase-4-5-shape-pass.md) | Sasha body/garment shape pass and four face blockers before Phase 5 | ⚠️ Done, Tier C not lifted — 1698 tests, 0 xfailed, front IoU 0.8610, side 0.8634, side palette xfail lifted (metric fix); independent Tier C 5.5 / 5.2 / 6.5 / 6.5, all FAIL; GO condition still not met, Phase 5 go/no-go is a human call (see findings) |
 | 5 | [phase-5-nine-characters](2026-09-20-primitive-draw-engine-phase-5-nine-characters.md) | Remaining 8 characters migrated | ⬜ Not started |
 | 6 | [phase-6-final-gate](2026-09-20-primitive-draw-engine-phase-6-final-gate.md) | Legacy path deleted, `"engine"` flag deleted | ⬜ Not started |
 
 Update the Status column as phases land. Phase 3 is deliberately early — view-aware
 primitives are the riskiest assumption in the design, and it must fail with one character
 migrated, not eight.
+
+---
+
+## Phase 4.5 findings carried forward
+
+**What landed.** A shape pass on sasha and four face blockers, in 11 tasks:
+- garment vocabulary: `hem_at`, `shade` / `shade_side` / `shade_views`, `seam.span`, `clip_to`, tube `extend_a`,
+  notch `length` and `inset`;
+- `iris` and `lip` palette roles (16 materials), `OVERLAP_MIN` 0.55 to 0.80, `garment_shadow` opacity 0.4 to 1.0;
+- `palette_distance` pairs clusters by optimal colour assignment, replacing size rank (Phase 2 finding 6);
+- sasha's neck, tapered legs, lapels and heeled shoes from the reference; the stray hair stroke and the lid, lip and
+  ear beads removed.
+
+Suite 1698 passed, 0 failed, 0 xfailed. Front IoU 0.8610 (gate 0.85), side 0.8634 (0.84), palettes 35.95 / 33.26
+(gate 54.21). The ledger has rulings R1-R15; `docs/qa/sasha-shape-pass.md` has the log and the Tier C scores.
+
+**The shape pass did NOT lift Tier C.** An independent opus scorer, blind to the log: silhouettes 5.5 (front 6.0, side
+5.5, quarter 5.0; Phase 4 6.2), turnarounds 5.2 (5.5 / 5.0 / 5.0; 5.83), emotions 6.5 (about 6.9, pose support 4.5 on
+every emotion), technical 6.5 (about 7.0). All four fail, none improved, scorer variance is about ±0.5. The derived
+views GO condition is **still not met** (`docs/qa/derived-views-decision.md`, "Phase 4.5 re-score"), and **whether
+Phase 5 proceeds is a human go/no-go call**. The objective gains above are separate and do not soften this.
+
+**Resolved.** Phase 4 finding 2, blockers 1, 2, 3 and 5 (lid covers the iris, iris and lip roles, upper-lid-only seam,
+visible `.shadow` and `.hi` seams); finding 3 (the side palette xfail, lifted by the metric fix, not by a render
+change); finding 7 (the stray stroke; the flat neck is now a 0.35-head column but its top is still flat, see below);
+Phase 3 finding 3 (the blazer hem is at 0.51 of the height).
+
+**Carried forward.**
+1. **Per-emotion pose** needs `pose.targets` (Phase 5 Task 3), then body keys at the emotion frames. That contradicts
+   the current face-only rule and needs a design call. Pose support is 4.5 in every emotion.
+2. **Scorer-named caps:** box torso and flat shoulder shelf; quarter arms fusing into the torso; head count about 5.7
+   against the spec's 6.8 with a long neck; a translucent jaw band over the hair; the skin outline past the front
+   sleeves; placket dashes over the arm in profile; the quarter near-eye ring outside the face; lapels without a shirt
+   collar; neutral reads drowsy and focused reads close to angry.
+3. **Phase 5 body limits:** the profile seat-to-leg step (the seat must end at the crotch, pinned by a test); the
+   neck's flat top under the chin; front trouser width 0.03-0.08 head over the reference because the skin thigh sets
+   the floor; the pump has no instep skin; syndicate must re-check `trousers_slim`.
+4. **Per-view override share is exactly 25.0% (20/80)**, at the ceiling. `TestPerViewOverrideBudget` counts only
+   `views` filters (8/63); per-view `pts` have no automated guard.
+5. **The palette metric is a gross-error ceiling only.** It does not discriminate same-style characters (front render
+   nearer neil, side nearer trevor). A stronger metric, such as per-role colour checks, is a Phase 5 question for the
+   human. Front palette history: 37.50 (Phase 4), 28.19, 36.68, 40.33, then 97.55 on the old rank-paired metric with
+   identical colours, then 36.25 on the new one.
+6. **`seam.offset` is a screen-x shift**, a trap on closed paths: the hair-mass seam stood outside the bob. Other
+   closed-path seams with a non-zero offset (e.g. the jaw `chin_shadow`) may share it.
+7. **New vocabulary:** `hem_at`; `shade`, `shade_side`, `shade_views`; `seam.span`; `clip_to`; `iris` and `lip` roles;
+   tube `extend_a`; notch `length` and `inset`; `OVERLAP_MIN` 0.80; `garment_shadow` opacity 1.0; colour-paired
+   `palette_distance`.
+8. **Deferred minors** (ledger): the front palette sat on a k-means tipping point under the old metric; `_hem`
+   hard-wires `skeleton["waist"]`; the tube band-width test checks only t=0; the `garment_shadow` opacity has no
+   one-line why; hair stray test covers front/office only; closed `path_of` span fraction may be off by 1/full.
+
+Open from earlier phases and unchanged: Phase 4 findings 1 (Tier C, restated above), 4 (legacy faces), 5, 6, 8; Phase 3
+findings 5 and 6; Phase 2 findings 3, 5, 7; Phase 0 findings 4-6.
 
 ---
 

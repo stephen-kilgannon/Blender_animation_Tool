@@ -119,3 +119,28 @@ Expected to recur for other characters:
   stack, where depth decides. The near hand draws over the blazer in profile and the far
   hand stays hidden. No view-specific rule is needed. The WHY is in
   `docs/qa/sasha-emotions-iteration.md`, under "Task 10b".
+
+## Phase 4.5 re-score
+
+Checked on 2026-10-04 after the Phase 4.5 shape pass, by an independent opus scorer blind to the iteration log:
+
+| View | Silhouette | Turnaround | Phase 4 |
+|---|---|---|---|
+| Front | 6.0 | 5.5 | 7.0 / 6.0 |
+| Side | 5.5 | 5.0 | 6.0 / 6.0 |
+| Quarter | 5.0 | 5.0 | 5.5 / 5.5 |
+
+Technical averages 6.5 (Phase 4 about 7.0). Scorer variance is about ±0.5, so most deltas sit inside the noise; the
+silhouette average fell from 6.2 to 5.5.
+
+**The GO condition is still not met.** Front, side and quarter do not clear 7, and none improved. The shape pass
+gained objective numbers (side IoU 0.8479 to 0.8634, the side palette xfail lifted by the metric fix, four face
+blockers fixed, a stray stroke and beads removed) but not scored quality. As in Phase 4, all three views trail
+together, so the reopen condition (side or quarter trailing a front that clears the bar) is not triggered either.
+
+What still caps them, all shared body and garment shape rather than derivation: the box torso with a flat shoulder
+shelf and no waist or flare, quarter arms fused into the torso, straight legs with the profile seat-to-leg step,
+blocky feet, and a head count near 5.7 against the spec's 6.8 with a long neck.
+
+**Whether Phase 5 proceeds on this basis is a human go/no-go call.** Per-view overrides stand at exactly 25.0%
+(20 of 80, up from 19 of 80), at the ceiling.

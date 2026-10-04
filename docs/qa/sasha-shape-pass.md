@@ -101,4 +101,41 @@ Task 4 measurements (rows 17-38), same method (`load_mask`, height-normalised to
 - The front palette is at a k-means tipping point (rows 35-36): ±0.01 head on the fly strip flips it between 40 and 97.
 | 42 | `clip_to`: iris, pupil and catchlight are clipped inside the lid-shaped sclera instead of being squashed by `lid_cover` and `squint` | 0.8607 | 0.8635 | 36.15 | 33.59 | Silhouette unchanged (face is interior). Angry, Defeated, Happy and Focused show an iris with a flat top cut by the lid line; Neutral and Stressed are lightly or not clipped. Six sasha emotion goldens changed on the six iris, pupil and catchlight paths only. |
 | 43 | `seam.span`: the eye lid seam keeps the top 45% of the sclera loop (heavy `line`, edge), a light `line.warm` detail seam keeps 50-95% (the lower lid), the dashed lash shadow keeps 5-40%; the nose `skin.shadow` seam keeps the first 45% of nose to mouth | 0.8607 | 0.8634 | 36.38 | 33.25 | Silhouette unchanged (face is interior). Neutral through Defeated: a heavy black upper lid, a thin warm lower lid, no black ring; the nose shadow is a short stub under the nostrils instead of a line to the lip. Six sasha emotion goldens changed on the eye seams (46 -> 48 paths) and the nose seam. |
-| 44 | Task 8: the hair-mass shadow seam keeps only its hem stretch (it was a screen-x-shifted dashed copy of the whole outline, so on the left edge it stood outside the bob); the eye-lash, lip-shadow and ear-tick `skin.shadow` dashes are removed (they read as light beads on black line seams) | 0.8610 | 0.8634 | 35.95 | 33.26 | Measured once after both commits. Silhouette unchanged. The thin vertical stroke left of the bob is gone, the lids, lips and ears are clean lines, and a thin dark hem shadow shows under the hair at the chin. Six sasha office/field hair goldens and the six emotion goldens changed (hem seam; the removed dashes). |
+| 44 | Task 8: the hair-mass shadow seam keeps only its hem stretch (it was a screen-x-shifted dashed copy of the whole outline, so on the left edge it stood outside the bob); the eye-lash, lip-shadow and ear-tick `skin.shadow` dashes are removed (they read as light beads on black line seams) | 0.8610 | 0.8634 | 35.95 | 33.26 | Measured once after both commits. Silhouette unchanged. The thin vertical stroke left of the bob is gone, the lids, lips and ears are clean lines, and a thin dark hem shadow shows under the hair at the chin. Six sasha office/field hair goldens and the six emotion goldens changed (the removed dashes); the six hair goldens changed for the hem seam. |
+
+## Independent Tier C (Task 9)
+
+An opus scorer, blind to this log, scored all 18 renders on 2026-10-04 (file in the SDD workspace,
+`tier-c-independent.md`). Emotion pose support stays capped: 4.5 on every emotion, because the body does not pose at
+the emotion frames. Scorer variance is about ±0.5.
+
+| Category | Score | Threshold | Result | Phase 4 end | Delta |
+|---|---|---|---|---|---|
+| Silhouettes (front / side / quarter 6.0 / 5.5 / 5.0) | 5.5 | 7.0 | FAIL | 6.2 | -0.7 |
+| Turnarounds (5.5 / 5.0 / 5.0) | 5.2 | 7.0 | FAIL | 5.83 | -0.6 |
+| Emotions | 6.5 | 7.0 | FAIL | ~6.9 | -0.4 |
+| Technical | 6.5 | 8.0 | FAIL | ~7.0 | -0.5 |
+
+**The shape pass did not lift Tier C.** Every category fails and none improved. Only the silhouette drop and the
+side turnaround drop exceed the ±0.5 scorer band; the rest read as no visible improvement.
+
+Caps the scorer named:
+- box torso and a flat shoulder shelf in all three views, with no slope, waist, back curve or jacket flare; in the
+  quarter view the arms fuse into the torso outline;
+- straight untapered legs, the profile seat-to-leg step, and boot or stump feet (the field side has a detached heel);
+- head count about 5.7 against the spec's 6.8, and a long rectangular neck that leaves the head floating;
+- a translucent jaw band over the hair ends; a skin-brown outline past both front sleeves; shirt-placket dashes over
+  the arm in profile; the quarter near-eye ring outside the face contour; lapels with no shirt collar;
+- emotions: pose support 4.5 on all six, neutral reads drowsy, focused is close to angry, stressed reads surprised.
+
+## Objective gains (recorded separately, not offsets to the Tier C result)
+
+- side IoU 0.8479 to 0.8634 (front 0.8718 to 0.8610, still above its gate);
+- side palette strict xfail lifted, through the colour-paired metric (a metric fix, not a render change);
+- four face blockers fixed: iris covered by the lid (`clip_to`), `iris` and `lip` palette roles, an upper-lid-only
+  seam (`seam.span`), and visible `.shadow` and `.hi` seams;
+- the stray hair stroke and the lid, lip and ear beads removed;
+- suite 1698 passed, 0 failed, 0 xfailed (1619 passed, 1 xfailed at the start).
+
+GUI check over MCP on `characters/sasha/sasha.blend`: 11 layers in canonical order, 16 materials including `GP.Iris`
+and `GP.Lip`, face keys at frames 1-6, 10, 20, 31, 40 and 50, body_base keys at 1, 10, 20, 31, 40 and 50.

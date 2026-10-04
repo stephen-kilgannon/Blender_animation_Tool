@@ -1,137 +1,119 @@
 # Next Session: Primitive Draw Engine — Phase 5
 
-**Written 2026-10-04, at the close of Phase 4.** Supersedes the Phase 4 handoff.
+**Written 2026-10-04, at the close of Phase 4.5.** Supersedes the Phase 4 handoff.
 
 ## Where things stand
 
-Phase 4 is **merged into master at `b84f61b`** (fast-forward, 43 commits, from branch
-`phase-4-face-rig`). Nothing has been pushed, and `origin/master` is about 490 commits behind local.
-The suite is **1619 passing, 0 skipped, 1 xfailed** (the side palette strict xfail). A clean
-`build_all.py` from the branch had 0 tracebacks and produced 12 PNGs per character, 18 for
-sasha.
+Phase 4.5 (a body and garment shape pass on sasha, plus four face blockers) is finished on branch
+`phase-4-5-shape-pass`, in `.worktrees/phase-4-5-shape-pass`. It is **not merged**: merging is the human's call.
+Nothing has been pushed, and `origin/master` is about 490 commits behind local.
 
-Sasha's figures:
-- front IoU **0.8718** (gate 0.85);
-- side IoU **0.8479** (gate 0.84);
-- front palette 37.50 and front shoulder/head +2.1%. Both pass, so both of the front's hair
-  xfails are lifted.
+A clean `build_all.py` had 0 tracebacks and 12 PNGs per character, 18 for sasha. The suite is
+**1698 passing, 0 failed, 0 xfailed**. Tier A and B pass (51 tests).
 
-`characters/sasha/sasha.blend` from the branch was opened in the live Blender GUI over MCP.
-Face layers are keyed at frames 1–6, 10, 20, 31, 40 and 50, and the body holds through the
-emotion frames.
+Sasha's Tier B figures:
+- front IoU **0.8610** (gate 0.85);
+- side IoU **0.8634** (gate 0.84);
+- front palette 35.95 and side palette 33.26 (gate 54.21, colour-paired metric);
+- front shoulder/head +2.1%.
 
-Phase 4 delivered:
-- nine face features from six files in `registry/features/`;
-- emotions as transform sets over face anchors on an ellipsoid head, fitted to the drawn
-  skull;
-- six emotion goldens;
-- generated `emotions` blocks for all seven humanoids;
-- hair as a part list on `back_hair` and `front_hair`;
-- parametric per-view hands (edge-on in front, open palm in profile);
-- an `exposed` layer hint that puts the near hand over the blazer in profile.
+`characters/sasha/sasha.blend` was opened over MCP: 11 layers, 16 materials including `GP.Iris` and `GP.Lip`, face
+keys at frames 1–6, 10, 20, 31, 40 and 50, body keys at 1, 10, 20, 31, 40 and 50.
 
-`_EMOTION_SPECS`, `_resolve_emotion_spec` and `apply_emotion_specs` are deleted.
+## The Tier C outcome, stated plainly
 
-Records:
-- `docs/qa/sasha-emotions-iteration.md`: hair, emotions and the views re-score, with the
-  independent review's scores beside the log's;
-- `docs/qa/derived-views-decision.md`: the Phase 4 re-score, with GO standing;
-- `docs/qa/tier-b-baseline.md`: the side gates;
-- the overview's **"Phase 4 findings carried forward"**.
+**The shape pass did not lift Tier C.** An independent opus scorer, blind to the iteration log, scored all 18 renders:
 
-The full ledger with rulings R1–R25 is in the git-ignored
-`.superpowers/sdd/2026-09-20-primitive-draw-engine-phase-4-face-rig-emotions/progress.md`.
+| Category | Score | Bar | Phase 4 end |
+|---|---|---|---|
+| Silhouettes (front 6.0 / side 5.5 / quarter 5.0) | 5.5 | 7.0 | 6.2 |
+| Turnarounds (5.5 / 5.0 / 5.0) | 5.2 | 7.0 | 5.83 |
+| Emotions | 6.5 | 7.0 | ~6.9 |
+| Technical | 6.5 | 8.0 | ~7.0 |
 
-## Decide this before starting
+All four fail and none improved. Scorer variance is about ±0.5, so most deltas are noise; the silhouette average and
+the side turnaround fell by more than that. Emotion pose support is 4.5 on every emotion. The derived-views GO
+condition is **still not met** (`docs/qa/derived-views-decision.md`, "Phase 4.5 re-score").
 
-**1. Phase 4 is only partly at its bar.** The Phase 5 plan depends on "Phases 0–4 complete
-(all exit criteria met)". Two criteria are not met:
-- **Tier C.**
-  - Emotions average 7.03 by the log and about 6.9 by the independent review, so they are
-    at the bar, not above it. Neutral, Happy and Focused are each below 7.
-  - Technical is 7.5 against 8.0.
-  - The views re-score is unchanged from Phase 3 (front turnaround 6.0, side 6, quarter
-    5.5).
-  - What caps the views is **body and garment shape**: the box blazer, straight legs, no
-    lapels, the block neck. The face is not what limits them.
-- **One strict xfail**: the side palette (92.16 vs 54.21) needs suit shading in profile.
+The objective gains are separate: side IoU 0.8479 to 0.8634, the side palette xfail lifted (by a metric fix), four
+face blockers fixed, the stray hair stroke and the lid, lip and ear beads removed, and 1698 tests with 0 xfailed.
 
-Phase 5 adds eight characters on the same body and garment primitives. Every one will
-inherit the same cap. Consider a short **body/garment shape pass on sasha first** (lapels,
-blazer hem, neck, tapered legs, suit shading in profile). It would also settle the
-long-blazer call below, and Tier C for Phase 5 would then be scored against a figure that
-can pass.
+What the scorer named as the caps:
+- box torso with a flat shoulder shelf in every view, no waist or flare, quarter arms fused into the torso;
+- straight legs, the profile seat-to-leg step, blocky feet, a detached heel in the field side;
+- head count about 5.7 against the spec's 6.8, with a long neck;
+- technical faults: a translucent jaw band over the hair, a skin outline past the front sleeves, placket dashes over
+  the arm in profile, the quarter near-eye ring outside the face, lapels with no shirt collar.
 
-**2. Face blockers that need Python.** Each needs a design decision; registry tuning cannot
-reach them:
-- the lid squashes the iris instead of covering it;
-- there is no lip or iris colour role (`lip_color` and `iris_color` are unread);
-- there is no upper-lid-only seam;
-- there is no per-emotion pose (pose support is held at 5);
-- `.shadow` and `.hi` seams render as near-invisible slivers.
+## Decide this before starting (human calls)
 
-They are cheaper to fix before eight more characters are tuned around them.
+**1. Phase 5 go/no-go, given Tier C.** The Phase 5 plan depends on "Phases 0–4 complete (all exit criteria met)".
+Tier C is not met and Phase 4.5 did not change that. Phase 5 adds eight characters on the same body and garment
+primitives, and each will inherit the same cap.
+
+**2. Another shape pass, given the scorer's caps?** The caps above are about the figure's overall shape (torso,
+shoulders, proportions, feet), where Phase 4.5 moved IoU but not the scored read. Decide whether a second pass is
+worth it before eight migrations, and whether the 5.7-head figure should move toward the spec's 6.8.
+
+**3. The palette metric.** `palette_distance` now pairs clusters by colour, but `PALETTE_DISTANCE_MAX = 54.21` is a
+gross-error ceiling only: it does not tell same-style characters apart (the front render sits nearer neil's
+reference, the side nearer trevor's). Decide whether Phase 5 needs a stronger metric, such as per-role colour checks.
+
+**4. Per-emotion pose.** It needs `pose.targets` (Phase 5 Task 3) and then body keys at the emotion frames, which
+contradicts the current rule that emotion frames key only face layers. It needs a design call.
 
 ## Start here
 
-Read [the overview tracker](superpowers/plans/2026-09-20-primitive-draw-engine-overview.md)
-first, especially **"Phase 4 findings carried forward"**. Then read
-[the Phase 5 plan](superpowers/plans/2026-09-20-primitive-draw-engine-phase-5-nine-characters.md),
-which has eleven tasks:
+Read [the overview tracker](superpowers/plans/2026-09-20-primitive-draw-engine-overview.md) first, especially
+**"Phase 4.5 findings carried forward"**, then `docs/qa/sasha-shape-pass.md` for the log and Tier C scores. Then read
+[the Phase 5 plan](superpowers/plans/2026-09-20-primitive-draw-engine-phase-5-nine-characters.md), which has a dated
+errata note at the top, and has eleven tasks:
 - per-character gates and measurement tooling;
 - moving sasha-specific values out of the archetype file;
-- one task per character: trevor, neil, lynx, auditor, cryptolocker, enforcer, syndicate,
-  and steve (the bot);
+- one task per character: trevor, neil, lynx, auditor, cryptolocker, enforcer, syndicate, and steve (the bot);
 - the record.
 
-The spec is `docs/superpowers/specs/2026-09-19-primitive-draw-engine-design.md`. Where a plan
-and the spec disagree, the spec wins.
+The spec is `docs/superpowers/specs/2026-09-19-primitive-draw-engine-design.md`. Where a plan and the spec disagree,
+the spec wins.
 
 ## What Phase 5 inherits
 
-- **The legacy characters have no face at all.** R24 deleted the legacy emotion draw block,
-  which also emptied the front frame-1 face. Their side and quarter frames are empty too
-  (since Phase 3). Each one is faceless and front-only until its migration task lands.
-- **Their emotion blocks are placeholders.** All six generated blocks equal
-  `registry/faces/default.json`, and their `face` and `hair` blocks are in the legacy shape.
-  Each migration must:
-  - rewrite `face` into the seven-block form;
-  - rewrite `hair` as a part list;
-  - tune the emotions against the character's own expression art. Only sasha has
-    `expressions.jpeg`.
-- **The per-view override share is 19/80 (23.8%)**, 1.2 points under the 25% criterion.
-  Nothing enforces that definition. Organic parts (other hair styles, beards, bot parts) will
-  push past it. Revisit the ceiling, or share parts between views, before adding filters.
-- **The new vocabulary:**
-  - the `exposed` layer hint;
-  - `depth_key` tie rounding;
-  - `scale_from` as a string or a list of dotted paths, resolved strictly in
-    `pipeline/draw/scaling.py`;
-  - hair's `sub_layer` and `lock` part;
-  - the `finger_spread`, `curl`, `thumb` and `spread_index` hand keys.
+- **`palette` requires `iris` and `lip`.** `migrate_character.py`'s scaffold must emit them. The legacy
+  `face.eyes.iris_color` and `face.mouth.lip_color` move into the palette, and the `face` block must drop them,
+  otherwise the schema rejects it.
+- **New vocabulary, available to every migration:** `hem_at`; `shade`, `shade_side`, `shade_views` on `panel` and
+  `tube`; `seam.span`; `clip_to`; tube `extend_a`; notch `length` and `inset`; `OVERLAP_MIN` 0.80; `garment_shadow`
+  opacity 1.0; colour-paired `palette_distance`.
+- **Per-view overrides are exactly 25.0% (20/80), at the ceiling.** `TestPerViewOverrideBudget` counts only `views`
+  filters (8/63); per-view `pts` have no automated guard. Organic parts of the next characters will push past it.
+- **Sasha-tuned limits:** the profile seat-to-leg step; the neck's flat top under the chin; front trouser width
+  0.03–0.08 head over the reference because the skin thigh sets the floor; no instep skin on the pump; syndicate wears
+  `trousers_slim`, tuned on sasha (a `blob` seat with per-view points, legs with `extend_a`), and must re-check it.
+- **`seam.offset` is a screen-x shift.** It stood the hair-mass seam outside the bob on a closed path. Other
+  closed-path seams with a non-zero offset (e.g. the jaw `chin_shadow`) may share the trap.
+- **The legacy characters have no face at all**, and their side and quarter frames are empty. Their emotion blocks are
+  placeholders equal to `registry/faces/default.json`, and their `face` and `hair` blocks are in the legacy shape.
+  Each migration must rewrite `face` into the seven-block form, rewrite `hair` as a part list, and tune emotions
+  against the character's own expression art (only sasha has `expressions.jpeg`).
+- **R14 couples `face.py` to `head.json`'s first part.** A character with a different skull must keep its skull as
+  that file's first part.
+- **Posture** (`anatomy.offsets`) must be measured from each character's `side.jpeg`. The four corp characters have
+  none.
 
-  `docs/qa/sasha-emotions-iteration.md` and the two updated skills
-  (`gp-stroke-geometry`, `gp-character-design`) describe them.
-- **R14 couples `face.py` to `head.json`'s first part.** In side and quarter, face points are
-  pulled in to fit the drawn skull outline. A character with a different skull must keep its
-  skull as `head.json`'s first part, or this coupling breaks.
-- **Posture** (`anatomy.offsets`) must be measured from each character's `side.jpeg`. The
-  four corp characters have none.
-
-## The Phase 5 plan predates Phase 4's changes
+## The Phase 5 plan predates Phase 4's and 4.5's changes
 
 Check each task against the code:
-- Face and hair blocks have a new shape. Any plan step that edits `face` flat keys (`eye_style`,
-  `mouth_style`) or the hair cap keys is stale: those keys are now validation errors.
+- Face and hair blocks have a new shape. A plan step that edits `face` flat keys (`eye_style`, `mouth_style`) or the
+  hair cap keys is stale: those keys are validation errors.
 - `scale_from` lives in `pipeline/draw/scaling.py`, not `engine.py`.
-- Emotion frames key only face layers, so the body holds through frames 2–6. Do not key body
-  layers at emotion frames.
-- The plan's override-budget assumptions predate the 19/80 count.
+- Emotion frames key only face layers, so the body holds through frames 2–6.
+- The plan's override-budget assumptions predate the 20/80 count.
+- Palette gates assume the old rank-paired metric; the numbers are on the colour-paired one now.
 
 ## Things that will still bite you
 
-**1. Blender's exit code is meaningless.** Judge every headless run by grepping its log for
-`Traceback` and checking the artifacts exist.
+**1. Blender's exit code is meaningless.** Judge every headless run by grepping its log for `Traceback` and checking
+the artifacts exist.
 
 **2. Use the project venv, and mind the path from a worktree.**
 
@@ -140,66 +122,55 @@ Check each task against the code:
 ../../.venv/Scripts/python.exe -m pytest tests/ -q    # from .worktrees/<name>
 ```
 
-**3. Put worktrees under `.worktrees/`.** It is gitignored; `.claude/worktrees/` is not. The
-native worktree tool branches from `origin/master`, which is about 490 commits stale, so create the
-worktree from local `master` with `git worktree add` and enter it by
-path.
+**3. Put worktrees under `.worktrees/`.** It is gitignored; `.claude/worktrees/` is not. The native worktree tool
+branches from `origin/master`, which is about 490 commits stale, so create the worktree from local `master` with
+`git worktree add` and enter it by path.
 
-**4. A fresh worktree has no `library/` or `renders/`.** A single-character legacy build fails
-in `attach_hair` for want of the hair library, and the Tier B tests skip. Run
-`pipeline/build_all.py` once before trusting either. The same applies after a merge: the
-main checkout's gitignored `renders/` stay stale, and three Tier B tests fail against them
-until a rebuild.
+**4. A fresh worktree has no `library/` or `renders/`.** A single-character legacy build fails in `attach_hair` for
+want of the hair library, and the Tier B tests skip. Run `pipeline/build_all.py` once before trusting either. After a
+merge, the main checkout's gitignored `renders/` stay stale and Tier B tests fail against them until a rebuild.
 
-**5. The git stash stack is shared across worktrees.** Never use a bare `git stash` or
-`git stash pop`. Use a WIP commit instead.
+**5. The git stash stack is shared across worktrees.** Never use a bare `git stash` or `git stash pop`. Use a WIP
+commit.
 
-**6. Two Blender 5.1 traps, both fixed, both easy to reintroduce.** Strokes that share a
-`fill_id` are filled as one even-odd shape; `add_curve_stroke` gives each stroke its own.
-`World.use_nodes = False` is ignored; use `pipeline/shared/infrastructure/world.set_flat_background`.
+**6. Two Blender 5.1 traps, both fixed, both easy to reintroduce.** Strokes that share a `fill_id` are filled as one
+even-odd shape; `add_curve_stroke` gives each stroke its own. `World.use_nodes = False` is ignored; use
+`pipeline/shared/infrastructure/world.set_flat_background`.
 
 **7. Camera framing reads `bound_box`,** which is stale until `view_layer.update()`.
 
-**8. PowerShell 5.1 `*>` buffers Python output** until the process ends. Use `python -u`.
-Write build logs into the plan's `.superpowers/sdd/` directory.
+**8. PowerShell 5.1 `*>` buffers Python output** until the process ends. Use `python -u`. Write build logs into the
+plan's `.superpowers/sdd/` directory.
 
-**9. Two test files carry a UTF-8 BOM**: `tests/test_assemble_characters.py` and
-`tests/test_costume_pieces.py`. Read or rewrite them with `encoding="utf-8-sig"`.
+**9. Two test files carry a UTF-8 BOM**: `tests/test_assemble_characters.py` and `tests/test_costume_pieces.py`. Read
+or rewrite them with `encoding="utf-8-sig"`.
 
-**10. JSON Schema traps.** A catch-all `patternProperties` (`"^.*$"`) silently disables
-`additionalProperties: false`. That is how an unknown face proportion validated until
-`f62f2a4`. Use `propertyNames` with an enum instead. Mirrored R-side blobs must keep the
-winding of their L twins; GP v3 inverts the fill of a clockwise stroke.
+**10. JSON Schema traps.** A catch-all `patternProperties` (`"^.*$"`) silently disables `additionalProperties: false`.
+Use `propertyNames` with an enum instead. Mirrored R-side blobs must keep the winding of their L twins; GP v3 inverts
+the fill of a clockwise stroke. New palette roles must also be added to the feature, wardrobe and bodypart schema
+`mat` enums.
 
-**11. Goldens change only through `scripts/regen_golden.py`.** It rewrites the look
-goldens too; unchanged ones come out byte-identical.
+**11. Goldens change only through `scripts/regen_golden.py`.** It rewrites the look goldens too; unchanged ones come
+out byte-identical.
 
-**12. The live MCP session.** Blender was last on the **worktree's**
-`characters/sasha/sasha.blend`, opened read-only for the GUI check and not saved. The main
-checkout's dirty session was backed up to the Phase 4 session's scratchpad as
-`sasha_gui_session_backup.blend`. Before opening another file over MCP, check
-`bpy.data.is_dirty` and save a copy first.
+**12. The palette gate flipped between 40 and 97 on sub-pixel changes** under rank pairing. That is fixed by colour
+pairing, but a gate that is easy to pass can also hide a wrong shade. Do not read a passing palette as on-model.
+
+**13. The live MCP session.** Blender was last on the worktree's `characters/sasha/sasha.blend`, opened read-only
+and not saved. Before opening another file over MCP, check `bpy.data.is_dirty` and save a copy first.
 
 ## Still waiting for a human call
 
-- **A body/garment shape pass before Phase 5**, or accept Tier C below the bar for all nine
-  (above).
-- **The face Python blockers** (above): fix them before Phase 5, or carry them.
-- **The blazer is too long in every view** (Phase 3 finding 3). Both references hem at about
-  0.51 of the height, and the panel ends at the crotch joint (0.60). Fixing it means
-  re-tuning Phase 2's front-calibrated segment fractions, two of them pinned by tests.
-- **Legacy faces and side/quarter frames are empty** until each character migrates. Any
-  scene that uses a legacy character renders it faceless, and nothing at all in side or
-  quarter shots.
+- The four decisions above.
+- **Legacy faces and side/quarter frames are empty** until each character migrates. Any scene that uses a legacy
+  character renders it faceless, and nothing at all in side or quarter shots.
 - Carried from Phase 2:
-  - `characters/characters_registry.json`: delete it, or repoint the five modules that
-    still default to it;
+  - `characters/characters_registry.json`: delete it, or repoint the five modules that still default to it;
   - per-look colour, which needs per-look materials;
-  - square shoulders;
-  - palette rank pairing;
+  - square shoulders (the scorer's flat shoulder shelf is the same thing);
   - accessories and FX, with no owning task.
-- Carried from Phase 0: the two `__init__.py` files register different operator sets, the
-  extension zip ships `tests/`, `docs/` and `registry/`, and `ISSUES.md` is stale.
+- Carried from Phase 0: the two `__init__.py` files register different operator sets, the extension zip ships
+  `tests/`, `docs/` and `registry/`, and `ISSUES.md` is stale.
 
 ## Verifying a build
 
@@ -212,9 +183,8 @@ $env:BLENDER_BIN = "C:\Program Files\Blender Foundation\Blender 5.1\blender.exe"
 Get-ChildItem renders -Directory | ForEach-Object { "$($_.Name): $((Get-ChildItem $_.FullName -Filter *.png | Measure-Object).Count)" }
 ```
 
-Expect 12 PNGs per character and 18 for sasha. To force a clean rebuild, clear only generated
-output. **Never delete anything else under `characters/`**, because it holds the tracked
-reference art.
+Expect 12 PNGs per character and 18 for sasha. To force a clean rebuild, clear only generated output. **Never delete
+anything else under `characters/`**, because it holds the tracked reference art.
 
 ```powershell
 Remove-Item -Force library/*.blend -ErrorAction SilentlyContinue

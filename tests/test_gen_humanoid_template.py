@@ -1,4 +1,4 @@
-﻿import pytest
+import pytest
 from unittest.mock import MagicMock, patch
 from pipeline.character.infrastructure.gen_humanoid_template import compute_landmarks
 

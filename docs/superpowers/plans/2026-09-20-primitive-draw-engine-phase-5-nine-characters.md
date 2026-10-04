@@ -23,6 +23,20 @@ dependencies.
 
 **Depends on:** Phases 0–4 complete (all exit criteria met).
 
+> **Errata, 2026-10-04 (Phase 4.5).**
+> - `palette` now requires `iris` and `lip`. `migrate_character.py`'s scaffold must emit them.
+> - The legacy `face.eyes.iris_color` and `face.mouth.lip_color` move into the palette, and the `face` block must
+>   drop them, otherwise the schema rejects it.
+> - New keys are available to every migration: `hem_at` on `panel`; `shade`, `shade_side` and `shade_views` on
+>   `panel` and `tube`; `span` on `seam`; `clip_to` on face parts; `extend_a` on `tube`; `length` and `inset` on
+>   `notch`.
+> - `palette_distance` pairs clusters by colour, and `PALETTE_DISTANCE_MAX` is a provisional 54.21 gross-error
+>   ceiling that cannot tell same-style characters apart; per-character palette gates need a stronger metric.
+> - Phase 4.5 did not lift Tier C (all categories 5.2-6.5 by an independent scorer), so every migration inherits the
+>   same body and garment caps. Whether to proceed is a human call.
+> - `trousers_slim` was tuned on sasha (a `blob` seat with per-view points, legs with `extend_a`); syndicate must
+>   re-check it.
+
 ## Global Constraints
 
 - **Python:** always `.venv\Scripts\python.exe -m pytest tests/ -v`. Never system Python.

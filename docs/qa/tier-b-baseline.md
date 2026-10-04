@@ -137,6 +137,9 @@ thresholds** as front (palette 54.21, proportions ±12%). Measured on the Task 1
 the hem back (0.49–0.60) on different rows, so in profile it measures lean, which side IoU
 already covers. `head_count` stays ungated in both views, as front has it.
 
+**Superseded in Phase 4.5:** the side palette xfail described below was lifted by the colour-paired metric; see
+"Revision — Phase 4.5 (palette pairing)" at the end of this file.
+
 **Why side palette stays xfail.** The metric pairs the five k-means clusters by size rank.
 The side render has four flat colours (suit 65.5%, hair 17.4%, line 8.8%, skin 6.4%) plus an
 anti-aliasing cluster (1.8%). The reference's ranks are suit 46.6%, **suit shading 16.7%**,
@@ -179,8 +182,8 @@ gave the same 97.55, so the colours were not the cause.
 (`scipy.optimize.linear_sum_assignment`); the score is the mean distance over matched pairs, in the same RGB
 euclidean units. It is deterministic and cannot exceed the rank-paired score.
 
-**Threshold.** The old 54.21 was `midpoint(108.42, 0.0)` from a Phase 2 render that no longer exists. Re-derived
-the same way, anchored on the closest unrelated humanoid front reference against sasha's `front.jpeg`:
+**Threshold.** The old 54.21 was `midpoint(108.42, 0.0)` from a Phase 2 render that no longer exists. Re-derivation
+attempted the same way, anchored on the closest unrelated humanoid front reference against sasha's `front.jpeg`:
 
 | Anchor (`<name>/front.jpeg` vs sasha) | distance |
 |---|---|
@@ -217,3 +220,34 @@ and 33.5616 / 33.5616 / 33.5616. The metric was always deterministic for a fixed
 the render-to-render response (cluster rank swap), which pairing by colour removes.
 
 **Outcome.** Both sasha palettes pass 54.21. The side strict xfail is removed.
+
+## Revision — Phase 4.5 (final numbers)
+
+Measured on the clean `build_all.py` at the end of Phase 4.5 (0 tracebacks, 12 PNGs per character, 18 for sasha;
+1698 passed, 0 failed, 0 xfailed; Tier A and B 51 passed):
+
+| Metric | Gate | Phase 4 end | Phase 4.5 end |
+|---|---|---|---|
+| Front IoU | 0.85 | 0.8718 | 0.8610 |
+| Side IoU | 0.84 | 0.8479 | 0.8634 |
+| Front palette (colour-paired) | 54.21 | 37.50 (rank-paired) | 35.95 |
+| Side palette (colour-paired) | 54.21 | 92.16 (strict xfail, rank-paired) | 33.26 |
+| Front shoulder/head | ±12% | +2.1% | +2.1% (1.5185 vs 1.4868) |
+| Front waist/shoulder | ±12% | -10.4% | -8.1% |
+| Front height/width | ±12% | -2.5% | +2.5% |
+| Side shoulder/head | ±12% | -0.7% | -0.7% |
+| Side waist/shoulder | ±12% | -3.1% | +1.4% |
+
+The palette numbers before and after are on different metrics (rank pairing, then colour pairing), so the change
+from 92.16 to 33.26 is mostly the metric fix, not a colour improvement. See the palette-pairing revision above.
+
+**IoU gates are not raised.** Front headroom is 0.0110 and side headroom is 0.0234 against a noise floor of 0.0092.
+The front gap is only 1.2 noise floors, and the front IoU fell 0.011 over the phase as the side rose, so raising it
+would leave no margin. The side gap clears two noise floors, but the side gain came from shape work that Tier C did
+not confirm (see `docs/qa/derived-views-decision.md`, "Phase 4.5 re-score"), so the gate stays at 0.84 until a
+later pass shows it holds.
+
+**The palette gate is a gross-error ceiling only.** It catches a wrong-coloured or missing garment or hair. It does
+not discriminate same-style characters (the front render sits nearer neil's reference and the side nearer
+trevor's). Front palette history on this metric and the old one: 37.50 at Phase 4 end, 28.19 after Task 2, 36.68 after Task 3, 40.33 after Task 4, then 97.55 on the old metric with the same colours (a k-means rank swap), then 36.25 on the new one. A
+stronger metric (per-role colour checks) is an open question for Phase 5.
