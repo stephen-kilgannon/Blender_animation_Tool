@@ -14,6 +14,8 @@ One-sentence summaries of significant commits.
 
 **4cf9d4e** - `shade` bands on panel and tube draw a same-outline `.shadow` path along one edge, so sasha's jacket back and trouser leg are shaded in profile (garment_shadow opacity 1.0); side palette 89.30, still xfail.
 
+**7da9217** - A shade with a role that has no .shadow now raises in every view, not only those that draw the band, and a test pins that path_of seams trace only the fill.
+
 ## 2026-10-04 (phase 4 record)
 
 **f62f2a4** - The character schema now rejects an unknown face proportion key, which a catch-all patternProperties had let through despite additionalProperties false.
