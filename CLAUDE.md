@@ -238,12 +238,14 @@ is its one colour source; its looks carry no `colors` block.
   parametric per-view hands, `_EMOTION_SPECS` deleted. Front IoU 0.8718, side 0.8479; both
   front hair xfails lifted. Open at the time: emotions 7.03 (at the bar), technical 7.5 (< 8.0), views
   unchanged and capped by body and garment shape, face blockers that need Python, and a
-  side palette strict xfail (Phase 4.5 resolved the last two). Legacy characters' faces are empty until Phase 5. 1619 tests
+  side palette strict xfail (Phase 4.5 resolved the side palette xfail and four of the five face blockers;
+  per-emotion pose is still open). Legacy characters' faces are empty until Phase 5. 1619 tests
   pass. Merged into master 2026-10-04. Findings in the overview tracker.
 - **Primitive Draw Engine — Phase 4.5** ⚠️ — Shape pass on sasha plus four face blockers:
   `hem_at`, `shade*`, `seam.span`, `clip_to`, tube `extend_a`, notch `length`/`inset`, `iris` and
-  `lip` roles, colour-paired `palette_distance` (side palette xfail lifted). Front IoU 0.8610,
-  side 0.8634, 1698 tests pass, 0 xfailed. **Tier C was not lifted**: an independent scorer gave
+  `lip` roles, colour-paired `palette_distance` (side palette xfail lifted); overlays hidden by
+  depth in profile. Front IoU 0.8610, side 0.8636, 1712 tests pass, 0 xfailed. Unmerged, on
+  branch `phase-4-5-shape-pass`. **Tier C was not lifted**: an independent scorer gave
   silhouettes 5.5, turnarounds 5.2, emotions 6.5, technical 6.5 (all below the bar), and the
   derived-views GO condition is still not met. Phase 5 go/no-go is a human call. Findings in
   the overview tracker.

@@ -53,7 +53,9 @@ primitives, and each will inherit the same cap.
 
 **2. Another shape pass, given the scorer's caps?** The caps above are about the figure's overall shape (torso,
 shoulders, proportions, feet), where Phase 4.5 moved IoU but not the scored read. Decide whether a second pass is
-worth it before eight migrations, and whether the 5.7-head figure should move toward the spec's 6.8.
+worth it before eight migrations, and whether the 5.7-head figure should move toward the spec's 6.8. Tier B
+measured sasha's reference at 5.651 heads, so moving toward 6.8 trades away reference fidelity: the decision is the
+spec against the reference.
 
 **3. The palette metric.** `palette_distance` now pairs clusters by colour, but `PALETTE_DISTANCE_MAX = 54.21` is a
 gross-error ceiling only: it does not tell same-style characters apart (the front render sits nearer neil's

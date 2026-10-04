@@ -70,7 +70,7 @@ Phase 3 finding 3 (the blazer hem is at 0.51 of the height).
    the current face-only rule and needs a design call. Pose support is 4.5 in every emotion.
 2. **Scorer-named caps:** box torso and flat shoulder shelf; quarter arms fusing into the torso; head count about 5.7
    against the spec's 6.8 with a long neck; a translucent jaw band over the hair; the skin outline past the front
-   sleeves; placket dashes over the arm in profile; the quarter near-eye ring outside the face; lapels without a shirt
+   sleeves; placket dashes over the arm in profile (fixed in the final-review wave, item 9); the quarter near-eye ring outside the face; lapels without a shirt
    collar; neutral reads drowsy and focused reads close to angry.
 3. **Phase 5 body limits:** the profile seat-to-leg step (the seat must end at the crotch, pinned by a test); the
    neck's flat top under the chin; front trouser width 0.03-0.08 head over the reference because the skin thigh sets
@@ -87,8 +87,24 @@ Phase 3 finding 3 (the blazer hem is at 0.51 of the height).
    tube `extend_a`; notch `length` and `inset`; `OVERLAP_MIN` 0.80; `garment_shadow` opacity 1.0; colour-paired
    `palette_distance`.
 8. **Deferred minors** (ledger): the front palette sat on a k-means tipping point under the old metric; `_hem`
-   hard-wires `skeleton["waist"]`; the tube band-width test checks only t=0; the `garment_shadow` opacity has no
-   one-line why; hair stray test covers front/office only; closed `path_of` span fraction may be off by 1/full.
+   hard-wires `skeleton["waist"]`; the tube band-width test checks only t=0; hair stray test covers front/office
+   only; closed `path_of` span fraction may be off by 1/full; the `_envelope` fallback is a defensive guard for a
+   zero-width outline; the face test does not assert the old roles are absent; the span byte-identity is pinned in
+   joint mode only. (The `garment_shadow` opacity now has its one-line why.)
+9. **Final-review fixes.**
+   - **Overlays ignored depth in profile (I2).** `_paints_over` let a fill hide only a path with a higher
+     `sort_key`, and `.shadow`/`.hi` overlays composite on the shadow layers above every base fill, so no sleeve or leg
+     could hide one; at `garment_shadow` opacity 1.0 the placket seams (depth 0, 100% bbox-covered by the near sleeve
+     at -0.655) and the far trouser outseam (+0.352, covered by the near leg at -0.353) drew at full strength. Fix: in
+     side view a closed fill strictly nearer than an overlay also hides it at `OVERLAP_MIN`, whatever the layer; a shade
+     band shares its fill's depth and survives. Office side now drops exactly those six paths.
+   - **Heel spur (I1).** The heel blob's one point list (+0.08..0.18 of the ankle, unmirrored) stuck 0.07 out of each
+     shoe's last in front and quarter. It now spans du 0.02..0.10: inside the last in front and quarter, behind the
+     ankle and on the floor in side, where it reads as a stiletto under the arch rather than at the shoe's back edge.
+     No per-view override added: the share stays 20/80 (25.0%).
+   - **Phase 5 item (M5):** a draw character and a legacy character built in one session share the `GP.Lip`
+     material, because legacy `registry/materials.json` also defines it. Delete the legacy entry when the last
+     legacy character migrates.
 
 Open from earlier phases and unchanged: Phase 4 findings 1 (Tier C, restated above), 4 (legacy faces), 5, 6, 8; Phase 3
 findings 5 and 6; Phase 2 findings 3, 5, 7; Phase 0 findings 4-6.
