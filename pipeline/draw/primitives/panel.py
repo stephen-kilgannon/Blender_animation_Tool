@@ -136,7 +136,7 @@ def _profile(skeleton: Skeleton, view: str, params: PanelParams) -> Path:
 # The outer edges start at the shoulder joint, so in profile a raised collar needs its own top:
 # a flat run across the neck's depth at the collar height, closing the outline over the lower neck.
 def _profile_collar(skeleton: Skeleton, view: str, params: PanelParams) -> list:
-    if params.from_joint != "shoulder" or params.collar_rise <= 0.0:
+    if params.from_joint != "shoulder" or _collar_z(skeleton, params) <= skeleton["shoulder.L"].pos.z:
         return []
     neck = skeleton["neck"]
     right = screen_right(view)
@@ -160,6 +160,11 @@ def emit(skeleton: Skeleton, view: str, params: PanelParams) -> list[Path]:
         raise ValueError(f"panel hem_at must be in (0, 1], got {params.hem_at!r}")
     if params.collar_rise < 0.0:
         raise ValueError(f"panel collar_rise must be >= 0, got {params.collar_rise!r}")
+    if params.collar_rise > 0.0:
+        if params.from_joint != "shoulder":
+            raise ValueError(f"panel collar_rise needs a shoulder-origin panel, got from_joint {params.from_joint!r}")
+        if _collar_z(skeleton, params) >= skeleton["chin"].pos.z:
+            raise ValueError(f"panel collar_rise {params.collar_rise!r} raises the collar to the chin")
     check_shade(params.shade, params.shade_side, params.shade_views)
     shaded = wants_shade(params.shade, params.shade_views, view)
     if params.shade > 0.0:

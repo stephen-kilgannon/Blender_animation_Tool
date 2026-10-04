@@ -1176,18 +1176,14 @@ class TestPanelCollarPoint:
             s = solve_skeleton({**anatomy, "segments": segs})
             return s, panel_emit(s, "front", params)
         s, dropped = emit(0.04)
-        collar_v = project(dropped[0].points[-1], "front")[1]
-        assert collar_v == pytest.approx(s["waist"].pos.z, abs=0.02)
+        collar_v = max(project(p, "front")[1] for p in dropped[0].points)
+        assert collar_v < s["shoulder.L"].pos.z - 0.1
         _, flat = emit(0.0)
+        assert collar_v == max(project(p, "front")[1] for p in flat[0].points)
         assert [p.points for p in dropped] == [p.points for p in flat]
 
 
 class TestPanelCollarRise:
-    @pytest.mark.parametrize("view", VIEWS)
-    def test_zero_is_byte_identical_to_the_default(self, view):
-        sk = sasha_skeleton()
-        assert panel_emit(sk, view, _blazer()) == panel_emit(sk, view, _blazer(collar_rise=0.0))
-
     @pytest.mark.parametrize("view", ["front", "quarter"])
     def test_a_half_panel_top_rises_by_exactly_the_collar_rise(self, view):
         sk = sasha_skeleton()
@@ -1211,9 +1207,33 @@ class TestPanelCollarRise:
         with pytest.raises(ValueError, match="collar_rise"):
             panel_emit(sasha_skeleton(), "front", _blazer(collar_rise=-0.1))
 
-    def test_a_waist_panel_ignores_the_collar_rise(self):
-        sk = sasha_skeleton()
+    def test_a_collar_rise_on_a_waist_panel_raises(self):
         params = dict(from_joint="waist", open_front=0.0, shoulder_slope=0.0)
-        for view in VIEWS:
-            assert (panel_emit(sk, view, _blazer(collar_rise=0.2, **params))
-                    == panel_emit(sk, view, _blazer(**params)))
+        with pytest.raises(ValueError, match="collar_rise"):
+            panel_emit(sasha_skeleton(), "front", _blazer(collar_rise=0.2, **params))
+
+    def test_a_collar_rise_that_reaches_the_chin_raises(self):
+        sk = sasha_skeleton()
+        head = sk["crown"].pos.z - sk["chin"].pos.z
+        reach = (sk["chin"].pos.z - sk["neck"].pos.z) / head
+        with pytest.raises(ValueError, match="collar_rise"):
+            panel_emit(sk, "front", _blazer(collar_rise=reach))
+        panel_emit(sk, "front", _blazer(collar_rise=reach - 0.01))
+
+    def test_a_dropped_shoulder_profile_still_reaches_the_collar_at_zero_rise(self):
+        from pipeline.draw.skeleton import solve_skeleton
+        from tests.draw_helpers import sasha_anatomy
+        anatomy = sasha_anatomy()
+        s = solve_skeleton({**anatomy, "segments": {**anatomy["segments"], "shoulder_drop_frac": 0.04}})
+        outline = panel_emit(s, "side", _blazer(collar_rise=0.0))[0]
+        top = max(project(p, "side")[1] for p in outline.points)
+        assert top == pytest.approx(s["neck"].pos.z, abs=0.02)
+
+    def test_no_drop_and_no_rise_adds_no_profile_collar(self):
+        from pipeline.draw.skeleton import solve_skeleton
+        from tests.draw_helpers import sasha_anatomy
+        anatomy = sasha_anatomy()
+        sk = solve_skeleton({**anatomy, "segments": {**anatomy["segments"], "shoulder_drop_frac": 0.0}})
+        outline = panel_emit(sk, "side", _blazer(collar_rise=0.0))[0]
+        top = max(project(p, "side")[1] for p in outline.points)
+        assert top == pytest.approx(sk["shoulder.L"].pos.z, abs=1e-9)

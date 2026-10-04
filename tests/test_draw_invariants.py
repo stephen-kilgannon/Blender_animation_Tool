@@ -175,7 +175,7 @@ def _sleeve_parts():
 
 
 @pytest.mark.parametrize("piece,part", _sleeve_parts(), ids=lambda v: v if isinstance(v, str) else "")
-@pytest.mark.parametrize("view", ["front", "quarter"])
+@pytest.mark.parametrize("view", ["front", "side", "quarter"])
 def test_the_skin_upper_arm_stays_inside_every_sleeve(piece, part, view):
     import json
     from pipeline.draw.primitives import build_params
