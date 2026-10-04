@@ -12,6 +12,8 @@ One-sentence summaries of significant commits.
 
 **ad6d5a8** - Tests pin the side occlusion band (70% covered stays, 90% hides) and sasha's trouser seat panel, and the seat flare is carried to Phase 5 for syndicate.
 
+**4cf9d4e** - `shade` bands on panel and tube draw a same-outline `.shadow` path along one edge, so sasha's jacket back and trouser leg are shaded in profile (garment_shadow opacity 1.0); side palette 89.30, still xfail.
+
 ## 2026-10-04 (phase 4 record)
 
 **f62f2a4** - The character schema now rejects an unknown face proportion key, which a catch-all patternProperties had let through despite additionalProperties false.
