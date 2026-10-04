@@ -166,7 +166,7 @@ def test_a_wider_shouldered_figure_scores_a_higher_shoulder_ratio(tmp_path):
 
 
 SILHOUETTE_IOU_MIN = 0.85
-PALETTE_DISTANCE_MAX = 54.21
+PALETTE_DISTANCE_MAX = 15.36
 PROPORTION_TOLERANCE = 0.12
 SASHA_FRONT = ROOT / "renders" / "sasha" / "turnaround_office_front.png"
 _NO_RENDER = pytest.mark.skipif(not SASHA_FRONT.exists(),
@@ -208,12 +208,10 @@ def test_sasha_front_proportions_are_within_tolerance():
 
 @_NO_RENDER
 @pytest.mark.xfail(strict=True, reason=(
-    "side palette distance measures 89.30 against 54.21. Garment shading now gives the "
-    "render its second suit cluster (24%, reference 16.7%), but the reference's fourth "
-    "cluster is near-black line work (12%) which the render's thin strokes never form, "
-    "so rank-matched k-means pairs render skin with reference black and render hair "
-    "highlight with reference skin (docs/qa/sasha-shape-pass.md rows 12-16); it waits "
-    "on line weight"
+    "side palette distance measures 33.56 against 15.36 under colour-paired matching; "
+    "the reference's near-black line work (12%) has no counterpart in the render's thin "
+    "strokes, so it pairs with the nearest remaining render colour "
+    "(docs/qa/tier-b-baseline.md, Revision Phase 4.5)"
 ))
 def test_sasha_side_meets_the_palette_threshold():
     from pipeline.qa.reference_metrics import side_reference_path
@@ -250,3 +248,20 @@ def test_palette_distance_grows_with_colour_difference(tmp_path):
     near = _write(tmp_path / "n.png", [(100, 50, 150, 200, (30, 50, 100))])
     far = _write(tmp_path / "f.png", [(100, 50, 150, 200, (220, 40, 30))])
     assert palette_distance(a, near, k=1) < palette_distance(a, far, k=1)
+
+
+def _two_colour_png(path, left, right, split):
+    cut = 60 + int(round(136 * split))
+    return _write(path, [(60, 40, cut, 220, left), (cut, 40, 196, 220, right)])
+
+
+def test_palette_distance_ignores_which_colour_covers_more_area(tmp_path):
+    a = _two_colour_png(tmp_path / "a.png", (200, 40, 40), (40, 40, 200), split=0.7)
+    b = _two_colour_png(tmp_path / "b.png", (200, 40, 40), (40, 40, 200), split=0.3)
+    assert palette_distance(a, b, k=2) == pytest.approx(0.0, abs=2.0)
+
+
+def test_palette_distance_is_stable_when_two_cluster_sizes_cross(tmp_path):
+    a = _two_colour_png(tmp_path / "a.png", (200, 40, 40), (40, 40, 200), split=0.49)
+    b = _two_colour_png(tmp_path / "b.png", (200, 40, 40), (40, 40, 200), split=0.51)
+    assert palette_distance(a, b, k=2) == pytest.approx(0.0, abs=2.0)

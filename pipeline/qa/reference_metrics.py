@@ -164,6 +164,7 @@ def proportion_ratios(render_png: str) -> dict:
 
 def palette_distance(render_png: str, reference_jpeg: str, k: int = 5) -> float:
     import numpy as np
+    from scipy.optimize import linear_sum_assignment
     from sklearn.cluster import KMeans
 
     def dominant(path):
@@ -172,8 +173,9 @@ def palette_distance(render_png: str, reference_jpeg: str, k: int = 5) -> float:
             idx = np.random.RandomState(0).choice(len(pixels), 20000, replace=False)
             pixels = pixels[idx]
         km = KMeans(n_clusters=k, n_init=4, random_state=0).fit(pixels)
-        order = np.argsort(-np.bincount(km.labels_, minlength=k))
-        return km.cluster_centers_[order]
+        return km.cluster_centers_
 
     a, b = dominant(render_png), dominant(reference_jpeg)
-    return float(np.mean([np.linalg.norm(x - y) for x, y in zip(a, b)]))
+    cost = np.linalg.norm(a[:, None, :] - b[None, :, :], axis=2)
+    rows, cols = linear_sum_assignment(cost)
+    return float(cost[rows, cols].mean())

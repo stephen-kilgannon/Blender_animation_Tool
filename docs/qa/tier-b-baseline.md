@@ -166,3 +166,42 @@ front IoU 0.8719, side IoU 0.8480, front palette 28.79, side palette 92.79 (stil
 xfail), and front height/width +2.5% (from −2.5%). The other proportion ratios are
 unchanged. After the review fix (every exposed stroke on the fill's layer, depth ties broken
 by authored order), front palette is 28.80 and side palette 92.16; the other values hold.
+
+
+## Revision — Phase 4.5 (palette pairing)
+
+**Defect.** `palette_distance` clustered both images into five colours, sorted each set by cluster size and
+averaged the distance between equal ranks (Phase 2 finding 6). Two clusters of similar area swap rank on tiny
+changes, so sasha's front flipped between about 40 and about 97 (rows 35-36, 39). Rendering with the old colours
+gave the same 97.55, so the colours were not the cause.
+
+**Fix.** The two cluster sets are paired by minimum total colour distance
+(`scipy.optimize.linear_sum_assignment`); the score is the mean distance over matched pairs, in the same RGB
+euclidean units. It is deterministic and cannot exceed the rank-paired score.
+
+**Threshold.** The old 54.21 was `midpoint(108.42, 0.0)` from a Phase 2 render that no longer exists. Re-derived
+the same way, anchored on the closest unrelated humanoid front reference against sasha's `front.jpeg`:
+
+| Anchor (`<name>/front.jpeg` vs sasha) | distance |
+|---|---|
+| trevor | 58.08 |
+| neil | 38.11 |
+| lynx | 30.73 |
+| auditor | 50.14 |
+
+`PALETTE_DISTANCE_MAX = round(30.73 / 2, 2) = 15.36`. (Rank pairing scored these 58.08 / 42.50 / 43.16 / 124.66.)
+
+**Sasha numbers.**
+
+| | rank pairing (before) | colour pairing (after) | gate |
+|---|---|---|---|
+| front palette | 97.55 | 36.25 | 15.36 |
+| side palette | 89.14 | 33.56 | 15.36 |
+
+Three runs each: before 97.545 / 97.545 / 97.545 and 89.144 / 89.144 / 89.144; after 36.2524 / 36.2524 / 36.2524
+and 33.5616 / 33.5616 / 33.5616. The metric was always deterministic for a fixed render; the instability was in
+the render-to-render response (cluster rank swap), which pairing by colour removes.
+
+**Outcome.** Both sasha palettes exceed the re-derived threshold. The front gate fails and the side strict xfail
+stays. The threshold was not adjusted to pass: the figure is a real finding. The render's palette is further from
+the reference than the closest other character (lynx, 30.73) is, which says the front palette is not close.
