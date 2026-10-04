@@ -4,21 +4,25 @@
 
 ## Where things stand
 
-Phase 4.5 (a body and garment shape pass on sasha, plus four face blockers) is finished on branch
-`phase-4-5-shape-pass`, in `.worktrees/phase-4-5-shape-pass`. It is **not merged**: merging is the human's call.
-Nothing has been pushed, and `origin/master` is about 490 commits behind local.
+Phase 4.5 (a body and garment shape pass on sasha, plus four face blockers) is **merged into master** by
+fast-forward to `45e6ad6`. The branch and its worktree are deleted. Nothing has been pushed, and `origin/master` is
+at `145a786`, so the 49 Phase 4.5 commits are the only unpushed work.
 
-A clean `build_all.py` had 0 tracebacks and 12 PNGs per character, 18 for sasha. The suite is
-**1698 passing, 0 failed, 0 xfailed**. Tier A and B pass (51 tests).
+After the merge, the main checkout was rebuilt clean on master: `build_all.py` had 0 tracebacks and produced 12 PNGs
+per character, 18 for sasha, so `renders/` is current. The suite against those renders is **1712 passing, 0
+failed, 0 xfailed**.
 
-Sasha's Tier B figures:
+Sasha's Tier B figures on master:
 - front IoU **0.8610** (gate 0.85);
-- side IoU **0.8634** (gate 0.84);
-- front palette 35.95 and side palette 33.26 (gate 54.21, colour-paired metric);
+- side IoU **0.8636** (gate 0.84);
+- front palette 36.02 and side palette 33.64 (gate 54.21, colour-paired metric);
 - front shoulder/head +2.1%.
 
-`characters/sasha/sasha.blend` was opened over MCP: 11 layers, 16 materials including `GP.Iris` and `GP.Lip`, face
-keys at frames 1–6, 10, 20, 31, 40 and 50, body keys at 1, 10, 20, 31, 40 and 50.
+Before the fix wave, `characters/sasha/sasha.blend` was opened over MCP: 11 layers, 16 materials including `GP.Iris`
+and `GP.Lip`, face keys at frames 1–6, 10, 20, 31, 40 and 50, and body keys at 1, 10, 20, 31, 40 and 50.
+
+The Phase 4.5 build logs and the GUI screenshot are in `.superpowers/sdd/2026-10-04-phase-4-5-shape-pass/`, which is
+git-ignored.
 
 ## The Tier C outcome, stated plainly
 
@@ -35,8 +39,16 @@ All four fail and none improved. Scorer variance is about ±0.5, so most deltas 
 the side turnaround fell by more than that. Emotion pose support is 4.5 on every emotion. The derived-views GO
 condition is **still not met** (`docs/qa/derived-views-decision.md`, "Phase 4.5 re-score").
 
-The objective gains are separate: side IoU 0.8479 to 0.8634, the side palette xfail lifted (by a metric fix), four
-face blockers fixed, the stray hair stroke and the lid, lip and ear beads removed, and 1698 tests with 0 xfailed.
+The objective gains are separate: side IoU 0.8479 to 0.8636, the side palette xfail lifted (by a metric fix), four
+face blockers fixed, the stray hair stroke and the lid, lip and ear beads removed, and 1712 tests with 0 xfailed.
+
+The scores above were taken **before** the final-review fix wave, which fixed two of the faults the scorer named:
+- the placket dashes over the arm in profile (cause: `.shadow`/`.hi` overlays ignored depth; a strictly nearer
+  closed fill now hides them in side view);
+- a heel shadow spur outside each shoe in front and quarter (it now sits inside the shoe in every view; in profile
+  it sits about 0.1 head forward of the reference, to stay within the 25% override budget).
+
+Tier C was not re-scored after the fix wave. Expect the technical score to move a little, not the shape scores.
 
 What the scorer named as the caps:
 - box torso with a flat shoulder shelf in every view, no waist or flare, quarter arms fused into the torso;
@@ -125,7 +137,7 @@ the artifacts exist.
 ```
 
 **3. Put worktrees under `.worktrees/`.** It is gitignored; `.claude/worktrees/` is not. The native worktree tool
-branches from `origin/master`, which is about 490 commits stale, so create the worktree from local `master` with
+branches from `origin/master`, which can lag local `master` (it is at `145a786` now), so create the worktree from local `master` with
 `git worktree add` and enter it by path.
 
 **4. A fresh worktree has no `library/` or `renders/`.** A single-character legacy build fails in `attach_hair` for
@@ -158,8 +170,16 @@ out byte-identical.
 **12. The palette gate flipped between 40 and 97 on sub-pixel changes** under rank pairing. That is fixed by colour
 pairing, but a gate that is easy to pass can also hide a wrong shade. Do not read a passing palette as on-model.
 
-**13. The live MCP session.** Blender was last on the worktree's `characters/sasha/sasha.blend`, opened read-only
-and not saved. Before opening another file over MCP, check `bpy.data.is_dirty` and save a copy first.
+**13. The live MCP session.** Blender was last on the Phase 4.5 worktree's `characters/sasha/sasha.blend`, opened
+read-only and not saved. That worktree is now removed, so the open file's path no longer exists. Before opening
+another file over MCP, check `bpy.data.is_dirty` and save a copy first.
+
+**14. Overlays now occlude by depth in profile.** In side view, a strictly nearer closed fill hides a `.shadow` or
+`.hi` path it covers at ≥ `OVERLAP_MIN`, whatever its layer. In front and quarter there is no occlusion pass, so a
+shade band on a far limb will still paint over the near limb. That is why sasha's bands are `shade_views: ["side"]`.
+
+**15. `GP.Lip` shares its name with the legacy `registry/materials.json` entry.** A draw character and a legacy
+character built in one session share the material. Delete the legacy entry when the last legacy character migrates.
 
 ## Still waiting for a human call
 
