@@ -2,7 +2,7 @@
   "piece": "blazer",
   "parts": [
     {"id": "body", "prim": "panel", "from": "shoulder", "to": "hip",
-     "open_front": 0.14, "hem_flare": 1.00, "waist_suppression": 1.05,
+     "open_front": 0.14, "hem_at": 0.55, "hem_flare": 0.62, "waist_suppression": 1.05,
      "shoulder_slope": 0.30, "mat": "suit", "weight": "contour",
      "layer_hint": "garment"},
     {"prim": "sleeve", "arm": "arm.{side}", "girth_a": 0.18, "taper": 0.82, "cuff": 0.04,

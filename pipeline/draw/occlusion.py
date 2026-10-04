@@ -3,7 +3,7 @@ from __future__ import annotations
 from pipeline.draw.compositor import depth_key, sort_key
 from pipeline.draw.projection import VIEW_AZIMUTH, project
 
-OVERLAP_MIN = 0.55
+OVERLAP_MIN = 0.80
 _NEVER_HIDDEN = ("fx", "face", "hair")
 # hair overlays only part of the head it frames, so its bounding box says nothing
 # about what lies beneath it

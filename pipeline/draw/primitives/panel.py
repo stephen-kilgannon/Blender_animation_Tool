@@ -1,9 +1,9 @@
 from __future__ import annotations
 from dataclasses import dataclass
 
-from pipeline.draw.curves import catmull_rom_chain
+from pipeline.draw.curves import catmull_rom_chain, lerp, lerp_vec
 from pipeline.draw.projection import half_extent, project, screen_right
-from pipeline.draw.types import Path, Skeleton, Vec3
+from pipeline.draw.types import Girth, Joint, Path, Skeleton, Vec3
 
 _SIDES = {"L": -1.0, "R": 1.0}
 
@@ -19,6 +19,7 @@ class PanelParams:
     hem_flare: float = 0.05
     waist_suppression: float = 0.95
     shoulder_slope: float = 0.06
+    hem_at: float = 1.0
     subdivisions: int = 24
 
 
@@ -28,12 +29,21 @@ def _sided(skeleton: Skeleton, base: str, side: str):
     return skeleton[base]
 
 
+def _hem(waist, end, t: float):
+    if t == 1.0:
+        return end
+    return Joint(name="hem", pos=lerp_vec(waist.pos, end.pos, t),
+                 girth=Girth(lerp(waist.girth.w, end.girth.w, t),
+                             lerp(waist.girth.d, end.girth.d, t)),
+                 parent=None)
+
+
 def _edges(skeleton: Skeleton, view: str, params: PanelParams, side: str) -> tuple:
     sign = _SIDES[side]
     right = screen_right(view)
 
     shoulder = _sided(skeleton, params.from_joint, side)
-    hip = _sided(skeleton, params.to_joint, side)
+    hip = _hem(skeleton["waist"], _sided(skeleton, params.to_joint, side), params.hem_at)
     armpit = _sided(skeleton, "armpit", side)
     chest = skeleton["chest"]
     waist = skeleton["waist"]
@@ -111,6 +121,8 @@ def _profile(skeleton: Skeleton, view: str, params: PanelParams) -> Path:
 
 
 def emit(skeleton: Skeleton, view: str, params: PanelParams) -> list[Path]:
+    if not 0.0 < params.hem_at <= 1.0:
+        raise ValueError(f"panel hem_at must be in (0, 1], got {params.hem_at!r}")
     if view == "side":
         return [_profile(skeleton, view, params)]
     return [_half(skeleton, view, params, s) for s in ("L", "R")]

@@ -200,6 +200,33 @@ class TestPanel:
         assert_density(paths, "panel")
         assert_no_duplicate_consecutive_points(paths)
 
+    def _lowest(self, paths):
+        return min(p.z for path in paths for p in path.points)
+
+    @pytest.mark.parametrize("view", VIEWS)
+    def test_hem_at_one_is_byte_identical_to_the_default(self, view):
+        sk = sasha_skeleton()
+        assert panel_emit(sk, view, _blazer()) == panel_emit(sk, view, _blazer(hem_at=1.0))
+
+    @pytest.mark.parametrize("view", VIEWS)
+    def test_hem_at_raises_the_hem_between_waist_and_hip(self, view):
+        sk = sasha_skeleton()
+        waist_z, hip_z = sk["waist"].pos.z, sk["hip.L"].pos.z
+        expected = waist_z + 0.55 * (hip_z - waist_z)
+        assert self._lowest(panel_emit(sk, view, _blazer(hem_at=0.55))) == pytest.approx(
+            expected, abs=0.02)
+
+    def test_a_raised_hem_keeps_the_panel_wellformed_and_dense(self):
+        paths = panel_emit(sasha_skeleton(), "front", _blazer(hem_at=0.55))
+        assert_wellformed(paths, "panel")
+        assert_density(paths, "panel")
+        assert_no_duplicate_consecutive_points(paths)
+
+    @pytest.mark.parametrize("bad", [0.0, -0.1, 1.01])
+    def test_hem_at_out_of_range_raises(self, bad):
+        with pytest.raises(ValueError, match="hem_at"):
+            panel_emit(sasha_skeleton(), "front", _blazer(hem_at=bad))
+
     def test_emits_in_every_view(self):
         assert_emits_in_every_view(panel_emit, sasha_skeleton(), _blazer(), "panel")
 
