@@ -184,12 +184,12 @@ the same way, anchored on the closest unrelated humanoid front reference against
 
 | Anchor (`<name>/front.jpeg` vs sasha) | distance |
 |---|---|
-| trevor | 58.08 |
+| trevor | 41.11 |
 | neil | 38.11 |
 | lynx | 30.73 |
 | auditor | 50.14 |
 
-`PALETTE_DISTANCE_MAX = round(30.73 / 2, 2) = 15.36`. (Rank pairing scored these 58.08 / 42.50 / 43.16 / 124.66.)
+`PALETTE_DISTANCE_MAX = round(30.73 / 2, 2) = 15.36`. (Rank pairing scored trevor, neil, lynx, auditor 58.08 / 42.50 / 43.16 / 124.66.)
 
 **Sasha numbers.**
 
