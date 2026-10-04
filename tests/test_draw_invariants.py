@@ -194,3 +194,53 @@ def test_the_skin_upper_arm_stays_inside_every_sleeve(piece, part, view):
     lu0, lu1, _, lv1 = projected_bounds(sleeve, view)
     assert su0 >= lu0 - 0.005 and su1 <= lu1 + 0.005, (piece, view, (su0, su1), (lu0, lu1))
     assert sv1 <= lv1 + 0.005, (piece, view, sv1, lv1)
+
+
+
+def _piece_parts(piece_name):
+    import json
+    with open(f"registry/wardrobe/{piece_name}.json", encoding="utf-8") as f:
+        return json.load(f)["parts"]
+
+
+def _top_envelope(uv, u, floor):
+    best = None
+    for (u0, v0), (u1, v1) in zip(uv, uv[1:] + uv[:1]):
+        if min(v0, v1) >= floor and min(u0, u1) <= u <= max(u0, u1) and u0 != u1:
+            v = v0 + (v1 - v0) * (u - u0) / (u1 - u0)
+            best = v if best is None else max(best, v)
+    return best
+
+
+@pytest.mark.parametrize("arm", ["arm.L", "arm.R"])
+@pytest.mark.parametrize("piece", ["blazer", "shirt_collar"])
+@pytest.mark.parametrize("view", ["front", "quarter"])
+def test_no_sleeve_head_puffs_above_its_panel_shoulder(piece, view, arm):
+    from pipeline.draw.primitives import build_params
+    from pipeline.draw.primitives.panel import PanelParams, emit as panel_emit
+    from pipeline.draw.primitives.sleeve import SleeveParams, emit as sleeve_emit
+    from pipeline.draw.projection import project
+    from tests.draw_helpers import prim_defaults, sasha_skeleton
+
+    s = sasha_skeleton()
+    parts = _piece_parts(piece)
+    panel_part = next(p for p in parts if p["prim"] == "panel")
+    sleeve_part = next(p for p in parts if p["prim"] == "sleeve")
+    sleeve_part = {**{k: v for k, v in sleeve_part.items() if k != "mirror"}, "arm": arm}
+    halves = panel_emit(s, view, build_params(PanelParams, panel_part, prim_defaults("panel")))
+    sleeve = sleeve_emit(s, view, build_params(SleeveParams, sleeve_part, prim_defaults("sleeve")))[0]
+    sleeve_uv = [project(p, view)[:2] for p in sleeve.points]
+    side = 1.0 if sum(u for u, _ in sleeve_uv) > 0 else -1.0
+    half = next(h for h in halves if side * sum(project(p, view)[0] for p in h.points) > 0)
+    panel_uv = [project(p, view)[:2] for p in half.points]
+    shoulder = s[f"shoulder.{arm[-1]}"].pos.z
+    armpit = s[f"armpit.{arm[-1]}"].pos.z
+    head = [(u, v) for u, v in sleeve_uv if v > shoulder - 0.2]
+    checked = 0
+    for u, v in head:
+        top = _top_envelope(panel_uv, u, armpit)
+        if top is None:
+            continue
+        checked += 1
+        assert v <= top + 0.01, (piece, view, arm, (round(u, 3), round(v, 3)), round(top, 3))
+    assert checked >= len(head) // 2, (piece, view, arm, checked, len(head))

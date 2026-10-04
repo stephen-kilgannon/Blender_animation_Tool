@@ -20,6 +20,7 @@ class PanelParams:
     hem_flare: float = 0.05
     waist_suppression: float = 0.95
     shoulder_slope: float = 0.06
+    collar_rise: float = 0.0
     hem_at: float = 1.0
     subdivisions: int = 24
     shade: float = 0.0
@@ -66,6 +67,11 @@ def _chain(uv: list, sign: float, right: Vec3, subdivisions: int) -> list:
                               for u, j in uv], subdivisions=subdivisions)
 
 
+def _collar_z(skeleton: Skeleton, params: PanelParams) -> float:
+    head = skeleton["crown"].pos.z - skeleton["chin"].pos.z
+    return skeleton["neck"].pos.z + params.collar_rise * head
+
+
 def _edges(skeleton: Skeleton, view: str, params: PanelParams, side: str) -> tuple:
     sign = _SIDES[side]
     right = screen_right(view)
@@ -74,8 +80,8 @@ def _edges(skeleton: Skeleton, view: str, params: PanelParams, side: str) -> tup
     hip = _hem(skeleton["waist"], _sided(skeleton, params.to_joint, side), params.hem_at)
     chest = skeleton["chest"]
     # On a shoulder-origin panel the top edge runs from the collar at the neck down to the shoulder point, so a
-    # dropped shoulder is what slopes it; a panel from any other joint keeps that joint's z.
-    collar_z = skeleton["neck"].pos.z if params.from_joint == "shoulder" else shoulder.pos.z
+    # dropped shoulder or a raised collar is what slopes it; a panel from any other joint keeps that joint's z.
+    collar_z = _collar_z(skeleton, params) if params.from_joint == "shoulder" else shoulder.pos.z
     collar = Joint(name="collar", pos=Vec3(shoulder.pos.x, shoulder.pos.y, collar_z),
                    girth=shoulder.girth, parent=None)
 
@@ -124,7 +130,19 @@ def _profile(skeleton: Skeleton, view: str, params: PanelParams) -> Path:
     # the back edge (R, +u) down to the hem, then the front edge (L, -u) back up.
     back, _ = _edges(skeleton, view, params, "R")
     front, _ = _edges(skeleton, view, params, "L")
-    return _path(params, view, back + list(reversed(front)))
+    return _path(params, view, back + list(reversed(front)) + _profile_collar(skeleton, view, params))
+
+
+# The outer edges start at the shoulder joint, so in profile a raised collar needs its own top:
+# a flat run across the neck's depth at the collar height, closing the outline over the lower neck.
+def _profile_collar(skeleton: Skeleton, view: str, params: PanelParams) -> list:
+    if params.from_joint != "shoulder" or params.collar_rise <= 0.0:
+        return []
+    neck = skeleton["neck"]
+    right = screen_right(view)
+    w = half_extent(neck.girth, view)
+    z = _collar_z(skeleton, params)
+    return [(sign * w * right.x, neck.pos.y + sign * w * right.y, z) for sign in (-1.0, 1.0)]
 
 
 def _band(skeleton: Skeleton, view: str, params: PanelParams, side: str, scale: float) -> Path:

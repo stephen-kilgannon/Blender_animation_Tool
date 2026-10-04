@@ -33,7 +33,7 @@ neck that is too long.
 | 3 | drop 0.03; sleeve `girth_a` 0.16 (blazer, shirt_collar); arm upper `girth_a` 0.15 | 0.8484 | 0.8474 | 31.76 | 32.45 | **fails** front IoU. Smaller heads sit lower; slope reads better, notch still there |
 | 4 | drop 0.025 (sleeves 0.16, arm 0.15 kept) | 0.8517 | 0.8502 | 31.72 | 32.47 | **stop**: all gates pass. Front and quarter: jacket edge slopes from the collar into a round sleeve head that sits just below the collar; no skin past either sleeve. Side: bare neck longer than baseline |
 
-## Limit
+## Limit (rows 1-4)
 
 No row both matches the measured drop (0.035) and holds front IoU: every 0.01 of drop costs about 0.006 front IoU,
 because the render's neck is about 0.24 head longer than the reference's. Row 4 (0.025, 0.125 head) is the largest
@@ -47,3 +47,46 @@ Two shapes the tunables cannot fix:
   does not reach the neck in side view; the jacket top drops with the shoulder and the bare neck lengthens.
 
 Both, and the neck length (`neck_frac`), are geometry or anatomy changes outside this task's tuning set.
+
+## Fix round 1: collar rise
+
+Ruling: the slope starts above the neck joint (a panel `collar_rise`, in head units, on shoulder-origin panels and
+in profile) instead of the shoulder dropping below it; `neck_frac` stays. Sleeve heads are flat and must not rise
+above their panel's top edge at the same screen-x (0.01 head tolerance), which needs the panel to span the sleeve
+head, so the blazer's `shoulder_slope` comes down from 0.30.
+
+### Measurement 2
+
+Same width-profile method on `front.jpeg`; the render's neck joint row is the baseline render's shoulder shelf
+(drop 0), the first row at full width: row 119 (40 px at 118 -> 123 px at 119).
+
+- reference neck base row 95, tip row 110.
+- `collar_rise` = (119 - 95) / 85.3 = **0.281 head**.
+- reference tip = (119 - 110) / 85.3 = 0.105 head *above* the render's neck joint, i.e. `shoulder_drop_frac`
+  -0.021.
+
+The side-view occlusion pass hides a path when 80 % of its bounding box sits under a later fill; the neck column
+is 0.34 head tall, so a rise above about 0.27 hides the whole neck in profile and the head floats (row 5). Rise
+0.25 keeps the top 0.09 head of the neck.
+
+### Rows
+
+| # | Change | front IoU | side IoU | front palette | side palette | notes |
+|---|--------|-----------|----------|---------------|--------------|-------|
+| 5 | `collar_rise` 0.28 on blazer, shirt_v, shirt_collar, field_vest; drop 0; sleeve heads flat, `girth_a` 0.18 (arm 0.17, `cap_a` flat); blazer `shoulder_slope` 0.08 | 0.8766 | 0.8596 | 31.62 | 33.18 | **fails** side `shoulder_over_head` 1.115. Front and quarter: one slope from a raised collar to the sleeve, short neck like the reference. Side: neck culled by occlusion (head floats), and the torso is 89 px deep vs 70 because `shoulder_slope` also sets the profile's shoulder depth |
+| 6 | rise 0.25; blazer `shoulder_slope` 0.12 | 0.8744 | 0.8730 | 35.95 | 33.38 | **fails** side `shoulder_over_head` 1.064: the shoulder corner (half-depth 0.498) is deeper than the armpit (0.45). Neck back in profile, short. Quarter: far sleeve shows a small square step at the panel corner |
+| 7 | blazer `shoulder_slope` 0.19; sleeve `girth_a` 0.14 (arm 0.13) | 0.8697 | 0.8732 | 31.63 | 33.63 | **fails** side `shoulder_over_head` 0.994 (limit 0.984): the torso is full depth from 0.235 of height down, inside the 0.16-0.26 band |
+| 8 | drop 0.03 | 0.8511 | 0.8760 | 35.96 | 33.20 | **stop**: all gates pass. Front and quarter: one line from the raised collar to the sleeve, no notch, no puff; the sleeve head ends in a short flat, squared tip (about 0.13 head) rather than a rounded one. Side: neck shorter than baseline, jacket top a broad sloped trapezoid. No skin past a sleeve |
+
+Final: `collar_rise` 0.25 (four panels), `shoulder_drop_frac` 0.03, blazer `shoulder_slope` 0.19, sleeve heads
+flat with `girth_a` 0.14, arm upper `girth_a` 0.13.
+
+### Limit (rows 5-8)
+
+One `shoulder_slope` sets both the front shoulder width and the profile's shoulder depth. Front and quarter need it
+at or below about 0.19 (with 0.14 sleeves) so the panel spans the sleeve head; the side band needs the profile's
+shoulder corner shallower than the armpit, which only happens near the baseline's 0.30. Row 8 resolves the conflict
+by dropping the shoulder below the band (drop 0.03, against the measured -0.021), which costs front IoU (0.8511,
+gate 0.85). Narrower sleeves widen the window only at 0.10, which makes the upper arm thinner than the forearm. A
+profile-only shoulder depth, separate from `shoulder_slope`, would remove the conflict; that is Python outside this
+round's tuning set.

@@ -1180,3 +1180,36 @@ class TestPanelCollarPoint:
         assert collar_v == pytest.approx(s["waist"].pos.z, abs=0.02)
         _, flat = emit(0.0)
         assert [p.points for p in dropped] == [p.points for p in flat]
+
+
+class TestPanelCollarRise:
+    @pytest.mark.parametrize("view", VIEWS)
+    def test_zero_is_byte_identical_to_the_default(self, view):
+        sk = sasha_skeleton()
+        assert panel_emit(sk, view, _blazer()) == panel_emit(sk, view, _blazer(collar_rise=0.0))
+
+    @pytest.mark.parametrize("view", ["front", "quarter"])
+    def test_a_half_panel_top_rises_by_exactly_the_collar_rise(self, view):
+        sk = sasha_skeleton()
+        head = sk["crown"].pos.z - sk["chin"].pos.z
+        def top(rise):
+            return max(project(p, view)[1] for p in panel_emit(sk, view, _blazer(collar_rise=rise))[0].points)
+        assert top(0.2) - top(0.0) == pytest.approx(0.2 * head, abs=1e-9)
+
+    def test_the_profile_top_reaches_the_raised_collar_at_the_centre_line(self):
+        sk = sasha_skeleton()
+        head = sk["crown"].pos.z - sk["chin"].pos.z
+        outline = panel_emit(sk, "side", _blazer(collar_rise=0.2))[0]
+        uv = [project(p, "side")[:2] for p in outline.points]
+        top_v = max(v for _, v in uv)
+        assert top_v == pytest.approx(sk["neck"].pos.z + 0.2 * head, abs=1e-9)
+        centre_u = project(sk["neck"].pos, "side")[0]
+        tops = [u for u, v in uv if v == pytest.approx(top_v, abs=1e-9)]
+        assert min(tops) <= centre_u <= max(tops)
+
+    def test_a_waist_panel_ignores_the_collar_rise(self):
+        sk = sasha_skeleton()
+        params = dict(from_joint="waist", open_front=0.0, shoulder_slope=0.0)
+        for view in VIEWS:
+            assert (panel_emit(sk, view, _blazer(collar_rise=0.2, **params))
+                    == panel_emit(sk, view, _blazer(**params)))

@@ -3,7 +3,7 @@
   "parts": [
     {"id": "body", "prim": "panel", "from": "shoulder", "to": "hip",
      "open_front": 0.04, "hem_flare": 0.80, "waist_suppression": 1.05,
-     "shoulder_slope": 0.08, "mat": "suit", "weight": "contour",
+     "shoulder_slope": 0.08, "collar_rise": 0.25, "mat": "suit", "weight": "contour",
      "layer_hint": "garment"},
     {"prim": "seam", "from": "shoulder.{side}", "to": "hip.{side}",
      "mat": "suit.shadow", "weight": "detail", "layer_hint": "garment",
