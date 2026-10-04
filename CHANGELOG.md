@@ -10,6 +10,8 @@ One-sentence summaries of significant commits.
 
 **af7944d** - `panel.hem_at` raises the blazer hem to the reference's 0.51 of the height (hem_flare 0.62 measured from the mask), with the trouser seat widened and side occlusion tolerance raised so the exposed pelvis is not a hole.
 
+**ad6d5a8** - Tests pin the side occlusion band (70% covered stays, 90% hides) and sasha's trouser seat panel, and the seat flare is carried to Phase 5 for syndicate.
+
 ## 2026-10-04 (phase 4 record)
 
 **f62f2a4** - The character schema now rejects an unknown face proportion key, which a catch-all patternProperties had let through despite additionalProperties false.
