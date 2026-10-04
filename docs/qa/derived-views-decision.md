@@ -144,3 +144,27 @@ blocky feet, and a head count near 5.7 against the spec's 6.8 with a long neck.
 
 **Whether Phase 5 proceeds on this basis is a human go/no-go call.** Per-view overrides stand at exactly 25.0%
 (20 of 80, up from 19 of 80), at the ceiling.
+
+## Phase 4.6 re-score
+
+Checked on 2026-10-04 after the Phase 4.6 shoulders-and-collar pass, by three independent opus scorers blind to the
+iteration log (means of the three; full table in `docs/qa/sasha-shoulders-collar.md`, "Checkpoint (Task 4)"):
+
+| View | Silhouette | Turnaround | Phase 4.5 |
+|---|---|---|---|
+| Front | 5.83 | 5.67 | 6.0 / 5.5 |
+| Side | 5.50 | 4.83 | 5.5 / 5.0 |
+| Quarter | 4.83 | 4.50 | 5.0 / 5.0 |
+
+Technical averages 6.6 (Phase 4.5: 6.5). In blind before/after pairs all three scorers preferred the Phase 4.6 render
+in all six office views (18 of 18), for the sloped neck-to-shoulder line and the shorter neck. The absolute scores
+did not move outside the noise.
+
+**The GO condition is still not met.** No view clears 7. All three views still trail together, front highest, so the
+reopen condition (side or quarter trailing a front that clears the bar) is not triggered. The same order holds as in
+every earlier re-score: front, then side, then quarter, about 0.5-1.0 apart.
+
+The caps the scorers named are shared body and garment shape: the box torso with no waist, tube arms with hard
+seams, column trousers, boot-like feet, floating lapels. Two are view-specific and drawn, not derived: the side
+jacket back's shade band reads as a separate slab, and the quarter view has a ring artifact at the face edge and arms
+that merge into the torso. Per-view overrides are unchanged at 20 of 80 (25.0%): Phase 4.6 added none.

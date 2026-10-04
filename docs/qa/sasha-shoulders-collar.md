@@ -127,3 +127,94 @@ Why no tuning within the brief helps:
   stroke is the only thing that separates them.
 
 Office numbers are unchanged: front IoU 0.8511, side 0.8760, front palette 35.96, side palette 33.20.
+
+## Checkpoint (Task 4)
+
+Clean full build at b1a9d93: 0 Tracebacks, 12 PNGs per character and 18 for sasha, 1742 passed. Three independent
+opus scorers, blind to this log, the ledger and the plan, compared six before/after office pairs (A/B assigned with
+`random.Random(20261004).shuffle`, key held outside `blind/`) against `front.jpeg`, `side.jpeg`, `expressions.jpeg`
+and `character_spec.md`, then scored the 18 current renders. The controller's aggregate was re-checked against the
+three scorer files and the key; the numbers below match it.
+
+### Pairwise votes (unblinded)
+
+| Pair | Scorer 1 | Scorer 2 | Scorer 3 | After |
+|---|---|---|---|---|
+| turnaround_office_front | after | after | after | 3/3 |
+| turnaround_office_side | after | after | after | 3/3 |
+| turnaround_office_quarter | after | after | after | 3/3 |
+| silhouette_office_front | after | after | after | 3/3 |
+| silhouette_office_side | after | after | after | 3/3 |
+| silhouette_office_quarter | after | after | after | 3/3 |
+
+18 of 18 votes went to the after image. Every scorer gave the same reason: the after image has a collar that rises to
+the jaw and a sloped neck-to-shoulder line; the before image has a long bare neck over a flat shoulder bar.
+
+### Office scores per view (silhouette / turnaround)
+
+| Scorer | front | side | quarter |
+|---|---|---|---|
+| 1 | 6.0 / 6.0 | 5.5 / 4.5 | 5.0 / 4.5 |
+| 2 | 6.0 / 5.5 | 5.5 / 5.0 | 5.0 / 4.5 |
+| 3 | 5.5 / 5.5 | 5.5 / 5.0 | 4.5 / 4.5 |
+| **mean** | **5.83 / 5.67** | 5.50 / 4.83 | 4.83 / 4.50 |
+| Phase 4.5 (one scorer) | 6.0 / 5.5 | 5.5 / 5.0 | 5.0 / 5.0 |
+
+Category averages:
+
+| Category | Scorer 1 | Scorer 2 | Scorer 3 | Mean | Phase 4.5 | Bar |
+|---|---|---|---|---|---|---|
+| Silhouettes (office) | 5.50 | 5.50 | 5.17 | 5.39 | 5.5 | 7.0 |
+| Turnarounds (office) | 5.00 | 5.00 | 5.00 | 5.00 | 5.2 | 7.0 |
+| Emotions | 6.67 | 6.17 | 6.58 | 6.47 | 6.5 | 7.0 |
+| Technical | 6.5 | 6.5 | 6.8 | 6.60 | 6.5 | 8.0 |
+
+Scorers 2 and 3 also reported six-view averages that include the field look (silhouettes 5.25 and 4.67, turnarounds
+4.75 and 4.58); the office-only figures above are recomputed from their per-view scores. Field scores were 0.5-1.0
+below office in every view.
+
+### Rule and verdict
+
+The checkpoint passes if both hold:
+1. at least two of three scorers prefer the after image for `turnaround_office_front`: **3 of 3, holds**;
+2. the mean front silhouette is ≥ 7.0 (**5.83**) or the mean front turnaround is ≥ 6.25 (**5.67**): **neither holds**.
+
+**The checkpoint FAILS on its absolute criterion.** The change is a real improvement (unanimous pairwise votes in all
+six pairs), but the absolute scores did not move outside the noise of Phase 4.5's single scorer (about ±0.5): front
+silhouette 6.0 to 5.83, front turnaround 5.5 to 5.67. The scorers name many independent caps, so fixing one of them
+does not move a category. Per the plan this does not block Phase 5 Tasks 1-3; it is evidence for the human call after
+trevor.
+
+### Caps all three scorers named
+
+- Rectilinear body: box torso with no waist or S-curve, tube arms with hard seams at the elbow and wrist, straight
+  column trousers, feet that read as boots rather than pumps.
+- Side view: the jacket back's shade band reads as a separate dark slab (panel or backpack).
+- Quarter view: arms merge into the torso as one block; a ring artifact at the edge of the face (read as the far eye
+  by one scorer, the near eye by one and the ear by one).
+- Lapels read as long floating lozenges or teardrops, not notched lapels.
+- A step or notch where the sleeve top meets the shoulder yoke (front).
+- Collar spikes at the neck (front; scorer 3 also quarter and field).
+- Emotions: face-only, the same frontal head with no tilt or shoulder change; angry has no bared teeth; the stressed
+  "O" mouth reads as surprised; no cheekbone or jaw shadow.
+- Technical: a translucent chin-shadow band over the neck outline in the emotion frames; the hair outlined in brown
+  against black ink elsewhere.
+- Field look: the long bare neck and flat shoulder bar remain (the field look was not tuned this phase), and a heel
+  floats detached from the foot in field side.
+
+Two scorers named a head that is large for the body (scorer 3: about 5.3 heads against roughly 7 in the reference).
+The human ruling after Phase 4.5 keeps sasha at the measured 5.65 heads.
+
+### GUI check
+
+Over the Blender MCP server (Blender 5.1.2). The live session was clean (`is_dirty` False, on the removed Phase 4.5
+worktree's sasha.blend), so no copy was saved. Opened this worktree's `characters/sasha/sasha.blend`:
+- 11 layers in `LAYER_STACK` order: back_hair, body_base, body_shadow, garment_base, garment_shadow, garment_detail,
+  face_base, face_features, front_hair, line, fx;
+- 16 materials, including `GP.Iris` and `GP.Lip`;
+- face_base and face_features keyed at 1-6, 10, 20, 31, 40 and 50;
+- every other layer keyed at 1, 10, 20, 31, 40 and 50.
+
+The front frame (frame 1 through `sasha_front_cam`) shows the sloped shoulder line from a raised collar and the
+shorter neck. Screenshot: `.superpowers/sdd/2026-10-04-phase-4-6-shoulders-trevor/gui-check-front.png` (git-ignored).
+The .blend was not saved.

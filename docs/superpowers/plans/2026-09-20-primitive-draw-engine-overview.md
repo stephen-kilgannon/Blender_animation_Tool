@@ -32,12 +32,84 @@ numpy + Pillow for reference metrics.
 | 3 | [phase-3-side-quarter-views](2026-09-20-primitive-draw-engine-phase-3-side-quarter-views.md) | Sasha side + quarter; ~60 per-view functions deleted | ✅ Done — 1315 tests, front IoU 0.8555, side IoU 0.8471 (gate 0.84), gen_humanoid_template down to 796 lines, decision: GO (Tier C re-scored after Phase 4 hair and face; see findings) |
 | 4 | [phase-4-face-rig-emotions](2026-09-20-primitive-draw-engine-phase-4-face-rig-emotions.md) | Nine-feature face rig, emotions as transform data, all six frames | ⚠️ Done with deferrals — 1619 tests, front IoU 0.8718, side 0.8479, both front hair xfails lifted; emotions 7.03 (at the bar), technical 7.5 (< 8.0), views unchanged; side palette strict xfail (see findings) |
 | 4.5 | [phase-4-5-shape-pass](2026-10-04-primitive-draw-engine-phase-4-5-shape-pass.md) | Sasha body/garment shape pass and four face blockers before Phase 5 | ⚠️ Done, Tier C not lifted, merged into master 2026-10-04 — 1712 tests, 0 xfailed, front IoU 0.8610, side 0.8636, side palette xfail lifted (metric fix); independent Tier C 5.5 / 5.2 / 6.5 / 6.5, all FAIL; GO condition still not met, Phase 5 go/no-go is a human call (see findings) |
+| 4.6 | [phase-4-6-shoulders-collar](2026-10-04-primitive-draw-engine-phase-4-6-shoulders-collar.md) | Sasha sloped shoulders, skin inside the sleeves, shirt collar, blind three-scorer checkpoint | ⚠️ Done, checkpoint FAILS on its absolute criterion — 1742 tests, front IoU 0.8511 (margin 0.0011), side 0.8760, palettes 35.96 / 33.20; pairwise 18/18 for the change, but mean front silhouette 5.83 / turnaround 5.67 against 7.0 / 6.25; no collar band change; does not block Phase 5 Tasks 1–3 (see findings) |
 | 5 | [phase-5-nine-characters](2026-09-20-primitive-draw-engine-phase-5-nine-characters.md) | Remaining 8 characters migrated | ⬜ Not started |
 | 6 | [phase-6-final-gate](2026-09-20-primitive-draw-engine-phase-6-final-gate.md) | Legacy path deleted, `"engine"` flag deleted | ⬜ Not started |
 
 Update the Status column as phases land. Phase 3 is deliberately early — view-aware
 primitives are the riskiest assumption in the design, and it must fail with one character
 migrated, not eight.
+
+---
+
+## Phase 4.6 findings carried forward
+
+**What landed.** Four tasks on sasha's shoulder line, in shared registry and primitive code:
+- `segments.shoulder_drop_frac`, tube `cap_a`, sleeve `head_cap`, and a panel collar point at the neck for
+  shoulder-origin panels (all defaulting to the old output, goldens unchanged at the time);
+- panel `collar_rise` (head units, profile included; negative raises), 0.25 on sasha's `blazer` and `shirt_v`, which
+  starts the shoulder slope above the neck joint and shortens the neck in front, quarter and side;
+- the skin upper arm narrowed to sit inside every sleeve, pinned by a new invariant test, which removed the outline
+  past the front sleeves; flat sleeve heads with a no-puff invariant;
+- a fix for a field-vest regression (`field_vest` rise 0.03, `shirt_collar` rise 0), office output unchanged;
+- Task 3: **no collar band change**; the best attempt read as a neck brace.
+
+Suite 1742 passed. Tier B (office): front IoU 0.8511 (gate 0.85), side 0.8760 (0.84), front palette 35.96, side 33.20
+(54.21). The log is `docs/qa/sasha-shoulders-collar.md` (rows 0-11, Task 3, the checkpoint and the GUI check).
+
+**The checkpoint FAILS on its absolute criterion.** Three blind opus scorers preferred the after image in all six
+office pairs (18 of 18), but the mean front silhouette is 5.83 and the mean front turnaround 5.67, against the rule's
+7.0 or 6.25 (Phase 4.5: 6.0 and 5.5). Category means: silhouettes 5.39, turnarounds 5.00, emotions 6.47, technical
+6.60, all below the bar. The change is real and sits inside the absolute scores' noise: the scorers name many
+independent caps, so fixing one does not move a category. Per the plan this does not block Phase 5 Tasks 1-3; it is
+evidence for the human call after trevor. The derived-views GO condition is still not met
+(`docs/qa/derived-views-decision.md`, "Phase 4.6 re-score").
+
+**Resolved.** Phase 4.5 finding 2's flat shoulder shelf and the skin outline past the front sleeves (office look); the
+long neck in office front, quarter and side.
+
+**Carried forward.**
+1. **Scorer-named caps (all three scorers):** the rectilinear body (box torso, no waist, tube arms with hard elbow and
+   wrist seams, column trousers, feet that read as boots); the side jacket back's shade band reading as a separate
+   slab; quarter arms merged into the torso and a ring artifact at the face edge; lapels as floating lozenges; a
+   chin-shadow band over the neck outline in the emotion frames; brown hair ink against black elsewhere; emotions
+   face-only with no head or shoulder change.
+2. **Front IoU margin is 0.0011** (0.8511 against 0.85). Any neckline, shoulder or sleeve change must re-check it first.
+3. **The shoulder drop is opposite in sign to the measurement.** Measured against the raised collar, the reference's
+   shoulder tip implies `shoulder_drop_frac` -0.021; the shipped 0.03 resolves a conflict in `shoulder_slope`, which
+   sets both the front shoulder width and the profile's shoulder depth. A profile-only shoulder depth (Python) would
+   remove the conflict. No test pins the neck staying visible in profile at rise 0.25 (the occlusion pass hides it
+   above about 0.27).
+4. **Squared sleeve tips** (a short flat about 0.13 head at the sleeve head), and **the notch where the sleeve meets
+   the yoke**, which all three scorers still named.
+5. **Collar spikes** at the neck in front (one scorer also in quarter and field).
+6. **The field look was not tuned.** `shirt_collar` has no `collar_rise`, so the field look keeps the long neck and
+   flat shoulders, and the scorers noticed; the field side heel still floats.
+7. **The shirt collar's real causes (Task 3):** the raised shirt and jacket panels' collar points meet at the centre
+   top (`shirt_v` has `open_front` 0.0), so a band with `wrap` sag hides its centre and a flat one becomes a bar; the band's width comes
+   from the `neck` joint girth (half 0.225), wider than the drawn neck tube (half 0.184); and the band is the same
+   colour (`shirt`) as the shirt panel. None is reachable through `width`, `rise` or `wrap`.
+8. **Shared-file values Phase 5 Task 2 must classify** as shared or sasha's own (sasha is the only draw character, so
+   they were set on her):
+   - `registry/anatomy/humanoid.json`: `segments.shoulder_drop_frac` 0.03; `primitive_defaults` tube `cap_a`
+     "flat", panel `collar_rise` 0.0, sleeve `head_cap` "flat";
+   - `registry/bodyparts/arm.json`: upper arm `girth_a` 0.22 to 0.13, `taper` 0.92 to 0.90;
+   - `registry/wardrobe/blazer.json`: `collar_rise` 0.25, `shoulder_slope` 0.30 to 0.19, sleeve `girth_a` 0.18 to
+     0.14;
+   - `registry/wardrobe/shirt_v.json`: `collar_rise` 0.25;
+   - `registry/wardrobe/field_vest.json`: `collar_rise` 0.03;
+   - `registry/wardrobe/shirt_collar.json`: sleeve `girth_a` 0.18 to 0.14 (no `collar_rise`).
+9. **Deferred minors** (ledger; the `panel.py` collar comment now names shoulder-origin panels): the collar z
+   special-case keys on `from_joint == "shoulder"`, so a shoulder-origin panel under another joint name misses the
+   slope; `anatomy.schema` `segments.required` would reject partial character overrides if characters were validated
+   against it; no part schema validates tube, sleeve or band params (a cap typo is caught only at emit time);
+   `test_zero_is_byte_identical_to_the_default` is tautological; style nits in `test_draw_invariants.py` (blank lines,
+   in-function imports); the waist test indexes `points[-1]`; row 10 has no Tier B numbers (a visual-only rejection).
+10. **`scripts/regen_golden.py` writes CRLF.** Check content diffs, not byte diffs, when judging whether a golden
+    changed.
+
+Open from earlier phases and unchanged: Phase 4.5 findings 1, 3-9 (per-emotion pose is now Phase 5 Task 3 Step 0 for
+the body keys, with poses a post-trevor call; finding 5's per-role colour check is Phase 5 Task 1 Step 4b).
 
 ---
 
