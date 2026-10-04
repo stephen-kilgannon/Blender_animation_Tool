@@ -279,6 +279,28 @@ def _shape_eye(pts, t, face, scale, side):
     return [(du, dv * (upper if dv > 0 else lower)) for du, dv in pts]
 
 
+def _envelope(outline: list, du: float) -> tuple:
+    lo_u = min(u for u, _ in outline)
+    hi_u = max(u for u, _ in outline)
+    du = _clamp(du, lo_u, hi_u)
+    hits = []
+    for (u0, v0), (u1, v1) in zip(outline, outline[1:] + outline[:1]):
+        if min(u0, u1) <= du <= max(u0, u1) and u0 != u1:
+            hits.append(v0 + (v1 - v0) * (du - u0) / (u1 - u0))
+    if not hits:
+        nearest = min(outline, key=lambda p: abs(p[0] - du))
+        return nearest[1], nearest[1]
+    return min(hits), max(hits)
+
+
+def _clipped(pts: list, outline: list) -> list:
+    out = []
+    for du, dv in pts:
+        lo, hi = _envelope(outline, du)
+        out.append([du, _clamp(dv, lo, hi)])
+    return out
+
+
 def _shape_mouth(pts, t, face, scale, side):
     openness = float(t.get("openness", 1.0))
     turn = float(t.get("corner_turn", 0.0))
@@ -311,9 +333,12 @@ def _blob_points(pts, feature: str) -> list:
 
 
 def _resolve_face_part(part: dict, doc: dict, face: dict, transform: dict,
-                       scale: float, side: str | None, squash: float = 1.0) -> dict:
+                       scale: float, side: str | None, squash: float = 1.0,
+                       clips: dict | None = None) -> dict:
     feature = doc["feature"]
+    clips = {} if clips is None else clips
     spec = dict(part)
+    clip_to = spec.pop("clip_to", None)
     if side:
         spec["side"] = side
     factor = scale_factor(face, spec.pop("scale_from", ()), "face",
@@ -332,7 +357,7 @@ def _resolve_face_part(part: dict, doc: dict, face: dict, transform: dict,
     # not reversed here: path_of seams dash from the first point; build_face_paths reverses the emitted blob
     if side == "R":
         pts = [(-du, dv) for du, dv in pts]
-    shaper = _SHAPERS.get(feature)
+    shaper = None if clip_to else _SHAPERS.get(feature)
     if shaper is not None:
         pts = shaper(pts, transform, face, scale, side)
     k = float(transform.get("scale", 1.0))
@@ -340,6 +365,14 @@ def _resolve_face_part(part: dict, doc: dict, face: dict, transform: dict,
     c, s = math.cos(rot), math.sin(rot)
     spec["pts"] = [[(du * c - dv * s) * k * squash, (du * s + dv * c) * k]
                    for du, dv in pts]
+    if clip_to:
+        if clip_to not in clips:
+            raise ValueError(
+                f"part clip_to={clip_to!r} names no earlier blob; available ids are "
+                f"{sorted(clips)}")
+        spec["pts"] = _clipped(spec["pts"], clips[clip_to])
+    if part.get("id"):
+        clips[part["id"]] = spec["pts"]
     spec["scale"] = 1.0
     return spec
 
@@ -380,8 +413,10 @@ def build_face_paths(skeleton: Skeleton, face: dict, emotion: dict, view: str,
             squash = (1.0 if feature_name == "ear"
                       else _foreshortening(skeleton, base[key], view))
             emitted = {}
+            clips = {}
             for part in doc["parts"]:
-                spec = _resolve_face_part(part, doc, face, transform, scale, side, squash)
+                spec = _resolve_face_part(part, doc, face, transform, scale, side,
+                                          squash, clips)
                 out = emit_part(rig, view, spec, defaults, emitted=emitted)
                 if side == "R" and spec["prim"] == "blob":
                     out = [_reversed(p) for p in out]

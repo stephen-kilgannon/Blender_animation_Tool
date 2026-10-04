@@ -99,3 +99,4 @@ Task 4 measurements (rows 17-38), same method (`load_mask`, height-normalised to
 - No instep skin on the pump: the foot bodypart is `suit`, and a skin instep would be one more per-view part with the
   override share already at 25.0%.
 - The front palette is at a k-means tipping point (rows 35-36): ±0.01 head on the fly strip flips it between 40 and 97.
+| 42 | `clip_to`: iris, pupil and catchlight are clipped inside the lid-shaped sclera instead of being squashed by `lid_cover` and `squint` | 0.8607 | 0.8635 | 36.15 | 33.59 | Silhouette unchanged (face is interior). Angry, Defeated, Happy and Focused show an iris with a flat top cut by the lid line; Neutral and Stressed are lightly or not clipped. Six sasha emotion goldens changed on the six iris, pupil and catchlight paths only. |

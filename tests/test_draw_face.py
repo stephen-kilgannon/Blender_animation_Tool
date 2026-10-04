@@ -520,6 +520,56 @@ class TestEmotionGeometry:
         b = _one(_face_paths({}, face=short_brows), "hair.shadow", "L")
         assert _x_extent(b) == pytest.approx(0.5 * _x_extent(a), abs=1e-9)
 
+    @staticmethod
+    def _closed(paths, role, side):
+        found = [p for p in paths if p.closed and p.role == role and _side_of(p) == side]
+        assert len(found) == 1, (role, side, len(found))
+        return found[0]
+
+    def test_a_lowered_lid_cuts_the_iris_instead_of_squashing_it(self):
+        open_ = _face_paths({"eye.L": {"lid_cover": 0.0}})
+        hooded = _face_paths({"eye.L": {"lid_cover": 0.6}})
+        iris_open = self._closed(open_, "iris", "L")
+        iris_hooded = self._closed(hooded, "iris", "L")
+        sclera = self._closed(hooded, "shirt", "L")
+        assert _x_extent(iris_hooded) == pytest.approx(_x_extent(iris_open), rel=0.02)
+        assert max(q.z for q in iris_hooded.points) <= max(q.z for q in sclera.points) + 0.01
+        assert min(q.z for q in iris_hooded.points) == pytest.approx(
+            min(q.z for q in iris_open.points), abs=0.01)
+
+    def test_an_open_lid_leaves_the_iris_unclipped(self):
+        face = _cfg()["face"]
+        unclipped = dict(face, eyes={**face["eyes"], "lid_cover": 0.0})
+        iris = self._closed(_face_paths({}, face=unclipped), "iris", "L")
+        assert _z_extent(iris) == pytest.approx(_x_extent(iris) * 0.48 / 0.58, rel=0.1)
+
+    def test_a_nearly_closed_lid_still_gives_a_wellformed_iris(self):
+        import math
+        from tests.draw_helpers import assert_no_duplicate_consecutive_points
+        paths = _face_paths({"eye.L": {"lid_cover": 0.9}})
+        iris = self._closed(paths, "iris", "L")
+        assert all(math.isfinite(c) for q in iris.points for c in (q.x, q.y, q.z))
+        assert_no_duplicate_consecutive_points([iris])
+
+    def test_clipped_eyes_stay_mirror_images(self):
+        paths = _face_paths({"eye.L": {"lid_cover": 0.6}, "eye.R": {"mirror": "eye.L"}})
+        left = self._closed(paths, "iris", "L")
+        right = self._closed(paths, "iris", "R")
+        assert sorted((-q.x, q.z) for q in left.points) == pytest.approx(
+            sorted((q.x, q.z) for q in right.points), abs=1e-9)
+
+    def test_clip_to_an_unknown_id_raises(self, tmp_path):
+        import shutil
+        reg = tmp_path / "registry"
+        shutil.copytree(ROOT / "registry", reg)
+        eye = json.loads((reg / "features" / "eye.json").read_text(encoding="utf-8"))
+        iris = next(p for p in eye["parts"] if p.get("mat") == "iris")
+        iris["clip_to"] = "nope"
+        (reg / "features" / "eye.json").write_text(json.dumps(eye), encoding="utf-8")
+        with pytest.raises(ValueError) as exc:
+            _face_paths("Neutral", registry=str(reg))
+        assert "nope" in str(exc.value) and "sclera" in str(exc.value)
+
     @pytest.mark.parametrize("view", ["front", "quarter", "side"])
     def test_every_emotion_emits_the_same_number_of_paths(self, view):
         from pipeline.draw.face import EMOTIONS
