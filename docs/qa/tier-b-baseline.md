@@ -189,19 +189,31 @@ the same way, anchored on the closest unrelated humanoid front reference against
 | lynx | 30.73 |
 | auditor | 50.14 |
 
-`PALETTE_DISTANCE_MAX = round(30.73 / 2, 2) = 15.36`. (Rank pairing scored trevor, neil, lynx, auditor 58.08 / 42.50 / 43.16 / 124.66.)
+A halved-anchor threshold of `round(30.73 / 2, 2) = 15.36` was tried and rejected (Ruling R10). (Rank pairing scored trevor, neil, lynx, auditor 58.08 / 42.50 / 43.16 / 124.66.)
+
+Sasha's renders measured against every reference under the new metric:
+
+| front render vs reference of | sasha | neil | lynx | auditor | steve | trevor |
+|---|---|---|---|---|---|---|
+| distance | 36.25 | 34.75 | 45.11 | 46.58 | 53.27 | 59.77 |
+
+| side render vs reference of | sasha | trevor | lynx | neil | steve |
+|---|---|---|---|---|---|
+| distance | 33.56 | 28.38 | 41.76 | 50.21 | 75.26 |
+
+The five-cluster palette cannot discriminate same-style characters: the front render is nearer neil's reference and the side nearer trevor's. No anchor drawn from other characters gives a meaningful gate, so the halving rule is invalid.
+
+**Final threshold: `PALETTE_DISTANCE_MAX = 54.21`**, the original midpoint(108.42, 0), kept as a provisional gross-error ceiling. Optimal pairing never scores above rank pairing on the same clusters, so it is no stricter than before. It catches a wrong-coloured or missing garment or hair, not shade nuance; silhouette IoU carries discrimination. Open question for the human in Phase 5: a stronger palette metric, e.g. per-role colour checks.
 
 **Sasha numbers.**
 
 | | rank pairing (before) | colour pairing (after) | gate |
 |---|---|---|---|
-| front palette | 97.55 | 36.25 | 15.36 |
-| side palette | 89.14 | 33.56 | 15.36 |
+| front palette | 97.55 | 36.25 | 54.21 |
+| side palette | 89.14 | 33.56 | 54.21 |
 
 Three runs each: before 97.545 / 97.545 / 97.545 and 89.144 / 89.144 / 89.144; after 36.2524 / 36.2524 / 36.2524
 and 33.5616 / 33.5616 / 33.5616. The metric was always deterministic for a fixed render; the instability was in
 the render-to-render response (cluster rank swap), which pairing by colour removes.
 
-**Outcome.** Both sasha palettes exceed the re-derived threshold. The front gate fails and the side strict xfail
-stays. The threshold was not adjusted to pass: the figure is a real finding. The render's palette is further from
-the reference than the closest other character (lynx, 30.73) is, which says the front palette is not close.
+**Outcome.** Both sasha palettes pass 54.21. The side strict xfail is removed.

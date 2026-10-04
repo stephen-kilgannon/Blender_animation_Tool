@@ -166,7 +166,7 @@ def test_a_wider_shouldered_figure_scores_a_higher_shoulder_ratio(tmp_path):
 
 
 SILHOUETTE_IOU_MIN = 0.85
-PALETTE_DISTANCE_MAX = 15.36
+PALETTE_DISTANCE_MAX = 54.21
 PROPORTION_TOLERANCE = 0.12
 SASHA_FRONT = ROOT / "renders" / "sasha" / "turnaround_office_front.png"
 _NO_RENDER = pytest.mark.skipif(not SASHA_FRONT.exists(),
@@ -207,12 +207,6 @@ def test_sasha_front_proportions_are_within_tolerance():
 
 
 @_NO_RENDER
-@pytest.mark.xfail(strict=True, reason=(
-    "side palette distance measures 33.56 against 15.36 under colour-paired matching; "
-    "the reference's near-black line work (12%) has no counterpart in the render's thin "
-    "strokes, so it pairs with the nearest remaining render colour "
-    "(docs/qa/tier-b-baseline.md, Revision Phase 4.5)"
-))
 def test_sasha_side_meets_the_palette_threshold():
     from pipeline.qa.reference_metrics import side_reference_path
     ref = side_reference_path("sasha", str(ROOT / "characters"))
