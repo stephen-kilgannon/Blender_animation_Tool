@@ -8,6 +8,8 @@ One-sentence summaries of significant commits.
 
 **25ae275** - Overlay roles (.shadow, .hi, glow) now stroke in their own colour, so open seams draw as lines instead of the sliver a fill-only material leaves.
 
+**af7944d** - `panel.hem_at` raises the blazer hem to the reference's 0.51 of the height (hem_flare 0.62 measured from the mask), with the trouser seat widened and side occlusion tolerance raised so the exposed pelvis is not a hole.
+
 ## 2026-10-04 (phase 4 record)
 
 **f62f2a4** - The character schema now rejects an unknown face proportion key, which a catch-all patternProperties had let through despite additionalProperties false.
