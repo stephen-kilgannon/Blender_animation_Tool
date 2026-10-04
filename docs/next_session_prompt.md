@@ -4,22 +4,26 @@
 
 ## Where things stand
 
-Phase 4.6 (sasha's shoulder line and shirt collar, then a blind three-scorer checkpoint) is complete on branch
-`phase-4-6-shoulders-trevor`, in the worktree `.worktrees/phase-4-6-shoulders-trevor`, branched from local master
-`8bc5876`. It is **not merged** into master. Nothing has been pushed; `origin/master` is at `145a786`.
+Phase 4.6 (sasha's shoulder line and shirt collar, then a blind three-scorer checkpoint) is **merged into master** by
+fast-forward to `354684f`, including the final-review fix wave. The branch and its worktree are deleted. Nothing has
+been pushed; `origin/master` is at `145a786`.
 
-The worktree was built clean at `b1a9d93`: `build_all.py` had 0 tracebacks and produced 12 PNGs per character and 18
-for sasha, so the worktree's `renders/` are current. The suite against those renders is **1742 passing**.
+After the merge, the main checkout was rebuilt clean on master: `build_all.py` had 0 tracebacks and produced 12 PNGs
+per character, 18 for sasha, so `renders/` is current. The suite against those renders is **1744 passed, 0 failed, 0
+xfailed**.
 
 Sasha's Tier B figures (office look):
 - front IoU **0.8511** (gate 0.85, margin **0.0011**);
 - side IoU **0.8760** (gate 0.84);
 - front palette 35.96 and side palette 33.20 (gate 54.21, colour-paired metric).
 
-GUI check over MCP: the worktree's `characters/sasha/sasha.blend` has 11 layers in `LAYER_STACK` order, 16 materials,
+These were re-measured on master's rebuilt renders and match the branch exactly.
+
+GUI check over MCP (on the branch, before the merge): `characters/sasha/sasha.blend` had 11 layers in `LAYER_STACK` order, 16 materials,
 face keys at frames 1–6, 10, 20, 31, 40 and 50, and body keys at 1, 10, 20, 31, 40 and 50. The build logs, blind
-pairs, scorer answers and the GUI screenshot are in `.superpowers/sdd/2026-10-04-phase-4-6-shoulders-trevor/`, which
-is git-ignored.
+pairs, scorer answers, the final SDD ledger (`sdd-ledger-final.md`, with every controller ruling) and the GUI
+screenshot were copied before the worktree was removed, and are in the main checkout's
+`.superpowers/sdd/2026-10-04-phase-4-6-shoulders-trevor/`, which is git-ignored.
 
 ## What Phase 4.6 delivered
 
@@ -74,7 +78,8 @@ The order comes from the Phase 5 plan's second errata note (2026-10-04, human ca
 The "Depends on: Phases 0–4 complete" line is waived for Tasks 1–3 only. Head count: the reference wins over
 `character_spec.md`. Sasha stays at the measured 5.65, and each migration measures its own with `measure_proportions`.
 
-Decide before starting: whether Phase 5 runs on this branch or after merging Phase 4.6 into master.
+Phase 5 starts from master in a fresh worktree under `.worktrees/`, created from local `master` (see item 3 below),
+with `build_all.py` run once in it before Tier B is trusted.
 
 ## Start here
 
@@ -190,9 +195,10 @@ shared value Task 2 moves can drop sasha below the gate. Re-check it first.
 **13. A passing palette gate is not on-model.** `palette_distance` is a gross-error ceiling that does not tell
 same-style characters apart; that is what Task 1 Step 4b's per-role check is for.
 
-**14. The live MCP session.** Blender is on this worktree's `characters/sasha/sasha.blend`, opened for the GUI check
-and not saved (the scene camera was set to `sasha_front_cam` in memory). Before opening another file over MCP, check
-`bpy.data.is_dirty` and save a copy first.
+**14. The live MCP session.** Blender was last on the Phase 4.6 worktree's `characters/sasha/sasha.blend`, opened for
+the GUI check and not saved (the scene camera was set to `sasha_front_cam` in memory). That worktree is removed, so
+the open file's path no longer exists. Before opening another file over MCP, check `bpy.data.is_dirty` and save a
+copy first.
 
 **15. Overlays occlude by depth in profile only.** In side view, a strictly nearer closed fill hides a `.shadow` or
 `.hi` path it covers at ≥ `OVERLAP_MIN`. Front and quarter have no occlusion pass, so a shade band on a far limb

@@ -252,7 +252,7 @@ is its one colour source; its looks carry no `colors` block.
 - **Primitive Draw Engine — Phase 4.6** ⚠️ — Sasha's shoulder line: `shoulder_drop_frac`, tube `cap_a`, sleeve
   `head_cap`, panel `collar_rise` (0.25 on blazer and shirt_v: sloped shoulders and a shorter neck in every view), the
   skin upper arm inside every sleeve (invariant test), a field-vest fix; no collar band change (it read as a neck
-  brace). Front IoU 0.8511 (gate 0.85, margin 0.0011), side 0.8760, palettes 35.96 / 33.20; 1742 tests pass. Blind
+  brace). Front IoU 0.8511 (gate 0.85, margin 0.0011), side 0.8760, palettes 35.96 / 33.20; 1744 tests pass, 0 xfailed. Merged into master 2026-10-04 (fast-forward to `354684f`) and rebuilt clean. Blind
   checkpoint: 18/18 pairwise votes for the change, but **it FAILS on its absolute criterion** (mean front silhouette
   5.83, turnaround 5.67, against 7.0 / 6.25); category means 5.39 / 5.00 / 6.47 / 6.60. The field look was not
   tuned. Does not block Phase 5 Tasks 1–3. Findings in the overview tracker.
