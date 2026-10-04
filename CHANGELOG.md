@@ -4,6 +4,8 @@ One-sentence summaries of significant commits.
 
 ## 2026-10-04 (phase 4.6 shoulders and collar)
 
+**eae6dd0** - Merged Phase 4.6 into master by fast-forward to 354684f, rebuilt every render clean on master (1744 passed, Tier B unchanged), and rewrote the Phase 5 Task 1 handoff for the merged state.
+
 **6701dd8** - Planned Phase 4.6 (sloped shoulders, skin inside the sleeves, a standing shirt collar, then a blind three-scorer before/after checkpoint) and added Phase 5 errata recording the human calls: trevor follows 4.6, head count stays at the reference's 5.65, Task 1 gains a per-role colour gate, and emotion frames key the body from Task 3.
 
 **5eb7f31** - Added shoulder_drop_frac, tube cap_a and sleeve head_cap plus a panel collar point at the neck, all defaulting to today's output so goldens are unchanged.
