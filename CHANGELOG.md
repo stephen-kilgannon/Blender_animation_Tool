@@ -26,6 +26,8 @@ One-sentence summaries of significant commits.
 
 **2743c20** - Sasha's neck (0.35 of the head), tapered legs (ankle/thigh 0.61) that run up under the hem so the trousers read as one garment, lapels from collar (0.24) to top button (0.43) along an open front, heeled shoes in profile, and the profile chest sliver removed; front IoU 0.8603, side 0.8634, override share 20/80.
 
+**2286d19** - `tube.extend_a` < 0, `notch.length` <= 0 and `notch.inset` < 0 now raise ValueError, and the shape-pass log records where Task 4 ran past the four-iteration stop rule.
+
 ## 2026-10-04 (phase 4 record)
 
 **f62f2a4** - The character schema now rejects an unknown face proportion key, which a catch-all patternProperties had let through despite additionalProperties false.
