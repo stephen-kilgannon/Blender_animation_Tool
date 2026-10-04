@@ -25,9 +25,6 @@
      "weight": "detail", "layer_hint": "face", "subdivisions": 20,
      "scale_from": "mouth.width", "pts_from_shape": true},
     {"prim": "seam", "path_of": "lips", "mat": "line", "weight": "edge",
-     "layer_hint": "face", "offset": 0.0, "segments": 28},
-    {"prim": "seam", "path_of": "lips", "mat": "skin.shadow",
-     "weight": "detail", "layer_hint": "face", "offset": -0.02,
-     "dash": 0.6, "segments": 22, "views": ["front", "quarter"]}
+     "layer_hint": "face", "offset": 0.0, "segments": 28}
   ]
 }
