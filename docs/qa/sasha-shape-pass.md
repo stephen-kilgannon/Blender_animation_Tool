@@ -54,6 +54,17 @@ closed fill. Raising the hem leaves the trouser seat panel (whose bbox runs to t
 71% covered and the pelvis skin 74% covered, so both vanished in profile. Raising `OVERLAP_MIN` to 0.80 is the
 smallest change that stops that.
 
+Stop-rule overruns in Task 4 (four iterations per item):
+- **Lapels** stopped at row 29 after four tries (rows 25-28). Rows 35-36 reopened the item. The notch's centre-pinned
+  inner edge hid the shirt, and the front palette suite test failed (61-62). A commit needs a passing suite, so the
+  new `notch.inset` key (0b8ff02, controller ruling R8) was added and tuned in two more rows.
+- **Legs** used four rows (21-24). Row 36's fly-strip narrowing is a fix-up: it removes the wide "tongue" below the
+  hem that the row 35 open front exposed.
+- **Shoes** used two shape rows (31-32). Rows 36-38 are fix-ups, not new shapes:
+  - quarter points, so the foot's tube no longer shows in quarter;
+  - floor dips that broke `test_the_figure_stands_on_the_floor_at_any_head_count`;
+  - the heel blob as one point list, to keep the per-view override share at 25%.
+
 Task 4 measurements (rows 17-38), same method (`load_mask`, height-normalised to 512 px, one head = 85.3 px;
 `characters/sasha/front.jpeg` is 159.2 px per head at source):
 - **Neck.** Skin-colour run under the chin at 0.18-0.20 of the height: 50-57 px at source = 0.31-0.36 head, against a

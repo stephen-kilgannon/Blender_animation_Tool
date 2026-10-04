@@ -22,6 +22,10 @@ class NotchParams:
 
 
 def emit(skeleton: Skeleton, view: str, params: NotchParams) -> list[Path]:
+    if params.length <= 0.0:
+        raise ValueError(f"notch length must be > 0, got {params.length!r}")
+    if params.inset < 0.0:
+        raise ValueError(f"notch inset must be >= 0, got {params.inset!r}")
     joint = skeleton[params.anchor]
     right = screen_right(view)
     z = joint.pos.z

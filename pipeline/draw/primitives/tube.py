@@ -41,6 +41,8 @@ def _axis_dir(a: Vec3, b: Vec3) -> Vec3:
 
 
 def emit(skeleton: Skeleton, view: str, params: TubeParams) -> list[Path]:
+    if params.extend_a < 0.0:
+        raise ValueError(f"tube extend_a must be >= 0, got {params.extend_a!r}")
     check_shade(params.shade, params.shade_side, params.shade_views)
     shaded = wants_shade(params.shade, params.shade_views, view)
     if params.shade > 0.0:

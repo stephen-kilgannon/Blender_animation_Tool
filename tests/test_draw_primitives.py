@@ -216,6 +216,10 @@ class TestTubeExtend:
         assert projected_bounds(band, "side")[3] == pytest.approx(
             projected_bounds(fill, "side")[3], abs=1e-9)
 
+    def test_a_negative_extend_a_raises(self):
+        with pytest.raises(ValueError, match="extend_a"):
+            tube_emit(sasha_skeleton(), "front", _leg(extend_a=-0.1))
+
     def test_depth_still_comes_from_the_two_joints(self):
         sk = sasha_skeleton()
         assert (tube_emit(sk, "quarter", _leg(extend_a=0.5))[0].depth
@@ -775,6 +779,15 @@ class TestNotch:
             return [c for p in path.points for c in project(p, "side")[:2]]
 
         assert flat(moved) == pytest.approx(flat(base), abs=1e-12)
+
+    @pytest.mark.parametrize("bad", [0.0, -1.0])
+    def test_a_non_positive_length_raises(self, bad):
+        with pytest.raises(ValueError, match="length"):
+            notch_emit(sasha_skeleton(), "front", _notch(length=bad))
+
+    def test_a_negative_inset_raises(self):
+        with pytest.raises(ValueError, match="inset"):
+            notch_emit(sasha_skeleton(), "front", _notch(inset=-0.05))
 
     def test_unknown_anchor_raises_naming_the_candidates(self):
         with pytest.raises(KeyError) as exc:
