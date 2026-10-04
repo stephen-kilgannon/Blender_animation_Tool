@@ -232,4 +232,12 @@ is its one colour source; its looks carry no `colors` block.
   front held at 0.8555. Derived views: **GO**, with Tier C re-scored after Phase 4 hair and
   face. The 25 legacy per-view functions are deleted; legacy side/quarter frames are empty
   until Phase 5. 1315 tests pass. Findings in the overview tracker.
-  Next: Phase 4, see [docs/next_session_prompt.md](docs/next_session_prompt.md).
+- **Primitive Draw Engine — Phase 4** ⚠️ — Nine face features from `registry/features/`,
+  emotions as registry transform sets over face anchors on the head surface, six emotion
+  goldens, generated `emotions` blocks for all seven humanoids, hair as a part list,
+  parametric per-view hands, `_EMOTION_SPECS` deleted. Front IoU 0.8718, side 0.8479; both
+  front hair xfails lifted. Open: emotions 7.03 (at the bar), technical 7.5 (< 8.0), views
+  unchanged and capped by body and garment shape, face blockers that need Python, and a
+  side palette strict xfail. Legacy characters' faces are empty until Phase 5. 1619 tests
+  pass. Branch `phase-4-face-rig`, not merged. Findings in the overview tracker.
+  Next: see [docs/next_session_prompt.md](docs/next_session_prompt.md).

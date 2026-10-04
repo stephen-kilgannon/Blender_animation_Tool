@@ -80,6 +80,27 @@ brings hair and face**, alongside the front's deferred gates. If side or quarter
 below 7 / 7 / 8 while front clears it, the gap is a derivation fault and this decision is
 reopened.
 
+## Phase 4 re-score
+
+The condition was checked on 2026-10-03 (Phase 4 Task 7), once hair and the face had
+landed:
+
+| View | Silhouette | Turnaround | Technical | Phase 3 |
+|---|---|---|---|---|
+| Front | 7.0 | 6.0 | 7.5 | — |
+| Side | 6.0 | 6.0 | 7.5 | 6 / 5.5 / 7.5 |
+| Quarter | 5.5 | 5.5 | 7.5 | 6 / 5.5 / 7.5 |
+
+Side and quarter are still below 7 / 7 / 8, but so is the front: its turnaround scores 6.0.
+The front does not clear the bar, so the reopen condition is **not triggered**. All three
+views are capped by the same body and garment shape: the box blazer, straight legs, no
+lapels, and the block neck. That shape is shared, not derived. The only view-specific fault
+is the quarter far eye, which reads as a pinched blob on the head's edge. It is a
+foreshortening limit in `face.py`, not a derivation fault.
+
+**GO stands.** It is still conditional: re-score once the body and garment shape is
+reworked. If side or quarter then trail a front that clears the bar, reopen this decision.
+
 ## Consequences
 
 Phases 4–6 proceed as planned. Task 7 deletes all of the legacy per-view side and quarter

@@ -3900,31 +3900,47 @@ Co-Authored-By: Claude Opus 5 <noreply@anthropic.com>"
 
 All must hold before Phase 5 starts.
 
+Checked 2026-10-04 on `phase-4-face-rig`. *Met as amended* means a ruling in the SDD ledger
+changed the criterion, and the amended form holds.
+
 - [ ] `.venv\Scripts\python.exe -m pytest tests/ -v` — all pass, no skips, no xfails
-- [ ] `face` expands to the seven blocks and validates; an unknown proportion key is rejected
-- [ ] Nine features emitted from six registry files, all on `face_base` / `face_features`
-- [ ] The `jaw` feature emits no `silhouette` or `contour` stroke, verified to fail if it does
-- [ ] No brow is wider than its eye, in any emotion
-- [ ] All six emotions emit the same path count and role sequence, and are geometrically
+      *Not met: 1619 passed, 0 skipped, 1 strict xfail. The xfail is the side palette gate
+      (92.16 vs 54.21), which R8 added beyond this plan. It waits on suit shading in
+      profile, a garment feature.*
+- [x] `face` expands to the seven blocks and validates; an unknown proportion key is rejected
+      *(the rejection was broken by a catch-all `patternProperties` and fixed in `f62f2a4`)*
+- [x] Nine features emitted from six registry files, all on `face_base` / `face_features`
+- [x] The `jaw` feature emits no `silhouette` or `contour` stroke, verified to fail if it does
+- [x] No brow is wider than its eye, in any emotion
+- [x] All six emotions emit the same path count and role sequence, and are geometrically
       distinct
-- [ ] No mouth shape name or emotion constant appears in `pipeline/draw/face.py`
-- [ ] Every humanoid registry file declares all six emotions; bots declare none
-- [ ] The generated blocks are not all identical
-- [ ] Six emotion golden files committed, and the golden test proven to fail on a change
+- [x] No mouth shape name or emotion constant appears in `pipeline/draw/face.py`
+- [x] Every humanoid registry file declares all six emotions; bots declare none
+- [x] The generated blocks are not all identical
+      *(only because sasha is tuned: the six generated legacy blocks all equal the default)*
+- [x] Six emotion golden files committed, and the golden test proven to fail on a change
 - [ ] Sasha's six emotion renders score ≥ 7.0 emotions and ≥ 8.0 technical, with
       `docs/qa/sasha-emotions-iteration.md` complete and no `<fill>` remaining
-- [ ] Front and side IoU at or above their Phase 3 thresholds
-- [ ] `_EMOTION_SPECS`, `_resolve_emotion_spec` and `apply_emotion_specs` are deleted;
+      *Not met. Emotions average 7.03 by the log and about 6.9 by the independent review,
+      so they are at the bar, not clearly above it. Technical is 7.5 (reviewer ~7.0). The
+      log is complete with no `<fill>`. The remaining gaps need face Python (R22).*
+- [x] Front and side IoU at or above their Phase 3 thresholds *(front 0.8718, gate 0.85;
+      side 0.8479, gate 0.84)*
+- [x] `_EMOTION_SPECS`, `_resolve_emotion_spec` and `apply_emotion_specs` are deleted;
       `EMOTION_FRAME_MAP` still imports cleanly in `render_batch.py`
-- [ ] `hair` is a part list emitting to `back_hair` and `front_hair`; the `cap_top_z`,
+- [x] `hair` is a part list emitting to `back_hair` and `front_hair`; the `cap_top_z`,
       `cap_bottom_z`, `cap_half_w`, `highlight_pts` and duplicate-colour keys are
       validation errors
-- [ ] No front-hair part reaches below the eye line
-- [ ] `hands` declares `finger_spread`, `curl` and `thumb`, each reaching the geometry; the
+- [x] No front-hair part reaches below the eye line
+- [x] `hands` declares `finger_spread`, `curl` and `thumb`, each reaching the geometry; the
       dead `preset` key is a validation error
-- [ ] `scale_from` has one implementation, in `pipeline/draw/engine.py`
-- [ ] Front IoU improved or held after the hair part list landed
-- [ ] `pipeline/draw/adapter.py` is still the only bpy importer under `pipeline/draw/`
-- [ ] No `grep` hit for `draw_face()` or `base_radius` in `.claude/skills/gp-stroke-geometry/`
-- [ ] `tests/test_debt_ratchet.py` — 3 passed
-- [ ] `CHANGELOG.md` has an entry per commit under `## 2026-09-20 (phase 4 face rig)`
+- [x] `scale_from` has one implementation, in `pipeline/draw/engine.py`
+      *Met as amended: the one implementation is `pipeline/draw/scaling.py` (`b5112c4`),
+      shared by face, hair and hands.*
+- [x] Front IoU improved or held after the hair part list landed *(0.8555 → 0.8718)*
+- [x] `pipeline/draw/adapter.py` is still the only bpy importer under `pipeline/draw/`
+- [x] No `grep` hit for `draw_face()` or `base_radius` in `.claude/skills/gp-stroke-geometry/`
+- [x] `tests/test_debt_ratchet.py` — 3 passed
+- [x] `CHANGELOG.md` has an entry per commit under `## 2026-09-20 (phase 4 face rig)`
+      *Met as amended: the header is `## 2026-10-03 (phase 4 face rig)` (R10). Three fix
+      commits that had been missed were added in this record.*

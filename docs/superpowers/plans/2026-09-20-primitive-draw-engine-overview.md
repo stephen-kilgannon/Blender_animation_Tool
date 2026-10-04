@@ -30,7 +30,7 @@ numpy + Pillow for reference metrics.
 | 1 | [phase-1-skeleton-primitives-engine](2026-09-20-primitive-draw-engine-phase-1-skeleton-primitives-engine.md) | Pure-Python core: skeleton, 8 primitives, engine, golden path lists | ✅ Done — 1000 tests pass, 111/104/111 paths per view (front/side/quarter) |
 | 2 | [phase-2-compositor-sasha-front](2026-09-20-primitive-draw-engine-phase-2-compositor-sasha-front.md) | Compositor, adapter fixes, palette roles, schema; **sasha front view to the bar** | ⚠️ Done with deferrals — 1222 tests pass, sasha front IoU 0.855; palette, shoulder/head and Tier C wait on Phase 4 hair and face (see findings) |
 | 3 | [phase-3-side-quarter-views](2026-09-20-primitive-draw-engine-phase-3-side-quarter-views.md) | Sasha side + quarter; ~60 per-view functions deleted | ✅ Done — 1315 tests, front IoU 0.8555, side IoU 0.8471 (gate 0.84), gen_humanoid_template down to 796 lines, decision: GO (Tier C re-scored after Phase 4 hair and face; see findings) |
-| 4 | [phase-4-face-rig-emotions](2026-09-20-primitive-draw-engine-phase-4-face-rig-emotions.md) | Nine-feature face rig, emotions as transform data, all six frames | ⬜ Not started |
+| 4 | [phase-4-face-rig-emotions](2026-09-20-primitive-draw-engine-phase-4-face-rig-emotions.md) | Nine-feature face rig, emotions as transform data, all six frames | ⚠️ Done with deferrals — 1619 tests, front IoU 0.8718, side 0.8479, both front hair xfails lifted; emotions 7.03 (at the bar), technical 7.5 (< 8.0), views unchanged; side palette strict xfail (see findings) |
 | 5 | [phase-5-nine-characters](2026-09-20-primitive-draw-engine-phase-5-nine-characters.md) | Remaining 8 characters migrated | ⬜ Not started |
 | 6 | [phase-6-final-gate](2026-09-20-primitive-draw-engine-phase-6-final-gate.md) | Legacy path deleted, `"engine"` flag deleted | ⬜ Not started |
 
@@ -39,6 +39,86 @@ primitives are the riskiest assumption in the design, and it must fail with one 
 migrated, not eight.
 
 ---
+
+## Phase 4 findings carried forward
+
+**What landed.** Phase 4 delivered:
+- nine face features from six registry files;
+- emotions as transform sets over the face anchors;
+- anchors on an ellipsoid head, fitted to the drawn skull;
+- six emotion goldens;
+- generated `emotions` blocks for all seven humanoids;
+- hair as a part list;
+- parametric, per-view hands;
+- an `exposed` layer hint that puts the near hand over the blazer in profile.
+
+`_EMOTION_SPECS` is deleted. Hair lifted both of the front's strict xfails (palette 29.41,
+shoulder/head +2.1%), and front IoU rose from 0.8555 to 0.8718. The SDD ledger has every
+ruling (R1–R25), and `docs/qa/sasha-emotions-iteration.md` has the scores. These items are
+unresolved:
+
+1. **Tier C is at the bar or below it.**
+   - Emotions average 7.03 by the iteration log and about 6.9 by the independent review.
+     Neutral (6.7), Happy (6.9) and Focused (6.8) are each below 7.
+   - Technical is 7.5 (reviewer ~7.0) against 8.0.
+   - The views re-score is unchanged from Phase 3: side 6, quarter 5.5, front turnaround
+     6.0, silhouettes averaging 6.2. Body and garment shape is the cap, not the head: the
+     box blazer, straight legs, no lapels, the block neck.
+   - Because the front turnaround also misses, the Phase 3 GO condition is **not
+     triggered** (see `docs/qa/derived-views-decision.md`, "Phase 4 re-score").
+2. **Face blockers that need Python.** Each needs a design call:
+   - the lid squashes the iris instead of covering it (`_shape_eye` applies `lid_cover` to
+     the iris and pupil);
+   - there is no lip or iris colour role, and `face.mouth.lip_color` and
+     `face.eyes.iris_color` are unread;
+   - there is no upper-lid-only seam, so dashes space evenly around the whole eye;
+   - there is no per-emotion pose, so pose support is held at 5 in every score;
+   - `.shadow` and `.hi` seams render as near-invisible fill slivers (under-eye, nose
+     line, lip shadow).
+3. **The side palette is a strict xfail** (92.16 vs 54.21). The reference's second cluster
+   is suit shading, which the engine paints only as thin seams. It needs suit shading in
+   profile, a garment feature. Phase 2 finding 6 (rank-paired k-means) makes it worse.
+4. **Legacy characters lost their faces.**
+   - Deleting the legacy emotion draw block (R24) empties their emotion frames *and* the
+     front frame-1 face. Any front shot of a legacy character renders faceless until
+     Phase 5.
+   - Their six generated emotion blocks all equal the default, and
+     `test_the_generated_blocks_are_not_all_identical` passes only because of sasha.
+   - Their `face` and `hair` blocks are still in the legacy shape.
+5. **New vocabulary for Phase 5.**
+   - Face anchors sit on an ellipsoid head and are pulled in to the drawn skull outline
+     (R14). This couples `face.py` to `head.json`'s first part.
+   - The `exposed` layer hint lets skin join the garment stack by depth.
+   - `depth_key` rounds float-noise depths so they tie.
+   - `pipeline/draw/scaling.py` resolves `scale_from` (a string or a list of dotted
+     paths); an unresolvable path raises.
+   - `pipeline/draw/hands.py`, hair's `sub_layer` and its `lock` part are new.
+6. **The per-view override share is 19/80 (23.8%)**, 1.2 points under the 25% decision
+   criterion. `TestPerViewOverrideBudget` gates only the `views`-only bodyparts + wardrobe
+   share (12.7%), so nothing enforces the either-definition share. The next character's
+   organic parts will need the ceiling revisited.
+7. **Technical faults outside the face:**
+   - a stray thin vertical stroke at the hair's left outer edge;
+   - the flat rectangular neck;
+   - the quarter far eye, which reads as a pinched blob on the head's edge.
+8. **Deferred minors**, all in the ledger:
+   - `face_blob` / `face_seam` primitive defaults are dead data;
+   - `gen_emotions.py --all` is dead;
+   - `_block_text` in `engine.py` duplicates `scaling.block_number`'s traversal;
+   - the schema does not require the hair and hands keys the engine needs.
+
+Phase 3 findings 1 (re-scored, above), 2 (the near hand), 4 (the front hand), 7 (front
+headroom is now 0.0218) and 8 (side gates added) are resolved. Findings 3 (the blazer is too
+long), 5 (legacy side and quarter frames are empty) and 6 (posture vocabulary) are still
+open. From Phase 2, these are still open:
+- findings 3 (per-look colour) and 5 (square shoulders);
+- 6 (palette rank pairing);
+- 7 (`characters_registry.json`, still the default in five `pipeline/` modules);
+- accessories and FX, with no owning task.
+
+Phase 2 finding 9 (unflipped right hand and foot) was not re-verified after Task 10's
+hands. From Phase 0, findings 4 (`ISSUES.md`), 5 (the two `__init__.py` files) and 6 (the
+extension zip) are still open.
 
 ## Phase 3 findings carried forward
 
