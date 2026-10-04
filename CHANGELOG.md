@@ -10,6 +10,8 @@ One-sentence summaries of significant commits.
 
 **210673c** - Wrote the Phase 5 handoff, naming the unmerged branch, the body/garment shape cap on Tier C and the face blockers that need Python as the calls to make before starting.
 
+**e54cea8** - Phase 4 fast-forwarded into master; CLAUDE.md and the handoff now say so, and the handoff warns that the main checkout's renders stay stale after a merge until build_all reruns.
+
 ## 2026-10-03 (phase 4 face rig)
 
 **69ee781** - Added pipeline/draw/face.py with nine feature anchors derived from a seven-block face description, replacing the five-key block and the fixed almond eye unrelated to face proportions.
