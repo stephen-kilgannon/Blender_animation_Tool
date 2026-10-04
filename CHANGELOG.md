@@ -2,6 +2,14 @@
 
 One-sentence summaries of significant commits.
 
+## 2026-10-04 (phase 4 record)
+
+**f62f2a4** - The character schema now rejects an unknown face proportion key, which a catch-all patternProperties had let through despite additionalProperties false.
+
+**23b0a0c** - Recorded Phase 4 as done with deferrals: exit criteria ticked or annotated, Phase 4 findings in the overview, and the derived-views GO re-scored and left standing because the front misses the bar too.
+
+**210673c** - Wrote the Phase 5 handoff, naming the unmerged branch, the body/garment shape cap on Tier C and the face blockers that need Python as the calls to make before starting.
+
 ## 2026-10-03 (phase 4 face rig)
 
 **69ee781** - Added pipeline/draw/face.py with nine feature anchors derived from a seven-block face description, replacing the five-key block and the fixed almond eye unrelated to face proportions.
@@ -10,6 +18,8 @@ One-sentence summaries of significant commits.
 
 **61197ae** - Emotions are now transform sets over nine face anchors rather than re-emitted geometry, with every transform key reaching the control points, the six frames required by schema and a documented default in registry/faces/default.json.
 
+**b0332da** - R-side face blobs now keep the winding of their mirrored L twins, so Grease Pencil v3 cannot invert their fill.
+
 **2c56311** - Added tests/test_draw_emotions.py making the emotion model's guarantees structural: no geometry emitted, constant path count and role order, no contour the head already owns, and no brow wider than its eye.
 
 **029e8d7** - Fixed the nose right nostril, which had +du points and mirror:true and so rendered on top of the left; it now mirrors the left nostril to +du, guarded by a test.
@@ -17,6 +27,8 @@ One-sentence summaries of significant commits.
 **fe9cf3f** - Wired face features and all six emotion frames through build_paths and the adapter, with six new emotion golden files; emotion frames key only the face layers so Grease Pencil's hold keeps the frame-1 body, verified headless by render.
 
 **1e87b7c** - Face features now sit on an ellipsoid head surface, foreshorten by surface facing off-front and are pulled in to the authored skull outline, so the quarter-view face no longer floats outside the skull (side IoU back to 0.8471); emotion frames now key every face layer.
+
+**a59034e** - Guarded the face foreshortening ratio against a feature edge-on from the front, which had raised ZeroDivisionError for wide eye spacing.
 
 **65cbee9** - Generated an emotions block for the six remaining humanoids from the documented default via scripts/gen_emotions.py, so no humanoid inherits Python emotion constants any more, and removed the last emotions skip from the test suite.
 
@@ -31,6 +43,8 @@ One-sentence summaries of significant commits.
 **e8bd6e8** - Hands now differ per view: front draws an edge-on hand and side/quarter an open palm hung below the cuff, and a new 'exposed' layer hint lets skin join the garment stack by depth so sasha's near hand shows over the blazer in profile while the far hand stays hidden (front IoU 0.8719).
 
 **9619dc4** - Re-counted the per-view override budget for the GO decision: 19 of 80 parts (23.8%; 15 of 63 bodyparts and wardrobe, 4 of 17 features) carry a views filter or per-view pts, all 14 new ones in face, hair and hands, as spec 12 expected.
+
+**456dda3** - Exposed skin strokes now share their fill's layer rather than drawing above every garment fill, so the far hand's seams no longer leak through the blazer in side and quarter, and float-noise depths tie.
 
 **d1bd4c1** - Sasha's six emotion frames were tuned through registry values alone to an emotion average of 7.03, which passes, though Neutral, Happy and Focused each sit below 7 and technical is 7.5 against a bar of 8.0, with the blockers that need Python named in docs/qa/sasha-emotions-iteration.md.
 
