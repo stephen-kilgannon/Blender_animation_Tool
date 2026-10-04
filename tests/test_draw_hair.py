@@ -275,3 +275,16 @@ def test_hair_never_hides_the_skull_it_frames(view):
         f"{view}: a hair fill hid the skull; hair overlays part of the head, so it "
         f"must never count as an occluder"
     )
+
+
+def test_no_open_hair_stroke_strays_outside_the_hair_outline():
+    paths = _hair_paths("front")
+    outline = next(p for p in paths if p.closed and p.weight == "silhouette")
+    lo = min(q.x for q in outline.points) - 0.01
+    hi = max(q.x for q in outline.points) + 0.01
+    strays = [p for p in paths if not p.closed
+              and any(q.x < lo or q.x > hi for q in p.points)]
+    assert not strays, (
+        f"open hair strokes outside the outline's x range [{lo:.3f}, {hi:.3f}]: "
+        f"{[(p.role, min(q.x for q in p.points), max(q.x for q in p.points)) for p in strays]}"
+    )

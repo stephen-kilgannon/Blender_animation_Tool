@@ -11,8 +11,8 @@
        "quarter": [[0.036, 0.513], [0.25, 0.469], [0.393, 0.33], [0.446, 0.107], [0.455, -0.134], [0.429, -0.321], [0.223, -0.393], [0.0, -0.393], [-0.357, -0.357], [-0.393, -0.134], [-0.393, 0.134], [-0.321, 0.375], [-0.161, 0.491]]
      }},
     {"prim": "seam", "path_of": "mass", "mat": "hair.shadow",
-     "weight": "detail", "layer_hint": "hair", "sub_layer": "back", "offset": -0.03,
-     "dash": 0.45, "segments": 32},
+     "weight": "detail", "layer_hint": "hair", "sub_layer": "back", "offset": -0.03, "span": [0.4, 0.6],
+     "segments": 32},
     {"id": "lock", "prim": "blob", "anchor": "head", "mat": "hair",
      "weight": "contour", "layer_hint": "hair", "subdivisions": 25,
      "scale_from": ["volume", "parts.mass.width"], "sub_layer": "front",
