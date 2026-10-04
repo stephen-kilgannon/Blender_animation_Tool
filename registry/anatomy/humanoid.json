@@ -9,7 +9,7 @@
     "waist_to_hip_frac": 0.223,
     "hip_to_crotch_frac": 0.020,
     "armpit_drop_frac": 0.165,
-    "shoulder_drop_frac": 0.0,
+    "shoulder_drop_frac": 0.025,
     "thigh_frac": 0.177,
     "shin_frac": 0.187,
     "shoe_frac": 0.113

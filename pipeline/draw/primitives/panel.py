@@ -73,7 +73,8 @@ def _edges(skeleton: Skeleton, view: str, params: PanelParams, side: str) -> tup
     shoulder = _sided(skeleton, params.from_joint, side)
     hip = _hem(skeleton["waist"], _sided(skeleton, params.to_joint, side), params.hem_at)
     chest = skeleton["chest"]
-    # The top edge runs from the collar at the neck down to the shoulder point; a dropped shoulder is what slopes it.
+    # On a shoulder-origin panel the top edge runs from the collar at the neck down to the shoulder point, so a
+    # dropped shoulder is what slopes it; a panel from any other joint keeps that joint's z.
     collar_z = skeleton["neck"].pos.z if params.from_joint == "shoulder" else shoulder.pos.z
     collar = Joint(name="collar", pos=Vec3(shoulder.pos.x, shoulder.pos.y, collar_z),
                    girth=shoulder.girth, parent=None)

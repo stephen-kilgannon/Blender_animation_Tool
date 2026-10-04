@@ -162,3 +162,35 @@ def test_every_weight_class_is_used_by_a_full_figure():
 def test_the_registry_validates_at_every_commit():
     from pipeline.draw.schema import validate_registry
     validate_registry(REG)
+
+
+def _sleeve_parts():
+    import glob, json, os
+    out = []
+    for path in sorted(glob.glob(os.path.join("registry", "wardrobe", "*.json"))):
+        with open(path, encoding="utf-8") as f:
+            piece = json.load(f)
+        out += [(piece["piece"], p) for p in piece["parts"] if p["prim"] == "sleeve"]
+    return out
+
+
+@pytest.mark.parametrize("piece,part", _sleeve_parts(), ids=lambda v: v if isinstance(v, str) else "")
+@pytest.mark.parametrize("view", ["front", "quarter"])
+def test_the_skin_upper_arm_stays_inside_every_sleeve(piece, part, view):
+    import json
+    from pipeline.draw.primitives import build_params
+    from pipeline.draw.primitives.sleeve import SleeveParams, emit as sleeve_emit
+    from pipeline.draw.primitives.tube import TubeParams, emit as tube_emit
+    from tests.draw_helpers import prim_defaults, projected_bounds, sasha_skeleton
+
+    s = sasha_skeleton()
+    with open("registry/bodyparts/arm.json", encoding="utf-8") as f:
+        upper = next(p for p in json.load(f)["parts"] if p.get("id") == "upper")
+    skin_part = {**upper, "from": "shoulder.L", "to": "elbow.L"}
+    skin = tube_emit(s, view, build_params(TubeParams, skin_part, prim_defaults("tube")))[0]
+    sleeve_part = {**{k: v for k, v in part.items() if k != "mirror"}, "arm": "arm.L"}
+    sleeve = sleeve_emit(s, view, build_params(SleeveParams, sleeve_part, prim_defaults("sleeve")))[0]
+    su0, su1, _, sv1 = projected_bounds(skin, view)
+    lu0, lu1, _, lv1 = projected_bounds(sleeve, view)
+    assert su0 >= lu0 - 0.005 and su1 <= lu1 + 0.005, (piece, view, (su0, su1), (lu0, lu1))
+    assert sv1 <= lv1 + 0.005, (piece, view, sv1, lv1)

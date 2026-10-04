@@ -338,11 +338,11 @@ class TestPanel:
         left, _ = panel_emit(sasha_skeleton(), "front", _blazer(open_front=0.0))
         assert projected_bounds(left, "front")[1] == pytest.approx(0.0, abs=1e-6)
 
-    def test_it_spans_shoulder_to_hip(self):
+    def test_it_spans_the_collar_to_the_hip(self):
         s = sasha_skeleton()
         left, _ = panel_emit(s, "front", _blazer())
         _, _, vmin, vmax = projected_bounds(left, "front")
-        assert vmax == pytest.approx(s["shoulder.L"].pos.z, abs=0.08)
+        assert vmax == pytest.approx(s["neck"].pos.z, abs=0.08)
         assert vmin == pytest.approx(s["hip.C"].pos.z, abs=0.101)
 
     def test_hem_flare_widens_the_hem_not_the_shoulder(self):
@@ -1164,3 +1164,19 @@ class TestPanelCollarPoint:
         above = [abs(project(p, "front")[0]) for p in left.points
                  if project(p, "front")[1] > s["shoulder.L"].pos.z + 0.02]
         assert above and max(above) < shoulder_u
+
+    def test_a_waist_panel_keeps_its_top_at_the_waist_when_the_shoulder_drops(self):
+        from pipeline.draw.skeleton import solve_skeleton
+        from tests.draw_helpers import sasha_anatomy
+        anatomy = sasha_anatomy()
+        params = _blazer(from_joint="waist", open_front=0.0, hem_flare=0.0,
+                         waist_suppression=1.0, shoulder_slope=0.0)
+        def emit(drop):
+            segs = {**anatomy["segments"], "shoulder_drop_frac": drop}
+            s = solve_skeleton({**anatomy, "segments": segs})
+            return s, panel_emit(s, "front", params)
+        s, dropped = emit(0.04)
+        collar_v = project(dropped[0].points[-1], "front")[1]
+        assert collar_v == pytest.approx(s["waist"].pos.z, abs=0.02)
+        _, flat = emit(0.0)
+        assert [p.points for p in dropped] == [p.points for p in flat]
