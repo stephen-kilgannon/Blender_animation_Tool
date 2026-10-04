@@ -37,6 +37,75 @@ dependencies.
 > - `trousers_slim` was tuned on sasha (a `blob` seat with per-view points, legs with `extend_a`); syndicate must
 >   re-check it.
 
+> **Errata, 2026-10-04 (human calls after Phase 4.5).**
+> - **Order.** Run `2026-10-04-primitive-draw-engine-phase-4-6-shoulders-collar.md` first. Then Task 1 (with Step 4b
+>   below), Task 2, and Task 3 (trevor, with Step 0 below). **Stop after Task 3** for a human call on the remaining
+>   shape items (waist and hem flare, the quarter arm gap, the profile chest/back curve and seat-to-leg step) and on
+>   Tasks 4–10. The "Depends on: Phases 0–4 complete" line is waived for Tasks 1–3 only.
+> - **Head count.** The reference wins over `character_spec.md` for proportions: sasha stays at the measured 5.65,
+>   not the spec's 6.8. Each migration measures head count from its own reference with `measure_proportions`.
+> - **Task 2** must classify Phase 4.6's `segments.shoulder_drop_frac` (measured on sasha) as shared or sasha's own,
+>   by the same rule as every other value it moves.
+> - **Task 1, Step 4b: per-role colour check.** `palette_distance` stays as the gross-error ceiling (54.21). Add a
+>   second gate that compares each large role's colour to the reference pixels under it. Append to
+>   `pipeline/qa/reference_metrics.py`:
+>
+>   ```python
+>   ROLE_MIN_FRACTION = 0.02
+>
+>
+>   def _crop_resized(path: str, size=(256, 512)):
+>       import numpy as np
+>       from PIL import Image
+>       mask = load_mask(path)
+>       r0, r1, c0, c1 = _bbox(mask)
+>       img = Image.open(path).convert("RGB").crop((c0, r0, c1 + 1, r1 + 1)).resize(size, Image.NEAREST)
+>       keep = Image.fromarray((mask[r0:r1 + 1, c0:c1 + 1] * 255).astype("uint8")).resize(size, Image.NEAREST)
+>       return np.asarray(img).astype(np.int16), np.asarray(keep) > 127
+>
+>
+>   def role_colour_distances(render_png: str, reference_jpeg: str, palette: dict, tol: int = 24) -> dict:
+>       import numpy as np
+>       from scipy import ndimage
+>       ren, ren_mask = _crop_resized(render_png)
+>       ref, ref_mask = _crop_resized(reference_jpeg)
+>       names = list(palette)
+>       rgb = {n: np.array([int(palette[n][i:i + 2], 16) for i in (1, 3, 5)]) for n in names}
+>       dist = np.stack([np.abs(ren - rgb[n]).max(axis=2) for n in names])
+>       nearest, close = dist.argmin(axis=0), dist.min(axis=0) <= tol
+>       figure = ren_mask.sum()
+>       out = {}
+>       for i, name in enumerate(names):
+>           # erosion drops anti-aliased edges and the outline strokes around each region
+>           region = ndimage.binary_erosion((nearest == i) & close & ren_mask & ref_mask, iterations=2)
+>           if region.sum() < figure * ROLE_MIN_FRACTION:
+>               continue
+>           out[name] = float(np.linalg.norm(np.median(ref[region], axis=0) - rgb[name]))
+>       return out
+>   ```
+>
+>   `palette` is `build_palette(cfg["palette"], cfg["style"])`. Before writing the gate, check on sasha's front
+>   render that each large role's rendered pixels sit within `tol` of its palette hex. If they do not (colour
+>   management), the classification is wrong and the check is meaningless: stop and report. Unit tests in
+>   `tests/test_reference_metrics.py`, on synthetic images built with Pillow: two flat colour blocks rendered with
+>   the palette's exact colours, and a reference with the same layout where one block is shifted by 30 on every
+>   channel, give that role a distance of about 52 (30·√3) and the other about 0; a role under
+>   `ROLE_MIN_FRACTION` of the figure is absent from the result. The per-character gate in
+>   `tests/test_character_migration.py` asserts every returned distance ≤ `ROLE_COLOUR_MAX` for the front view of
+>   each migrated character that has a front reference. Set `ROLE_COLOUR_MAX` from sasha's measured worst role by
+>   the method in `docs/qa/tier-b-baseline.md`, and record the derivation there. If sasha's worst role is over 60,
+>   stop and bring the numbers to the human: the palette or the method is wrong, and a gate set above it would pass
+>   anything.
+> - **Task 3, Step 0: emotion frames key the body.** Ruling: emotion frames 2–6 key every layer, not only the face
+>   layers. The body at an emotion frame is the first look's front body, unchanged, until an emotion names a `pose`.
+>   In `pipeline/character/infrastructure/assemble_characters.py` (the loop after "Frame 1 is both the front view
+>   and Neutral"), build the body paths once with `build_paths(cfg, first_look, "front", registry_dir)` and apply
+>   them together with the emotion's face paths to every layer at each emotion frame, then rewrite the comment to
+>   match. Update the tests that pin "face layers only" to assert every layer is keyed at frames 2–6 and that the
+>   body strokes at frames 2–6 equal frame 1's. Re-run the GUI check: body keys at 1–6, 10, 20, 31, 40 and 50.
+>   Per-emotion `pose` blocks (using `pose.targets`) and sasha's six poses are **not** part of Task 3; they are
+>   part of the human call after Task 3.
+
 ## Global Constraints
 
 - **Python:** always `.venv\Scripts\python.exe -m pytest tests/ -v`. Never system Python.
