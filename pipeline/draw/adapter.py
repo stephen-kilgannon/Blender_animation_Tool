@@ -9,8 +9,11 @@ from pipeline.gp.infrastructure.gp_utils import (
 
 STROKE_ROLES = ("line", "line.warm")
 FILL_ROLES = tuple(sorted(ROLES - set(STROKE_ROLES)))
+# Seams are open strokes; a fill-only material draws an open stroke as the sliver its
+# polyline encloses, so overlays stroke in their own colour to draw at their weight.
+OVERLAY_ROLES = tuple(r for r in FILL_ROLES if r.endswith((".shadow", ".hi")) or r == "glow")
 # A base fill outlines itself on the same stroke, so a later fill occludes an
-# earlier part's outline; .shadow/.hi/glow are overlays and carry no line.
+# earlier part's outline; overlays stroke in their own colour, never an outline colour.
 OUTLINE_ROLE = {
     "skin": "line.warm",
     "hair": "line.warm",
@@ -35,6 +38,8 @@ class DrawAdapter(GpAdapterBase):
             outline = OUTLINE_ROLE.get(role)
             if is_line:
                 stroke = rgba
+            elif role in OVERLAY_ROLES:
+                stroke = rgba
             elif outline:
                 stroke = hex_to_rgba(palette[outline])
             else:
@@ -43,7 +48,7 @@ class DrawAdapter(GpAdapterBase):
                 name,
                 fill_color=None if is_line else rgba,
                 stroke_color=stroke,
-                show_stroke=is_line or outline is not None,
+                show_stroke=is_line or outline is not None or role in OVERLAY_ROLES,
                 show_fill=not is_line,
             )
             index[name] = len(gp_data.materials)

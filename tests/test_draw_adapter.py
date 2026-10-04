@@ -156,11 +156,23 @@ def test_skin_and_hair_outline_in_the_warm_line_and_garments_in_the_line():
         assert by_name[material_name(role)].grease_pencil.color == hex_to_rgba(palette["line"])
 
 
-def test_shadow_highlight_and_glow_overlays_are_fill_only():
+def test_overlay_roles_stroke_in_their_own_colour():
+    from pipeline.draw.adapter import OVERLAY_ROLES
     by_name = _by_name()
-    overlays = [r for r in FILL_ROLES if r.endswith((".shadow", ".hi"))] + ["glow"]
-    for role in overlays:
-        assert by_name[material_name(role)].grease_pencil.show_stroke is False, role
+    assert set(OVERLAY_ROLES) == {r for r in FILL_ROLES
+                                  if r.endswith((".shadow", ".hi")) or r == "glow"}
+    for role in OVERLAY_ROLES:
+        gpm = by_name[material_name(role)].grease_pencil
+        assert gpm.show_stroke is True, role
+        assert gpm.show_fill is True, role
+        assert tuple(gpm.color) == tuple(gpm.fill_color), role
+
+
+def test_base_fills_keep_their_outline_role():
+    from pipeline.gp.infrastructure.gp_utils import hex_to_rgba
+    palette, by_name = _palette(), _by_name()
+    for role, outline in OUTLINE_ROLE.items():
+        assert by_name[material_name(role)].grease_pencil.color == hex_to_rgba(palette[outline])
 
 
 def test_outline_roles_are_fill_roles_and_point_at_line_roles():
