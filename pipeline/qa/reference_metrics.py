@@ -83,11 +83,9 @@ def _is_flat(path: str, img) -> bool:
     return int(np.abs(border - np.median(border, axis=0)).max()) <= FLAT_BORDER_NOISE
 
 
-def load_mask(path: str, background: str | None = None, tol: int | None = None):
+def load_mask(path: str, background: str | None = None, tol: int = REFERENCE_TOLERANCE):
     import numpy as np
     img = _rgb(path)
-    if tol is None:
-        tol = FLAT_TOLERANCE if _is_flat(path, img) else REFERENCE_TOLERANCE
     # Renders and reference art sit on different flat greys (#7C7C7C vs ~#7A7B76),
     # so by default the key colour is read from the image's own border.
     if background is None:
@@ -95,6 +93,26 @@ def load_mask(path: str, background: str | None = None, tol: int | None = None):
     else:
         bg = np.array([int(background[i:i + 2], 16) for i in (1, 3, 5)])
     return _drop_specks(np.abs(img - bg).max(axis=2) > tol)
+
+
+def load_reference_mask(path: str):
+    return load_mask(path, tol=REFERENCE_TOLERANCE)
+
+
+# Only the render argument of a metric is detected as flat: reference art is keyed at
+# 28 whatever its border, since a crop pasted on flat grey still carries JPEG noise. The
+# tight mask adds only its interior, so the anti-aliased ring a reference mask drops at
+# 28 is dropped here too while a near-grey fill inside the figure survives.
+def load_render_mask(path: str):
+    import numpy as np
+    from scipy import ndimage
+    img = _rgb(path)
+    wide = load_mask(path, tol=REFERENCE_TOLERANCE)
+    if not _is_flat(path, img):
+        return wide
+    tight = load_mask(path, tol=FLAT_TOLERANCE)
+    interior = ndimage.binary_erosion(tight, border_value=1)
+    return _drop_specks(wide | interior)
 
 
 _SPECK_FRACTION = 0.01
@@ -147,8 +165,8 @@ def normalise_height(mask, size: int = 512):
 def silhouette_iou(render_png: str, reference_jpeg: str,
                    mirror_reference: bool = False) -> float:
     import numpy as np
-    a = normalise_height(load_mask(render_png))
-    ref = load_mask(reference_jpeg)
+    a = normalise_height(load_render_mask(render_png))
+    ref = load_reference_mask(reference_jpeg)
     b = normalise_height(ref[:, ::-1] if mirror_reference else ref)
     union = np.logical_or(a, b).sum()
     if union == 0:
@@ -166,8 +184,8 @@ def _neck_row(crop) -> int:
     return max(int(np.argmin(widths[lo:hi]) + lo), 1)
 
 
-def proportion_ratios(render_png: str) -> dict:
-    mask = load_mask(render_png)
+def proportion_ratios(image: str, reference: bool = False) -> dict:
+    mask = load_reference_mask(image) if reference else load_render_mask(image)
     r0, r1, c0, c1 = _bbox(mask)
     crop = mask[r0:r1 + 1, c0:c1 + 1]
     h = crop.shape[0]
@@ -193,15 +211,16 @@ def palette_distance(render_png: str, reference_jpeg: str, k: int = 5) -> float:
     from scipy.optimize import linear_sum_assignment
     from sklearn.cluster import KMeans
 
-    def dominant(path):
-        pixels = _rgb(path)[load_mask(path)].astype(float)
+    def dominant(path, reference):
+        mask = load_reference_mask(path) if reference else load_render_mask(path)
+        pixels = _rgb(path)[mask].astype(float)
         if len(pixels) > 20000:
             idx = np.random.RandomState(0).choice(len(pixels), 20000, replace=False)
             pixels = pixels[idx]
         km = KMeans(n_clusters=k, n_init=4, random_state=0).fit(pixels)
         return km.cluster_centers_
 
-    a, b = dominant(render_png), dominant(reference_jpeg)
+    a, b = dominant(render_png, False), dominant(reference_jpeg, True)
     cost = np.linalg.norm(a[:, None, :] - b[None, :, :], axis=2)
     rows, cols = linear_sum_assignment(cost)
     return float(cost[rows, cols].mean())
@@ -214,10 +233,10 @@ HAS_SILHOUETTE_REFERENCE = frozenset({"sasha"})
 ROLE_MIN_FRACTION = 0.02
 
 
-def _crop_resized(path: str, size=(256, 512)):
+def _crop_resized(path: str, reference: bool, size=(256, 512)):
     import numpy as np
     from PIL import Image
-    mask = load_mask(path)
+    mask = load_reference_mask(path) if reference else load_render_mask(path)
     r0, r1, c0, c1 = _bbox(mask)
     img = Image.open(path).convert("RGB").crop((c0, r0, c1 + 1, r1 + 1)).resize(size, Image.NEAREST)
     keep = Image.fromarray((mask[r0:r1 + 1, c0:c1 + 1] * 255).astype("uint8")).resize(size, Image.NEAREST)
@@ -227,8 +246,8 @@ def _crop_resized(path: str, size=(256, 512)):
 def role_colour_distances(render_png: str, reference_jpeg: str, palette: dict, tol: int = 24) -> dict:
     import numpy as np
     from scipy import ndimage
-    ren, ren_mask = _crop_resized(render_png)
-    ref, ref_mask = _crop_resized(reference_jpeg)
+    ren, ren_mask = _crop_resized(render_png, False)
+    ref, ref_mask = _crop_resized(reference_jpeg, True)
     names = list(palette)
     rgb = {n: np.array([int(palette[n][i:i + 2], 16) for i in (1, 3, 5)]) for n in names}
     dist = np.stack([np.abs(ren - rgb[n]).max(axis=2) for n in names])

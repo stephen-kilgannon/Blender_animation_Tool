@@ -157,3 +157,7 @@ Goldens did not change (colour only). Rebuilt and re-rendered, 0 tracebacks. Gat
 (0.85), side IoU 0.8763 (0.84), front palette 11.66 and side 23.01 (54.21), roles skin 28.1, suit 11.7, shirt 44.5,
 trousers 20.7 (96.8), proportions within ±12% (front 2.352 / 1.070 / 2.632 against the reference 2.318 / 1.056 /
 2.614).
+
+The tee's role distance (44.5 against 16.1 with the darkened #5C6254) reflects region misalignment between the render
+and the reference under that role's eroded region, not a wrong colour: #6B6C66 is the reference tee colour (the visible
+tee strip's median measures about #6A6B65).

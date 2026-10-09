@@ -418,3 +418,42 @@ two pixels of stroke can drop it again.
 Sasha's worst role against each reference (gate 96.8): sasha 41.7 (shirt), auditor 151.9, steve 165.2, trevor 216.1,
 neil 224.4, lynx 304.9, so the role-gate derivation (midpoint 96.8) is unchanged. Reference-against-reference IoU
 values are unchanged (JPEG path).
+
+### P2 fix round 1: the reference is keyed by role, and the render mask drops its edge ring
+
+The review found two problems in the rule above. This round supersedes the rule's mechanics and keeps its tolerance
+measurement.
+
+1. **Flat detection is for the render argument only.** Reference figures cropped from the model sheet and pasted on
+   flat grey would have passed `_is_flat` and been keyed at 1 (trevor's front pasted on its median grey: mask +8% from
+   JPEG noise). Every metric's reference argument (`silhouette_iou`, `palette_distance`, `role_colour_distances`, and
+   `proportion_ratios(..., reference=True)`) is now keyed at `REFERENCE_TOLERANCE` 28 through `load_reference_mask`,
+   whatever its border; `load_mask` defaults to 28 again.
+2. **The render mask no longer includes the anti-aliased ring.** The tol-1 render mask carried an edge ring the tol-28
+   reference mask excludes (sasha: 4,640 px, 2.5% of the figure, median #747474), and k-means gave it a cluster:
+   sasha's front palette rose from 35.96 to 46.55 (36.23 with a 1-px erosion). `load_render_mask` is now the
+   tol-28 mask united with the tol-1 mask minus its outer 1-px ring, so interior near-grey fills (auditor's #7A7A7A
+   trousers) survive and the ring is excluded as in the reference.
+
+Measured on the current renders (sasha office, trevor default; sasha with the ankle tweak, trevor with the restored
+tee), same renders throughout:
+
+| Metric | Gate | sasha original (tol 28) | sasha mask tol 1 + tweak | sasha fix round 1 | trevor original | trevor mask tol 1 + tee | trevor fix round 1 |
+|---|---|---|---|---|---|---|---|
+| front IoU | 0.85 | 0.8511 | 0.8538 | **0.8562** | 0.8880 | 0.8887 | 0.8888 |
+| side IoU | 0.84 | 0.8760 | 0.8773 | 0.8768 | 0.8706 | 0.8763 | 0.8716 |
+| front palette | 54.21 | 35.96 | 46.55 | **32.24** | 13.43 | 11.66 | 10.81 |
+| side palette | 54.21 | 33.20 | 38.39 | 34.14 | 14.67 | 23.01 | 14.69 |
+| front shoulder/head vs reference | ±12% | 1.3765 | 1.3742 | 1.3827 (ref 1.4868) | 2.381 | 2.352 | 2.381 (ref 2.318) |
+| front waist/shoulder | ±12% | 1.2556 | 1.2768 | 1.2589 (ref 1.2345) | 1.0467 | 1.0698 | 1.0500 (ref 1.0556) |
+| front height/width | ±12% | 3.4479 | 3.4192 | 3.436 (ref 3.3627) | 2.641 | 2.632 | 2.641 (ref 2.614) |
+| side shoulder/head | ±12% | 0.9745 | 0.9625 | 0.9684 (ref 0.8792) | 1.1905 | 1.1783 | 1.1811 (ref 1.1618) |
+| side waist/shoulder | ±12% | 1.0327 | 1.0455 | 1.0392 (ref 1.1298) | 1.0867 | 1.0855 | 1.0867 (ref 1.0759) |
+| roles | 96.8 | 22.8 / 15.8 / 9.8 / 41.7 | 23.6 / 15.8 / 9.8 / 41.7 | 22.8 / 15.8 / 9.8 / 41.7 | 28.1 / 11.7 / 16.1 / 20.7 | 28.1 / 11.7 / 44.5 / 20.7 | 28.1 / 11.7 / 44.5 / 20.7 |
+
+The edge ring was most of the mask-only palette jump, so the ankle tweak (kept; human-approved) now buys more margin than
+it was sized for: **sasha's front IoU margin is 0.0062**, still below the metric's ~0.009 noise floor. Re-run
+anchors (front IoU of the sasha render against sasha / trevor / neil / lynx / steve / auditor):
+0.8562 / 0.5389 / 0.7520 / 0.7870 / 0.5700 / 0.7397; trevor render: 0.6069 / 0.8888 / 0.5786 / 0.6128 / 0.3956 /
+0.6205. Side IoU, sasha render against sasha / trevor / neil / lynx / steve: 0.8768 / 0.8192 / 0.8005 / 0.7662 /
+0.5111; trevor render: 0.8305 / 0.8716 / 0.8440 / 0.8087 / 0.5370. Role anchors are unchanged (auditor 151.9 worst).

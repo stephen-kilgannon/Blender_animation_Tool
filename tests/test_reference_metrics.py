@@ -5,7 +5,8 @@ import pytest
 from PIL import Image
 
 from pipeline.qa.reference_metrics import (
-    BACKGROUND_HEX, REFERENCE_FILES, load_mask, normalise_height,
+    BACKGROUND_HEX, REFERENCE_FILES, load_mask, load_reference_mask, load_render_mask,
+    normalise_height,
     palette_distance, proportion_ratios, reference_path, silhouette_iou,
 )
 
@@ -91,12 +92,10 @@ def test_a_detached_speck_such_as_a_watermark_is_not_part_of_the_figure(tmp_path
     assert silhouette_iou(marked, clean) == pytest.approx(1.0)
 
 
-def test_a_flat_render_keeps_a_role_two_units_off_the_background(tmp_path):
+def test_a_flat_render_keeps_a_role_four_units_off_the_background(tmp_path):
     p = _write(tmp_path / "a.png", [(100, 50, 150, 120, (20, 20, 20)),
                                     (100, 120, 150, 200, (GREY[0] + 4,) * 3)])
-    mask = load_mask(p)
-    assert mask[160, 120]
-    assert mask.sum() == 50 * 150
+    assert load_render_mask(p)[160, 120]
 
 
 def test_a_palette_colour_within_28_of_the_render_background_survives_the_mask(tmp_path):
@@ -104,9 +103,21 @@ def test_a_palette_colour_within_28_of_the_render_background_survives_the_mask(t
     trousers = (0x7A, 0x7A, 0x7A)
     p = _write(tmp_path / "a.png", [(100, 50, 150, 120, (20, 20, 20)),
                                     (60, 120, 190, 220, trousers)], background=(0x7C,) * 3)
-    assert load_mask(p)[170, 125]
+    assert load_render_mask(p)[170, 125]
+    ref = _write(tmp_path / "ref.png", [(100, 50, 150, 120, (20, 20, 20)),
+                                        (60, 120, 190, 220, trousers)], background=(178,) * 3)
     palette = {"line": "#141414", "trousers": "#7A7A7A"}
-    assert role_colour_distances(p, p, palette)["trousers"] == pytest.approx(0.0)
+    assert role_colour_distances(p, ref, palette)["trousers"] == pytest.approx(0.0)
+
+
+def test_a_flat_renders_anti_aliased_ring_is_excluded_like_the_references(tmp_path):
+    p = _write(tmp_path / "a.png", [(99, 50, 100, 200, (100, 100, 100)),
+                                    (100, 50, 150, 200, (20, 20, 20)),
+                                    (150, 50, 151, 200, (100, 100, 100))])
+    mask = load_render_mask(p)
+    assert not mask[100, 99] and not mask[100, 150]
+    assert mask[100, 100] and mask[100, 149]
+    assert load_render_mask(p).sum() == load_reference_mask(p).sum()
 
 
 def test_a_noisy_border_keeps_the_wide_key_band(tmp_path):
@@ -117,7 +128,7 @@ def test_a_noisy_border_keeps_the_wide_key_band(tmp_path):
     arr[60:80, 160:180] = (GREY[0] + 15,) * 3
     p = tmp_path / "noisy.png"
     Image.fromarray(np.clip(arr, 0, 255).astype("uint8")).save(p)
-    mask = load_mask(str(p))
+    mask = load_render_mask(str(p))
     assert mask[100, 120]
     assert not mask[70, 170]
     assert not mask[5:20, 5:20].any()
@@ -134,7 +145,17 @@ def test_a_jpeg_keeps_the_wide_band_even_with_a_clean_border(tmp_path):
         for y in range(60, 80):
             px[x, y] = (GREY[0] + 15,) * 3
     img.save(p, quality=95)
-    assert not load_mask(str(p))[70, 170]
+    assert not load_render_mask(str(p))[70, 170]
+
+
+def test_a_flat_png_passed_as_the_reference_is_keyed_at_28(tmp_path):
+    figure = [(100, 50, 150, 200, (20, 20, 20))]
+    render = _write(tmp_path / "render.png", figure)
+    ref = _write(tmp_path / "ref.png", figure + [(160, 60, 180, 80, (GREY[0] + 15,) * 3)])
+    assert not load_reference_mask(ref)[70, 170]
+    assert load_render_mask(ref)[70, 170]
+    assert silhouette_iou(render, ref) == pytest.approx(1.0)
+    assert proportion_ratios(ref, reference=True) == proportion_ratios(render, reference=True)
 
 
 def test_load_mask_of_a_blank_image_is_empty(tmp_path):
@@ -245,7 +266,7 @@ def test_sasha_front_meets_the_palette_threshold():
 @_NO_RENDER
 def test_sasha_front_proportions_are_within_tolerance():
     got = proportion_ratios(str(SASHA_FRONT))
-    want = proportion_ratios(reference_path("sasha", str(ROOT / "characters")))
+    want = proportion_ratios(reference_path("sasha", str(ROOT / "characters")), reference=True)
     for key in ("shoulder_over_head", "waist_over_shoulder", "height_over_width"):
         assert abs(got[key] - want[key]) / want[key] <= PROPORTION_TOLERANCE, (
             key, got[key], want[key]
@@ -270,7 +291,7 @@ SIDE_PROPORTION_KEYS = ("shoulder_over_head", "waist_over_shoulder")
 def test_sasha_side_proportions_are_within_tolerance():
     from pipeline.qa.reference_metrics import side_reference_path
     got = proportion_ratios(str(SASHA_SIDE))
-    want = proportion_ratios(side_reference_path("sasha", str(ROOT / "characters")))
+    want = proportion_ratios(side_reference_path("sasha", str(ROOT / "characters")), reference=True)
     for key in SIDE_PROPORTION_KEYS:
         assert abs(got[key] - want[key]) / want[key] <= PROPORTION_TOLERANCE, (
             key, got[key], want[key]

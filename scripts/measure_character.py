@@ -74,7 +74,7 @@ def main() -> None:
         "reference": front,
         "proportions": measure_proportions(front),
         "ratios": {k: round(v, 3)
-                   for k, v in proportion_ratios(front).items()},
+                   for k, v in proportion_ratios(front, reference=True).items()},
         "dominant_colours": measure_palette(front),
     }, indent=2))
 

@@ -98,7 +98,7 @@ def test_measure_proportions_agrees_with_the_tier_b_head_count():
     from measure_character import measure_proportions
     front = reference_path("sasha", str(ROOT / "characters"))
     measured = measure_proportions(front)["head_count"]
-    assert measured == pytest.approx(proportion_ratios(front)["head_count"], abs=0.1)
+    assert measured == pytest.approx(proportion_ratios(front, reference=True)["head_count"], abs=0.1)
 
 
 def test_measure_proportions_reports_a_half_width_per_joint_band():
@@ -456,7 +456,7 @@ def test_side_palette_is_under_the_gross_error_ceiling(name):
 def test_front_proportions_are_within_tolerance(name):
     from tests.test_reference_metrics import PROPORTION_TOLERANCE
     got = proportion_ratios(_migrated_render(name, "front"))
-    want = proportion_ratios(reference_path(name, str(ROOT / "characters")))
+    want = proportion_ratios(reference_path(name, str(ROOT / "characters")), reference=True)
     for key in ("shoulder_over_head", "waist_over_shoulder", "height_over_width"):
         assert abs(got[key] - want[key]) / want[key] <= PROPORTION_TOLERANCE, (
             name, key, got[key], want[key])
@@ -467,7 +467,7 @@ def test_front_proportions_are_within_tolerance(name):
 def test_side_proportions_are_within_tolerance(name):
     from tests.test_reference_metrics import PROPORTION_TOLERANCE, SIDE_PROPORTION_KEYS
     got = proportion_ratios(_migrated_render(name, "side"))
-    want = proportion_ratios(side_reference_path(name, str(ROOT / "characters")))
+    want = proportion_ratios(side_reference_path(name, str(ROOT / "characters")), reference=True)
     for key in SIDE_PROPORTION_KEYS:
         assert abs(got[key] - want[key]) / want[key] <= PROPORTION_TOLERANCE, (
             name, key, got[key], want[key])
