@@ -77,3 +77,29 @@ Phase 4.6 put sasha-tuned values into shared files. Task 2 classifies them and m
 - `registry/wardrobe/blazer.json` collar_rise 0.25, shoulder_slope 0.19, sleeve girth_a 0.14; `shirt_v.json`
   collar_rise 0.25; `field_vest.json` collar_rise 0.03; `shirt_collar.json` sleeve girth_a 0.14: the garment's own.
   Syndicate (blazer, shirt_v) re-checks.
+
+## Must land before Task 6
+
+**The render background sits inside `load_mask`'s key band.** `load_mask` keys the background colour read from the
+image border with `tol` 28 (max channel difference). The render background is #7C7C7C, so any fill within 28 of it on
+every channel is keyed out as background:
+
+| Colour | Where | Max channel distance from #7C7C7C | Keyed out |
+|---|---|---|---|
+| #6B6C66 | trevor's tee, reference colour | 22 | yes |
+| #5C6254 | trevor's tee as shipped (darkened to escape the key) | 40 | no |
+| #8A8A7A | auditor shirt (legacy look colour) | 14 | yes |
+| #7A7A7A | auditor trousers (legacy look colour) | 2 | yes |
+| #8B8B7A | steve chassis (legacy look colour) | 15 | yes |
+
+A keyed-out role leaves a hole in the silhouette mask and is also dropped silently by `role_colour_distances`, which
+only reports roles whose region survives the mask. Auditor (Task 6) and steve (Task 10) cannot be gated honestly
+until this is fixed. Two candidate fixes:
+
+1. Key PNG renders against their exact flat background with a tight tolerance (the render background is a flat
+   #7C7C7C; only the JPEG references need the wide band).
+2. Move the render background off mid-grey, to a colour no palette role is near.
+
+Either one moves every Tier B number, including sasha's front IoU (margin 0.0011 over 0.85), so the gates need
+re-derivation in `docs/qa/tier-b-baseline.md` when it lands. Trevor's tee should then return to its reference colour
+#6B6C66.

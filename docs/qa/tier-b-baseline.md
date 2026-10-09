@@ -287,3 +287,46 @@ jackets), so `shirt` and `skin` carry the signal.
 The gate runs on characters whose reference is `front.jpeg`. The three `reference_mockup.jpeg` characters
 (cryptolocker, enforcer, syndicate) are model sheets with no isolable figure (the mask touches all four borders),
 so neither this gate nor `measure_proportions` applies to them.
+
+## Revision — Phase 5 final review (2026-10-09): side anchors after the mirror
+
+Commit 3ef6155 mirrors the side references of trevor, neil and lynx (`SIDE_FACES_RIGHT`) so every profile faces
+screen-left, as the engine draws it. The Phase 3 side derivation above took its "highest unrelated humanoid" anchor
+(0.7207, neil) from references that faced the other way, so that anchor, and the claim that the side gate is "the more
+discriminating of the two", no longer hold. Re-measured with every right-facing reference mirrored, on the current
+renders (sasha `turnaround_office_side.png`, trevor `turnaround_default_side.png`):
+
+| side reference vs side reference | IoU |
+|---|---|
+| sasha – trevor | 0.8338 |
+| sasha – neil | 0.8247 |
+| sasha – lynx | 0.7912 |
+| trevor – neil | **0.8609** |
+| trevor – lynx | 0.8044 |
+| neil – lynx | 0.8072 |
+| steve – any of the four | 0.5092 – 0.5569 |
+
+| side render vs side reference of | sasha | trevor | neil | lynx | steve |
+|---|---|---|---|---|---|
+| sasha render | **0.8760** | 0.8183 | 0.8002 | 0.7642 | 0.5096 |
+| trevor render | 0.8203 | **0.8725** | 0.8312 | 0.8016 | 0.5403 |
+
+Two different characters' side references (trevor and neil) score 0.8609 against each other, above the 0.84 gate,
+and trevor's render, checked against neil's reference, falls only 0.009 short of the gate (0.8312). (The final review measured trevor–neil
+at 0.850; this table, taken with `load_mask` + `normalise_height` exactly as `silhouette_iou` does and checked against
+`silhouette_iou` for the render rows, gives 0.8609.) **Side IoU 0.84 is a regression floor, not an identity gate:** it
+catches a profile that has lost its shape, not one that has taken another character's.
+
+The front gate is the one that discriminates, for trevor at least:
+
+| front render vs front reference of | sasha | trevor | neil | lynx | steve | auditor |
+|---|---|---|---|---|---|---|
+| sasha render | **0.8511** | 0.5357 | 0.7502 | 0.7821 | 0.5689 | 0.7365 |
+| trevor render | 0.5961 | **0.8950** | 0.5695 | 0.6019 | 0.3952 | 0.6118 |
+
+Trevor's closest unrelated front reference is auditor at 0.6118, 0.28 below his own. The front gate is not
+discriminating everywhere: neil's and lynx's front references score 0.8725 against each other and sasha's and lynx's
+0.8476, so for neil and lynx (Tasks 4 and 5) neither silhouette gate separates the pair, and identity rests on
+`role_colour_distances` and Tier C.
+
+**No threshold changes.** `SILHOUETTE_IOU_MIN` stays 0.85 and `SIDE_IOU_MIN` 0.84; only their meaning is restated.
