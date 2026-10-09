@@ -377,8 +377,9 @@ def test_side_silhouette_meets_its_threshold(name):
     png = _first_look_render(name, "side")
     if not png.exists():
         pytest.skip(f"no side render for {name}")
+    from pipeline.qa.reference_metrics import SIDE_FACES_RIGHT
     ref = side_reference_path(name, str(ROOT / "characters"))
-    assert silhouette_iou(str(png), ref) >= SIDE_IOU_MIN, name
+    assert silhouette_iou(str(png), ref, mirror_reference=name in SIDE_FACES_RIGHT) >= SIDE_IOU_MIN, name
 
 
 # midpoint of sasha's worst role against her own reference and against the

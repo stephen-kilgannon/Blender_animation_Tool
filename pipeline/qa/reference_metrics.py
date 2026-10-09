@@ -37,6 +37,10 @@ SIDE_REFERENCE_FILES = {
 }
 
 
+# the engine draws every profile facing screen-left, as sasha's side.jpeg does
+SIDE_FACES_RIGHT = frozenset({"trevor", "neil", "lynx"})
+
+
 def side_reference_path(character: str, characters_dir: str = "characters") -> str:
     if character not in SIDE_REFERENCE_FILES:
         raise KeyError(
@@ -120,10 +124,12 @@ def normalise_height(mask, size: int = 512):
     return out
 
 
-def silhouette_iou(render_png: str, reference_jpeg: str) -> float:
+def silhouette_iou(render_png: str, reference_jpeg: str,
+                   mirror_reference: bool = False) -> float:
     import numpy as np
     a = normalise_height(load_mask(render_png))
-    b = normalise_height(load_mask(reference_jpeg))
+    ref = load_mask(reference_jpeg)
+    b = normalise_height(ref[:, ::-1] if mirror_reference else ref)
     union = np.logical_or(a, b).sum()
     if union == 0:
         return 0.0

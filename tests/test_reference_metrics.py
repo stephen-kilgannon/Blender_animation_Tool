@@ -294,3 +294,30 @@ def test_a_role_under_the_minimum_fraction_of_the_figure_is_absent(tmp_path):
     render = _write(tmp_path / "r.png", blocks)
     ref = _write(tmp_path / "ref.png", blocks)
     assert set(role_colour_distances(render, ref, _ROLE_PALETTE)) == {"suit"}
+
+
+def test_mirroring_the_reference_compares_a_profile_drawn_facing_the_other_way(tmp_path):
+    left = _write(tmp_path / "l.png", [(100, 40, 150, 210, (20, 20, 20)),
+                                       (60, 190, 100, 210, (20, 20, 20))])
+    right = _write(tmp_path / "r.png", [(100, 40, 150, 210, (20, 20, 20)),
+                                        (150, 190, 190, 210, (20, 20, 20))])
+    assert silhouette_iou(left, right) < 0.9
+    assert silhouette_iou(left, right, mirror_reference=True) == pytest.approx(1.0)
+
+
+def _toes_point_right(path) -> bool:
+    mask = load_mask(path)
+    rows = np.where(mask.any(axis=1))[0]
+    h = rows[-1] - rows[0]
+
+    def centre(a, b):
+        return np.where(mask[rows[0] + int(h * a):rows[0] + int(h * b)])[1].mean()
+    return centre(0.97, 1.0) > centre(0.85, 0.90)
+
+
+# the engine draws every profile facing screen-left, as sasha's side.jpeg does
+@pytest.mark.parametrize("name", ["sasha", "trevor", "neil", "lynx"])
+def test_side_faces_right_lists_the_humanoid_side_references_facing_right(name):
+    from pipeline.qa.reference_metrics import SIDE_FACES_RIGHT, side_reference_path
+    path = side_reference_path(name, str(ROOT / "characters"))
+    assert (name in SIDE_FACES_RIGHT) == _toes_point_right(path)
