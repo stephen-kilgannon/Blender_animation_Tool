@@ -4,6 +4,8 @@ One-sentence summaries of significant commits.
 
 ## 2026-10-10 (phase 5 nine characters)
 
+**a1ee2b3** - Enforcer, syndicate and cryptolocker now have cropped front references (`front.png`, figures 240/258/170 source px high) cut from the model sheet by `scripts/crop_model_sheet.py`, so their Tier B gates run, with measured head_counts and a cross-IoU table recorded.
+
 **78f0a19** - Reference art is always keyed at 28 and a flat render's mask drops its anti-aliased edge ring, which restores sasha's front palette to 32.24 and lifts her front IoU to 0.8562.
 
 **638c2e1** - Flat renders are keyed at tolerance 1 instead of 28 so palette colours near the #7C7C7C background (auditor, steve, trevor's tee) survive the mask, with sasha's ankle front girth narrowed 0.087 to 0.082 to keep her front IoU at 0.8538 (gate 0.85).
