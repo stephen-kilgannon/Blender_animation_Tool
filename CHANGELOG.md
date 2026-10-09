@@ -4,6 +4,12 @@ One-sentence summaries of significant commits.
 
 ## 2026-10-09 (phase 5 nine characters)
 
+**0baf57b** - Characters can select their own hair and head shapes through `hair.style` / `head.style` (files under `registry/bodyparts/<part>/`, `none` for no hair), the face fit reads the character's own skull, and `enabled_by` gates a part on a positive cfg number, with sasha unchanged by default.
+
+**530de88** - Authored hair styles tousled, messy, undercut and receding and head styles angular (with gated stubble), narrow, sharp and long for trevor, neil, lynx and auditor.
+
+**2bd1c07** - Trevor now wears tousled hair, an angular head and stubble (Tier C 6.17/6.00/6.67/7.00, up from 5.67/5.17/6.17/6.50; front IoU 0.8880, side 0.8706), and the migration plan names each remaining character's styles.
+
 **4a170ff** - Rewrote the session handoff for the human call after Phase 5 Task 3 and added the Tasks 1–3 status to CLAUDE.md and the overview tracker, stating that trevor's Tier C is below every bar and non-blocking by ruling.
 
 **1594b3a** - Re-measured the side IoU anchors with right-facing references mirrored (trevor–neil 0.8609, above the 0.84 gate), so side IoU is now documented as a regression floor and the front gate as the identity check; recorded the load_mask key-band problem as a must-land-before-Task-6 item.
