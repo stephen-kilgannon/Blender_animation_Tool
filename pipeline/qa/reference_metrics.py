@@ -179,3 +179,40 @@ def palette_distance(render_png: str, reference_jpeg: str, k: int = 5) -> float:
     cost = np.linalg.norm(a[:, None, :] - b[None, :, :], axis=2)
     rows, cols = linear_sum_assignment(cost)
     return float(cost[rows, cols].mean())
+
+
+HAS_SIDE_REFERENCE = frozenset({"sasha", "trevor", "neil", "lynx", "steve"})
+HAS_EXPRESSION_REFERENCE = frozenset({"sasha"})
+HAS_SILHOUETTE_REFERENCE = frozenset({"sasha"})
+
+ROLE_MIN_FRACTION = 0.02
+
+
+def _crop_resized(path: str, size=(256, 512)):
+    import numpy as np
+    from PIL import Image
+    mask = load_mask(path)
+    r0, r1, c0, c1 = _bbox(mask)
+    img = Image.open(path).convert("RGB").crop((c0, r0, c1 + 1, r1 + 1)).resize(size, Image.NEAREST)
+    keep = Image.fromarray((mask[r0:r1 + 1, c0:c1 + 1] * 255).astype("uint8")).resize(size, Image.NEAREST)
+    return np.asarray(img).astype(np.int16), np.asarray(keep) > 127
+
+
+def role_colour_distances(render_png: str, reference_jpeg: str, palette: dict, tol: int = 24) -> dict:
+    import numpy as np
+    from scipy import ndimage
+    ren, ren_mask = _crop_resized(render_png)
+    ref, ref_mask = _crop_resized(reference_jpeg)
+    names = list(palette)
+    rgb = {n: np.array([int(palette[n][i:i + 2], 16) for i in (1, 3, 5)]) for n in names}
+    dist = np.stack([np.abs(ren - rgb[n]).max(axis=2) for n in names])
+    nearest, close = dist.argmin(axis=0), dist.min(axis=0) <= tol
+    figure = ren_mask.sum()
+    out = {}
+    for i, name in enumerate(names):
+        # erosion drops anti-aliased edges and the outline strokes around each region
+        region = ndimage.binary_erosion((nearest == i) & close & ren_mask & ref_mask, iterations=2)
+        if region.sum() < figure * ROLE_MIN_FRACTION:
+            continue
+        out[name] = float(np.linalg.norm(np.median(ref[region], axis=0) - rgb[name]))
+    return out

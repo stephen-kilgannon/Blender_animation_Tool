@@ -251,3 +251,39 @@ later pass shows it holds.
 not discriminate same-style characters (the front render sits nearer neil's reference and the side nearer
 trevor's). Front palette history on this metric and the old one: 37.50 at Phase 4 end, 28.19 after Task 2, 36.68 after Task 3, 40.33 after Task 4, then 97.55 on the old metric with the same colours (a k-means rank swap), then 36.25 on the new one. A
 stronger metric (per-role colour checks) is an open question for Phase 5.
+
+## Revision — Phase 5 Task 1 (per-role colour gate)
+
+`palette_distance` stays as the 54.21 gross-error ceiling. A second gate, `role_colour_distances`
+(`pipeline/qa/reference_metrics.py`), labels each rendered pixel with its nearest palette role (within `tol` 24),
+erodes each role's region twice, and reports, for every role covering at least `ROLE_MIN_FRACTION` (2%) of the
+figure, the RGB euclidean distance between the role's hex and the median reference pixel under that region.
+
+**Precondition (colour management).** On sasha's `turnaround_office_front.png`, 99.0% of figure pixels sit within
+24 of some role's hex and 86.2% within 3; every large role (`skin`, `hair`, `suit`, `shirt`, `line`) has median
+error 0. Classification is sound, so the distances mean what they say.
+
+**Anchors** (sasha's office front render, worst role per reference):
+
+| Reference | skin | hair | suit | shirt | worst |
+|---|---|---|---|---|---|
+| sasha | 22.8 | 15.8 | 9.8 | 41.7 | **41.74** (shirt) |
+| auditor | — | — | 63.8 | 151.9 | **151.90** (shirt) — closest unrelated |
+| steve | 164.0 | — | 79.5 | 133.1 | 164.0 (skin) |
+| trevor | 44.1 | — | 15.4 | 218.6 | 218.6 (shirt) |
+| neil | 25.5 | — | 15.9 | 224.4 | 224.4 (shirt) |
+| lynx | 31.2 | — | 20.2 | 304.9 | 304.9 (shirt) |
+
+The field look against sasha's (office) reference scores `shirt` 256.5, as it should: the reference shows the office
+outfit, so the gate reads each character's first look only. `silhouette_*.png` renders are flat fills with no role
+colours and return no roles.
+
+**Threshold: `ROLE_COLOUR_MAX = 96.8`** = `round(midpoint(41.74, 151.90), 1)`, the same midpoint-of-anchors method as
+the original palette gate. It sits 55 above sasha's worst role and 55 below the closest unrelated reference.
+Sasha's worst role (41.7) is under the errata's stop line of 60. Verified to fail: at 40.0 the gate fails sasha on
+`shirt` 41.7. Only the four large roles discriminate; `suit` is 15–20 against trevor, neil and lynx (all dark
+jackets), so `shirt` and `skin` carry the signal.
+
+The gate runs on characters whose reference is `front.jpeg`. The three `reference_mockup.jpeg` characters
+(cryptolocker, enforcer, syndicate) are model sheets with no isolable figure (the mask touches all four borders),
+so neither this gate nor `measure_proportions` applies to them.

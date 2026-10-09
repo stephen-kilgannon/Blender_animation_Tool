@@ -259,3 +259,38 @@ def test_palette_distance_is_stable_when_two_cluster_sizes_cross(tmp_path):
     a = _two_colour_png(tmp_path / "a.png", (200, 40, 40), (40, 40, 200), split=0.49)
     b = _two_colour_png(tmp_path / "b.png", (200, 40, 40), (40, 40, 200), split=0.51)
     assert palette_distance(a, b, k=2) == pytest.approx(0.0, abs=2.0)
+
+
+_ROLE_PALETTE = {"suit": "#283C64", "shirt": "#C8B48C"}
+
+
+def _two_role_figure(path, suit, shirt):
+    return _write(path, [(64, 32, 192, 128, suit), (64, 128, 192, 224, shirt)])
+
+
+def test_role_colour_distance_is_zero_where_the_reference_matches_the_palette(tmp_path):
+    from pipeline.qa.reference_metrics import role_colour_distances
+    suit, shirt = (40, 60, 100), (200, 180, 140)
+    render = _two_role_figure(tmp_path / "r.png", suit, shirt)
+    ref = _two_role_figure(tmp_path / "ref.png", suit, shirt)
+    out = role_colour_distances(render, ref, _ROLE_PALETTE)
+    assert out == {"suit": pytest.approx(0.0), "shirt": pytest.approx(0.0)}
+
+
+def test_a_role_shifted_by_30_per_channel_in_the_reference_is_about_52_away(tmp_path):
+    from pipeline.qa.reference_metrics import role_colour_distances
+    suit, shirt = (40, 60, 100), (200, 180, 140)
+    render = _two_role_figure(tmp_path / "r.png", suit, shirt)
+    ref = _two_role_figure(tmp_path / "ref.png", tuple(c + 30 for c in suit), shirt)
+    out = role_colour_distances(render, ref, _ROLE_PALETTE)
+    assert out["suit"] == pytest.approx(30 * 3 ** 0.5, abs=1.0)
+    assert out["shirt"] == pytest.approx(0.0, abs=1.0)
+
+
+def test_a_role_under_the_minimum_fraction_of_the_figure_is_absent(tmp_path):
+    from pipeline.qa.reference_metrics import role_colour_distances
+    suit, shirt = (40, 60, 100), (200, 180, 140)
+    blocks = [(64, 32, 192, 222, suit), (64, 222, 192, 224, shirt)]
+    render = _write(tmp_path / "r.png", blocks)
+    ref = _write(tmp_path / "ref.png", blocks)
+    assert set(role_colour_distances(render, ref, _ROLE_PALETTE)) == {"suit"}
