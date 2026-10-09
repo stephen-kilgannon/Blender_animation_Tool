@@ -4,6 +4,14 @@ One-sentence summaries of significant commits.
 
 ## 2026-10-09 (phase 5 nine characters)
 
+**0520a39** - Migrated trevor to the draw engine at head_count 7.40, adding pose.targets for his hands-on-hips stance and five wardrobe pieces (leather_jacket, tshirt, jeans_ripped, boots_combat, belt_holster); front IoU 0.8950, side 0.8725, Tier C 5.67 / 5.17 / 6.17 / 6.50, capped by the shared bob hair and skull.
+
+**1da3c4c** - Added trevor's five wardrobe pieces and had the scaffold write a trousers colour from a look's authored jeans or trousers; scaffold tests that used legacy trevor as a fixture moved to neil, syndicate and auditor.
+
+**3ef6155** - Side IoU now mirrors a side reference drawn facing right (trevor, neil, lynx; pinned to each reference's toe direction), since the engine draws every profile facing left like sasha's.
+
+**6ebd24a** - Added an optional `trousers` palette role (plus its shadow) that falls back to the suit colour, so trevor's slate jeans can differ from his near-black jacket without changing sasha.
+
 **2765616** - Phase 5 Task 3b: added `pose.targets` (joint to anchor plus offset) to the skeleton solver and character schema and wired a character's pose block into build_paths and the assembler, so trevor's hands-on-hips stance is expressible while sasha's goldens stay unchanged.
 
 **5d891ce** - Phase 5 Task 3a: emotion frames 2-6 now key every layer with the first look's front body plus that emotion's face, so the body no longer holds frame 1 by accident and can take per-emotion poses later.
