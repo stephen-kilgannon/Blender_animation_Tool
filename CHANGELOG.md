@@ -6,6 +6,8 @@ One-sentence summaries of significant commits.
 
 **bcef181** - CLAUDE.md now requires feature branches in the main checkout instead of git worktrees, and the handoff points Phase 5 at the `phase-5-nine-characters` branch.
 
+**eb0f89c** - Phase 5 Task 1: added the per-character migration gate, a per-role colour gate (ROLE_COLOUR_MAX 96.8; sasha's worst role is shirt at 41.7), measurement and scaffold scripts calibrated to registry head-count units, and docs/qa/migration-plan.md recording each character's needs, wardrobe collisions and three plan conflicts.
+
 ## 2026-10-04 (phase 4.6 shoulders and collar)
 
 **6701dd8** - Planned Phase 4.6 (sloped shoulders, skin inside the sleeves, a standing shirt collar, then a blind three-scorer before/after checkpoint) and added Phase 5 errata recording the human calls: trevor follows 4.6, head count stays at the reference's 5.65, Task 1 gains a per-role colour gate, and emotion frames key the body from Task 3.
