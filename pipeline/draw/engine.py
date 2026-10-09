@@ -3,7 +3,7 @@ import json
 import os
 from dataclasses import fields, replace
 
-from pipeline.draw.anatomy import load_anatomy, resolve_anatomy
+from pipeline.draw.anatomy import bodypart_path, load_anatomy, resolve_anatomy
 from pipeline.draw.face import build_face_paths, resolve_emotion
 from pipeline.draw.hands import shape_hand_part
 from pipeline.draw.primitives import JSON_KEY_ALIASES, PRIMITIVES, emit_part
@@ -11,6 +11,8 @@ from pipeline.draw.scaling import scale_factor
 from pipeline.draw.skeleton import solve_skeleton
 
 SIDES = ("L", "R")
+STYLED_BODYPARTS = ("hair", "head")
+NO_STYLE = "none"
 
 
 def _load(kind: str, label: str, name: str, registry_dir: str) -> dict:
@@ -25,8 +27,39 @@ def load_wardrobe(piece: str, registry_dir: str = "registry") -> dict:
     return _load("wardrobe", "wardrobe piece", piece, registry_dir)
 
 
-def load_bodypart(part: str, registry_dir: str = "registry") -> dict:
-    return _load("bodyparts", "bodypart", part, registry_dir)
+def load_bodypart(part: str, registry_dir: str = "registry",
+                  style: str | None = None) -> dict:
+    if style is None:
+        return _load("bodyparts", "bodypart", part, registry_dir)
+    path = bodypart_path(part, registry_dir, style)
+    if not os.path.exists(path):
+        folder = os.path.dirname(path)
+        styles = sorted(os.path.splitext(f)[0] for f in os.listdir(folder)
+                        if f.endswith(".json")) if os.path.isdir(folder) else []
+        raise FileNotFoundError(f"no {part} style {style!r} at {path}; styles are {styles}")
+    with open(path, encoding="utf-8") as f:
+        return json.load(f)
+
+
+def bodypart_style(cfg: dict, part: str) -> str | None:
+    if part not in STYLED_BODYPARTS:
+        return None
+    return cfg.get(part, {}).get("style")
+
+
+# a gated part draws only while the cfg number it names is positive; absent means off
+def _gated(part: dict, cfg: dict) -> dict | None:
+    gate = part.get("enabled_by")
+    if gate is None:
+        return part
+    cur = cfg
+    for key in gate.split("."):
+        if not isinstance(cur, dict) or key not in cur:
+            return None
+        cur = cur[key]
+    if isinstance(cur, bool) or not isinstance(cur, (int, float)) or cur <= 0:
+        return None
+    return {k: v for k, v in part.items() if k != "enabled_by"}
 
 
 def _accepts(prim: str, key: str) -> bool:
@@ -145,14 +178,21 @@ def build_paths(cfg: dict, look_name: str, view: str,
                 f"cannot be built; every character requires all six"
             )
         resolved = resolve_emotion(cfg["face"], cfg["emotions"], emotion)
-        return build_face_paths(skeleton, cfg["face"], resolved, view, registry_dir)
+        return build_face_paths(skeleton, cfg["face"], resolved, view, registry_dir,
+                                head_style=bodypart_style(cfg, "head"))
 
     defaults = anatomy["primitive_defaults"]
 
     paths = []
     for name in anatomy["bodyparts"]:
+        style = bodypart_style(cfg, name)
+        if style == NO_STYLE:
+            continue
         emitted = {}
-        for part in _bodypart_parts(load_bodypart(name, registry_dir)):
+        for part in _bodypart_parts(load_bodypart(name, registry_dir, style)):
+            part = _gated(part, cfg)
+            if part is None:
+                continue
             spec = resolve_bodypart(name, part, cfg)
             paths.extend(emit_part(skeleton, view, spec, defaults, emitted=emitted))
 
@@ -161,6 +201,9 @@ def build_paths(cfg: dict, look_name: str, view: str,
     emitted = {}
     look = resolve_look(cfg, look_name, registry_dir)
     for part, order in zip(look["parts"], look["orders"]):
+        part = _gated(part, cfg)
+        if part is None:
+            continue
         paths.extend(replace(p, order=order)
                      for p in emit_part(skeleton, view, part, defaults, emitted=emitted))
 

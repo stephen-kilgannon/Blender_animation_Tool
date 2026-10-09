@@ -41,6 +41,8 @@ def validate_registry(registry_dir: str = "registry") -> None:
     for directory, schema in _DIRS:
         for path in sorted(glob.glob(os.path.join(registry_dir, directory, "*.json"))):
             validate(schema, _load(path), path, registry_dir)
+    for path in sorted(glob.glob(os.path.join(registry_dir, "bodyparts", "*", "*.json"))):
+        validate("bodypart", _load(path), path, registry_dir)
     for path in sorted(glob.glob(os.path.join(registry_dir, "characters", "*.json"))):
         cfg = _load(path)
         if cfg.get("engine") == "draw":

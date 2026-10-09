@@ -6,7 +6,7 @@ import json
 import math
 import os
 
-from pipeline.draw.anatomy import load_anatomy
+from pipeline.draw.anatomy import bodypart_path, load_anatomy
 from pipeline.draw.primitives import emit_part
 from pipeline.draw.projection import VIEW_AZIMUTH, half_extent, project, screen_right
 from pipeline.draw.scaling import block_number, scale_factor
@@ -114,8 +114,8 @@ def _foreshortening(skeleton: Skeleton, anchor: Vec3, view: str) -> float:
     return _clamp(_facing(skeleton, anchor, view) / front, FORESHORTEN_FLOOR, 1.0)
 
 
-def _skull_outline(registry_dir: str, view: str) -> list:
-    path = os.path.join(registry_dir, "bodyparts", "head.json")
+def _skull_outline(registry_dir: str, view: str, style: str | None = None) -> list:
+    path = bodypart_path("head", registry_dir, style)
     with open(path, encoding="utf-8") as f:
         skull = json.load(f)["parts"][0]
     pts = skull["pts"]
@@ -399,11 +399,12 @@ def _sides(doc: dict, anchors: dict, view: str) -> tuple:
 
 
 def build_face_paths(skeleton: Skeleton, face: dict, emotion: dict, view: str,
-                     registry_dir: str = "registry") -> list:
+                     registry_dir: str = "registry",
+                     head_style: str | None = None) -> list:
     anatomy = load_anatomy("humanoid", registry_dir)
     scale = feature_scale(skeleton, face)
     base = face_anchors(skeleton, face)
-    outline = _skull_outline(registry_dir, view)
+    outline = _skull_outline(registry_dir, view, head_style)
     rig = _anchored(skeleton, apply_emotion(base, emotion, scale))
     defaults = anatomy["primitive_defaults"]
 

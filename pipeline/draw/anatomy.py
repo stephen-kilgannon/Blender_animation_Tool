@@ -20,6 +20,13 @@ def load_anatomy(archetype: str, registry_dir: str = "registry") -> dict:
         return json.load(f)
 
 
+def bodypart_path(part: str, registry_dir: str = "registry",
+                  style: str | None = None) -> str:
+    if style is None:
+        return os.path.join(registry_dir, "bodyparts", f"{part}.json")
+    return os.path.join(registry_dir, "bodyparts", part, f"{style}.json")
+
+
 def resolve_anatomy(archetype_defaults: dict, character_anatomy: dict) -> dict:
     out = {k: (dict(v) if k in _NESTED and isinstance(v, dict) else v)
            for k, v in archetype_defaults.items()}

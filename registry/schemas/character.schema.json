@@ -291,9 +291,12 @@
     },
     "hair": {
       "type": "object",
-      "required": ["parts"],
       "additionalProperties": false,
+      "if": {"required": ["style"], "properties": {"style": {"const": "none"}}},
+      "then": {"properties": {"parts": false, "volume": false}},
+      "else": {"required": ["parts"]},
       "properties": {
+        "style": {"$ref": "#/$defs/style_name"},
         "parts": {
           "type": "object",
           "minProperties": 1,
@@ -311,6 +314,14 @@
           }
         },
         "volume": {"type": "number", "exclusiveMinimum": 0, "maximum": 3}
+      }
+    },
+    "head": {
+      "type": "object",
+      "required": ["style"],
+      "additionalProperties": false,
+      "properties": {
+        "style": {"allOf": [{"$ref": "#/$defs/style_name"}, {"not": {"const": "none"}}]}
       }
     },
     "accessories": {
@@ -366,6 +377,7 @@
     }
   },
   "$defs": {
+    "style_name": {"type": "string", "pattern": "^[a-z][a-z0-9_]*$"},
     "hair_numbers": {"type": "object", "additionalProperties": {"type": "number"}},
     "hand_fraction": {"type": "number", "minimum": 0, "maximum": 1},
     "hand_override": {
