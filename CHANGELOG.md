@@ -4,6 +4,8 @@ One-sentence summaries of significant commits.
 
 ## 2026-10-09 (phase 5 nine characters)
 
+**c64c674** - Phase 5 Task 2 fix: scaffold now folds legacy flat width keys into widths so neutral defaults no longer overwrite them, and a test pins sasha's full resolved widths and girths.
+
 **02df771** - Phase 5 Task 2: moved sasha's measured widths and girths out of the shared archetype file into her own, gave the archetype neutral defaults, made both required by schema and had scaffold emit them, so no future character silently inherits her proportions.
 
 **bcef181** - CLAUDE.md now requires feature branches in the main checkout instead of git worktrees, and the handoff points Phase 5 at the `phase-5-nine-characters` branch.
