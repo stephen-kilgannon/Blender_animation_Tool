@@ -3,6 +3,7 @@
 One-sentence summaries of significant commits.
 
 ## 2026-10-09 (phase 5 nine characters)
+
 **5d891ce** - Phase 5 Task 3a: emotion frames 2-6 now key every layer with the first look's front body plus that emotion's face, so the body no longer holds frame 1 by accident and can take per-emotion poses later.
 
 **c64c674** - Phase 5 Task 2 fix: scaffold now folds legacy flat width keys into widths so neutral defaults no longer overwrite them, and a test pins sasha's full resolved widths and girths.
