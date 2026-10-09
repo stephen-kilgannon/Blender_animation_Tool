@@ -132,7 +132,9 @@
           "skin.hi",
           "skin.shadow",
           "suit",
-          "suit.shadow"
+          "suit.shadow",
+          "trousers",
+          "trousers.shadow"
         ]
       },
       "additionalProperties": {

@@ -4,6 +4,8 @@ from pipeline.draw.constants import ROLES
 
 BASE_ROLES = ("skin", "hair", "suit", "shirt", "accent", "glow", "line", "line.warm", "iris", "lip")
 DERIVED_SUFFIXES = (".shadow", ".hi")
+# a character whose trousers match its suit need not declare them
+OPTIONAL_ROLES = {"trousers": "suit"}
 
 _SHIFTS = {".shadow": "shadow_shift", ".hi": "highlight_shift"}
 
@@ -25,6 +27,8 @@ def build_palette(palette: dict, style: dict) -> dict:
         raise KeyError(f"palette is missing required roles: {missing}")
 
     out = {role: palette[role] for role in BASE_ROLES}
+    for role, fallback in OPTIONAL_ROLES.items():
+        out[role] = palette.get(role, out[fallback])
     for role in ROLES:
         if role in out:
             continue

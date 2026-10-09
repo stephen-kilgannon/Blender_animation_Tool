@@ -17,7 +17,7 @@ WEIGHT_CLASSES = ("silhouette", "contour", "edge", "detail")
 ROLES = frozenset({
     "skin", "skin.shadow", "skin.hi",
     "hair", "hair.shadow", "hair.hi",
-    "suit", "suit.shadow", "shirt", "shirt.shadow",
+    "suit", "suit.shadow", "shirt", "shirt.shadow", "trousers", "trousers.shadow",
     "accent", "glow", "line", "line.warm", "iris", "lip",
 })
 

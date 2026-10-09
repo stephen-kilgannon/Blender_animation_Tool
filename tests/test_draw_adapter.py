@@ -324,3 +324,7 @@ def test_frames_for_can_key_only_the_named_layers():
 def test_the_adapter_is_a_gpadapterbase():
     from pipeline.gp.domain.stroke_spec import GpAdapterBase
     assert isinstance(DrawAdapter(), GpAdapterBase)
+
+
+def test_trousers_outline_in_the_line_like_every_garment():
+    assert OUTLINE_ROLE["trousers"] == "line"

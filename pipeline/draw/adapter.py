@@ -19,6 +19,7 @@ OUTLINE_ROLE = {
     "hair": "line.warm",
     "suit": "line",
     "shirt": "line",
+    "trousers": "line",
     "accent": "line",
 }
 

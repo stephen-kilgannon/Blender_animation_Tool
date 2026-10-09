@@ -63,7 +63,7 @@ def test_roles_cover_the_spec_vocabulary():
     assert ROLES == frozenset({
         "skin", "skin.shadow", "skin.hi",
         "hair", "hair.shadow", "hair.hi",
-        "suit", "suit.shadow", "shirt", "shirt.shadow",
+        "suit", "suit.shadow", "shirt", "shirt.shadow", "trousers", "trousers.shadow",
         "accent", "glow", "line", "line.warm", "iris", "lip",
     })
 

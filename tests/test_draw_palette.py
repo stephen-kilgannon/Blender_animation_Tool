@@ -153,3 +153,22 @@ def test_sasha_declares_her_iris_and_lip_colours_in_the_palette():
     assert cfg["palette"]["lip"] == "#7A5548"
     assert "iris_color" not in cfg["face"]["eyes"]
     assert "lip_color" not in cfg["face"]["mouth"]
+
+
+def test_trousers_and_its_shadow_are_roles():
+    assert {"trousers", "trousers.shadow"} <= ROLES
+
+
+def test_trousers_is_optional_and_falls_back_to_the_suit():
+    built = _built()
+    assert "trousers" not in _sasha()["palette"]
+    assert built["trousers"] == built["suit"]
+    assert built["trousers.shadow"] == built["suit.shadow"]
+
+
+def test_a_declared_trousers_colour_is_used_and_shades_from_itself():
+    cfg = _sasha()
+    built = build_palette({**cfg["palette"], "trousers": "#4A5575"}, cfg["style"])
+    assert built["trousers"] == "#4A5575"
+    assert built["trousers.shadow"] == shift_hex("#4A5575", cfg["style"]["shadow_shift"])
+    assert built["suit"] == cfg["palette"]["suit"]
