@@ -142,8 +142,8 @@ def test_scaffolded_widths_take_the_same_unit_conversion():
     chars = str(ROOT / "characters")
     factor = (float(_cfg("sasha")["anatomy"]["head_count"])
               / measure_proportions(reference_path("sasha", chars))["head_count"])
-    measured = measure_proportions(reference_path("trevor", chars))
-    widths = scaffold("trevor", REG, chars)["anatomy"]["widths"]
+    measured = measure_proportions(reference_path("neil", chars))
+    widths = scaffold("neil", REG, chars)["anatomy"]["widths"]
     assert widths["torso_hw_s"] == pytest.approx(measured["shoulder_hw"] * factor, abs=0.001)
     assert widths["hip_hw"] == pytest.approx(measured["hip_hw"] * factor, abs=0.001)
 
@@ -183,7 +183,7 @@ def test_a_scaffold_keeps_legacy_flat_widths_and_leaves_none_at_the_top_level():
     assert resolved["widths"]["torso_hw_s"] == legacy["torso_hw_s"]
 
 
-@pytest.mark.parametrize("name", ["trevor", "enforcer"])
+@pytest.mark.parametrize("name", ["neil", "enforcer"])
 def test_a_scaffold_declares_every_width_and_girth_of_the_archetype(name):
     from migrate_character import scaffold
     archetype = load_anatomy("humanoid", REG)
@@ -194,9 +194,16 @@ def test_a_scaffold_declares_every_width_and_girth_of_the_archetype(name):
 
 def test_scaffold_takes_suit_and_shirt_from_the_first_looks_authored_colours():
     from migrate_character import scaffold
-    palette = scaffold("trevor", REG, str(ROOT / "characters"))["palette"]
-    assert palette["suit"] == "#181C14"
-    assert palette["shirt"] == "#747A6A"
+    palette = scaffold("syndicate", REG, str(ROOT / "characters"))["palette"]
+    assert palette["suit"] == "#2A2A2A"
+    assert palette["shirt"] == "#222222"
+
+
+def test_scaffold_takes_trousers_from_authored_jeans_or_trousers():
+    from migrate_character import scaffold
+    chars = str(ROOT / "characters")
+    assert scaffold("neil", REG, chars)["palette"]["trousers"] == "#1C2040"
+    assert scaffold("auditor", REG, chars)["palette"]["trousers"] == "#7A7A7A"
 
 
 def test_scaffolding_sasha_keeps_her_head_count():
@@ -208,17 +215,17 @@ def test_scaffolding_sasha_keeps_her_head_count():
 
 def test_scaffold_keeps_a_legacy_skin_tone_and_hair_colour():
     from migrate_character import scaffold
-    legacy = _cfg("trevor")
-    cfg = scaffold("trevor", REG, str(ROOT / "characters"))
+    legacy = _cfg("neil")
+    cfg = scaffold("neil", REG, str(ROOT / "characters"))
     assert cfg["palette"]["skin"] == legacy["skin"]["tone"]
     assert cfg["palette"]["hair"] == legacy["hair"]["color"]
 
 
 def test_scaffold_does_not_write_the_registry_file():
     from migrate_character import scaffold
-    before = (CHARACTERS / "trevor.json").read_bytes()
-    scaffold("trevor", REG, str(ROOT / "characters"))
-    assert (CHARACTERS / "trevor.json").read_bytes() == before
+    before = (CHARACTERS / "neil.json").read_bytes()
+    scaffold("neil", REG, str(ROOT / "characters"))
+    assert (CHARACTERS / "neil.json").read_bytes() == before
 
 
 class TestMigrated:

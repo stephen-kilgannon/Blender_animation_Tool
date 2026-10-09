@@ -1,0 +1,13 @@
+{
+  "piece": "tshirt",
+  "parts": [
+    {"id": "body", "prim": "panel", "from": "shoulder", "to": "hip", "open_front": 0.0,
+     "hem_at": 0.45, "hem_flare": 0.0, "waist_suppression": 0.96, "shoulder_slope": 0.20,
+     "collar_rise": 0.05, "mat": "shirt", "weight": "contour", "layer_hint": "garment"},
+    {"prim": "band", "at": "neck", "width": 0.04, "wrap": 0.40,
+     "mat": "shirt.shadow", "weight": "edge", "layer_hint": "garment"},
+    {"prim": "seam", "from": "chest", "to": "waist", "mat": "shirt.shadow",
+     "weight": "detail", "layer_hint": "garment", "offset": 0.06, "dash": 0.6,
+     "segments": 40, "views": ["front", "quarter"]}
+  ]
+}

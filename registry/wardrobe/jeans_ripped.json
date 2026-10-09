@@ -1,0 +1,31 @@
+{
+  "piece": "jeans_ripped",
+  "parts": [
+    {"id": "seat", "prim": "blob", "anchor": "waist", "mat": "trousers",
+     "weight": "contour", "layer_hint": "garment", "subdivisions": 12,
+     "pts": {
+       "front": [[-0.70, 0.05], [0.00, 0.05], [0.70, 0.05], [0.78, -0.25],
+                 [0.84, -0.48], [0.40, -0.66], [0.06, -0.78], [0.00, -0.80],
+                 [-0.06, -0.78], [-0.40, -0.66], [-0.84, -0.48], [-0.78, -0.25]],
+       "side": [[-0.46, 0.05], [0.46, 0.05], [0.44, -0.35], [0.38, -0.62],
+                [0.00, -0.80], [-0.38, -0.62], [-0.44, -0.35]],
+       "quarter": [[-0.58, 0.05], [0.58, 0.05], [0.60, -0.30], [0.54, -0.55],
+                   [0.20, -0.78], [-0.20, -0.78], [-0.54, -0.55], [-0.60, -0.30]]
+     }},
+    {"id": "leg", "prim": "tube", "from": "hip.{side}", "to": "ankle.{side}",
+     "girth_a": 1.05, "taper": 2.0, "extend_a": 0.37, "cap": "flat", "segments": 100,
+     "mat": "trousers", "weight": "contour", "layer_hint": "garment",
+     "mirror": true},
+    {"prim": "band", "at": "waist", "width": 0.08, "wrap": 0.30,
+     "mat": "trousers", "weight": "edge", "layer_hint": "garment"},
+    {"prim": "patch", "anchor": "knee.{side}", "kind": "cargo", "w": 0.22,
+     "h": 0.30, "dv": 0.75, "mat": "trousers", "weight": "detail",
+     "layer_hint": "garment", "mirror": true},
+    {"prim": "patch", "anchor": "knee.{side}", "kind": "welt", "w": 0.26,
+     "h": 0.10, "dv": 0.02, "mat": "skin", "weight": "detail",
+     "layer_hint": "garment", "mirror": true},
+    {"prim": "seam", "from": "hip.{side}", "to": "ankle.{side}",
+     "mat": "trousers.shadow", "weight": "detail", "layer_hint": "garment",
+     "offset": 0.0, "segments": 40, "mirror": true}
+  ]
+}

@@ -25,6 +25,7 @@ _STYLE = {
 
 _SUIT = ("jacket", "blazer", "hoodie", "bodysuit")
 _SHIRT = ("shirt", "tshirt", "undershirt")
+_TROUSERS = ("trousers", "jeans")
 
 
 def _authored(colours: dict, keys: tuple) -> str | None:
@@ -92,6 +93,7 @@ def scaffold(name: str, registry_dir: str = "registry",
         "line.warm": "#4A3528",
         "iris": legacy_face.get("eyes", {}).get("iris_color") or sasha["palette"]["iris"],
         "lip": legacy_face.get("mouth", {}).get("lip_color") or sasha["palette"]["lip"],
+        **({"trousers": _authored(authored, _TROUSERS)} if _authored(authored, _TROUSERS) else {}),
         **{k: v for k, v in old_palette.items()
            if isinstance(v, str) and v.startswith("#")},
     }
