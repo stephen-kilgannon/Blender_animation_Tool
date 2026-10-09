@@ -330,3 +330,91 @@ discriminating everywhere: neil's and lynx's front references score 0.8725 again
 `role_colour_distances` and Tier C.
 
 **No threshold changes.** `SILHOUETTE_IOU_MIN` stays 0.85 and `SIDE_IOU_MIN` 0.84; only their meaning is restated.
+
+
+## Revision — Phase 5 Task P2 (2026-10-10): flat renders keyed tightly
+
+`load_mask` keyed every image with `tol` 28 against the colour read from its border. The render background (#7C7C7C)
+sits inside that band, so any fill within 28 of it (trevor's reference tee #6B6C66, auditor's #8A8A7A and #7A7A7A,
+steve's #8B8B7A) was keyed out of the mask and silently dropped by `role_colour_distances`.
+
+**Rule.** An image is *flat* when it is not a JPEG (PIL's detected format, not the extension) and every border pixel
+is within `FLAT_BORDER_NOISE` = 1 of the border median. A flat image is keyed at `FLAT_TOLERANCE` = 1; everything else
+keeps `REFERENCE_TOLERANCE` = 28. An explicit `tol` still overrides. The reference images have border noise of 2 to 25
+(steve's front is the cleanest at 2), so a pure border rule at 1 clears all 21 measured reference images and the JPEG
+test is a second guard.
+
+**Tolerance, measured.** All 30 sasha and trevor renders have a two-value border (124/123, dither) and no pixel more
+than 8 px from the figure deviates from the background by more than 1. Keying above 1 therefore removes the whole
+background; 94 to 100% of the pixels with deviation 2..28 lie within 3 px of the figure (the anti-aliased edge), which
+the old band cut off. A tolerance of 2 would also key out auditor's #7A7A7A (2 off #7C7C7C), which the fix exists to
+keep, so 1 is the largest tolerance that serves the purpose.
+
+**Effect on the same renders (before = tol 28, after = tol 1):**
+
+| Metric | Gate | sasha before | sasha after (mask only) | trevor before | trevor after |
+|---|---|---|---|---|---|
+| front IoU | 0.85 | 0.8511 | **0.8497 (fails)** | 0.8880 | 0.8887 |
+| side IoU | 0.84 | 0.8760 | 0.8773 | 0.8706 | 0.8763 |
+| front palette | 54.21 | 35.96 | 46.60 | 13.43 | 11.30 |
+| side palette | 54.21 | 33.20 | 38.39 | 14.67 | 22.96 |
+| front shoulder/head, waist/shoulder, height/width | ±12% | 1.3765 / 1.2556 / 3.4479 | 1.3742 / 1.2768 / 3.4192 | 2.381 / 1.0467 / 2.641 | 2.352 / 1.0698 / 2.632 |
+| side shoulder/head, waist/shoulder | ±12% | 0.9745 / 1.0327 | 0.9625 / 1.0455 | 1.1905 / 1.0867 | 1.1783 / 1.0855 |
+| roles (skin / hair / suit / shirt / trousers) | 96.8 | 22.8 / 15.8 / 9.8 / 41.7 | 23.6 / 15.8 / 9.8 / 41.7 | 28.1 / — / 11.7 / 16.1 / 20.7 | unchanged |
+
+Reference proportions are unchanged (JPEG path). The mask change alone took sasha's front IoU 0.0003 under the gate.
+Sasha's front IoU against flat tolerance 1 / 2 / 3 / 4 / 6 / 10 / 28: 0.8497 / 0.8501 / 0.8503 / 0.8507 / 0.8512 /
+0.8506 / 0.8511.
+
+**Forced tweak (sasha only).** Thresholds did not change. The human ruling kept the 0.85 gate and the corrected mask
+and allowed a sasha-only value change in `registry/characters/sasha.json`. The row bands where the render exceeds the
+reference are the legs (rows 288 to 416 of 512: render width 133 / 101 / 91 / 81 against 110 / 79 / 69 / 69).
+Candidates (front IoU; side stayed at 0.8773 throughout):
+
+| Candidate (anatomy values) | Front IoU |
+|---|---|
+| none (mask only) | 0.8497 |
+| `knee_x` 0.324, `ankle_x` 0.36, `crotch_x` 0.305 (legs closer) | 0.8473 |
+| `knee_x` 0.364, `ankle_x` 0.40, `crotch_x` 0.345 (legs apart) | 0.8493 |
+| `leg_w` 0.22 | 0.8497 |
+| `hip_hw` 0.55 | 0.8456 |
+| `girths.knee` front 0.088 | 0.8497 |
+| `girths.ankle` front 0.078 | 0.8572 |
+| `girths.knee` 0.093 and `girths.ankle` 0.082 | 0.8538 |
+| **`girths.ankle` front 0.082 (was 0.087)** | **0.8538** |
+| `girths.ankle` front 0.080 | 0.8556 |
+
+Chosen: `anatomy.girths.ankle[0]` 0.087 to 0.082, the smallest change that reaches 0.852. The ankle's front half-width
+sets the trouser hem; the render changes only in the lower legs (pixel rows 619 to 915 of 1024), where the hem and
+cuffs get about 6% narrower, and nothing else is visibly different. The side depth is untouched. Her `office_front`,
+`office_quarter`, `field_front` and `field_quarter` goldens changed (regenerated on purpose); her side and emotion
+goldens did not. No wardrobe or shared file changed.
+
+**After the tweak (fresh build, 0 tracebacks):**
+
+| Metric | Gate | sasha |
+|---|---|---|
+| front IoU | 0.85 | **0.8538** (margin 0.0038) |
+| side IoU | 0.84 | 0.8773 |
+| front / side palette | 54.21 | 46.55 / 38.39 |
+| front shoulder/head, waist/shoulder, height/width vs reference | ±12% | 1.3742 / 1.2768 / 3.4192 vs 1.4868 / 1.2345 / 3.3627 |
+| roles | 96.8 | skin 23.6, hair 15.8, suit 9.8, shirt 41.7 |
+
+**Her front margin (0.0038) is still below the metric's ~0.009 noise floor**: the gate passes, but a change of one or
+two pixels of stroke can drop it again.
+
+**Anchors re-run on the current renders (sasha office, trevor default):**
+
+| front render vs front reference of | sasha | trevor | neil | lynx | steve | auditor |
+|---|---|---|---|---|---|---|
+| sasha render | **0.8538** | 0.5428 | 0.7512 | 0.7857 | 0.5743 | 0.7434 |
+| trevor render | 0.6113 | **0.8887** | 0.5811 | 0.6168 | 0.3996 | 0.6222 |
+
+| side render vs side reference of | sasha | trevor | neil | lynx | steve |
+|---|---|---|---|---|---|
+| sasha render | **0.8773** | 0.8247 | 0.8010 | 0.7691 | 0.5200 |
+| trevor render | 0.8316 | **0.8763** | 0.8425 | 0.8021 | 0.5438 |
+
+Sasha's worst role against each reference (gate 96.8): sasha 41.7 (shirt), auditor 151.9, steve 165.2, trevor 216.1,
+neil 224.4, lynx 304.9, so the role-gate derivation (midpoint 96.8) is unchanged. Reference-against-reference IoU
+values are unchanged (JPEG path).

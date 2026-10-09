@@ -49,14 +49,13 @@ The hand blob anchors at the wrist, so `hand.*` is targeted only to keep the joi
 | Role | Used | Reference | Spec |
 |---|---|---|---|
 | suit (jacket, boots, belt, pouch) | #24261F | #262826 | #181C14 |
-| shirt (tee) | #5C6254 | #6B6C66 | #747A6A |
+| shirt (tee) | #6B6C66 | #6B6C66 | #747A6A |
 | trousers (jeans) | #3A4550 | #36414A | #4A5575 |
 | skin | #B08A70 | #A7856F–#B58A72 | #B8926A |
 | hair | #342A20 | #342C24 | #2A1A0A |
 
-The tee is darker than both the reference and the spec on purpose: the render background is #7C7C7C and
-`load_mask` keys out anything within 28 of it per channel, so a faithful #6B6C66 tee is cut out of the figure as a
-hole. #5C6254 is the nearest sage outside that band.
+The tee was darkened to #5C6254 while the render background (#7C7C7C) sat inside `load_mask`'s key band. Task P2 keys flat renders at
+tolerance 1, so it is back at the reference colour #6B6C66 (role distance to the reference tee 44.5, gate 96.8).
 
 **New role:** `trousers` (commit `6ebd24a`). Sasha's trousers take `suit` because her suit is one colour; trevor's
 jeans under a near-black jacket would put the jeans ~100 from their reference colour. The role is optional and falls
@@ -149,3 +148,12 @@ Still below every bar (7.0 / 8.0); non-blocking under the Task 3 ruling.
 sasha, rebuilt and re-rendered after trevor's last change: front IoU 0.8511, side IoU 0.8760, palettes 35.96 / 33.20 —
 unchanged. Her goldens show no content change after `regen_golden.py` (CRLF-only noise restored). No shared
 archetype, bodypart, feature or sasha wardrobe value was changed.
+
+
+## Task P2 (2026-10-10): tee restored
+
+Flat renders are keyed at tolerance 1 (`docs/qa/tier-b-baseline.md`, P2 revision), and the tee returned to #6B6C66.
+Goldens did not change (colour only). Rebuilt and re-rendered, 0 tracebacks. Gates, all passing: front IoU 0.8887
+(0.85), side IoU 0.8763 (0.84), front palette 11.66 and side 23.01 (54.21), roles skin 28.1, suit 11.7, shirt 44.5,
+trousers 20.7 (96.8), proportions within �12% (front 2.352 / 1.070 / 2.632 against the reference 2.318 / 1.056 /
+2.614).

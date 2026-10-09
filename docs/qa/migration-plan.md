@@ -94,28 +94,15 @@ Phase 4.6 put sasha-tuned values into shared files. Task 2 classifies them and m
   collar_rise 0.25; `field_vest.json` collar_rise 0.03; `shirt_collar.json` sleeve girth_a 0.14: the garment's own.
   Syndicate (blazer, shirt_v) re-checks.
 
-## Must land before Task 6
+## Must land before Task 6: RESOLVED (Task P2, 2026-10-10)
 
-**The render background sits inside `load_mask`'s key band.** `load_mask` keys the background colour read from the
-image border with `tol` 28 (max channel difference). The render background is #7C7C7C, so any fill within 28 of it on
-every channel is keyed out as background:
+**The render background sat inside `load_mask`'s key band.** `load_mask` keyed the border colour with `tol` 28, so any
+fill within 28 of the flat #7C7C7C render background was keyed out (trevor #6B6C66, auditor #8A8A7A and #7A7A7A, steve
+#8B8B7A) and `role_colour_distances` dropped the role silently.
 
-| Colour | Where | Max channel distance from #7C7C7C | Keyed out |
-|---|---|---|---|
-| #6B6C66 | trevor's tee, reference colour | 22 | yes |
-| #5C6254 | trevor's tee as shipped (darkened to escape the key) | 40 | no |
-| #8A8A7A | auditor shirt (legacy look colour) | 14 | yes |
-| #7A7A7A | auditor trousers (legacy look colour) | 2 | yes |
-| #8B8B7A | steve chassis (legacy look colour) | 15 | yes |
-
-A keyed-out role leaves a hole in the silhouette mask and is also dropped silently by `role_colour_distances`, which
-only reports roles whose region survives the mask. Auditor (Task 6) and steve (Task 10) cannot be gated honestly
-until this is fixed. Two candidate fixes:
-
-1. Key PNG renders against their exact flat background with a tight tolerance (the render background is a flat
-   #7C7C7C; only the JPEG references need the wide band).
-2. Move the render background off mid-grey, to a colour no palette role is near.
-
-Either one moves every Tier B number, including sasha's front IoU (margin 0.0011 over 0.85), so the gates need
-re-derivation in `docs/qa/tier-b-baseline.md` when it lands. Trevor's tee should then return to its reference colour
-#6B6C66.
+Resolved by candidate 1: a flat non-JPEG render (border within 1 of its median) is keyed at tolerance 1; reference JPEGs
+keep 28. Regression tests pin a role 4 off the background, auditor's #7A7A7A on a flat #7C7C7C image through
+`role_colour_distances`, a noisy border and a clean-border JPEG. Trevor's tee is back at #6B6C66 (role distance 44.5).
+The measurement moved sasha's front IoU from 0.8511 to 0.8497, so a sasha-only ankle-girth tweak restored it to 0.8538;
+numbers, candidates and the anchor re-runs are in `docs/qa/tier-b-baseline.md`, "Revision — Phase 5 Task P2".
+Auditor's #7A7A7A is only 2 off the background, so it survives at tolerance 1 with no margin for colour drift.
