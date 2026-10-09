@@ -4,6 +4,12 @@ One-sentence summaries of significant commits.
 
 ## 2026-10-09 (phase 5 nine characters)
 
+**4a170ff** - Rewrote the session handoff for the human call after Phase 5 Task 3 and added the Tasks 1–3 status to CLAUDE.md and the overview tracker, stating that trevor's Tier C is below every bar and non-blocking by ruling.
+
+**1594b3a** - Re-measured the side IoU anchors with right-facing references mirrored (trevor–neil 0.8609, above the 0.84 gate), so side IoU is now documented as a regression floor and the front gate as the identity check; recorded the load_mask key-band problem as a must-land-before-Task-6 item.
+
+**6d158d0** - Scaffold tests now read legacy files frozen at a018a83 (scaffold takes an optional cfg) so Tasks 4–9 cannot break them, and every migrated character is held to sasha's palette ceiling and proportion tolerance, front and side.
+
 **0520a39** - Migrated trevor to the draw engine at head_count 7.40, adding pose.targets for his hands-on-hips stance and five wardrobe pieces (leather_jacket, tshirt, jeans_ripped, boots_combat, belt_holster); front IoU 0.8950, side 0.8725, Tier C 5.67 / 5.17 / 6.17 / 6.50, capped by the shared bob hair and skull.
 
 **1da3c4c** - Added trevor's five wardrobe pieces and had the scaffold write a trousers colour from a look's authored jeans or trousers; scaffold tests that used legacy trevor as a fixture moved to neil, syndicate and auditor.
