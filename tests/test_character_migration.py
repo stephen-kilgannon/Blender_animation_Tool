@@ -13,8 +13,8 @@ from pipeline.draw.palette import build_palette
 from pipeline.draw.schema import validate
 from pipeline.qa.reference_metrics import (
     HAS_EXPRESSION_REFERENCE, HAS_SIDE_REFERENCE, HAS_SILHOUETTE_REFERENCE,
-    REFERENCE_FILES, proportion_ratios, reference_path, role_colour_distances,
-    side_reference_path, silhouette_iou,
+    REFERENCE_FILES, palette_distance, proportion_ratios, reference_path,
+    role_colour_distances, side_reference_path, silhouette_iou,
 )
 
 ROOT = pathlib.Path(__file__).parent.parent
@@ -30,13 +30,22 @@ def _cfg(name):
     return json.loads((CHARACTERS / f"{name}.json").read_text(encoding="utf-8"))
 
 
+# frozen at a018a83 so the scaffold tests outlive the migrations that rewrite these files
+LEGACY = ROOT / "tests" / "fixtures" / "legacy"
+LEGACY_HUMANOIDS = ("trevor", "neil", "lynx", "auditor", "enforcer", "syndicate")
+
+
+def _legacy(name):
+    return json.loads((LEGACY / f"{name}.json").read_text(encoding="utf-8"))
+
+
+def _scaffold(name):
+    from migrate_character import scaffold
+    return scaffold(name, REG, str(ROOT / "characters"), cfg=_legacy(name))
+
+
 def _migrated():
     return [n for n in ALL_NINE if _cfg(n).get("engine") == "draw"]
-
-
-def _legacy_humanoids():
-    return [n for n in ALL_NINE
-            if _cfg(n).get("engine") != "draw" and _cfg(n)["archetype"] == "humanoid"]
 
 
 def _specs(name, look, view, emotion=None):
@@ -113,22 +122,20 @@ def test_measure_palette_orders_colours_by_area(tmp_path):
     assert colours == ["#C82828", "#2828C8"]
 
 
-@pytest.mark.parametrize("name", _legacy_humanoids())
+@pytest.mark.parametrize("name", LEGACY_HUMANOIDS)
 def test_a_scaffolded_humanoid_validates_as_a_draw_character(name):
-    from migrate_character import scaffold
-    cfg = scaffold(name, REG, str(ROOT / "characters"))
+    cfg = _scaffold(name)
     assert cfg["engine"] == "draw"
     validate("character", cfg, name, REG)
 
 
 # the measured ratio is height over the neck row, not anatomy.head_count; sasha's
 # render reproduces her reference's ratio, so her pair converts one into the other
-@pytest.mark.parametrize("name", [n for n in _legacy_humanoids()
+@pytest.mark.parametrize("name", [n for n in LEGACY_HUMANOIDS
                                   if REFERENCE_FILES[n] == "front.jpeg"])
 def test_a_scaffolded_humanoid_takes_its_measured_head_count_in_sashas_units(name):
     from measure_character import measure_proportions
-    from migrate_character import scaffold
-    cfg = scaffold(name, REG, str(ROOT / "characters"))
+    cfg = _scaffold(name)
     chars = str(ROOT / "characters")
     factor = (float(_cfg("sasha")["anatomy"]["head_count"])
               / measure_proportions(reference_path("sasha", chars))["head_count"])
@@ -138,21 +145,18 @@ def test_a_scaffolded_humanoid_takes_its_measured_head_count_in_sashas_units(nam
 
 def test_scaffolded_widths_take_the_same_unit_conversion():
     from measure_character import measure_proportions
-    from migrate_character import scaffold
     chars = str(ROOT / "characters")
     factor = (float(_cfg("sasha")["anatomy"]["head_count"])
               / measure_proportions(reference_path("sasha", chars))["head_count"])
     measured = measure_proportions(reference_path("neil", chars))
-    widths = scaffold("neil", REG, chars)["anatomy"]["widths"]
+    widths = _scaffold("neil")["anatomy"]["widths"]
     assert widths["torso_hw_s"] == pytest.approx(measured["shoulder_hw"] * factor, abs=0.001)
     assert widths["hip_hw"] == pytest.approx(measured["hip_hw"] * factor, abs=0.001)
 
 
-@pytest.mark.parametrize("name", _legacy_humanoids())
+@pytest.mark.parametrize("name", LEGACY_HUMANOIDS)
 def test_scaffold_emits_iris_and_lip_roles(name):
-    from migrate_character import scaffold
-    palette = scaffold(name, REG, str(ROOT / "characters"))["palette"]
-    assert {"iris", "lip"} <= set(palette)
+    assert {"iris", "lip"} <= set(_scaffold(name)["palette"])
 
 
 @pytest.mark.parametrize("name", ["cryptolocker", "enforcer", "syndicate"])
@@ -163,9 +167,8 @@ def test_a_model_sheet_reference_has_no_isolable_figure_to_measure(name):
 
 
 def test_scaffold_keeps_the_legacy_proportions_without_a_measurable_reference():
-    from migrate_character import scaffold
-    legacy = _cfg("enforcer")["anatomy"]
-    anatomy = scaffold("enforcer", REG, str(ROOT / "characters"))["anatomy"]
+    legacy = _legacy("enforcer")["anatomy"]
+    anatomy = _scaffold("enforcer")["anatomy"]
     assert anatomy["head_count"] == legacy["head_count"]
     neutral = load_anatomy("humanoid", REG)["widths"]
     flat = {k: v for k, v in legacy.items() if k in neutral}
@@ -173,10 +176,9 @@ def test_scaffold_keeps_the_legacy_proportions_without_a_measurable_reference():
 
 
 def test_a_scaffold_keeps_legacy_flat_widths_and_leaves_none_at_the_top_level():
-    from migrate_character import scaffold
     archetype = load_anatomy("humanoid", REG)
-    legacy = _cfg("enforcer")["anatomy"]
-    anatomy = scaffold("enforcer", REG, str(ROOT / "characters"))["anatomy"]
+    legacy = _legacy("enforcer")["anatomy"]
+    anatomy = _scaffold("enforcer")["anatomy"]
     assert not [k for k in anatomy if k in archetype["widths"]]
     resolved = resolve_anatomy(archetype, anatomy)
     assert resolved["widths"]["arm_w"] == legacy["arm_w"] == 0.36
@@ -185,25 +187,22 @@ def test_a_scaffold_keeps_legacy_flat_widths_and_leaves_none_at_the_top_level():
 
 @pytest.mark.parametrize("name", ["neil", "enforcer"])
 def test_a_scaffold_declares_every_width_and_girth_of_the_archetype(name):
-    from migrate_character import scaffold
     archetype = load_anatomy("humanoid", REG)
-    anatomy = scaffold(name, REG, str(ROOT / "characters"))["anatomy"]
+    anatomy = _scaffold(name)["anatomy"]
     assert set(anatomy["widths"]) >= set(archetype["widths"])
     assert set(anatomy["girths"]) >= set(archetype["girths"])
 
 
-def test_scaffold_takes_suit_and_shirt_from_the_first_looks_authored_colours():
-    from migrate_character import scaffold
-    palette = scaffold("syndicate", REG, str(ROOT / "characters"))["palette"]
-    assert palette["suit"] == "#2A2A2A"
-    assert palette["shirt"] == "#222222"
+# trevor's legacy jacket, shirt and jeans are three different colours, so a swapped key fails
+def test_scaffold_takes_suit_shirt_and_trousers_from_the_first_looks_authored_colours():
+    palette = _scaffold("trevor")["palette"]
+    assert (palette["suit"], palette["shirt"], palette["trousers"]) == (
+        "#181C14", "#747A6A", "#4A5575")
 
 
 def test_scaffold_takes_trousers_from_authored_jeans_or_trousers():
-    from migrate_character import scaffold
-    chars = str(ROOT / "characters")
-    assert scaffold("neil", REG, chars)["palette"]["trousers"] == "#1C2040"
-    assert scaffold("auditor", REG, chars)["palette"]["trousers"] == "#7A7A7A"
+    assert _scaffold("neil")["palette"]["trousers"] == "#1C2040"
+    assert _scaffold("auditor")["palette"]["trousers"] == "#7A7A7A"
 
 
 def test_scaffolding_sasha_keeps_her_head_count():
@@ -214,17 +213,25 @@ def test_scaffolding_sasha_keeps_her_head_count():
 
 
 def test_scaffold_keeps_a_legacy_skin_tone_and_hair_colour():
-    from migrate_character import scaffold
-    legacy = _cfg("neil")
-    cfg = scaffold("neil", REG, str(ROOT / "characters"))
+    legacy = _legacy("neil")
+    cfg = _scaffold("neil")
     assert cfg["palette"]["skin"] == legacy["skin"]["tone"]
     assert cfg["palette"]["hair"] == legacy["hair"]["color"]
 
 
-def test_scaffold_does_not_write_the_registry_file():
+def test_scaffold_takes_a_passed_config_in_place_of_the_registry_file():
     from migrate_character import scaffold
+    cfg = _legacy("neil")
+    cfg["skin"]["tone"] = "#123456"
+    before = json.dumps(cfg, sort_keys=True)
+    out = scaffold("neil", REG, str(ROOT / "characters"), cfg=cfg)
+    assert out["palette"]["skin"] == "#123456"
+    assert json.dumps(cfg, sort_keys=True) == before
+
+
+def test_scaffold_does_not_write_the_registry_file():
     before = (CHARACTERS / "neil.json").read_bytes()
-    scaffold("neil", REG, str(ROOT / "characters"))
+    _scaffold("neil")
     assert (CHARACTERS / "neil.json").read_bytes() == before
 
 
@@ -410,3 +417,57 @@ def test_every_large_role_matches_the_reference_colour_under_it(name):
     assert distances, name
     over = {k: round(v, 1) for k, v in distances.items() if v > ROLE_COLOUR_MAX}
     assert not over, (name, over)
+
+
+def _migrated_render(name, view):
+    if _cfg(name).get("engine") != "draw":
+        pytest.skip(f"{name} is not migrated yet")
+    png = _first_look_render(name, view)
+    if not png.exists():
+        pytest.skip(f"no {view} render for {name}")
+    return str(png)
+
+
+FRONT_REFERENCED = [n for n in ALL_NINE if REFERENCE_FILES[n] == "front.jpeg"]
+_NO_RENDERS = pytest.mark.skipif(not (ROOT / "renders").exists(),
+                                 reason="no renders present; run render_batch first")
+
+
+@pytest.mark.parametrize("name", FRONT_REFERENCED)
+@_NO_RENDERS
+def test_front_palette_is_under_the_gross_error_ceiling(name):
+    from tests.test_reference_metrics import PALETTE_DISTANCE_MAX
+    png = _migrated_render(name, "front")
+    ref = reference_path(name, str(ROOT / "characters"))
+    assert palette_distance(png, ref) <= PALETTE_DISTANCE_MAX, name
+
+
+@pytest.mark.parametrize("name", sorted(HAS_SIDE_REFERENCE))
+@_NO_RENDERS
+def test_side_palette_is_under_the_gross_error_ceiling(name):
+    from tests.test_reference_metrics import PALETTE_DISTANCE_MAX
+    png = _migrated_render(name, "side")
+    ref = side_reference_path(name, str(ROOT / "characters"))
+    assert palette_distance(png, ref) <= PALETTE_DISTANCE_MAX, name
+
+
+@pytest.mark.parametrize("name", FRONT_REFERENCED)
+@_NO_RENDERS
+def test_front_proportions_are_within_tolerance(name):
+    from tests.test_reference_metrics import PROPORTION_TOLERANCE
+    got = proportion_ratios(_migrated_render(name, "front"))
+    want = proportion_ratios(reference_path(name, str(ROOT / "characters")))
+    for key in ("shoulder_over_head", "waist_over_shoulder", "height_over_width"):
+        assert abs(got[key] - want[key]) / want[key] <= PROPORTION_TOLERANCE, (
+            name, key, got[key], want[key])
+
+
+@pytest.mark.parametrize("name", sorted(HAS_SIDE_REFERENCE))
+@_NO_RENDERS
+def test_side_proportions_are_within_tolerance(name):
+    from tests.test_reference_metrics import PROPORTION_TOLERANCE, SIDE_PROPORTION_KEYS
+    got = proportion_ratios(_migrated_render(name, "side"))
+    want = proportion_ratios(side_reference_path(name, str(ROOT / "characters")))
+    for key in SIDE_PROPORTION_KEYS:
+        assert abs(got[key] - want[key]) / want[key] <= PROPORTION_TOLERANCE, (
+            name, key, got[key], want[key])

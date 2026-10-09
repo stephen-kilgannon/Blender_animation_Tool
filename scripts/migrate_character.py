@@ -43,8 +43,8 @@ def _load(registry_dir: str, name: str) -> dict:
 
 
 def scaffold(name: str, registry_dir: str = "registry",
-             characters_dir: str = "characters") -> dict:
-    cfg = _load(registry_dir, name)
+             characters_dir: str = "characters", cfg: dict | None = None) -> dict:
+    cfg = _load(registry_dir, name) if cfg is None else json.loads(json.dumps(cfg))
     sasha = _load(registry_dir, "sasha")
 
     anatomy = dict(cfg.get("anatomy", {}))

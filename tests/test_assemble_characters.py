@@ -829,13 +829,15 @@ class TestDrawEngineRouting:
                 continue
             expected = composite(build_paths(cfg, first, "front", "registry", emotion=emotion),
                                  "front", cfg["style"], palette, height)
-            assert [(s.layer, s.points) for s in self._face_specs(applied, frame)] ==                 [(s.layer, s.points) for s in expected], emotion
+            assert [(s.layer, s.points) for s in self._face_specs(applied, frame)] == \
+                [(s.layer, s.points) for s in expected], emotion
 
     def test_emotion_frames_key_every_layer(self):
         from pipeline.character.infrastructure import assemble_characters as ac
         adapter = MagicMock()
         adapter.frames_for.side_effect = lambda gp, n, *a, **k: {"frame": n}
-        with patch("pipeline.draw.adapter.DrawAdapter", return_value=adapter),                 patch("pipeline.draw.engine.build_paths", return_value=[]):
+        with patch("pipeline.draw.adapter.DrawAdapter", return_value=adapter), \
+                patch("pipeline.draw.engine.build_paths", return_value=[]):
             ac._draw_engine_looks(MagicMock(), self._cfg(), "registry")
         keyed = [c for c in adapter.frames_for.call_args_list if 2 <= c.args[1] <= 6]
         assert len(keyed) == 5
