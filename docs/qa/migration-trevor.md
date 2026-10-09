@@ -54,7 +54,7 @@ The hand blob anchors at the wrist, so `hand.*` is targeted only to keep the joi
 | skin | #B08A70 | #A7856F–#B58A72 | #B8926A |
 | hair | #342A20 | #342C24 | #2A1A0A |
 
-The tee is darker than both the reference and the spec on purpose: the render background is #7B7B7B and
+The tee is darker than both the reference and the spec on purpose: the render background is #7C7C7C and
 `load_mask` keys out anything within 28 of it per channel, so a faithful #6B6C66 tee is cut out of the figure as a
 hole. #5C6254 is the nearest sage outside that band.
 
@@ -96,6 +96,10 @@ and the scaffold's own widths, the pure-Python preview gave front 0.729, side 0.
 
 Role colour distances on the final front render: skin 22.6, suit 11.7, shirt 21.8, trousers 21.4 (gate 96.8).
 Palette distance: front 13.03, side 15.32. Every build log had 0 Tracebacks.
+
+**Every Tier C category is below its bar**: silhouettes 5.67, turnarounds 5.17 and emotions 6.17 against 7.0,
+technical 6.50 against 8.0. Under the Task 3 ruling (Tier A and B gate landing; Tier C is scored and reported) this
+is non-blocking, and it is evidence for the human call after Task 3.
 
 Final Tier C, per item:
 - Silhouettes: front 6.5 (the hands-on-hips T-shape and wide stance read), side 5.5 (boxy jacket, seat step), quarter

@@ -33,12 +33,67 @@ numpy + Pillow for reference metrics.
 | 4 | [phase-4-face-rig-emotions](2026-09-20-primitive-draw-engine-phase-4-face-rig-emotions.md) | Nine-feature face rig, emotions as transform data, all six frames | ⚠️ Done with deferrals — 1619 tests, front IoU 0.8718, side 0.8479, both front hair xfails lifted; emotions 7.03 (at the bar), technical 7.5 (< 8.0), views unchanged; side palette strict xfail (see findings) |
 | 4.5 | [phase-4-5-shape-pass](2026-10-04-primitive-draw-engine-phase-4-5-shape-pass.md) | Sasha body/garment shape pass and four face blockers before Phase 5 | ⚠️ Done, Tier C not lifted, merged into master 2026-10-04 — 1712 tests, 0 xfailed, front IoU 0.8610, side 0.8636, side palette xfail lifted (metric fix); independent Tier C 5.5 / 5.2 / 6.5 / 6.5, all FAIL; GO condition still not met, Phase 5 go/no-go is a human call (see findings) |
 | 4.6 | [phase-4-6-shoulders-collar](2026-10-04-primitive-draw-engine-phase-4-6-shoulders-collar.md) | Sasha sloped shoulders, skin inside the sleeves, shirt collar, blind three-scorer checkpoint | ⚠️ Done, merged into master 2026-10-04, checkpoint FAILS on its absolute criterion — 1744 tests, front IoU 0.8511 (margin 0.0011), side 0.8760, palettes 35.96 / 33.20; pairwise 18/18 for the change, but mean front silhouette 5.83 / turnaround 5.67 against 7.0 / 6.25; no collar band change; does not block Phase 5 Tasks 1–3 (see findings) |
-| 5 | [phase-5-nine-characters](2026-09-20-primitive-draw-engine-phase-5-nine-characters.md) | Remaining 8 characters migrated | ⬜ Not started |
+| 5 | [phase-5-nine-characters](2026-09-20-primitive-draw-engine-phase-5-nine-characters.md) | Remaining 8 characters migrated | ⚠️ Tasks 1–3 done on branch `phase-5-nine-characters`, stopped for the human call — 1938 tests; trevor migrated (front IoU 0.8950, side 0.8725, worst role 22.6), sasha unchanged; trevor's Tier C 5.67 / 5.17 / 6.17 / 6.50, all below the bar, non-blocking by ruling (see findings) |
 | 6 | [phase-6-final-gate](2026-09-20-primitive-draw-engine-phase-6-final-gate.md) | Legacy path deleted, `"engine"` flag deleted | ⬜ Not started |
 
 Update the Status column as phases land. Phase 3 is deliberately early — view-aware
 primitives are the riskiest assumption in the design, and it must fail with one character
 migrated, not eight.
+
+---
+
+## Phase 5 Tasks 1–3 findings carried forward
+
+**What landed** (branch `phase-5-nine-characters`, commits `99663c2` to `db986b5` plus the final-review fix pass; not
+merged):
+- Task 1: `scripts/measure_character.py` (`measure_proportions` with Tier B's neck row, `measure_palette`),
+  `scripts/migrate_character.py` (scaffold: head count and widths in sasha's units, ×6.0/5.65; legacy proportions
+  kept when the reference is a model sheet with no isolable figure), per-character render gates, and the per-role
+  colour gate `role_colour_distances` with `ROLE_COLOUR_MAX` 96.8 (midpoint of sasha 41.74 and auditor 151.90).
+- Task 2: sasha-specific anatomy moved from `registry/anatomy/humanoid.json` into `sasha.json` (resolved anatomy
+  identical but for the legacy-only `brow_weight`); the archetype carries neutral widths and girths; schema requires
+  `head_count`, `head_h`, `widths`, `girths`. Phase 4.6's shared-file values were classified, none moved
+  (`docs/qa/migration-plan.md`).
+- Task 3a: emotion frames 2–6 key every layer; the body at an emotion frame is the first look's front body.
+- Task 3b: `pose.targets` in `solve_skeleton`, wired through `engine.build_paths` and `assemble_characters`.
+- Task 3c: **trevor migrated**, five wardrobe pieces, an optional `trousers` palette role, and right-facing side
+  references mirrored (`SIDE_FACES_RIGHT`). Log: `docs/qa/migration-trevor.md`.
+- Final-review fix pass: scaffold tests read legacy files frozen under `tests/fixtures/legacy/` (scaffold takes an
+  optional `cfg`); every migrated character gets sasha's palette ceiling and proportion tolerance, front and side.
+
+**Numbers.** trevor: front IoU 0.8950, side 0.8725, palettes 13.03 / 15.32, worst role colour 22.6 (skin); Tier C
+silhouettes 5.67, turnarounds 5.17, emotions 6.17, technical 6.50, every category below its bar and non-blocking
+under the Task 3 ruling. sasha unchanged: front 0.8511 (margin 0.0011), side 0.8760, palettes 35.96 / 33.20. Suite
+1938 passed, 29 skipped.
+
+**Carried forward.**
+1. **The human call after Task 3** (`docs/next_session_prompt.md`): Tasks 4–10 go/no-go, the remaining shape items,
+   and whether a new outline primitive is needed. Sasha and trevor both sit near 5–6.5 in every Tier C category.
+2. **What caps trevor:** shared bob hair (`hair.json` scales uniformly), a shared skull with no consumer for
+   `jaw_width` or `detail.stubble`, one pose for every view (`pose.targets` has no per-view form), the rectilinear
+   body, and the shared hanging-hand blob.
+3. **Side IoU is a regression floor, not an identity gate.** With right-facing references mirrored, trevor's and
+   neil's side references score 0.8609 against each other (gate 0.84). The front gate discriminates for trevor
+   (closest unrelated 0.6118), but neil's and lynx's front references score 0.8725 against each other.
+   `docs/qa/tier-b-baseline.md`, "Revision — Phase 5 final review".
+4. **Must land before Task 6: the render background is inside `load_mask`'s key band** (#7C7C7C, tol 28). It keys
+   out auditor's #8A8A7A / #7A7A7A and steve's #8B8B7A, made trevor's tee darken from #6B6C66 to #5C6254, and
+   `role_colour_distances` silently drops a masked role. Any fix moves every Tier B number.
+   `docs/qa/migration-plan.md`, "Must land before Task 6".
+5. **Three plan conflicts** (`docs/qa/migration-plan.md`): cryptolocker is a bot ordered before Task 10's bot path;
+   enforcer has no face but the gate wants six emotions; Task 8's look-level `colors` is a schema error.
+6. **Traps for the next migration:** `pose.targets` do not carry child joints (target `hand` with `wrist`);
+   `anatomy.offsets` mirror x for `.L` joints but targets do not; `boots_combat` needs trevor's toe offset to hide the
+   shared foot tube; `trousers` is optional and sasha's `trousers_slim` and `cargo_trousers` still use `suit` (lynx and
+   syndicate reuse them); steve's `side.jpeg` faces right but is not in `SIDE_FACES_RIGHT` (Task 10).
+7. **Deferred minors** (ledger): "not sasha" thresholds are slack; scaffold loads the humanoid archetype for bots;
+   mixed LF/CRLF in edited test files; `test_each_emotion_frame_differs_from_neutral` is trivially true; the emotion
+   face test repeats production setup; the unmoved-right-arm assertion filters by x > 0; targets apply in dict
+   order; the schema does not check that a target anchor names a real joint; every draw `.blend` gains unused
+   trousers materials and shifted line slot indices; left-facing profiles are a comment, not a test; widths and girths
+   keys are not name-checked by the schema; no posed-character emotion-frame test.
+
+Open from earlier phases and unchanged: Phase 4.6 findings 1, 3–7, 9, 10 (finding 8 was classified by Task 2).
 
 ---
 

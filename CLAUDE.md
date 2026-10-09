@@ -260,4 +260,11 @@ is its one colour source; its looks carry no `colors` block.
   checkpoint: 18/18 pairwise votes for the change, but **it FAILS on its absolute criterion** (mean front silhouette
   5.83, turnaround 5.67, against 7.0 / 6.25); category means 5.39 / 5.00 / 6.47 / 6.60. The field look was not
   tuned. Does not block Phase 5 Tasks 1–3. Findings in the overview tracker.
-  Next: Phase 5 Task 1 (amended order) — see [docs/next_session_prompt.md](docs/next_session_prompt.md).
+- **Primitive Draw Engine — Phase 5 Tasks 1–3** ⚠️ — On branch `phase-5-nine-characters`: per-character gates
+  (front/side IoU, per-role colour `ROLE_COLOUR_MAX` 96.8, palette ceiling, proportions), `measure_character.py` and
+  the `migrate_character.py` scaffold; sasha-specific anatomy moved out of `humanoid.json`; emotion frames key every
+  layer; `pose.targets`; optional `trousers` role; right-facing side references mirrored. **trevor migrated**: front
+  IoU 0.8950, side 0.8725, worst role colour 22.6, palettes 13.03 / 15.32; sasha unchanged (0.8511 / 0.8760). Tier C
+  5.67 / 5.17 / 6.17 / 6.50, all below the bar and non-blocking by ruling; shared bob hair and skull cap him. Side IoU
+  is a regression floor, not an identity gate. 1938 tests pass. Findings in the overview tracker.
+  Next: **human call after Phase 5 Task 3** (Tasks 4–10 go/no-go) — see [docs/next_session_prompt.md](docs/next_session_prompt.md).

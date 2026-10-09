@@ -1,149 +1,103 @@
-# Next Session: Primitive Draw Engine — Phase 5 Task 1
+# Next Session: Human Call After Phase 5 Task 3
 
-**Written 2026-10-04, at the close of Phase 4.6.** Supersedes the Phase 4.5 handoff.
+**Written 2026-10-09, at the close of Phase 5 Tasks 1–3 and their final-review fix pass.** Supersedes the Phase 4.6
+handoff.
 
 ## Where things stand
 
-Phase 4.6 (sasha's shoulder line and shirt collar, then a blind three-scorer checkpoint) is **merged into master** by
-fast-forward to `354684f`, including the final-review fix wave. The branch and its worktree are deleted. Nothing has
-been pushed; `origin/master` is at `145a786`.
+Phase 5 Tasks 1–3 are done on the branch `phase-5-nine-characters`, cut from local `master` (`a018a83`) in the main
+checkout. The branch is **not merged** and nothing has been pushed. The plan's errata stop here for a human call:
+no Task 4 work starts until it is made.
 
-After the merge, the main checkout was rebuilt clean on master: `build_all.py` had 0 tracebacks and produced 12 PNGs
-per character, 18 for sasha, so `renders/` is current. The suite against those renders is **1744 passed, 0 failed, 0
-xfailed**.
+The suite is **1938 passed, 29 skipped** (the skips are per-character render gates for characters not yet migrated).
+`renders/` is current for sasha and trevor on this branch.
 
-Sasha's Tier B figures (office look):
-- front IoU **0.8511** (gate 0.85, margin **0.0011**);
-- side IoU **0.8760** (gate 0.84);
-- front palette 35.96 and side palette 33.20 (gate 54.21, colour-paired metric).
+What landed:
+- **Task 1:** `scripts/measure_character.py`, the `scripts/migrate_character.py` scaffold, per-character render
+  gates, and the per-role colour gate (`role_colour_distances`, `ROLE_COLOUR_MAX` 96.8).
+- **Task 2:** sasha-specific anatomy moved out of `registry/anatomy/humanoid.json`; the archetype carries neutral
+  widths and girths. Phase 4.6's shared-file values were classified and none moved.
+- **Task 3:** emotion frames 2–6 key every layer (3a); `pose.targets` (3b); trevor migrated, with five wardrobe
+  pieces, an optional `trousers` role and mirrored right-facing side references (3c).
+- **Final-review fix pass:** scaffold tests read legacy files frozen in `tests/fixtures/legacy/`; every migrated
+  character gets sasha's palette ceiling and proportion tolerance, front and side; the side gate's derivation is
+  re-measured; the load_mask key band is recorded.
 
-These were re-measured on master's rebuilt renders and match the branch exactly.
+## The human call
 
-GUI check over MCP (on the branch, before the merge): `characters/sasha/sasha.blend` had 11 layers in `LAYER_STACK` order, 16 materials,
-face keys at frames 1–6, 10, 20, 31, 40 and 50, and body keys at 1, 10, 20, 31, 40 and 50. The build logs, blind
-pairs, scorer answers, the final SDD ledger (`sdd-ledger-final.md`, with every controller ruling) and the GUI
-screenshot were copied before the worktree was removed, and are in the main checkout's
-`.superpowers/sdd/2026-10-04-phase-4-6-shoulders-trevor/`, which is git-ignored.
+### Evidence
 
-## What Phase 4.6 delivered
+**trevor** (log: `docs/qa/migration-trevor.md`):
 
-- `segments.shoulder_drop_frac` (0.03), tube `cap_a`, sleeve `head_cap`, and a panel collar point at the neck.
-- Panel `collar_rise`, 0.25 on sasha's `blazer` and `shirt_v`. The shoulder slope now starts above the neck joint, so
-  the shoulder line slopes and the neck is shorter in front, quarter and side. A negative rise raises ValueError, as does a rise on a non-shoulder panel or one that reaches the chin.
-- The skin upper arm sits inside every sleeve, pinned by a new invariant test. This removed the outline past the
-  front sleeves. Sleeve heads are flat, with a no-puff invariant.
-- A fix for a field-vest regression: `field_vest` rise 0.03, `shirt_collar` rise 0. Office output was unchanged.
-- Task 3: **no collar band change.** The band is buried under the raised panels, and the best attempt read as a
-  neck brace.
+| Metric | trevor | Gate |
+|---|---|---|
+| front IoU | 0.8950 | 0.85 |
+| side IoU (reference mirrored) | 0.8725 | 0.84 |
+| worst role colour | 22.6 (skin) | 96.8 |
+| palette front / side | 13.03 / 15.32 | 54.21 |
+| Tier C silhouettes / turnarounds / emotions / technical | 5.67 / 5.17 / 6.17 / 6.50 | 7.0 / 7.0 / 7.0 / 8.0 |
 
-The log is `docs/qa/sasha-shoulders-collar.md`.
+Every Tier C category is below its bar. Under the Task 3 ruling this did not block landing. Sasha's numbers are
+unchanged: front 0.8511 (margin 0.0011), side 0.8760, palettes 35.96 / 33.20. Her own Tier C (Phase 4.6
+checkpoint) is 5.39 / 5.00 / 6.47 / 6.60.
 
-## The checkpoint, stated plainly
+**What limits trevor**, in order of cost:
+- **Shared bob hair.** `registry/bodyparts/hair.json` is shared and scales uniformly, so his tousled, swept-back
+  hair cannot be drawn. The head reads feminine in every view.
+- **Shared skull, no jaw or stubble.** `head.json`'s skull is sasha's oval; `jaw_width` and `detail.stubble` have
+  no consumer.
+- **One pose for every view.** `pose.targets` has no per-view form, so side and quarter also show hands on hips,
+  where the references hang the arms.
+- **The rectilinear body**: box torso, tube limbs, column trousers (the cap every scorer has named since Phase 4.5).
 
-**The checkpoint FAILS on its absolute criterion.** Three blind opus scorers preferred the Phase 4.6 render in all six
-office pairs (18 of 18 votes), but the absolute scores did not move:
+### Questions
 
-| Office | Silhouette | Turnaround | Phase 4.5 |
-|---|---|---|---|
-| Front | 5.83 | 5.67 | 6.0 / 5.5 |
-| Side | 5.50 | 4.83 | 5.5 / 5.0 |
-| Quarter | 4.83 | 4.50 | 5.0 / 5.0 |
-
-The rule needed a mean front silhouette ≥ 7.0 or a mean front turnaround ≥ 6.25. Category means: silhouettes 5.39,
-turnarounds 5.00, emotions 6.47, technical 6.60, all below the bar. The changes are real and sit inside the noise of
-the absolute scores: the scorers name many independent caps, so fixing one does not move a category.
-
-Per the plan, this does **not** block Phase 5 Tasks 1–3. It is evidence for the human call after trevor. The
-derived-views GO condition is still not met (`docs/qa/derived-views-decision.md`, "Phase 4.6 re-score").
-
-**The field look was not tuned.** It keeps the long neck and flat shoulders (`shirt_collar` has no `collar_rise`),
-and the scorers noticed.
-
-## Next: Phase 5 Task 1, in the amended order
-
-The order comes from the Phase 5 plan's second errata note (2026-10-04, human calls after Phase 4.5):
-1. **Task 1**, per-character gates and the measurement tooling, **with Step 4b**, the per-role colour check.
-   `palette_distance` stays as the 54.21 gross-error ceiling. Before writing the gate, check that sasha's rendered
-   front pixels sit within `tol` of each large role's palette hex. If they do not, stop and report. If sasha's worst
-   role is over 60, stop and bring the numbers to the human.
-2. **Task 2**, moving sasha-specific values out of the archetype file. It must classify Phase 4.6's shared-file values
-   (below) as shared or sasha's own.
-3. **Task 3**, trevor, **with Step 0**: emotion frames 2–6 key every layer, not only the face layers. The body at an
-   emotion frame is the first look's front body, unchanged. Re-run the GUI check: body keys at 1–6, 10, 20, 31, 40 and
-   50. Per-emotion `pose` blocks are not part of Task 3.
-4. **Stop for a human call.** It covers the remaining shape items (waist and hem flare, the quarter arm gap, the
-   profile chest/back curve and seat-to-leg step) and Tasks 4–10. The Phase 4.6 checkpoint is evidence for it: whether
-   these items are worth doing, or whether this primitive set has a ceiling below 7 that needs a new outline primitive.
-
-The "Depends on: Phases 0–4 complete" line is waived for Tasks 1–3 only. Head count: the reference wins over
-`character_spec.md`. Sasha stays at the measured 5.65, and each migration measures its own with `measure_proportions`.
-
-Phase 5 runs on the branch `phase-5-nine-characters`, cut from local `master` in the main checkout (no worktrees; see
-CLAUDE.md "Git Workflow"), with `build_all.py` run once before Tier B is trusted.
+1. **Tasks 4–10: go or no-go?** Two characters now land Tier A and Tier B cleanly and sit near 5–6.5 on every Tier
+   C category. Is migrating the other seven at that level worth it, or should the engine improve first?
+2. **The remaining shape items:** waist and hem flare, the quarter arm gap, the profile chest/back curve and the
+   seat-to-leg step. Worth doing, and before or after more characters?
+3. **Is a new outline primitive needed?** The Phase 4.6 checkpoint found fixing one cap does not move a category.
+   This primitive set may have a ceiling below 7.
+4. **Per-character hair and skull.** Trevor needs both; most of the remaining humanoids will too. They need either
+   per-character bodypart overrides or new hair shapes.
+5. **Three plan conflicts** (`docs/qa/migration-plan.md`, "Plan conflicts for the human call after Task 3"):
+   - cryptolocker is a bot, but the plan runs it as Task 7 before Task 10 builds the bot path;
+   - enforcer has no face, but the gate requires six distinct emotions on every humanoid;
+   - Task 8's preferred visor option uses a look-level `colors` block, which is a schema error for a draw character.
+6. **Must land before Task 6: the load_mask key band** (`docs/qa/migration-plan.md`, "Must land before Task 6").
+   The render background #7C7C7C sits inside `load_mask`'s tol 28, which keys out auditor's #8A8A7A and #7A7A7A and
+   steve's #8B8B7A. Trevor's tee was darkened to escape it, and `role_colour_distances` silently drops a masked role.
+   The two fixes are to key renders tightly against their exact flat background, or to move the render background
+   off mid-grey. Either moves every Tier B number, including sasha's 0.0011 front margin, and needs re-derivation.
+   Trevor's tee should then return to #6B6C66.
+7. **Merge?** Whether `phase-5-nine-characters` merges into `master` now or after more tasks.
 
 ## Start here
 
-Read [the overview tracker](superpowers/plans/2026-09-20-primitive-draw-engine-overview.md) first, especially
-**"Phase 4.6 findings carried forward"** and then "Phase 4.5 findings carried forward". Then read
-[the Phase 5 plan](superpowers/plans/2026-09-20-primitive-draw-engine-phase-5-nine-characters.md) and both errata
-notes at its top, then Task 1.
+Read [the overview tracker](superpowers/plans/2026-09-20-primitive-draw-engine-overview.md), **"Phase 5 Tasks 1–3
+findings carried forward"** first and then "Phase 4.6 findings carried forward". Then read
+[the Phase 5 plan](superpowers/plans/2026-09-20-primitive-draw-engine-phase-5-nine-characters.md), both errata
+notes at its top, and `docs/qa/migration-plan.md`. The SDD ledger with every ruling is
+`.superpowers/sdd/2026-09-20-primitive-draw-engine-phase-5-nine-characters/progress.md` (git-ignored).
 
 The spec is `docs/superpowers/specs/2026-09-19-primitive-draw-engine-design.md`. Where a plan and the spec disagree,
 the spec wins.
 
-## Shared-file values Task 2 must classify
+## Deferred minors (from the ledger)
 
-These were set on sasha, the only draw-engine character, in shared files:
-- `registry/anatomy/humanoid.json`: `segments.shoulder_drop_frac` 0.03; `primitive_defaults` tube `cap_a` "flat",
-  panel `collar_rise` 0.0, sleeve `head_cap` "flat";
-- `registry/bodyparts/arm.json`: upper arm `girth_a` 0.13 (was 0.22), `taper` 0.90 (was 0.92);
-- `registry/wardrobe/blazer.json`: `collar_rise` 0.25, `shoulder_slope` 0.19 (was 0.30), sleeve `girth_a` 0.14
-  (was 0.18);
-- `registry/wardrobe/shirt_v.json`: `collar_rise` 0.25;
-- `registry/wardrobe/field_vest.json`: `collar_rise` 0.03;
-- `registry/wardrobe/shirt_collar.json`: sleeve `girth_a` 0.14 (was 0.18), no `collar_rise`.
-
-The `shoulder_drop_frac` of 0.03 is opposite in sign to the measurement (-0.021). It resolves a conflict in
-`shoulder_slope`, which sets both the front shoulder width and the profile's shoulder depth.
-
-## What Phase 5 inherits
-
-- **The caps all three scorers named:** the rectilinear body (box torso, no waist, tube arms with hard elbow and wrist
-  seams, column trousers, feet that read as boots); the side jacket back's shade band reading as a separate slab; quarter
-  arms merged into the torso and a ring artifact at the face edge; lapels as floating lozenges; the notch where the
-  sleeve meets the yoke (the implementer, not the scorers, also found squared sleeve tips); collar spikes at the neck; a chin-shadow band over the neck in the emotion
-  frames; brown hair ink; emotions face-only with no head or shoulder change.
-- **The shirt collar's real causes** (Task 3): the raised panels' collar points meet at the centre top; the band's
-  width comes from the `neck` joint girth, wider than the drawn neck tube; the band is the same colour as the shirt.
-- **`palette` requires `iris` and `lip`.** `migrate_character.py`'s scaffold must emit them. The legacy
-  `face.eyes.iris_color` and `face.mouth.lip_color` move into the palette, and the `face` block must drop them,
-  otherwise the schema rejects it.
-- **Vocabulary available to every migration:** `hem_at`; `shade`, `shade_side`, `shade_views` on `panel` and `tube`;
-  `seam.span`; `clip_to`; tube `extend_a` and `cap_a`; sleeve `head_cap`; panel `collar_rise` (a non-shoulder panel or a rise to the chin raises ValueError); notch `length` and
-  `inset`; `segments.shoulder_drop_frac`.
-- **Per-view overrides are exactly 25.0% (20/80), at the ceiling.** Phase 4.6 added none. `TestPerViewOverrideBudget`
-  counts only `views` filters (8/63); per-view `pts` have no automated guard.
-- **Sasha-tuned limits:** the profile seat-to-leg step; front trouser width 0.03–0.08 head over the reference; no
-  instep skin on the pump; syndicate wears `trousers_slim` and must re-check it.
-- **`seam.offset` is a screen-x shift**, a trap on closed paths (e.g. the jaw `chin_shadow`).
-- **The legacy characters have no face**, and their side and quarter frames are empty. Each migration rewrites `face`
-  into the seven-block form and `hair` as a part list, and tunes emotions against the character's own art (only sasha
-  has `expressions.jpeg`).
-- **R14 couples `face.py` to `head.json`'s first part.** A character with a different skull keeps it as that file's
-  first part.
-- **Posture** (`anatomy.offsets`) is measured from each character's `side.jpeg`. The four corp characters have none.
-- **The collar z special case keys on `from_joint == "shoulder"`.** A shoulder-origin panel under another joint name
-  misses the slope.
-
-## The Phase 5 plan predates Phases 4, 4.5 and 4.6
-
-Check each task against the code:
-- Face and hair blocks have a new shape. A step that edits `face` flat keys (`eye_style`, `mouth_style`) or the hair
-  cap keys is stale: those keys are validation errors.
-- `scale_from` lives in `pipeline/draw/scaling.py`, not `engine.py`.
-- Until Task 3 Step 0 lands, emotion frames key only face layers.
-- The override-budget assumptions predate the 20/80 count.
-- Palette gates assume the old rank-paired metric; the numbers are on the colour-paired one now.
+- The "not sasha" thresholds (≤2 widths, ≤3 girths) are slack.
+- The scaffold loads the `humanoid` archetype for every character, including the bots cryptolocker and steve.
+- Mixed LF/CRLF in edited test files.
+- `test_each_emotion_frame_differs_from_neutral` compares body+face to the neutral face, so it is trivially true.
+- `test_emotion_frame_faces_are_that_emotions_only` repeats the production palette/height/composite setup.
+- The unmoved-right-arm assertion in `test_draw_engine.py` filters by min x > 0.
+- `pose.targets` apply in dict order, so a target may anchor on an already-moved joint (undocumented).
+- The schema does not check that a target's anchor names a real joint (a runtime KeyError does).
+- Every draw character's `.blend` gains unused `trousers` materials, and `line`/`line.warm` shift slot index.
+- Profiles facing left is a comment, not a test.
+- steve's `side.jpeg` faces right but is not in `SIDE_FACES_RIGHT` (the toe heuristic fails on his wheel); Task 10.
+- `widths` and `girths` keys are not name-checked by the schema, so a typo falls back to the neutral value.
+- No posed-character emotion-frame test (true by construction).
 
 ## Things that will still bite you
 
@@ -156,8 +110,7 @@ the artifacts exist.
 .venv\Scripts\python.exe -m pytest tests/ -q
 ```
 
-**3. Branches, not worktrees.** Cut branches from local `master` (`origin/master` lags it at `145a786`). Do not create
-worktrees.
+**3. Branches, not worktrees.** Work in the main checkout. Cut branches from local `master`; never create worktrees.
 
 **4. `renders/` and `library/` are gitignored and go stale on a branch switch or merge.** Tier B tests fail against
 stale renders. Run `pipeline/build_all.py` once after switching before trusting either.
@@ -174,7 +127,8 @@ even-odd shape; `add_curve_stroke` gives each stroke its own. `World.use_nodes =
 plan's `.superpowers/sdd/` directory.
 
 **9. Two test files carry a UTF-8 BOM**: `tests/test_assemble_characters.py` and `tests/test_costume_pieces.py`. Read
-or rewrite them with `encoding="utf-8-sig"`.
+or rewrite them with `encoding="utf-8-sig"`. Shell heredocs through the tool layer can turn `\` + newline into a
+literal `\n`; that is how two continuations in `test_assemble_characters.py` collapsed.
 
 **10. JSON Schema traps.** A catch-all `patternProperties` (`"^.*$"`) silently disables `additionalProperties: false`.
 Use `propertyNames` with an enum instead. Mirrored R-side blobs must keep the winding of their L twins; GP v3 inverts
@@ -185,31 +139,50 @@ the fill of a clockwise stroke. New palette roles must also be added to the feat
 a regenerated golden can differ byte for byte with unchanged content: check content diffs (`git diff`), not file
 hashes.
 
-**12. Front IoU has a 0.0011 margin** (0.8511 against 0.85). Any change to the neckline, shoulders, sleeves or a
-shared value Task 2 moves can drop sasha below the gate. Re-check it first.
+**12. Front IoU has a 0.0011 margin** (0.8511 against 0.85). Any change to the neckline, shoulders, sleeves, a shared
+value, or the mask can drop sasha below the gate. Re-check it first.
 
-**13. A passing palette gate is not on-model.** `palette_distance` is a gross-error ceiling that does not tell
-same-style characters apart; that is what Task 1 Step 4b's per-role check is for.
+**13. A passing palette gate is not on-model.** `palette_distance` is a gross-error ceiling; the per-role colour gate
+is the one that tells same-style characters apart.
 
-**14. The live MCP session.** Blender was last on the Phase 4.6 worktree's `characters/sasha/sasha.blend`, opened for
-the GUI check and not saved (the scene camera was set to `sasha_front_cam` in memory). That worktree is removed, so
-the open file's path no longer exists. Before opening another file over MCP, check `bpy.data.is_dirty` and save a
-copy first.
+**14. The side gate is not an identity gate.** With right-facing references mirrored, trevor's and neil's side
+references score 0.8609 against each other, above the 0.84 gate. Treat side IoU as a regression floor. The front
+gate discriminates for trevor, but neil's and lynx's front references score 0.8725 against each other, so for Tasks
+4 and 5 identity rests on the role colours and Tier C.
 
-**15. Overlays occlude by depth in profile only.** In side view, a strictly nearer closed fill hides a `.shadow` or
+**15. `load_mask` keys out anything within 28 of the grey render background (#7C7C7C).** A mid-grey fill becomes a
+hole in the silhouette and vanishes from the role gate without an error. Until the fix lands, check every new
+palette colour's max channel distance from #7C7C7C.
+
+**16. `pose.targets` do not carry child joints.** Targeting a wrist leaves the hand where it was; target `hand.*` as
+well (trevor does).
+
+**17. `anatomy.offsets` mirror x for `.L` joints; `pose.targets` do not.** Give each side's target its own signed
+`du`.
+
+**18. `boots_combat` needs a toe offset.** It relies on trevor's `offsets` toe +0.258 to hide the shared foot tube
+inside the boot. Any character reusing it needs the same offset.
+
+**19. The `trousers` role is optional and falls back to `suit`.** Sasha's `trousers_slim` and `cargo_trousers` still
+draw on `suit`; lynx (Task 5) and syndicate (Task 9) reuse them, so their trousers take the suit colour unless the
+pieces move to `trousers`, which is a regression risk for sasha.
+
+**20. Overlays occlude by depth in profile only.** In side view, a strictly nearer closed fill hides a `.shadow` or
 `.hi` path it covers at ≥ `OVERLAP_MIN`. Front and quarter have no occlusion pass, so a shade band on a far limb
-paints over the near limb; sasha's bands are `shade_views: ["side"]`.
+paints over the near limb.
 
-**16. `collar_rise` above about 0.27 hides the neck in profile.** The side occlusion pass culls the neck column once
-the raised panel covers 80% of its bounding box, and the head floats. No test pins this.
+**21. `collar_rise` above about 0.27 hides the neck in profile.** No test pins this.
 
-**17. `GP.Lip` shares its name with the legacy `registry/materials.json` entry.** A draw character and a legacy
-character built in one session share the material. Delete the legacy entry when the last legacy character migrates.
+**22. `GP.Lip` shares its name with the legacy `registry/materials.json` entry.** Delete the legacy entry when the last
+legacy character migrates.
+
+**23. The scaffold tests read frozen legacy files** in `tests/fixtures/legacy/` (taken from `a018a83`), not the live
+registry, so rewriting a character's registry file does not break them. Pass `cfg=` to `scaffold()` to scaffold
+from a given dict.
 
 ## Still waiting for a human call
 
-- After Phase 5 Task 3: the remaining shape items, a possible new outline primitive, per-emotion poses, and Tasks
-  4–10.
+- The questions above.
 - **Legacy faces and side/quarter frames are empty** until each character migrates. Any scene that uses a legacy
   character renders it faceless, and nothing at all in side or quarter shots.
 - Carried from Phase 2:
