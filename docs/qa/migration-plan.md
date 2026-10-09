@@ -38,8 +38,12 @@ starts at row 170 of 1024, so check its crop before trusting the number.
 
 - `leather_jacket`, `tshirt`, `jeans_ripped`, `boots_combat`, `belt_holster`: Task 3 (trevor).
 - `hoodie`: Task 4 (neil); Task 5 (lynx) uses it. neil's is "relaxed, slightly oversized", lynx's "slightly
-  fitted": the fit has to be a parameter, not a second file.
-- `jeans_slim`, `shoes_canvas`, `glasses_thick`: Task 4 (neil).
+  fitted": the fit has to be a parameter, not a second file. Done in Task 4 through the look's piece params: neil
+  wears `{"type": "hoodie", "params": {"hem_flare": 0.35, "waist_suppression": 1.0}}`; lynx passes smaller values
+  (both keys reach only the body panel). The piece carries the pushed-up sleeves (upper-sleeve tube, bunched cuff
+  blob at the elbow, an `exposed` skin forearm), hood, kangaroo pocket, hem rib and drawstrings; no undershirt.
+- `jeans_slim`, `shoes_canvas`, `glasses_thick`: Task 4 (neil). Task 4 also added `tee_crew` (the white tee collar
+  inside neil's hood opening), kept out of `hoodie` because lynx's opening shows skin.
 - `dress_shirt`, `tie`, `trousers_wide`, `shoes_dress`, `glasses_wire`: Task 6 (auditor).
 - `box_torso`, `chest_display`, `wheel_base`: Task 7 (cryptolocker) as the plan orders it; Task 10 (steve) uses
   them. See the first collision below.
@@ -60,7 +64,7 @@ A character selects `hair.style` (`registry/bodyparts/hair/<style>.json`) and `h
 | Character | hair.style | head.style | Notes |
 |---|---|---|---|
 | trevor | `tousled` | `angular` | applied in P1; `face.detail.stubble` 0.6, `mass.width` 0.95 |
-| neil | `messy` | `narrow` | authored, not applied; low fringe to the brows, wild crown |
+| neil | `messy` | `narrow` | applied in Task 4; `mass.width` 0.96; crown lowered, fringe raised 0.04 so the brows clear the glasses, back of the profile mass scaled 1.25; `narrow` profile nose deepened (neil is the only user of both) |
 | lynx | `undercut` | `sharp` | authored, not applied; top sweeps to image-left, shaved sides are a `skin.shadow` body part; the hood is down in the reference, so the hood belongs to the `hoodie` piece, not the hair |
 | auditor | `receding` | `long` | authored, not applied; short, neat, high temples |
 | syndicate | none named (default bob) | none named (default skull) | sleek dark chin-length bob: sasha's `hair.json` with `mass.width` ~1.0 and `fringe.side` set to the model sheet's parting |
