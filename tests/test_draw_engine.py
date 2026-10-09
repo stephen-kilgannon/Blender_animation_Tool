@@ -302,3 +302,18 @@ class TestFaceAndEmotions:
         before = build_paths(sasha_cfg(), "office", "front", REG)
         after = build_paths(sasha_cfg(), "office", "front", REG, emotion=None)
         assert before == after
+
+
+def test_a_characters_pose_targets_reach_the_solve_and_move_only_that_arm():
+    base = build_paths(sasha_cfg(), "office", "front", REG)
+    cfg = sasha_cfg()
+    cfg["pose"] = {**cfg.get("pose", {}), "targets": {
+        "wrist.L": {"anchor": "hip.L", "du": -0.04, "dv": 0.02},
+    }}
+    posed = build_paths(cfg, "office", "front", REG)
+    changed = [p for p in posed if p not in base]
+    assert changed
+    assert all(max(q.x for q in p.points) < 0 for p in changed)
+    assert [p for p in base if min(q.x for q in p.points) > 0] == [
+        p for p in posed if min(q.x for q in p.points) > 0
+    ]

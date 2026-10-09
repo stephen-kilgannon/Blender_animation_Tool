@@ -136,7 +136,7 @@ def build_paths(cfg: dict, look_name: str, view: str,
     archetype = cfg.get("archetype", "humanoid")
     anatomy = resolve_anatomy(load_anatomy(archetype, registry_dir),
                               cfg.get("anatomy", {}))
-    skeleton = solve_skeleton(anatomy)
+    skeleton = solve_skeleton({**anatomy, "pose": cfg.get("pose", {})})
 
     if emotion is not None:
         if "emotions" not in cfg:

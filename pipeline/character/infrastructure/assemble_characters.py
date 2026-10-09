@@ -246,7 +246,7 @@ def _draw_engine_looks(gp_obj, cfg: dict, registry_dir: str) -> None:
 
     anatomy = resolve_anatomy(load_anatomy(cfg["archetype"], registry_dir),
                               cfg.get("anatomy", {}))
-    height = solve_skeleton(anatomy).height()
+    height = solve_skeleton({**anatomy, "pose": cfg.get("pose", {})}).height()
 
     def specs_for(paths, view):
         return composite(paths, view, cfg["style"], palette, height)

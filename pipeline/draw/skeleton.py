@@ -134,4 +134,27 @@ def solve_skeleton(anatomy: dict) -> Skeleton:
             parent=_PARENTS[name],
         )
 
+    targets = (anatomy.get("pose") or {}).get("targets") or {}
+    for name, target in targets.items():
+        if name not in joints:
+            raise KeyError(
+                f"pose target names unknown joint {name!r}; "
+                f"valid joints are {sorted(joints)}"
+            )
+        anchor_name = target["anchor"]
+        if anchor_name not in joints:
+            raise KeyError(
+                f"pose target {name!r} names unknown anchor {anchor_name!r}; "
+                f"valid joints are {sorted(joints)}"
+            )
+        anchor = joints[anchor_name]
+        joints[name] = Joint(
+            name=name,
+            pos=Vec3(anchor.pos.x + float(target.get("du", 0.0)),
+                     anchor.pos.y + float(target.get("dy", 0.0)),
+                     anchor.pos.z + float(target.get("dv", 0.0))),
+            girth=joints[name].girth,
+            parent=joints[name].parent,
+        )
+
     return Skeleton(joints=joints, head_count=head_count, head_h=head_h)

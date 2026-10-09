@@ -245,3 +245,66 @@ def test_zero_drop_keeps_the_shoulders_at_the_neck():
 def test_a_drop_below_the_chest_raises():
     with pytest.raises(ValueError, match="shoulder_drop_frac"):
         solve_skeleton(_with_drop(0.20))
+
+
+class TestPoseTargets:
+    def test_a_target_moves_its_joint_to_the_anchor_plus_offset(self):
+        anatomy = _anatomy()
+        base = solve_skeleton(anatomy)
+        posed = solve_skeleton({**anatomy, "pose": {"targets": {
+            "wrist.L": {"anchor": "hip.L", "du": -0.04, "dv": 0.02},
+        }}})
+        assert posed["wrist.L"].pos.x == pytest.approx(
+            base["hip.L"].pos.x - 0.04
+        )
+        assert posed["wrist.L"].pos.z == pytest.approx(
+            base["hip.L"].pos.z + 0.02
+        )
+
+    def test_an_untargeted_joint_is_unmoved(self):
+        anatomy = _anatomy()
+        base = solve_skeleton(anatomy)
+        posed = solve_skeleton({**anatomy, "pose": {"targets": {
+            "wrist.L": {"anchor": "hip.L"},
+        }}})
+        assert posed["wrist.R"] == base["wrist.R"]
+        assert posed["knee.L"] == base["knee.L"]
+
+    def test_a_target_naming_an_unknown_joint_raises(self):
+        with pytest.raises(KeyError) as exc:
+            solve_skeleton({**_anatomy(), "pose": {"targets": {
+                "paw.L": {"anchor": "hip.L"},
+            }}})
+        assert "paw.L" in str(exc.value)
+
+    def test_a_target_naming_an_unknown_anchor_raises(self):
+        with pytest.raises(KeyError) as exc:
+            solve_skeleton({**_anatomy(), "pose": {"targets": {
+                "wrist.L": {"anchor": "tail"},
+            }}})
+        assert "tail" in str(exc.value)
+
+    def test_no_pose_block_is_equivalent_to_no_targets(self):
+        anatomy = _anatomy()
+        assert solve_skeleton(anatomy).joints == solve_skeleton(
+            {**anatomy, "pose": {}}
+        ).joints
+
+    def test_targets_are_applied_after_the_base_solve_so_offsets_compose(self):
+        anatomy = _anatomy()
+        posed = solve_skeleton({**anatomy, "pose": {"targets": {
+            "elbow.L": {"anchor": "waist", "du": -0.42, "dv": 0.10},
+            "wrist.L": {"anchor": "hip.L", "du": -0.04},
+        }}})
+        assert posed["elbow.L"].pos.x == pytest.approx(
+            solve_skeleton(anatomy)["waist"].pos.x - 0.42
+        )
+
+    def test_a_posed_arm_still_emits_a_valid_tube(self):
+        from pipeline.draw.primitives.tube import TubeParams, emit as tube_emit
+        posed = solve_skeleton({**_anatomy(), "pose": {"targets": {
+            "wrist.L": {"anchor": "hip.L", "du": -0.04, "dv": 0.02},
+        }}})
+        paths = tube_emit(posed, "front", TubeParams(
+            from_joint="elbow.L", to_joint="wrist.L"))
+        assert paths and paths[0].closed

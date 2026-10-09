@@ -256,7 +256,24 @@
       "type": "object"
     },
     "pose": {
-      "type": "object"
+      "type": "object",
+      "additionalProperties": true,
+      "properties": {
+        "targets": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "required": ["anchor"],
+            "additionalProperties": false,
+            "properties": {
+              "anchor": {"type": "string"},
+              "du": {"type": "number", "minimum": -2, "maximum": 2},
+              "dv": {"type": "number", "minimum": -2, "maximum": 2},
+              "dy": {"type": "number", "minimum": -2, "maximum": 2}
+            }
+          }
+        }
+      }
     },
     "hands": {
       "type": "object",
