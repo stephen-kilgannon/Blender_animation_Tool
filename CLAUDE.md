@@ -74,7 +74,7 @@ C:\Program Files\Blender Foundation\Blender 5.1\blender.exe
 
 ## Build Commands
 
-All commands run from repo root (or worktree root). Blender's `--python` puts the *script's*
+All commands run from repo root. Blender's `--python` puts the *script's*
 directory on `sys.path`, not the repo root, so every invocation prefixes `--python-expr` to
 insert it.
 
@@ -131,6 +131,10 @@ $pre = @("--factory-startup", "--background", "--python-expr", "import sys; sys.
 - bpy-dependent code in separate functions so tests can reach pure Python parts
 
 ## Git Workflow
+
+**Use branches, not worktrees.** Do all work in the main checkout on a feature branch cut from local `master`
+(`git switch -c <name> master`). Never create git worktrees, never use the native worktree tool, and never dispatch
+subagents with `isolation: "worktree"`. One checkout means one `library/`, one `renders/` and one venv path.
 
 After every significant commit, add a one-sentence summary to `CHANGELOG.md` immediately — include the short commit hash, date, and what changed. This is mandatory, not optional. Format:
 

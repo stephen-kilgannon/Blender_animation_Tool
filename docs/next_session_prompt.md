@@ -78,8 +78,8 @@ The order comes from the Phase 5 plan's second errata note (2026-10-04, human ca
 The "Depends on: Phases 0–4 complete" line is waived for Tasks 1–3 only. Head count: the reference wins over
 `character_spec.md`. Sasha stays at the measured 5.65, and each migration measures its own with `measure_proportions`.
 
-Phase 5 starts from master in a fresh worktree under `.worktrees/`, created from local `master` (see item 3 below),
-with `build_all.py` run once in it before Tier B is trusted.
+Phase 5 runs on the branch `phase-5-nine-characters`, cut from local `master` in the main checkout (no worktrees; see
+CLAUDE.md "Git Workflow"), with `build_all.py` run once before Tier B is trusted.
 
 ## Start here
 
@@ -150,23 +150,19 @@ Check each task against the code:
 **1. Blender's exit code is meaningless.** Judge every headless run by grepping its log for `Traceback` and checking
 the artifacts exist.
 
-**2. Use the project venv, and mind the path from a worktree.**
+**2. Use the project venv.**
 
 ```powershell
-.venv\Scripts\python.exe -m pytest tests/ -q          # from the repo root
-../../.venv/Scripts/python.exe -m pytest tests/ -q    # from .worktrees/<name>
+.venv\Scripts\python.exe -m pytest tests/ -q
 ```
 
-**3. Put worktrees under `.worktrees/`.** It is gitignored; `.claude/worktrees/` is not. The native worktree tool
-branches from `origin/master`, which lags local `master` (it is at `145a786`), so create a worktree from local
-`master` with `git worktree add` and enter it by path.
+**3. Branches, not worktrees.** Cut branches from local `master` (`origin/master` lags it at `145a786`). Do not create
+worktrees.
 
-**4. A fresh worktree has no `library/` or `renders/`.** A single-character legacy build fails in `attach_hair` for
-want of the hair library, and the Tier B tests skip. Run `pipeline/build_all.py` once before trusting either. After a
-merge, the main checkout's gitignored `renders/` stay stale and Tier B tests fail against them until a rebuild.
+**4. `renders/` and `library/` are gitignored and go stale on a branch switch or merge.** Tier B tests fail against
+stale renders. Run `pipeline/build_all.py` once after switching before trusting either.
 
-**5. The git stash stack is shared across worktrees.** Never use a bare `git stash` or `git stash pop`. Use a WIP
-commit.
+**5. Prefer a WIP commit to `git stash`.**
 
 **6. Two Blender 5.1 traps, both fixed, both easy to reintroduce.** Strokes that share a `fill_id` are filled as one
 even-odd shape; `add_curve_stroke` gives each stroke its own. `World.use_nodes = False` is ignored; use
