@@ -65,10 +65,30 @@ def _border_colour(img):
     return np.median(border, axis=0)
 
 
-def load_mask(path: str, background: str | None = None, tol: int = 28):
+# A render's background is flat to within 1 unit of dither; measured on every sasha and
+# trevor render, no pixel 8px clear of the figure deviates by more than 1, so keying
+# above 1 removes the whole background and nothing of the figure. Reference art is JPEG noise.
+FLAT_BORDER_NOISE = 1
+FLAT_TOLERANCE = FLAT_BORDER_NOISE
+REFERENCE_TOLERANCE = 28
+
+
+def _is_flat(path: str, img) -> bool:
+    import numpy as np
+    from PIL import Image
+    with Image.open(path) as handle:
+        if handle.format == "JPEG":
+            return False
+    border = np.concatenate([img[0], img[-1], img[:, 0], img[:, -1]])
+    return int(np.abs(border - np.median(border, axis=0)).max()) <= FLAT_BORDER_NOISE
+
+
+def load_mask(path: str, background: str | None = None, tol: int | None = None):
     import numpy as np
     img = _rgb(path)
-    # Renders and reference art sit on different flat greys (#3F3F3F vs ~#7A7B76),
+    if tol is None:
+        tol = FLAT_TOLERANCE if _is_flat(path, img) else REFERENCE_TOLERANCE
+    # Renders and reference art sit on different flat greys (#7C7C7C vs ~#7A7B76),
     # so by default the key colour is read from the image's own border.
     if background is None:
         bg = _border_colour(img)

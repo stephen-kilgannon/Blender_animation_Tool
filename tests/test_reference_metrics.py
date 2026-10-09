@@ -91,6 +91,52 @@ def test_a_detached_speck_such_as_a_watermark_is_not_part_of_the_figure(tmp_path
     assert silhouette_iou(marked, clean) == pytest.approx(1.0)
 
 
+def test_a_flat_render_keeps_a_role_two_units_off_the_background(tmp_path):
+    p = _write(tmp_path / "a.png", [(100, 50, 150, 120, (20, 20, 20)),
+                                    (100, 120, 150, 200, (GREY[0] + 4,) * 3)])
+    mask = load_mask(p)
+    assert mask[160, 120]
+    assert mask.sum() == 50 * 150
+
+
+def test_a_palette_colour_within_28_of_the_render_background_survives_the_mask(tmp_path):
+    from pipeline.qa.reference_metrics import role_colour_distances
+    trousers = (0x7A, 0x7A, 0x7A)
+    p = _write(tmp_path / "a.png", [(100, 50, 150, 120, (20, 20, 20)),
+                                    (60, 120, 190, 220, trousers)], background=(0x7C,) * 3)
+    assert load_mask(p)[170, 125]
+    palette = {"line": "#141414", "trousers": "#7A7A7A"}
+    assert role_colour_distances(p, p, palette)["trousers"] == pytest.approx(0.0)
+
+
+def test_a_noisy_border_keeps_the_wide_key_band(tmp_path):
+    rng = np.random.RandomState(0)
+    arr = np.full((256, 256, 3), GREY, dtype=np.int16)
+    arr[:, :, :] += rng.randint(-6, 7, size=(256, 256, 1))
+    arr[50:200, 100:150] = (20, 20, 20)
+    arr[60:80, 160:180] = (GREY[0] + 15,) * 3
+    p = tmp_path / "noisy.png"
+    Image.fromarray(np.clip(arr, 0, 255).astype("uint8")).save(p)
+    mask = load_mask(str(p))
+    assert mask[100, 120]
+    assert not mask[70, 170]
+    assert not mask[5:20, 5:20].any()
+
+
+def test_a_jpeg_keeps_the_wide_band_even_with_a_clean_border(tmp_path):
+    p = tmp_path / "ref.jpg"
+    img = Image.new("RGB", (256, 256), GREY)
+    px = img.load()
+    for x in range(100, 150):
+        for y in range(50, 200):
+            px[x, y] = (20, 20, 20)
+    for x in range(160, 180):
+        for y in range(60, 80):
+            px[x, y] = (GREY[0] + 15,) * 3
+    img.save(p, quality=95)
+    assert not load_mask(str(p))[70, 170]
+
+
 def test_load_mask_of_a_blank_image_is_empty(tmp_path):
     p = _write(tmp_path / "blank.png", [])
     assert not load_mask(p).any()

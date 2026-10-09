@@ -205,7 +205,7 @@ class TestArchetypeIsNotSasha:
             "chest": [0.52, 0.45], "waist": [0.456, 0.398],
             "hip": [0.303, 0.233], "elbow": [0.15, 0.12],
             "wrist": [0.1, 0.08], "hand": [0.105, 0.07],
-            "knee": [0.098, 0.116], "ankle": [0.087, 0.112],
+            "knee": [0.098, 0.116], "ankle": [0.082, 0.112],
             "toe": [0.11, 0.223]}
 
     def test_the_archetype_alone_still_solves_to_a_valid_figure(self):
