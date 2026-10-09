@@ -4,6 +4,8 @@ One-sentence summaries of significant commits.
 
 ## 2026-10-09 (phase 5 nine characters)
 
+**02df771** - Phase 5 Task 2: moved sasha's measured widths and girths out of the shared archetype file into her own, gave the archetype neutral defaults, made both required by schema and had scaffold emit them, so no future character silently inherits her proportions.
+
 **bcef181** - CLAUDE.md now requires feature branches in the main checkout instead of git worktrees, and the handoff points Phase 5 at the `phase-5-nine-characters` branch.
 
 **eb0f89c** - Phase 5 Task 1: added the per-character migration gate, a per-role colour gate (ROLE_COLOUR_MAX 96.8; sasha's worst role is shirt at 41.7), measurement and scaffold scripts calibrated to registry head-count units, and docs/qa/migration-plan.md recording each character's needs, wardrobe collisions and three plan conflicts.
