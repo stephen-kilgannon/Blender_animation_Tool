@@ -2,6 +2,12 @@
 
 One-sentence summaries of significant commits.
 
+## 2026-10-10 (phase 5 nine characters)
+
+**638c2e1** - Flat renders are keyed at tolerance 1 instead of 28 so palette colours near the #7C7C7C background (auditor, steve, trevor's tee) survive the mask, with sasha's ankle front girth narrowed 0.087 to 0.082 to keep her front IoU at 0.8538 (gate 0.85).
+
+**bcf7de2** - Trevor's tee is back at the reference #6B6C66 (all gates pass, goldens unchanged) and the P2 revision, migration notes and "Must land before Task 6" resolution are written up.
+
 ## 2026-10-09 (phase 5 nine characters)
 
 **0baf57b** - Characters can select their own hair and head shapes through `hair.style` / `head.style` (files under `registry/bodyparts/<part>/`, `none` for no hair), the face fit reads the character's own skull, and `enabled_by` gates a part on a positive cfg number, with sasha unchanged by default.
