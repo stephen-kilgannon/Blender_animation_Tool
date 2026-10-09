@@ -1,0 +1,9 @@
+{
+  "piece": "tee_crew",
+  "parts": [
+    {"prim": "blob", "anchor": "neck", "mat": "shirt", "weight": "contour", "layer_hint": "garment", "subdivisions": 10, "views": ["front", "quarter"], "pts": {
+       "front": [[-0.16, 0.03], [0.16, 0.03], [0.11, -0.06], [0.0, -0.11], [-0.11, -0.06]],
+       "quarter": [[-0.1, 0.03], [0.18, 0.03], [0.12, -0.06], [0.02, -0.1], [-0.07, -0.05]]
+     }}
+  ]
+}
