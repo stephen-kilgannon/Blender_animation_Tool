@@ -4,7 +4,7 @@ import sys
 
 import pytest
 
-from pipeline.draw.anatomy import load_anatomy
+from pipeline.draw.anatomy import load_anatomy, resolve_anatomy
 from pipeline.draw.compositor import composite
 from pipeline.draw.constants import LAYER_STACK, ROLES, VIEWS, WEIGHT_CLASSES
 from pipeline.draw.engine import build_paths
@@ -168,7 +168,19 @@ def test_scaffold_keeps_the_legacy_proportions_without_a_measurable_reference():
     anatomy = scaffold("enforcer", REG, str(ROOT / "characters"))["anatomy"]
     assert anatomy["head_count"] == legacy["head_count"]
     neutral = load_anatomy("humanoid", REG)["widths"]
-    assert anatomy["widths"] == {**neutral, **legacy.get("widths", {})}
+    flat = {k: v for k, v in legacy.items() if k in neutral}
+    assert anatomy["widths"] == {**neutral, **legacy.get("widths", {}), **flat}
+
+
+def test_a_scaffold_keeps_legacy_flat_widths_and_leaves_none_at_the_top_level():
+    from migrate_character import scaffold
+    archetype = load_anatomy("humanoid", REG)
+    legacy = _cfg("enforcer")["anatomy"]
+    anatomy = scaffold("enforcer", REG, str(ROOT / "characters"))["anatomy"]
+    assert not [k for k in anatomy if k in archetype["widths"]]
+    resolved = resolve_anatomy(archetype, anatomy)
+    assert resolved["widths"]["arm_w"] == legacy["arm_w"] == 0.36
+    assert resolved["widths"]["torso_hw_s"] == legacy["torso_hw_s"]
 
 
 @pytest.mark.parametrize("name", ["trevor", "enforcer"])
