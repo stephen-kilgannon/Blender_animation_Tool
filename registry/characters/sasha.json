@@ -28,16 +28,36 @@
   "anatomy": {
     "head_count": 6.0,
     "head_h": 1.0,
-    "brow_weight": 18,
-    "jaw_taper": 0.68,
-    "face_width": 0.85,
     "build": "lean",
-    "neck_hw": 0.225,
-    "arm_w": 0.46,
-    "torso_hw_s": 0.58,
+    "widths": {
+      "face_width": 0.85,
+      "neck_hw": 0.225,
+      "torso_hw_s": 0.58,
+      "jacket_waist_hw": 0.456,
+      "hip_hw": 0.606,
+      "leg_w": 0.26,
+      "arm_w": 0.46,
+      "crotch_x": 0.325,
+      "knee_x": 0.344,
+      "ankle_x": 0.38,
+      "jaw_taper": 0.68
+    },
     "girths": {
+      "crown": [0.36, 0.418],
+      "head": [0.425, 0.468],
+      "chin": [0.289, 0.15],
+      "neck": [0.225, 0.225],
+      "shoulder": [0.665, 0.566],
+      "armpit": [0.56, 0.45],
+      "chest": [0.52, 0.45],
+      "waist": [0.456, 0.398],
+      "hip": [0.303, 0.233],
       "elbow": [0.15, 0.12],
-      "wrist": [0.10, 0.08]
+      "wrist": [0.1, 0.08],
+      "hand": [0.105, 0.07],
+      "knee": [0.098, 0.116],
+      "ankle": [0.087, 0.112],
+      "toe": [0.11, 0.223]
     },
     "offsets": {
       "chest":  [0.0, -0.08, 0.0],

@@ -4,6 +4,7 @@ import sys
 
 import pytest
 
+from pipeline.draw.anatomy import load_anatomy
 from pipeline.draw.compositor import composite
 from pipeline.draw.constants import LAYER_STACK, ROLES, VIEWS, WEIGHT_CLASSES
 from pipeline.draw.engine import build_paths
@@ -166,7 +167,17 @@ def test_scaffold_keeps_the_legacy_proportions_without_a_measurable_reference():
     legacy = _cfg("enforcer")["anatomy"]
     anatomy = scaffold("enforcer", REG, str(ROOT / "characters"))["anatomy"]
     assert anatomy["head_count"] == legacy["head_count"]
-    assert anatomy.get("widths") == legacy.get("widths")
+    neutral = load_anatomy("humanoid", REG)["widths"]
+    assert anatomy["widths"] == {**neutral, **legacy.get("widths", {})}
+
+
+@pytest.mark.parametrize("name", ["trevor", "enforcer"])
+def test_a_scaffold_declares_every_width_and_girth_of_the_archetype(name):
+    from migrate_character import scaffold
+    archetype = load_anatomy("humanoid", REG)
+    anatomy = scaffold(name, REG, str(ROOT / "characters"))["anatomy"]
+    assert set(anatomy["widths"]) >= set(archetype["widths"])
+    assert set(anatomy["girths"]) >= set(archetype["girths"])
 
 
 def test_scaffold_takes_suit_and_shirt_from_the_first_looks_authored_colours():

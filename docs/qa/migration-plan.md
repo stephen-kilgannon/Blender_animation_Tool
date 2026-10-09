@@ -63,3 +63,17 @@ lynx's `cargo_trousers` and `boots_tactical` already exist, tuned on sasha's fie
   plan does not define.
 - **Task 8's preferred visor option is stale.** A look-level `colors` block is a schema error for a draw-engine
   character, which takes all colour from `palette`. The visor needs a palette role.
+
+## Shared-file values after Task 2
+
+Phase 4.6 put sasha-tuned values into shared files. Task 2 classifies them and moves none.
+
+- `registry/anatomy/humanoid.json` `segments.shoulder_drop_frac` 0.03: shared (a segment fraction). Sasha-tuned, and
+  opposite in sign to the measured -0.021. A character may override it through its own `segments` only if it measures
+  differently.
+- `primitive_defaults` tube `cap_a` "flat", panel `collar_rise` 0.0, sleeve `head_cap` "flat": shared neutral defaults.
+- `registry/bodyparts/arm.json` upper arm `girth_a` 0.13, `taper` 0.90: stays, since it is bodypart geometry and no
+  per-character bodypart override exists. Sasha-tuned; trevor re-checks.
+- `registry/wardrobe/blazer.json` collar_rise 0.25, shoulder_slope 0.19, sleeve girth_a 0.14; `shirt_v.json`
+  collar_rise 0.25; `field_vest.json` collar_rise 0.03; `shirt_collar.json` sleeve girth_a 0.14: the garment's own.
+  Syndicate (blazer, shirt_v) re-checks.

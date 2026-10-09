@@ -135,3 +135,65 @@ class TestDepthCalibration:
         assert half_extent(s["waist"].girth, "side") == pytest.approx(
             anatomy["girths"]["waist"][1]
         )
+
+
+class TestArchetypeIsNotSasha:
+    def _archetype(self):
+        return load_anatomy("humanoid", str(ROOT / "registry"))
+
+    def _sasha(self):
+        return json.loads(
+            (ROOT / "registry" / "characters" / "sasha.json").read_text(
+                encoding="utf-8")
+        )
+
+    def test_sasha_declares_her_own_widths(self):
+        assert "widths" in self._sasha()["anatomy"]
+
+    def test_sasha_declares_her_own_girths(self):
+        assert "girths" in self._sasha()["anatomy"]
+
+    def test_the_archetype_widths_are_not_sashas(self):
+        arch = self._archetype()["widths"]
+        sasha = self._sasha()["anatomy"]["widths"]
+        shared = [k for k in sasha if k in arch and arch[k] == sasha[k]]
+        assert len(shared) <= 2, (
+            f"the archetype still carries sasha's measured widths {shared}; "
+            f"absolute widths are identity, not anatomy"
+        )
+
+    def test_the_archetype_girths_are_not_sashas(self):
+        arch = self._archetype()["girths"]
+        sasha = self._sasha()["anatomy"]["girths"]
+        identical = [k for k in sasha if k in arch and arch[k] == sasha[k]]
+        assert len(identical) <= 3, (
+            f"the archetype still carries sasha's measured girths {identical}"
+        )
+
+    def test_the_archetype_keeps_the_segment_fractions(self):
+        seg = self._archetype()["segments"]
+        assert seg["thigh_frac"] == pytest.approx(0.177)
+        assert seg["torso_h_frac"] == pytest.approx(0.434)
+
+    def test_sasha_does_not_restate_the_segment_fractions(self):
+        assert "segments" not in self._sasha()["anatomy"], (
+            "segment fractions are anatomy shared by every humanoid; a "
+            "character restating them is a duplicated source of truth"
+        )
+
+    def test_sasha_still_solves_to_the_same_skeleton(self):
+        from pipeline.draw.skeleton import solve_skeleton
+        anatomy = resolve_anatomy(self._archetype(),
+                                  self._sasha()["anatomy"])
+        s = solve_skeleton(anatomy)
+        assert s["crown"].pos.z == pytest.approx(6.0)
+        assert s["shoulder.R"].pos.x == pytest.approx(0.58)
+        assert s["waist"].girth.w == pytest.approx(0.456)
+
+    def test_the_archetype_alone_still_solves_to_a_valid_figure(self):
+        from pipeline.draw.skeleton import solve_skeleton
+        s = solve_skeleton(resolve_anatomy(self._archetype(), {}))
+        assert s["crown"].pos.z > 0
+        assert min(j.pos.z for j in s.joints.values()) == pytest.approx(0.0)
+        for joint in s.joints.values():
+            assert joint.girth.w > 0 and joint.girth.d > 0, joint.name

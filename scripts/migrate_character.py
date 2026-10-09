@@ -9,6 +9,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from gen_emotions import emotions_for, load_default
 from measure_character import measure_palette, measure_proportions
 
+from pipeline.draw.anatomy import load_anatomy
 from pipeline.qa.reference_metrics import reference_path
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -46,6 +47,9 @@ def scaffold(name: str, registry_dir: str = "registry",
     sasha = _load(registry_dir, "sasha")
 
     anatomy = dict(cfg.get("anatomy", {}))
+    neutral = load_anatomy("humanoid", registry_dir)
+    anatomy["widths"] = {**neutral["widths"], **anatomy.get("widths", {})}
+    anatomy["girths"] = {**neutral["girths"], **anatomy.get("girths", {})}
     colours = []
     try:
         front = reference_path(name, characters_dir)
@@ -59,7 +63,7 @@ def scaffold(name: str, registry_dir: str = "registry",
         factor = (float(sasha["anatomy"]["head_count"])
                   / measure_proportions(reference_path("sasha", characters_dir))["head_count"])
         anatomy["head_count"] = round(measured["head_count"] * factor, 2)
-        widths = dict(anatomy.get("widths", {}))
+        widths = dict(anatomy["widths"])
         for key, target in (("shoulder_hw", "torso_hw_s"),
                             ("waist_hw", "jacket_waist_hw"),
                             ("hip_hw", "hip_hw")):

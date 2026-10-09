@@ -31,6 +31,12 @@
     },
     "anatomy": {
       "type": "object",
+      "required": [
+        "head_count",
+        "head_h",
+        "widths",
+        "girths"
+      ],
       "additionalProperties": true,
       "properties": {
         "head_count": {

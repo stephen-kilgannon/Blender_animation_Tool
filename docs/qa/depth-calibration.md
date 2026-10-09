@@ -104,3 +104,22 @@ shoulder.R) and the sternum line project edge-on in profile, as a stray tick, so
 `["front", "quarter"]`. No primitive reads these girths
   (the skull is a `blob` with its own per-view points), so the values are recorded for
   completeness and have no render effect.
+
+## Neutral archetype girths (Phase 5 Task 2)
+
+`registry/anatomy/humanoid.json` no longer carries sasha's measured widths and girths; her values live in
+`registry/characters/sasha.json`. The archetype keeps a neutral figure so a character file missing a key still solves.
+
+Method: each neutral girth width is sasha's Phase 3 girth width scaled by neutral/old-archetype for the `widths` key
+that drives that joint; each depth is the new width times sasha's depth/width ratio for that joint. The old archetype
+widths are the ones the girths were calibrated against (torso_hw_s 0.665, not her current 0.58).
+
+| Joint | Driven by | Scale | Depth/width kept |
+|---|---|---|---|
+| crown, head, chin | face_width 0.80 to 0.82 | 1.025 | 1.161, 1.101, 0.519 |
+| neck | neck_hw 0.225 to 0.230 | 1.022 | 1.000 |
+| shoulder, armpit, chest | torso_hw_s 0.665 to 0.700 | 1.053 | 0.851, 0.804, 0.865 |
+| waist | jacket_waist_hw 0.456 to 0.500 | 1.096 | 0.873 |
+| hip | hip_hw 0.606 to 0.620 | 1.023 | 0.769 |
+| elbow, wrist, hand | arm_w 0.32 to 0.34 | 1.063 | 1.000, 1.000, 0.667 |
+| knee, ankle, toe | leg_w 0.26 to 0.28 | 1.077 | 1.184, 1.287, 2.027 |
