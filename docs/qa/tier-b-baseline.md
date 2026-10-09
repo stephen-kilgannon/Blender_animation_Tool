@@ -284,9 +284,8 @@ Sasha's worst role (41.7) is under the errata's stop line of 60. Verified to fai
 `shirt` 41.7. Only the four large roles discriminate; `suit` is 15–20 against trevor, neil and lynx (all dark
 jackets), so `shirt` and `skin` carry the signal.
 
-The gate runs on characters whose reference is `front.jpeg`. The three `reference_mockup.jpeg` characters
-(cryptolocker, enforcer, syndicate) are model sheets with no isolable figure (the mask touches all four borders),
-so neither this gate nor `measure_proportions` applies to them.
+The gate runs on every character with a front reference. cryptolocker, enforcer and syndicate now have one, cropped
+from their shared model sheet (revision below, 2026-10-10).
 
 ## Revision — Phase 5 final review (2026-10-09): side anchors after the mirror
 
@@ -457,3 +456,29 @@ anchors (front IoU of the sasha render against sasha / trevor / neil / lynx / st
 0.8562 / 0.5389 / 0.7520 / 0.7870 / 0.5700 / 0.7397; trevor render: 0.6069 / 0.8888 / 0.5786 / 0.6128 / 0.3956 /
 0.6205. Side IoU, sasha render against sasha / trevor / neil / lynx / steve: 0.8768 / 0.8192 / 0.8005 / 0.7662 /
 0.5111; trevor render: 0.8305 / 0.8716 / 0.8440 / 0.8087 / 0.5370. Role anchors are unchanged (auditor 151.9 worst).
+
+## Revision - Phase 5 Task P3 (2026-10-10): front references cropped from the model sheet
+
+`scripts/crop_model_sheet.py` cuts enforcer's, syndicate's and cryptolocker's main figure out of the shared
+`reference_mockup.jpeg` (1024x559) and writes it to `characters/<name>/front.png` on a flat #A1A1A1 (161, the
+border of trevor's `front.jpeg`), Lanczos-upscaled to a figure at least 640px high. `REFERENCE_FILES` names those PNGs;
+the raw sheet is still refused by `measure_proportions`. Thresholds are unchanged. Figures in the source sheet are small
+(figure height in source pixels: enforcer 240, syndicate 258, cryptolocker 170) so these references are soft and carry
+no detail finer than the sheet; the PNG height is an upscale, not resolution.
+
+Silhouette IoU of each crop (as the "render" argument) against every other front reference, same metric and key as the
+gate:
+
+| crop vs reference | sasha | trevor | neil | lynx | steve | auditor | enforcer | syndicate | cryptolocker |
+|---|---|---|---|---|---|---|---|---|---|
+| enforcer | 0.51 | 0.59 | 0.48 | 0.51 | 0.44 | 0.53 | self | 0.50 | 0.41 |
+| syndicate | 0.59 | 0.62 | 0.58 | 0.61 | 0.48 | 0.56 | 0.51 | self | 0.24 |
+| cryptolocker | 0.24 | 0.27 | 0.24 | 0.25 | 0.27 | 0.25 | 0.40 | 0.23 | self |
+
+Discrimination: the three crops sit between 0.23 and 0.62 against every unrelated reference, the same band as sasha's and
+trevor's cross-IoUs (0.40-0.79), so a front IoU gate with a threshold near 0.85 separates a correct render from an
+unrelated figure. Syndicate's nearest unrelated humanoid is trevor at 0.62, enforcer's is trevor at 0.59. What the
+low resolution costs is the noise floor: the crops' contours are soft, so expect more IoU noise than sasha's 0.009 and
+re-derive each character's threshold from its own best render rather than copying sasha's 0.85. Syndicate's detached
+tablet and hand are not in the crop (they float free of the figure), so a render should not draw them.
+

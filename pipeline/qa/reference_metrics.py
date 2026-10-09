@@ -10,9 +10,9 @@ REFERENCE_FILES = {
     "lynx": "front.jpeg",
     "steve": "front.jpeg",
     "auditor": "front.jpeg",
-    "cryptolocker": "reference_mockup.jpeg",
-    "enforcer": "reference_mockup.jpeg",
-    "syndicate": "reference_mockup.jpeg",
+    "cryptolocker": "front.png",
+    "enforcer": "front.png",
+    "syndicate": "front.png",
 }
 
 

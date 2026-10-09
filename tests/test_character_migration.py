@@ -39,9 +39,19 @@ def _legacy(name):
     return json.loads((LEGACY / f"{name}.json").read_text(encoding="utf-8"))
 
 
-def _scaffold(name):
+def _scaffold(name, characters_dir=None):
     from migrate_character import scaffold
-    return scaffold(name, REG, str(ROOT / "characters"), cfg=_legacy(name))
+    return scaffold(name, REG, characters_dir or str(ROOT / "characters"), cfg=_legacy(name))
+
+
+@pytest.fixture
+def sheet_only_characters(tmp_path):
+    import shutil
+    for name, src, dst in (("sasha", "front.jpeg", "front.jpeg"),
+                           ("enforcer", "reference_mockup.jpeg", "front.png")):
+        (tmp_path / name).mkdir()
+        shutil.copy(ROOT / "characters" / name / src, tmp_path / name / dst)
+    return str(tmp_path)
 
 
 def _migrated():
@@ -132,7 +142,7 @@ def test_a_scaffolded_humanoid_validates_as_a_draw_character(name):
 # the measured ratio is height over the neck row, not anatomy.head_count; sasha's
 # render reproduces her reference's ratio, so her pair converts one into the other
 @pytest.mark.parametrize("name", [n for n in LEGACY_HUMANOIDS
-                                  if REFERENCE_FILES[n] == "front.jpeg"])
+                                  if REFERENCE_FILES[n].startswith("front.")])
 def test_a_scaffolded_humanoid_takes_its_measured_head_count_in_sashas_units(name):
     from measure_character import measure_proportions
     cfg = _scaffold(name)
@@ -160,25 +170,33 @@ def test_scaffold_emits_iris_and_lip_roles(name):
 
 
 @pytest.mark.parametrize("name", ["cryptolocker", "enforcer", "syndicate"])
-def test_a_model_sheet_reference_has_no_isolable_figure_to_measure(name):
+def test_the_raw_model_sheet_is_still_refused_as_a_reference(name):
     from measure_character import measure_proportions
     with pytest.raises(ValueError, match="no isolable figure"):
-        measure_proportions(reference_path(name, str(ROOT / "characters")))
+        measure_proportions(str(ROOT / "characters" / name / "reference_mockup.jpeg"))
 
 
-def test_scaffold_keeps_the_legacy_proportions_without_a_measurable_reference():
+@pytest.mark.parametrize("name", ["cryptolocker", "enforcer", "syndicate"])
+def test_the_cropped_figure_is_registered_and_measures_as_a_standing_figure(name):
+    from measure_character import measure_proportions
+    path = reference_path(name, str(ROOT / "characters"))
+    assert path.endswith("front.png")
+    assert measure_proportions(path)["head_count"] > 1.0
+
+
+def test_scaffold_keeps_the_legacy_proportions_without_a_measurable_reference(sheet_only_characters):
     legacy = _legacy("enforcer")["anatomy"]
-    anatomy = _scaffold("enforcer")["anatomy"]
+    anatomy = _scaffold("enforcer", sheet_only_characters)["anatomy"]
     assert anatomy["head_count"] == legacy["head_count"]
     neutral = load_anatomy("humanoid", REG)["widths"]
     flat = {k: v for k, v in legacy.items() if k in neutral}
     assert anatomy["widths"] == {**neutral, **legacy.get("widths", {}), **flat}
 
 
-def test_a_scaffold_keeps_legacy_flat_widths_and_leaves_none_at_the_top_level():
+def test_a_scaffold_keeps_legacy_flat_widths_and_leaves_none_at_the_top_level(sheet_only_characters):
     archetype = load_anatomy("humanoid", REG)
     legacy = _legacy("enforcer")["anatomy"]
-    anatomy = _scaffold("enforcer")["anatomy"]
+    anatomy = _scaffold("enforcer", sheet_only_characters)["anatomy"]
     assert not [k for k in anatomy if k in archetype["widths"]]
     resolved = resolve_anatomy(archetype, anatomy)
     assert resolved["widths"]["arm_w"] == legacy["arm_w"] == 0.36
@@ -401,7 +419,7 @@ def test_side_silhouette_meets_its_threshold(name):
 ROLE_COLOUR_MAX = 96.8
 
 
-@pytest.mark.parametrize("name", [n for n in ALL_NINE if REFERENCE_FILES[n] == "front.jpeg"])
+@pytest.mark.parametrize("name", [n for n in ALL_NINE if REFERENCE_FILES[n].startswith("front.")])
 @pytest.mark.skipif(not (ROOT / "renders").exists(),
                     reason="no renders present; run render_batch first")
 def test_every_large_role_matches_the_reference_colour_under_it(name):
@@ -428,7 +446,7 @@ def _migrated_render(name, view):
     return str(png)
 
 
-FRONT_REFERENCED = [n for n in ALL_NINE if REFERENCE_FILES[n] == "front.jpeg"]
+FRONT_REFERENCED = [n for n in ALL_NINE if REFERENCE_FILES[n].startswith("front.")]
 _NO_RENDERS = pytest.mark.skipif(not (ROOT / "renders").exists(),
                                  reason="no renders present; run render_batch first")
 

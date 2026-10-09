@@ -21,9 +21,15 @@ Per the human ruling after Phase 4.5, the reference wins over `character_spec.md
 | steve | bot | 3.46 (3.67) | ~4'8" | crt_head, box_torso, claw_arms, wheel_base, antenna, chest_display, stickers | all seven | n/a — bot |
 
 **Model sheets.** cryptolocker, enforcer and syndicate share one `reference_mockup.jpeg`, a composed model sheet
-of all four antagonists. Its mask touches all four borders, so `measure_proportions` raises "no isolable figure";
-`scaffold` keeps the legacy `head_count` and widths, and their Tier B silhouette and role-colour gates skip. Each
-of those tasks has to crop its figure from the sheet, or accept Tier A and C only.
+of all four antagonists, which `measure_proportions` still refuses ("no isolable figure"). Task P3 cut each main
+figure out with `scripts/crop_model_sheet.py` into `characters/<name>/front.png` (flat #A1A1A1 background, Lanczos
+upscale), which `REFERENCE_FILES` now names, so their Tier B silhouette, proportion and role-colour gates run. The
+sheet is low resolution: the figures are 240 (enforcer), 258 (syndicate) and 170 (cryptolocker) source pixels high,
+so the head and neck rows behind the measured `head_count` are only a few source pixels and the number is coarse.
+Dominant colours: enforcer #393B3C, #292B2D, #1B1D1E, #4E4E50, #080A0B, #787175 (the red scan line is too small to
+cluster); syndicate #34393D, #24282C, #0B0C0F, #837574, #5B4F58, #BD9D88; cryptolocker #4D4C54, #34333A, #131318,
+#6B6972 with the cage at #C786CD / #8E488F. cryptolocker is not a humanoid, so its measured head_count and width
+bands are not used. The IoU of each crop against the other references is in `tier-b-baseline.md`.
 
 **Measured against spec.** neil (7.74 against 6.5) and auditor (8.18 against 6.6) differ most. auditor's figure
 starts at row 170 of 1024, so check its crop before trusting the number.

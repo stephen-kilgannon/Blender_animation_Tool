@@ -388,3 +388,33 @@ def test_side_faces_right_lists_the_humanoid_side_references_facing_right(name):
     from pipeline.qa.reference_metrics import SIDE_FACES_RIGHT, side_reference_path
     path = side_reference_path(name, str(ROOT / "characters"))
     assert (name in SIDE_FACES_RIGHT) == _toes_point_right(path)
+
+
+def test_the_three_sheet_characters_reference_their_cropped_front_png():
+    for character in ("cryptolocker", "enforcer", "syndicate"):
+        assert REFERENCE_FILES[character] == "front.png"
+
+
+def test_the_crop_script_keeps_the_figure_and_drops_labels_and_leader_lines():
+    import sys
+    sys.path.insert(0, str(ROOT / "scripts"))
+    from crop_model_sheet import figure_mask
+    panel = (200, 215, 220)
+    rgb = np.empty((120, 120, 3), dtype=np.uint8)
+    rgb[:] = panel
+    rgb[20:100, 40:70] = (30, 30, 30)
+    rgb[10:12, 5:30] = (20, 20, 20)
+    rgb[10:20, 8:10] = (20, 20, 20)
+    rgb[60, 0:40] = (250, 250, 250)
+    mask = figure_mask(rgb)
+    assert mask[50, 55] and not mask[12, 10] and not mask[60, 5]
+
+
+def test_cropped_references_are_flat_grey_keyed_at_the_reference_tolerance():
+    for character in ("cryptolocker", "enforcer", "syndicate"):
+        path = reference_path(character, str(ROOT / "characters"))
+        img = np.asarray(Image.open(path).convert("RGB"))
+        border = np.concatenate([img[0], img[-1], img[:, 0], img[:, -1]])
+        assert (border == border[0]).all()
+        mask = load_reference_mask(path)
+        assert not (mask[0].any() or mask[-1].any() or mask[:, 0].any() or mask[:, -1].any())
