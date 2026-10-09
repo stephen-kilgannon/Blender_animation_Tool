@@ -92,7 +92,8 @@ and the scaffold's own widths, the pure-Python preview gave front 0.729, side 0.
 | 5 | narrower armpit/waist girths, neck column, crew-neck band, sleeve 0.20 — Tier C baseline | 0.8948 | 0.8838 | 5.50 | 5.00 | 6.00 | 6.50 |
 | 6 | Tier C 1 (turnarounds): collar-hugging lapels, `open_front` 0.36, Stressed mouth | 0.8950 | 0.8805 | 5.67 | 5.17 | 6.00 | 6.50 |
 | 7 | Tier C 2 (turnarounds): slimmer profile seat, larger knee rips | 0.8950 | 0.8725 | 5.67 | 5.17 | 6.00 | 6.50 |
-| 8 | Tier C 3 (emotions): nose 0.285, mouth 0.135, Stressed openness 1.0 | **0.8950** | **0.8725** | **5.67** | **5.17** | **6.17** | **6.50** |
+| 8 | Tier C 3 (emotions): nose 0.285, mouth 0.135, Stressed openness 1.0 | 0.8950 | 0.8725 | 5.67 | 5.17 | 6.17 | 6.50 |
+| 9 | P1: `hair.style` tousled (`mass.width` 0.95), `head.style` angular, stubble on (`face.detail.stubble` 0.6) | **0.8880** | **0.8706** | **6.17** | **6.00** | **6.67** | **7.00** |
 
 Role colour distances on the final front render: skin 22.6, suit 11.7, shirt 21.8, trousers 21.4 (gate 96.8).
 Palette distance: front 13.03, side 15.32. Every build log had 0 Tracebacks.
@@ -115,13 +116,29 @@ Final Tier C, per item:
 hands in front of the jacket hem. Hands are the shared hanging-hand blob, so they rest beside the hips rather than
 wrapping them. In profile the forearm comes forward to the hip, where the reference hangs the arm.
 
+### Iteration 9 (Task P1: hair, head and stubble)
+
+Role colour distances on the fresh front render: skin 28.1, suit 11.7, shirt 16.1, trousers 20.7 (gate 96.8).
+Palette distance: front 13.43, side 14.67 (gate 54.21). Build logs: 0 Tracebacks. `mass.width` 1.08 → 0.95: the
+taller tousled crown otherwise shrinks the height-normalised body (preview front IoU 0.860 at 1.08, 0.884 at 0.95).
+
+Tier C, per item (before → after):
+- Silhouettes 5.67 → 6.17: front 6.5 → 7.0 (tufted crown, masculine head), side 5.5 → 6.0 (swept-back mass with a
+  nape), quarter 5.0 → 5.5. Body shapes unchanged and still the cap.
+- Turnarounds 5.17 → 6.00: front 5.5 → 6.5, side 5.0 → 6.0, quarter 5.0 → 5.5. The head no longer reads feminine;
+  hair colour, hairline and stubble match the reference; the crown highlight is a flat band.
+- Emotions 6.17 → 6.67: every frame +0.5 (Neutral 7.0, Angry 7.0, Stressed/Happy/Focused/Defeated 6.5). The jaw and
+  stubble carry the "rugged" read; expressions themselves unchanged.
+- Technical 6.50 → 7.00: clean hair and stubble fills, no stray geometry; the emotion close-up crops the hair tips
+  (camera framing, pre-existing), and the front jaw still rounds off under Catmull-Rom smoothing.
+
+Still below every bar (7.0 / 8.0); non-blocking under the Task 3 ruling.
+
 ## Reductions accepted
 
-- **Hair is sasha's bob.** `registry/bodyparts/hair.json` is shared and its shapes scale uniformly, so trevor's
-  tousled, swept-back hair cannot be drawn without a per-character hair shape. This is the largest Tier C cost: it
-  makes the head read feminine in every view.
-- **Skull and jaw are shared.** `head.json`'s skull is sasha's rounded oval; `jaw_width` and `detail.stubble` have
-  no consumer, so the angular jaw and stubble are absent (only the chin shadow, widened through `chin_width`).
+- ~~Hair is sasha's bob~~ and ~~skull and jaw are shared~~: resolved in Task P1 (iteration 9). `jaw_width` is still
+  unconsumed; the jaw lives in `registry/bodyparts/head/angular.json`. Stubble has no density control: any
+  `detail.stubble > 0` draws the same patch.
 - **Hands** are the shared hanging blob, not hands wrapped over the hips.
 - **One pose for every view.** `pose.targets` has no per-view form, so side and quarter also show hands on hips;
   the side and back references hang the arms.

@@ -149,14 +149,10 @@
     }
   },
   "hands": {"finger_spread": 0.28, "curl": 0.15, "thumb": 0.4},
+  "head": {"style": "angular"},
   "hair": {
-    "parts": {
-      "mass": {"width": 1.08},
-      "fringe": {"sweep": 0.36, "side": "R"},
-      "strand": {"count": 0},
-      "shadow": {"coverage": 0.45},
-      "highlight": {"length": 0.45}
-    },
+    "style": "tousled",
+    "parts": {"mass": {"width": 0.95}},
     "volume": 1.0
   },
   "accessories": [

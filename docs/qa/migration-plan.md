@@ -44,6 +44,22 @@ starts at row 170 of 1024, so check its crop before trusting the number.
 
 lynx's `cargo_trousers` and `boots_tactical` already exist, tuned on sasha's field look.
 
+## Hair and head styles (Task P1)
+
+A character selects `hair.style` (`registry/bodyparts/hair/<style>.json`) and `head.style`
+(`registry/bodyparts/head/<style>.json`); naming neither keeps `hair.json` / `head.json` (sasha's bob and skull).
+`hair.style: "none"` draws no hair. Stubble is the `stubble` part of a head style, gated by `face.detail.stubble > 0`
+(only `angular` carries one). `jaw_width`/`chin_width` stay unconsumed: the jaw is authored in the head file.
+
+| Character | hair.style | head.style | Notes |
+|---|---|---|---|
+| trevor | `tousled` | `angular` | applied in P1; `face.detail.stubble` 0.6, `mass.width` 0.95 |
+| neil | `messy` | `narrow` | authored, not applied; low fringe to the brows, wild crown |
+| lynx | `undercut` | `sharp` | authored, not applied; top sweeps to image-left, shaved sides are a `skin.shadow` body part; the hood is down in the reference, so the hood belongs to the `hoodie` piece, not the hair |
+| auditor | `receding` | `long` | authored, not applied; short, neat, high temples |
+| syndicate | none named (default bob) | none named (default skull) | sleek dark chin-length bob: sasha's `hair.json` with `mass.width` ~1.0 and `fringe.side` set to the model sheet's parting |
+| enforcer | `none` | none named | the visor helmet is a wardrobe piece (Task 8) |
+
 ## Parallelisation collisions
 
 - `hoodie.json`: Tasks 4 and 5.
