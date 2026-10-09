@@ -4,6 +4,10 @@ One-sentence summaries of significant commits.
 
 ## 2026-10-10 (phase 5 nine characters)
 
+**301b315** - Migrated neil to the draw engine at head_count 7.74, resolving the duplicate side.jpeg/side.jpg reference in favour of side.jpeg (the two files are byte-identical), with front IoU 0.8826 and side 0.8549 and sasha and trevor unchanged.
+
+**59f54ec** - Added neil's wardrobe pieces (hoodie with its fit set by look params so lynx can reuse it, jeans_slim, tee_crew, shoes_canvas, and glasses_thick drawn on the line layer over the face).
+
 **a1ee2b3** - Enforcer, syndicate and cryptolocker now have cropped front references (`front.png`, figures 240/258/170 source px high) cut from the model sheet by `scripts/crop_model_sheet.py`, so their Tier B gates run, with measured head_counts and a cross-IoU table recorded.
 
 **78f0a19** - Reference art is always keyed at 28 and a flat render's mask drops its anti-aliased edge ring, which restores sasha's front palette to 32.24 and lifts her front IoU to 0.8562.
