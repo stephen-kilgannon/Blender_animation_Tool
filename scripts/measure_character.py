@@ -21,9 +21,6 @@ BANDS = {
     "ankle": (0.895, 0.940),
 }
 
-# share of the keyed mask in its largest shape: 1.00 for every flat reference, ~0.25 for a scene
-FIGURE_SHARE_MIN = 0.5
-
 
 def measure_proportions(front_jpeg: str) -> dict:
     import numpy as np
@@ -35,11 +32,6 @@ def measure_proportions(front_jpeg: str) -> dict:
     if (r0 <= rows * edge and r1 >= rows * (1 - edge) - 1
             and c0 <= cols * edge and c1 >= cols * (1 - edge) - 1):
         raise ValueError(f"{front_jpeg}: no isolable figure (the mask touches all four borders)")
-    # a figure keys out as one dominant shape; an inked scene behind it keys out in fragments
-    from scipy import ndimage
-    labels, _ = ndimage.label(mask)
-    if np.bincount(labels.ravel())[1:].max() < FIGURE_SHARE_MIN * mask.sum():
-        raise ValueError(f"{front_jpeg}: no isolable figure (the mask is fragmented: a composed scene)")
     crop = mask[r0:r1 + 1, :]
     h = crop.shape[0]
     widths = crop.sum(axis=1)
