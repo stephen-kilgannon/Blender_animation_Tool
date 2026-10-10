@@ -14,6 +14,8 @@ One-sentence summaries of significant commits.
 
 **6a7b626** - Deleted gen_bot_template.py and gen_heavy_mech_template.py, their build steps and the unused heavy_mech and industrial_lock enum values, and added a test asserting every bot class has a character using it.
 
+**570050e** - Deleted both competing costume systems (about 1,900 lines across costume_pieces, bot_pieces, gen_costume_library, the CostumePiece ABC and draw_registry) and their empty packages; garments are registry JSON only.
+
 ## 2026-10-10 (phase 5 nine characters)
 
 **c5aad4a** - Phase 5 complete: all nine characters render through the draw engine with distinct measured proportions, faces and emotion blocks and Tier A/B passing (Tier C below the bar for all), and the next-session prompt is a standalone Phase 6 handoff.
