@@ -61,7 +61,9 @@ def sheet_only_characters(tmp_path):
 
 
 def _migrated():
-    return [n for n in ALL_NINE if _cfg(n).get("engine") == "draw"]
+    # The engine flag is gone: every character renders through the draw engine,
+    # so every gate below covers all nine.
+    return list(ALL_NINE)
 
 
 def _specs(name, look, view, emotion=None):
@@ -102,12 +104,7 @@ def test_at_least_one_character_is_migrated():
 
 @pytest.mark.parametrize("name", ALL_NINE)
 def test_every_file_validates_against_its_schema(name):
-    cfg = _cfg(name)
-    if cfg.get("engine") == "draw":
-        validate("character", cfg, name, REG)
-    else:
-        from pipeline.character.domain.character_schema import validate_character
-        validate_character(name, cfg)
+    validate("character", _cfg(name), name, REG)
 
 
 def test_measure_proportions_agrees_with_the_tier_b_head_count():
@@ -140,9 +137,7 @@ def test_measure_palette_orders_colours_by_area(tmp_path):
 
 @pytest.mark.parametrize("name", LEGACY_HUMANOIDS)
 def test_a_scaffolded_humanoid_validates_as_a_draw_character(name):
-    cfg = _scaffold(name)
-    assert cfg["engine"] == "draw"
-    validate("character", cfg, name, REG)
+    validate("character", _scaffold(name), name, REG)
 
 
 # the measured ratio is height over the neck row, not anatomy.head_count; sasha's
@@ -401,8 +396,6 @@ class TestMigrated:
                     reason="no renders present; run render_batch first")
 def test_front_silhouette_meets_its_threshold(name):
     from tests.test_reference_metrics import SILHOUETTE_IOU_MIN
-    if _cfg(name).get("engine") != "draw":
-        pytest.skip(f"{name} is not migrated yet")
     png = _first_look_render(name, "front")
     if not png.exists():
         pytest.skip(f"no front render for {name}")
@@ -415,8 +408,6 @@ def test_front_silhouette_meets_its_threshold(name):
                     reason="no renders present; run render_batch first")
 def test_side_silhouette_meets_its_threshold(name):
     from tests.test_reference_metrics import SIDE_IOU_MIN
-    if _cfg(name).get("engine") != "draw":
-        pytest.skip(f"{name} is not migrated yet")
     png = _first_look_render(name, "side")
     if not png.exists():
         pytest.skip(f"no side render for {name}")
@@ -435,8 +426,6 @@ ROLE_COLOUR_MAX = 96.8
                     reason="no renders present; run render_batch first")
 def test_every_large_role_matches_the_reference_colour_under_it(name):
     cfg = _cfg(name)
-    if cfg.get("engine") != "draw":
-        pytest.skip(f"{name} is not migrated yet")
     png = _first_look_render(name, "front")
     if not png.exists():
         pytest.skip(f"no front render for {name}")
@@ -449,8 +438,6 @@ def test_every_large_role_matches_the_reference_colour_under_it(name):
 
 
 def _migrated_render(name, view):
-    if _cfg(name).get("engine") != "draw":
-        pytest.skip(f"{name} is not migrated yet")
     png = _first_look_render(name, view)
     if not png.exists():
         pytest.skip(f"no {view} render for {name}")
@@ -505,7 +492,7 @@ def test_side_proportions_are_within_tolerance(name):
 @pytest.mark.parametrize("name", ALL_NINE)
 def test_only_bots_and_declared_faceless_humanoids_lack_emotions(name):
     cfg = _cfg(name)
-    if cfg.get("engine") != "draw" or cfg["archetype"] == "bot":
-        pytest.skip("legacy, or a bot")
+    if cfg["archetype"] == "bot":
+        pytest.skip("a bot")
     assert ("emotions" in cfg) == (name not in FACELESS), name
     assert ("face" in cfg) == ("emotions" in cfg), name

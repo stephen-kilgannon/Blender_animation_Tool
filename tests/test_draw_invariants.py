@@ -25,9 +25,7 @@ EMOTION_FRAMES = {
 def _draw_characters():
     out = []
     for path in sorted(CHARACTERS.glob("*.json")):
-        cfg = json.loads(path.read_text(encoding="utf-8"))
-        if cfg.get("engine") == "draw":
-            out.append((path.stem, cfg))
+        out.append((path.stem, json.loads(path.read_text(encoding="utf-8"))))
     return out
 
 

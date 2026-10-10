@@ -8,61 +8,7 @@ def test_humanoid_without_an_anatomy_block_raises():
         "gen": {"head_count": 6.8, "build": "athletic"},
         "looks": {"default": {"pieces": [], "colors": {}}},
     }
-    with pytest.raises(ValueError, match="sasha.*anatomy"):
-        validate_character("sasha", cfg)
-
-
-def test_valid_bot_passes():
-    cfg = {
-        "archetype": "bot", "faction": "crew", "palette": "crew_cyan",
-        "colors": {"head_casing": "#C8B89A", "torso_casing": "#606060",
-                   "arm_casing": "#C8B89A", "display": "#00FFFF", "wheel": "#2A2A2A"},
-        "gen": {
-            "bot_class": "companion", "display_type": "crt_boxy",
-            "locomotion": "gyro_single", "antenna_style": "dual_bent",
-            "detail_stickers": True,
-            "signature_fx": [{"type": "screen_glow", "color": "#00FFFF"}],
-        },
-        "looks": {"default": {"pieces": [], "colors": {}}},
-    }
-    validate_character("steve", cfg)  # must not raise
-
-
-def test_bot_missing_bot_class_raises():
-    cfg = {
-        "archetype": "bot", "faction": "crew", "palette": "crew_cyan",
-        "colors": {},
-        "gen": {
-            "display_type": "crt_boxy", "locomotion": "gyro_single",
-            "antenna_style": "dual_bent", "detail_stickers": True,
-            "signature_fx": [],
-        },
-    }
-    with pytest.raises(ValueError, match="steve.*bot_class"):
-        validate_character("steve", cfg)
-
-
-def test_new_schema_humanoid_passes():
-    cfg = {
-        "archetype": "humanoid", "faction": "crew", "palette": "crew_cyan",
-        "anatomy": {"build": "athletic", "gender": "female", "head_count": 6.8},
-        "face": {"preset": "oval_sharp", "scale": 1.15},
-        "skin": {"tone": "#B89870"},
-        "hair": {"style": "bob", "color": "#3D2B1A"},
-        "accessories": [],
-        "fx": [],
-        "looks": {"office": {"pieces": ["blazer"], "colors": {"blazer": "#2A3447"}}},
-    }
-    validate_character("sasha", cfg)
-
-
-def test_new_schema_invalid_build_raises():
-    cfg = {
-        "archetype": "humanoid", "faction": "crew", "palette": "crew_cyan",
-        "anatomy": {"build": "superhero", "gender": "female"},
-        "looks": {"default": {"pieces": [], "colors": {}}},
-    }
-    with pytest.raises(ValueError, match="sasha.*build.*superhero"):
+    with pytest.raises(ValueError, match="(?s)sasha.*anatomy"):
         validate_character("sasha", cfg)
 
 
@@ -84,18 +30,44 @@ def test_no_template_generator_modules_remain():
             )
 
 
-def test_every_declared_bot_class_has_a_character_using_it():
-    import glob
-    import json
-    from pipeline.character.domain.character_schema import VALID_BOT_CLASSES
-    declared = set()
-    for f in sorted(glob.glob("registry/characters/*.json")):
-        cfg = json.loads(open(f, encoding="utf-8").read())
-        bc = cfg.get("gen", {}).get("bot_class")
-        if bc:
-            declared.add(bc)
-    unused = VALID_BOT_CLASSES - declared
-    assert not unused, (
-        f"these bot classes are in the enum but no character uses them: "
-        f"{sorted(unused)}"
-    )
+def _steve():
+    import json, pathlib
+    path = pathlib.Path(__file__).parent.parent / "registry" / "characters" / "steve.json"
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def test_a_bot_must_declare_its_gen_block():
+    cfg = _steve()
+    del cfg["gen"]
+    with pytest.raises(ValueError, match="(?s)steve.*gen"):
+        validate_character("steve", cfg)
+
+
+def test_a_bot_class_outside_the_schema_vocabulary_fails():
+    cfg = _steve()
+    cfg["gen"]["bot_class"] = "heavy_mech"
+    with pytest.raises(ValueError, match="(?s)steve.*bot_class"):
+        validate_character("steve", cfg)
+
+
+def test_a_humanoid_carries_no_gen_block():
+    import json, pathlib
+    path = pathlib.Path(__file__).parent.parent / "registry" / "characters" / "sasha.json"
+    cfg = json.loads(path.read_text(encoding="utf-8"))
+    cfg["gen"] = {}
+    with pytest.raises(ValueError, match="(?s)sasha.*gen"):
+        validate_character("sasha", cfg)
+
+
+def test_every_bot_class_in_the_schema_has_a_character_using_it():
+    import glob, json
+    from pipeline.draw.schema import load_schema
+    enum = set(load_schema("character")["properties"]["gen"]["properties"]["bot_class"]["enum"])
+    declared = {json.loads(open(f, encoding="utf-8").read()).get("gen", {}).get("bot_class")
+                for f in glob.glob("registry/characters/*.json")} - {None}
+    assert enum == declared
+
+
+def test_the_python_validation_vocabulary_is_gone():
+    import pipeline.character.domain.character_schema as cs
+    assert not [n for n in dir(cs) if n.startswith("VALID_")]

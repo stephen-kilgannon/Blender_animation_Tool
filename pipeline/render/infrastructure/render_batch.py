@@ -103,34 +103,10 @@ def restore_fills(saved: list) -> None:
 _ANGLES = ("front", "side", "quarter")
 
 
-_BOT_CAMERA_PARAMS = {
-    "companion":  {"ortho_scale": 7.0,  "center_z": 3.0},
-    "heavy_mech": {"ortho_scale": 12.0, "center_z": 3.0},
-}
-
-
-def _bot_camera_params(bot_class: str) -> dict | None:
-    return _BOT_CAMERA_PARAMS.get(bot_class)
-
-
-def _adjust_cameras_for_bot(char_name: str, bot_class: str) -> None:
-    params = _bot_camera_params(bot_class)
-    if params is None:
-        return
-    for angle in ("front", "side", "quarter"):
-        cam = bpy.data.objects.get(f"{char_name}_{angle}_cam")
-        if cam is not None:
-            cam.data.ortho_scale = params["ortho_scale"]
-            cam.location.z = params["center_z"]
-
-
 def render_character(name: str, blend_path: str, cfg: dict = None) -> None:
     bpy.ops.wm.open_mainfile(filepath=blend_path)
     scene = bpy.context.scene
     _set_render_settings(scene)
-    bot_class = (cfg or {}).get("gen", {}).get("bot_class")
-    if bot_class and (cfg or {}).get("engine") != "draw":
-        _adjust_cameras_for_bot(name, bot_class)
     out_dir = os.path.join(RENDER_DIR, name)
     os.makedirs(out_dir, exist_ok=True)
 

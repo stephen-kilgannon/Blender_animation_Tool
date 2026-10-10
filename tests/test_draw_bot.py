@@ -76,10 +76,8 @@ def test_steve_validates_against_the_character_schema():
     validate("character", _steve(), "steve", REG)
 
 
-def test_steve_is_on_the_draw_engine_as_a_bot():
-    cfg = _steve()
-    assert cfg["engine"] == "draw"
-    assert cfg["archetype"] == "bot"
+def test_steve_is_a_bot():
+    assert _steve()["archetype"] == "bot"
 
 
 def test_steve_declares_no_emotions_block():

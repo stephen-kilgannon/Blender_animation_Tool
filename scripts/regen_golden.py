@@ -19,8 +19,7 @@ def draw_characters(registry: str = REGISTRY) -> dict:
     for path in sorted(glob.glob(os.path.join(registry, "characters", "*.json"))):
         with open(path, encoding="utf-8") as f:
             cfg = json.load(f)
-        if cfg.get("engine") == "draw":
-            out[os.path.splitext(os.path.basename(path))[0]] = cfg
+        out[os.path.splitext(os.path.basename(path))[0]] = cfg
     return out
 
 

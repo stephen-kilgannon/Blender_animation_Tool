@@ -25,7 +25,7 @@ def test_assemble_validates_schema_on_entry():
     }
     with patch("pipeline.character.infrastructure.assemble_characters.bpy"), \
          patch("pipeline.character.infrastructure.assemble_characters.os.makedirs"):
-        with pytest.raises(ValueError, match="anatomy block is required"):
+        with pytest.raises(ValueError, match="(?s)sasha.*anatomy"):
             assemble_character("sasha", cfg, "characters")
 
 
@@ -136,18 +136,6 @@ class TestDrawEngineRouting:
         palette = build_palette(cfg["palette"], cfg["style"])
         return composite(build_paths(cfg, look, view, "registry"), view,
                          cfg["style"], palette, cfg["anatomy"]["head_count"])
-
-    def test_sasha_is_routed_to_the_draw_engine(self):
-        from pipeline.character.infrastructure.assemble_characters import uses_draw_engine
-        assert uses_draw_engine(self._cfg()) is True
-
-    def test_a_character_without_the_flag_uses_the_legacy_path(self):
-        from pipeline.character.infrastructure.assemble_characters import uses_draw_engine
-        assert uses_draw_engine({"archetype": "humanoid"}) is False
-
-    def test_an_explicit_legacy_flag_uses_the_legacy_path(self):
-        from pipeline.character.infrastructure.assemble_characters import uses_draw_engine
-        assert uses_draw_engine({"engine": "legacy"}) is False
 
     def test_the_source_no_longer_reorders_fill_hair_layers(self):
         assert "fill.hair" not in self._src()

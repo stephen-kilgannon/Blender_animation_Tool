@@ -124,18 +124,12 @@ def test_style_weights_are_the_four_classes():
     }
 
 
-def test_sasha_is_flagged_for_the_draw_engine():
-    assert _sasha()["engine"] == "draw"
-
-
 def test_no_character_file_still_uses_a_faction_palette_string():
     for path in (ROOT / "registry" / "characters").glob("*.json"):
         cfg = json.loads(path.read_text(encoding="utf-8"))
-        palette = cfg.get("palette")
-        if isinstance(palette, str):
-            assert cfg.get("engine") != "draw", (
-                f"{path.name} is on the draw engine but still has a palette string"
-            )
+        assert not isinstance(cfg.get("palette"), str), (
+            f"{path.name} still has a faction palette string"
+        )
 
 
 def test_iris_and_lip_are_base_roles_a_palette_must_declare():

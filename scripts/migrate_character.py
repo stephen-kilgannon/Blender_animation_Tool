@@ -78,7 +78,6 @@ def scaffold(name: str, registry_dir: str = "registry",
     authored = next(iter(cfg["looks"].values())).get("colors", {})
     legacy_face = cfg.get("face", {})
     old_palette = cfg.get("palette") if isinstance(cfg.get("palette"), dict) else {}
-    cfg["engine"] = "draw"
     cfg["anatomy"] = anatomy
     cfg["style"] = dict(_STYLE)
     cfg["looks"] = looks

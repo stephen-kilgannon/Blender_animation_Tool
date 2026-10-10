@@ -131,8 +131,6 @@ NO_SIDE_REFERENCE = [n for n in ALL_NINE if n not in HAS_SIDE_REFERENCE]
 def _migrated_cfg(name):
     cfg = json.loads(
         (ROOT / "registry" / "characters" / f"{name}.json").read_text(encoding="utf-8"))
-    if cfg.get("engine") != "draw":
-        pytest.skip(f"{name} is not migrated yet")
     return cfg
 
 
@@ -177,7 +175,7 @@ def _measured_depth_bands(archetype):
     for name in sorted(HAS_SIDE_REFERENCE):
         cfg = json.loads(
             (ROOT / "registry" / "characters" / f"{name}.json").read_text(encoding="utf-8"))
-        if cfg.get("engine") == "draw" and cfg["archetype"] == archetype:
+        if cfg["archetype"] == archetype:
             ratios.append(_depth_ratios(cfg))
     joints = {j for r in ratios for j in r}
     return {j: (min(v), max(v)) for j in joints

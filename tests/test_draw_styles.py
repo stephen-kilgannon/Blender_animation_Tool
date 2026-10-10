@@ -201,9 +201,7 @@ def test_every_style_file_is_its_directorys_part(part, path):
 
 def _draw_characters():
     for path in sorted((ROOT / "registry" / "characters").glob("*.json")):
-        cfg = json.loads(path.read_text(encoding="utf-8"))
-        if cfg.get("engine") == "draw":
-            yield path.stem, cfg
+        yield path.stem, json.loads(path.read_text(encoding="utf-8"))
 
 
 def test_every_style_a_character_names_exists():

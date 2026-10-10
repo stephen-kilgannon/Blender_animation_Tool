@@ -13,11 +13,12 @@
   "allOf": [
     {
       "if": {"properties": {"archetype": {"const": "humanoid"}}, "required": ["archetype"]},
-      "then": {"dependentRequired": {"face": ["emotions"], "emotions": ["face"]}}
+      "then": {"dependentRequired": {"face": ["emotions"], "emotions": ["face"]},
+               "properties": {"gen": false}}
     },
     {
       "if": {"properties": {"archetype": {"const": "bot"}}, "required": ["archetype"]},
-      "then": {"properties": {"face": false, "emotions": false}}
+      "then": {"required": ["gen"], "properties": {"face": false, "emotions": false}}
     }
   ],
   "properties": {
@@ -31,12 +32,6 @@
       "enum": [
         "crew",
         "corp"
-      ]
-    },
-    "engine": {
-      "enum": [
-        "draw",
-        "legacy"
       ]
     },
     "anatomy": {
@@ -340,11 +335,29 @@
     "fx": {
       "type": "array"
     },
-    "colors": {
-      "type": "object"
-    },
     "gen": {
-      "type": "object"
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["bot_class", "display_type", "locomotion", "antenna_style", "detail_stickers",
+                   "signature_fx"],
+      "properties": {
+        "bot_class": {"enum": ["companion"]},
+        "display_type": {"enum": ["crt_boxy"]},
+        "locomotion": {"enum": ["gyro_single"]},
+        "antenna_style": {"enum": ["dual_bent", "none"]},
+        "detail_stickers": {"type": "boolean"},
+        "signature_fx": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["type", "color"],
+            "properties": {
+              "type": {"enum": ["scanning_line", "cage", "shield", "aura", "screen_glow",
+                                "lapel_glow", "denied_stamp", "terminal_data"]}
+            }
+          }
+        }
+      }
     },
     "looks": {
       "type": "object",

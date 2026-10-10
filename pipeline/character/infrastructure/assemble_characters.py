@@ -6,10 +6,6 @@ from pipeline.character.domain.character_schema import validate_character
 from pipeline.character.domain.look_frames import VIEW_FRAMES, look_frame
 from pipeline.shared.infrastructure.world import set_flat_background
 
-def uses_draw_engine(cfg: dict) -> bool:
-    return cfg.get("engine") == "draw"
-
-
 def get_output_path(name: str, base_dir: str) -> str:
     return f"{base_dir}/{name}/{name}.blend"
 

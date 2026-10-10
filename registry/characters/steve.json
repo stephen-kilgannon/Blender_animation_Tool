@@ -1,7 +1,6 @@
 {
   "archetype": "bot",
   "faction": "crew",
-  "engine": "draw",
   "anatomy": {
     "head_count": 5.0,
     "head_h": 1.24,

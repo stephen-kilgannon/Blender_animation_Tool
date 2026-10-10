@@ -1,7 +1,6 @@
 {
   "archetype": "humanoid",
   "faction": "crew",
-  "engine": "draw",
   "palette": {
     "skin": "#B89870",
     "hair": "#3D2B1A",
