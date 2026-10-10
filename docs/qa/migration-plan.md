@@ -14,7 +14,7 @@ Per the human ruling after Phase 4.5, the reference wins over `character_spec.md
 | trevor | humanoid | 6.97 (7.40) | 7.0 | leather_jacket, tshirt, jeans_ripped, boots_combat, belt_holster | all five | character_spec.md |
 | neil | humanoid | 7.29 (7.74) | 6.5 | hoodie, jeans_slim, shoes_canvas, glasses_thick | all four | character_spec.md |
 | lynx | humanoid | 6.70 (7.12; registry 6.92 plus hair, see migration-lynx.md) | 6.7 | hoodie, cargo_joggers, boots_ankle | cargo_joggers, boots_ankle (Task 5) | character_spec.md + profile.md + spec.md |
-| auditor | humanoid | 7.70 (8.18) | 6.6 | dress_shirt, tie, trousers_wide, shoes_dress, glasses_wire | all five | character_spec.md |
+| auditor | humanoid | 7.70 (8.18; mis-measured, registry 6.84 from landmarks, see migration-auditor.md) | 6.6 | dress_shirt, tie, trousers_wide, shoes_dress, glasses_wire | all five (Task 6) | character_spec.md |
 | cryptolocker | **bot** | n/a — model sheet | 7'0" | box_torso, chest_display, wheel_base | all three | n/a — bot |
 | enforcer | humanoid | n/a — model sheet | 6.8 | bodysuit_seamless, visor_head | both | n/a — spec says no facial expressions |
 | syndicate | humanoid | n/a — model sheet | 6.7 | blazer, lapels, shirt_v, trousers_slim, shoes_heeled | lapels | character_spec.md |
@@ -32,7 +32,9 @@ cluster); syndicate #34393D, #24282C, #0B0C0F, #837574, #5B4F58, #BD9D88; crypto
 bands are not used. The IoU of each crop against the other references is in `tier-b-baseline.md`.
 
 **Measured against spec.** neil (7.74 against 6.5) and auditor (8.18 against 6.6) differ most. auditor's figure
-starts at row 170 of 1024, so check its crop before trusting the number.
+starts at row 170 of 1024, so check its crop before trusting the number. Checked in Task 6: the face and hands are
+within 28 of the light reference background (#B4B4B4) and key out of the reference mask, so the neck-row search
+lands in the face hole; landmarks (skull top, chin, floor) give 6.84 registry units, used.
 
 ## Wardrobe pieces needed, and which character task creates each
 
@@ -58,6 +60,11 @@ lynx's look named sasha's field `cargo_trousers` and `boots_tactical`. Task 5 ad
 hoodie with `{"hem_flare": 0.3, "waist_suppression": 0.96, "scale": 0.92, "hem_at": 0.6}`: `scale` reaches every
 hoodie blob (cuffs, rib, pocket, hood) and `hem_at` keeps the panel hem on the scaled rib; `hoodie.json` is unchanged.
 
+Task 6 added auditor's five pieces. `tie` (blade and knot blobs on `shirt.shadow` with `line` seams, all three
+views) is the one syndicate may reuse; its blobs are anchored at the neck and sized to auditor's skeleton, so a
+second wearer re-checks the blade length. `trousers_wide` draws each leg as one per-view blob from the belt to the
+hem (no tube), because a tube ends at the ankle joint and the shared foot's heel blob needs the ankle at ~0.57.
+
 ## Hair and head styles (Task P1)
 
 A character selects `hair.style` (`registry/bodyparts/hair/<style>.json`) and `head.style`
@@ -70,7 +77,7 @@ A character selects `hair.style` (`registry/bodyparts/hair/<style>.json`) and `h
 | trevor | `tousled` | `angular` | applied in P1; `face.detail.stubble` 0.6, `mass.width` 0.95 |
 | neil | `messy` | `narrow` | applied in Task 4; `mass.width` 0.96; crown lowered, fringe raised 0.04 so the brows clear the glasses, back of the profile mass scaled 1.25; `narrow` profile nose deepened (neil is the only user of both) |
 | lynx | `undercut` | `sharp` | applied in Task 5 (lynx is the only user of both, adjusted in place): front/quarter mass redrawn from front.jpeg (sweep over image-left to the jaw, ragged crown, shaved band only on image-right), profile mass deeper at the back with hair to the nape and the shaved patch hidden in profile; `sharp` front narrowed to 0.82 of its width, quarter 0.85 |
-| auditor | `receding` | `long` | authored, not applied; short, neat, high temples |
+| auditor | `receding` | `long` | applied in Task 6 (auditor is the only user of both, adjusted in place): front control points ×0.8 in width, quarter ×0.85, so the skull is the reference's 0.64 head heights wide; profile unchanged |
 | syndicate | none named (default bob) | none named (default skull) | sleek dark chin-length bob: sasha's `hair.json` with `mass.width` ~1.0 and `fringe.side` set to the model sheet's parting |
 | enforcer | `none` | none named | the visor helmet is a wardrobe piece (Task 8) |
 
