@@ -27,8 +27,7 @@ Before building anything:
 $b = "C:\Program Files\Blender Foundation\Blender 5.1\blender.exe"
 $root = (Get-Location).Path
 $pre = @("--factory-startup", "--background", "--python-expr", "import sys; sys.path.insert(0, r'$root')")
-& $b @pre --python pipeline/character/infrastructure/gen_humanoid_template.py -- library/humanoid_template.blend
-& $b @pre --python pipeline/character/infrastructure/assemble_characters.py -- registry/characters library characters --character <name>
+& $b @pre --python pipeline/character/infrastructure/assemble_characters.py -- registry/characters characters --character <name>
 ```
 
 Run from repo root. Replace `<name>` with character name (e.g. `trevor`, `sasha`).
@@ -76,7 +75,7 @@ If any category fails, use the routing table below. Multiple failures → fix te
 
 ## Step 5 — Update Registry and Loop
 
-After applying a fix, update `registry/characters.json` if parameters changed, then return to Step 1.
+After applying a fix, update `registry/characters/<name>.json` if parameters changed, then return to Step 1.
 
 Iteration pattern:
 ```
@@ -99,7 +98,7 @@ When all categories pass thresholds:
 
 5. Commit:
    ```powershell
-   git add registry/characters.json pipeline/
+   git add registry/ pipeline/
    git commit -m "fix: <name> character quality — <what changed>"
    ```
 
@@ -112,8 +111,8 @@ The current 5-layer architecture is correct for Phase 2 static renders. Cutout a
 ## New Character Checklist
 
 When building a character for the first time:
-- [ ] Add JSON entry to `registry/characters.json` (invoke **`character-registry`** for schema)
+- [ ] Add `registry/characters/<name>.json` (invoke **`character-registry`**; the schema is `registry/schemas/character.schema.json`)
 - [ ] Confirm `face.preset` matches character's head shape (invoke **`gp-character-design`** for preset table)
 - [ ] Confirm `hair` style key is one of: `bob`, `tousled`, `undercut`, `visor`, `none`, `styled`
-- [ ] Confirm `accessories` array references valid draw-function names in `pipeline/costume_pieces.py`
+- [ ] Confirm every piece each look names has a `registry/wardrobe/<piece>.json`
 - [ ] Run full build + render + score loop from Step 1

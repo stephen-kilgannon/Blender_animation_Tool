@@ -28,15 +28,28 @@ See [vision.md](vision.md) for the full show premise, character backgrounds, and
 - `output/` — Rendered PNG frame sequences (gitignored)
 
 **Key files:**
-- `registry/characters/<name>.json` — Per-character source of truth (9 files; each is self-contained)
+- `registry/characters/<name>.json` — per-character visual identity: palette, style, anatomy
+  overrides, face, hair, looks (9 files; each is self-contained)
+- `registry/anatomy/<archetype>.json` — shared mechanical constants: segment fractions,
+  neutral girth defaults, primitive defaults
+- `registry/wardrobe/<piece>.json` — garments as primitive stacks
+- `registry/bodyparts/<part>.json` — body parts as primitive stacks
+- `registry/features/<feature>.json` — face features as primitive stacks
+- `registry/faces/default.json` — the documented emotion default
+- `registry/schemas/*.schema.json` — JSON Schema per file type, enforced in tests and at
+  build time
 - `registry/scenes/` — Scene-domain registries (shots, layouts, animations)
 - `registry/render/` — Render profiles
+- `pipeline/draw/` — the draw engine: `skeleton.py`, `primitives/`, `engine.py`,
+  `compositor.py`, `palette.py`, `face.py`, `occlusion.py`, `schema.py`. Only `adapter.py`
+  may touch bpy
+- `pipeline/character/infrastructure/assemble_characters.py` — builds a character .blend from an
+  empty Grease Pencil object plus registry data
+- `pipeline/qa/reference_metrics.py` — Tier B metrics: silhouette IoU, proportions, palette
 - `pipeline/scene/application/shot_expander.py` — Expands shot templates into concrete shot dicts (pure Python)
 - `pipeline/__init__.py` — Operator registration (follow `_classes` tuple pattern)
 - `tests/conftest.py` — bpy mock fixtures for testing
-- `pipeline/draw/` — the primitive draw engine: skeleton solver, eight primitives, engine,
-  palette, compositor, adapter. Only `adapter.py` imports bpy.
-- `pipeline/qa/reference_metrics.py` — Tier B metrics: silhouette IoU, proportions, palette
+- `tests/golden/draw/` — golden `Path` lists per character per view and per emotion
 
 **Blender import paths:**
 Inside Blender 5.1, use full extension namespace:
@@ -162,21 +175,25 @@ Compare renders against `characters/<name>/<variant>_turnaround.jpeg` and `<vari
 **Silhouettes** (front/side/quarter):
 - Readability, shape language, distinctiveness
 - **Reference check**: Does silhouette match reference shape?
-- **If avg < 7.0**: Increase `head_count` by 0.25-0.5, or try different `build` variant
+- **If avg < 7.0**: adjust `anatomy.widths` / `anatomy.girths.<joint>` widths, or `anatomy.head_count`, in
+  `registry/characters/<name>.json`. Depth girths only affect side and quarter.
 
 **Turnarounds** (front/side/quarter):
 - Proportions, line weight, color blocking, composition
 - **Reference check**: Do proportions and equipment match reference?
-- **If avg < 7.0**: Adjust `head_count` ±0.25, or switch `build` (lean/athletic/stocky)
+- **If avg < 7.0**: `anatomy.widths`, `anatomy.segments` overrides, or the relevant
+  `registry/wardrobe/<piece>.json`
 
 **Emotions** (neutral/angry/stressed/happy/focused/defeated):
 - Expression clarity, pose support, emotional range
 - **Reference check**: Does personality match character spec?
-- **If avg < 7.0**: Remove face-covering `accessories`, or check emotion rig
+- **If avg < 7.0**: `emotions.<name>` transform magnitudes, or `face.brows` / `face.eyes`
+  for the resting face
 
 **Technical** (all renders):
 - Stroke quality, artifacts, intersections, material behavior
-- **If avg < 8.0**: Report pipeline bug, check modifier stack order
+- **If avg < 8.0**: raise `segments` / `subdivisions` in `anatomy.primitive_defaults`; a
+  genuine pipeline bug means a failing test in `tests/test_draw_invariants.py`
 
 ## Wheels
 
@@ -205,8 +222,8 @@ Adding a character, a costume piece, a look or a body part is a JSON change. Onl
 new *shape primitive* is Python. The build is look-agnostic: looks are whatever a
 character's `looks` block names, and their frames follow the order it lists them in.
 
-All nine characters render through `pipeline/draw/`. The `"engine": "draw"` flag that selected between the
-draw engine and the legacy path is a **migration counter, not a feature**, and Phase 6 deletes it. A character's
+All nine characters render through `pipeline/draw/`, the only drawing path: Phase 6 deleted the legacy path,
+the template `.blend` files and the `engine` flag. A character's
 `palette` is its one colour source; its looks carry no `colors` block. A humanoid declares `face` and `emotions`
 together or not at all: cryptolocker (mask) and enforcer (visor) are `FACELESS` and carry neither; steve is the
 one bot.
@@ -268,4 +285,13 @@ one bot.
   0.84). Head counts, faces and emotion blocks are all distinct. cryptolocker, enforcer and syndicate were rebuilt
   from new clean art. **Tier C is below the bar for every character** (about 5–6.5 per category; non-blocking by
   ruling), and the Tasks 7–10 commits had no independent review. 2649 tests pass, 17 skipped. Findings in the overview
-  tracker. Next: **Phase 6, the final gate** — see [docs/next_session_prompt.md](docs/next_session_prompt.md).
+  tracker.
+- **Primitive Draw Engine — Phase 6** ✅ — The final gate: the legacy drawing path deleted with every render
+  pixel-identical (114 of 114 against `renders/_phase6_baseline/`, from a clean build). Gone: the humanoid, bot
+  and heavy-mech template generators and the template load (a character starts from an empty Grease Pencil
+  object), both costume systems, the 2D landmark solver, the post-hoc Z scale, the global material table, the
+  hair/props/build-variant path, the stale legacy cast registry, the `engine` flag and the last
+  hand-written validation vocabulary (bot identity enums now live in the schema's `gen`). `EMOTION_FRAME_MAP` has
+  one definition in `pipeline/draw/constants.py`; `build_all.py` is assemble plus render; the assemble CLI takes
+  `<registry> <output_dir>`. 7,697 lines deleted, 2373 tests pass, 17 skipped (structural). Result:
+  [docs/qa/phase-6-result.md](docs/qa/phase-6-result.md).

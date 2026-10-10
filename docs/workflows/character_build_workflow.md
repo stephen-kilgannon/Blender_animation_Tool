@@ -64,7 +64,7 @@ $root = (Get-Location).Path
 $pre = @("--factory-startup", "--background", "--python-expr", "import sys; sys.path.insert(0, r'$root')")
 
 # 1. Build character
-& $b @pre --python pipeline/character/infrastructure/assemble_characters.py -- registry/characters library characters --character <name>
+& $b @pre --python pipeline/character/infrastructure/assemble_characters.py -- registry/characters characters --character <name>
 
 # 2. Render evidence set
 & $b @pre --python pipeline/render/infrastructure/render_batch.py -- --character <name>
@@ -91,21 +91,21 @@ View the reference mockup alongside your renders:
 **Silhouettes** (avg ≥ 7.0):
 - Readability, shape language, distinctiveness — score 0-10 each
 - **Reference check**: Does silhouette match mockup's distinctive shape?
-- **Fix**: Adjust `head_count` ±0.25 or try different `build` variant
+- **Fix**: adjust `anatomy.widths` / `anatomy.girths.<joint>` or `anatomy.head_count` in `registry/characters/<name>.json`
 
 **Turnarounds** (avg ≥ 7.0):
 - Proportions, line weight, color blocking, composition — score 0-10 each
 - **Reference check**: Do proportions and equipment match mockup?
-- **Fix**: Adjust `head_count` or switch `build` (lean/athletic/stocky)
+- **Fix**: `anatomy.widths`, `anatomy.segments` overrides, or the relevant `registry/wardrobe/<piece>.json`
 
 **Emotions** (avg ≥ 7.0):
 - Expression clarity, pose support, emotional range — score 0-10 each
 - **Reference check**: Does personality match character spec description?
-- **Fix**: Remove face-covering `accessories` or check emotion rig
+- **Fix**: `emotions.<name>` transform magnitudes, or `face.brows` / `face.eyes` for the resting face
 
 **Technical** (avg ≥ 8.0):
 - Stroke quality, artifacts, intersections, materials — score 0-10 each
-- **Fix**: Report pipeline bug, check modifier stack order
+- **Fix**: raise `segments` / `subdivisions` in `anatomy.primitive_defaults`; a pipeline bug is a failing test in `tests/test_draw_invariants.py`
 
 ## Color Validation
 

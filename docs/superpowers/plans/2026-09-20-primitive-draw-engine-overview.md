@@ -24,6 +24,9 @@ numpy + Pillow for reference metrics.
 
 ## Phase plans
 
+**Project complete.** All six phases landed. Result:
+[`docs/qa/phase-6-result.md`](../../qa/phase-6-result.md).
+
 | Phase | Plan | Deliverable | Status |
 |---|---|---|---|
 | 0 | [phase-0-debt-purge](2026-09-20-primitive-draw-engine-phase-0-debt-purge.md) | Dead code gone, shims gone, debt ratchet tests in place | ✅ Done — 640 tests pass, 967 lines deleted across the branch (net −483) |
@@ -34,13 +37,28 @@ numpy + Pillow for reference metrics.
 | 4.5 | [phase-4-5-shape-pass](2026-10-04-primitive-draw-engine-phase-4-5-shape-pass.md) | Sasha body/garment shape pass and four face blockers before Phase 5 | ⚠️ Done, Tier C not lifted, merged into master 2026-10-04 — 1712 tests, 0 xfailed, front IoU 0.8610, side 0.8636, side palette xfail lifted (metric fix); independent Tier C 5.5 / 5.2 / 6.5 / 6.5, all FAIL; GO condition still not met, Phase 5 go/no-go is a human call (see findings) |
 | 4.6 | [phase-4-6-shoulders-collar](2026-10-04-primitive-draw-engine-phase-4-6-shoulders-collar.md) | Sasha sloped shoulders, skin inside the sleeves, shirt collar, blind three-scorer checkpoint | ⚠️ Done, merged into master 2026-10-04, checkpoint FAILS on its absolute criterion — 1744 tests, front IoU 0.8511 (margin 0.0011), side 0.8760, palettes 35.96 / 33.20; pairwise 18/18 for the change, but mean front silhouette 5.83 / turnaround 5.67 against 7.0 / 6.25; no collar band change; does not block Phase 5 Tasks 1–3 (see findings) |
 | 5 | [phase-5-nine-characters](2026-09-20-primitive-draw-engine-phase-5-nine-characters.md) | Remaining 8 characters migrated | ✅ Done, merged into master 2026-10-10 — all 9 migrated, 2649 tests pass (17 skipped), 66 golden files; every character passes Tier A and B; Tier C below the bar for all, non-blocking by ruling (see findings) |
-| 6 | [phase-6-final-gate](2026-09-20-primitive-draw-engine-phase-6-final-gate.md) | Legacy path deleted, `"engine"` flag deleted | ⬜ Not started |
+| 6 | [phase-6-final-gate](2026-09-20-primitive-draw-engine-phase-6-final-gate.md) | Legacy path deleted, `"engine"` flag deleted | ✅ Done, on branch `phase-6-final-gate` (not merged) — 7,697 lines deleted, 2373 tests pass (17 skipped, structural), every render pixel-identical (114 of 114) |
 
 Update the Status column as phases land. Phase 3 is deliberately early — view-aware
 primitives are the riskiest assumption in the design, and it must fail with one character
 migrated, not eight.
 
 ---
+
+## Phase 6 findings carried forward
+
+**Result (Task 9, 2026-10-10).** The legacy drawing path is gone and a from-scratch build reproduces all 114 baseline
+renders pixel for pixel (hashed by pixel data, because Blender stamps a date into each PNG). Beyond the plan's list,
+the deletions exposed and removed the hair/props/build-variant path, the stale `characters/characters_registry.json`,
+`CreateCharacterOperator` and the bot camera override. Details and the rulings: `docs/qa/phase-6-result.md`.
+
+**Open, carried into whatever comes next:**
+- The colour validators (`validate_colors.py`, `validate_blend_colors.py`) and `iterate_quality`'s colour step read
+  the top-level `colors` block the schema now forbids, so they validate nothing; Tier B supersedes them.
+- The remaining Phase 1 operators (emotion shape keys on a MESH, sprite cameras, VFX link) are mesh-era.
+- The debt ratchet counts a test import as reachability, so dead modules that keep their tests pass it.
+- 17 structural skips remain (faceless and bot gates); the plan's "no skips" exit criterion was ruled not to apply.
+- Tier C below the bar for every character (unchanged; Phase 6 changes no geometry).
 
 ## Phase 5 findings carried forward
 

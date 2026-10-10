@@ -50,7 +50,7 @@ Target silhouettes:
 
 ## Face Preset Table
 
-`face.preset` in `registry/characters.json` drives head shape proportions:
+`face.preset` in `registry/characters/<name>.json` drives head shape proportions:
 
 | Preset | head_rx/rz | eye_x_offset | jaw_taper | brow_arch | Characters |
 |---|---|---|---|---|---|
@@ -89,9 +89,6 @@ Sasha's tuned values, as a model (`brow.L` shown; `brow.R` mirrors it):
 | Mouth shapes indistinct | `registry/features/mouth.json`, `shapes.<name>` control points |
 | Feature sits wrong on the head | `face.proportions.*_line`, not the emotion |
 | Asymmetry that should be symmetric | the emotion lists one side and the mirror rule is not firing |
-
-Legacy characters (no `"engine": "draw"`) have empty emotion frames until Phase 5; that is
-not a bug.
 
 **Never** fix an expression by editing Python. `tests/test_draw_emotions.py` fails if a mouth
 shape name or an emotion constant appears in `pipeline/draw/face.py`.

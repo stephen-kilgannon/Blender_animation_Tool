@@ -69,7 +69,7 @@ Do not build your own bpy mock from scratch — the conftest hierarchy is alread
 ## What to Test
 
 - Parameter calculations: `bezier_oval(n=200)` → `len(pts) == 200`
-- Registry loading: `load_characters("registry/characters.json")` → correct dict structure
+- Registry loading: `load_registry("registry/characters")` → one dict per character file
 - Shot expansion: `expand_shots(template)` → correct cartesian product
 - Stroke geometry math: `catmull_rom(ctrl_pts, subdiv=12)` → correct point count
 - Color validation: `darken((r,g,b,a), 0.55)` → correct RGB multiply
@@ -105,9 +105,9 @@ Test `compute_shadow_region()` directly. `draw_shadow()` needs a bpy mock — us
 ## Test File Naming
 
 `tests/test_<module_name>.py` matching the pipeline module:
-- `pipeline/gp_utils.py` → `tests/test_gp_utils.py`
-- `pipeline/stroke_spec.py` → `tests/test_stroke_spec.py`
-- `pipeline/costume_pieces.py` → `tests/test_costume_pieces.py`
+- `pipeline/gp/infrastructure/gp_utils.py` → `tests/test_gp_utils.py`
+- `pipeline/gp/domain/stroke_spec.py` → `tests/test_stroke_spec.py`
+- `pipeline/draw/compositor.py` → `tests/test_draw_compositor.py`
 
 ## Commit Rule
 

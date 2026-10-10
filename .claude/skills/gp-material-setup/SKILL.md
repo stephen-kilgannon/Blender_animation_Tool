@@ -11,7 +11,7 @@ description: Use when Grease Pencil fills are black, missing, or wrong colors â€
 
 If not set explicitly, nothing renders. This is the single highest-impact fix.
 
-**Correct `make_gp_material()` call** (already in `pipeline/gp_utils.py`):
+**Correct `make_gp_material()` call** (already in `pipeline/gp/infrastructure/gp_utils.py`):
 ```python
 make_gp_material(name, fill_color=None, stroke_color=(0,0,0,1),
                  show_stroke=True, show_fill=True)
@@ -27,7 +27,7 @@ Both flags must be passed explicitly. Never rely on defaults.
 
 ## Role Material Table
 
-Draw-engine characters (`"engine": "draw"`) get one material per **role**, built by
+Every character gets one material per **role**, built by
 `DrawAdapter.build_materials` from the character's `palette` block â€” the one colour source.
 `.shadow` and `.hi` are derived by `style.shadow_shift` / `style.highlight_shift`
 (`pipeline/draw/palette.py`) unless the palette names them explicitly.

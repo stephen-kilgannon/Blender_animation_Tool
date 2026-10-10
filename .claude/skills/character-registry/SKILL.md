@@ -1,111 +1,84 @@
 ---
 name: character-registry
-description: Use when adding a new character, adding a costume variant, or modifying character parameters in registry/characters.json — covers full JSON schema, parameter semantics, required vs optional fields, crew vs corp conventions, and costume variant prefix rules.
+description: Use when adding a new character, adding a look (costume variant), or modifying character parameters in registry/characters/<name>.json — covers where each block lives, which file is the authority for each field, required vs optional blocks, crew vs corp conventions, and look rules.
 ---
 
 # Character Registry
 
-## Overview
+## The authority is the schema, not this page
 
-`registry/characters.json` is the single source of truth for all characters. Adding a character or variant requires only a JSON entry — zero Python changes. The pipeline reads all character data from this file.
+`registry/schemas/character.schema.json` is the definition of a character file. It is enforced by
+`tests/test_draw_schema.py` and `tests/test_character_migration.py`, and at build time by
+`pipeline/character/domain/character_schema.validate_character` (skipped inside Blender, which has no
+`jsonschema`). `additionalProperties` is `false` at the top level and in most blocks: an unknown key
+is an error, not a no-op. When this page and the schema disagree, the schema wins. Read it before
+adding a field.
 
-## Full JSON Schema
+## One file per character
 
-```json
-{
-  "name": "trevor",
-  "faction": "crew",
-  "head_count": 7.0,
-  "build": "athletic",
-  "colors": {
-    "primary":   "#181C14",
-    "secondary": "#4A5575",
-    "accent":    "#00FFFF",
-    "skin":      "#B8926A"
-  },
-  "face": {
-    "preset": "square_jaw",
-    "eye_color": "#7A9080"
-  },
-  "hair": "tousled",
-  "accessories": ["leather_jacket", "cargo_trousers", "combat_boots", "hip_pouch"]
-}
+`registry/characters/<name>.json` holds a character's whole visual identity. Mechanical constants
+shared by every character live elsewhere, with one resolution order: the archetype file provides
+defaults, the character file overrides key by key, and nothing else contributes.
+
+```
+registry/anatomy/<archetype>.json    humanoid.json, bot.json: segment fractions, girth defaults,
+                                     primitive defaults
+registry/wardrobe/<piece>.json       garments as primitive stacks (a look names these)
+registry/bodyparts/<part>.json       head, neck, torso, arm, hand, leg, foot
+registry/features/<feature>.json     face features
+registry/faces/default.json          the documented emotion default
+registry/characters/<name>.json      identity + overrides
 ```
 
-## Parameter Semantics
+Adding a character, a look, a garment or a body part is a JSON change. Only a new shape primitive
+is Python.
 
-**`head_count`** — humanoid proportions (head height = 1 unit):
-- 6.2–6.5: grounded/sturdy
-- 6.5–6.8: proportional/professional
-- 6.8–7.2: tall/confident
+## Top-level blocks
 
-**`build`** — body silhouette archetype:
-- `lean`: narrow shoulders, elongated limbs
-- `athletic`: squared shoulders, defined waist
-- `stocky`: wide torso, shorter limbs
+| Block | Required | What it is |
+|---|---|---|
+| `archetype` | yes | `humanoid` or `bot`; selects `registry/anatomy/<archetype>.json` |
+| `faction` | — | `crew` or `corp` |
+| `anatomy` | yes | `head_count`, `head_h`, `widths`, `girths` required; `segments`, `offsets`, `build` optional. Overrides the archetype file key by key |
+| `palette` | yes | role → hex. The **one colour source**: requires `skin`, `hair`, `suit`, `shirt`, `accent`, `glow`, `line`, `line.warm`, `iris`, `lip`; `trousers` and the `.shadow` / `.hi` variants are optional (derived by `style` when absent) |
+| `style` | yes | `base_radius_frac`, `weights` (silhouette / contour / edge / detail), `shadow_shift`, `highlight_shift` |
+| `looks` | yes | look name → `{"pieces": [...]}`; each piece names a `registry/wardrobe/<piece>.json`. A look carries **no** `colors` block |
+| `face` + `emotions` | together or not at all (humanoid) | `face`: `proportions`, `eyes`, `brows`, `nose`, `mouth`, `ears`, `detail`. `emotions`: all six of Neutral, Angry, Stressed, Happy, Focused, Defeated, as transform sets over face anchors |
+| `hair` | — | `style` (or `none`), `parts`, `volume` |
+| `head` | — | `style`: a head shape |
+| `hands` | — | `finger_spread`, `curl`, `thumb`, optional per-side overrides |
+| `pose` | — | posture scalars plus optional `targets` for the skeleton solver |
+| `skin` | — | `tone`, `shadow_intensity` |
+| `gen` | bots only, required | bot identity: `bot_class`, `display_type`, `locomotion`, `antenna_style`, `detail_stickers`, `signature_fx`, each an enum in the schema. A humanoid may not carry it |
+| `accessories`, `fx` | — | arrays; validated as arrays only and **not drawn by anything today** |
 
-**`colors`**:
-- `primary`: largest color block (main garment or suit)
-- `secondary`: second major block (trousers, shirt)
-- `accent`: faction color — crew `#00FFFF`, corp `#FF00FF` — used on glowing devices/accents ONLY
-- `skin`: exposed skin color
+There is no `engine` flag and no top-level `colors` block: both were deleted in Phase 6 and a file
+carrying either fails validation.
 
-**`face.preset`** — head shape (see `gp-character-design` for full table):
-- `oval_sharp`, `square_jaw`, `round_soft`, `angular_lean`, `narrow_aged`, `blank_visor`
+## Rules the tests enforce
 
-**`face.eye_color`** — optional; defaults: crew `#7A9080`, corp `#4A4A4A`
+- A humanoid declares `face` and `emotions` together or neither. Only the `FACELESS` humanoids
+  (cryptolocker's mask, enforcer's visor) omit them. A bot (steve) carries neither.
+- No two humanoids share a `head_count`, and no character's `face` or `emotions` block is a copy of
+  sasha's.
+- Every piece a look names has a wardrobe file (`tests/test_no_legacy_costume_path.py`).
+- Front IoU ≥ 0.85, side IoU ≥ 0.84 where side art exists, per-role colour, palette ceiling and
+  proportions ±12% against the reference: `tests/test_character_migration.py`, thresholds in
+  `docs/qa/tier-b-baseline.md`.
 
-**`hair`** — style key: `bob`, `tousled`, `undercut`, `visor`, `none`, `styled`
+## Looks
 
-**`accessories`** — array of draw-function names in `pipeline/costume_pieces.py`. Each name maps to a function like `draw_leather_jacket()`. Zero Python changes for new combinations.
+A look is a named entry in `looks`; frames follow the order the block lists them in (the build is
+look-agnostic). By convention the variant prefix matches the reference art in `characters/<name>/`:
+`office_*` and `field_*`. Two looks of one character share anatomy and palette and differ only in
+`pieces`.
 
-## Required Minimum Fields
+## Crew vs corp
 
-```json
-{
-  "name":       "...",
-  "faction":    "crew" | "corp",
-  "head_count": 6.2–7.2,
-  "build":      "lean" | "athletic" | "stocky",
-  "colors": { "primary": "#hex", "secondary": "#hex", "accent": "#hex", "skin": "#hex" },
-  "face": { "preset": "..." }
-}
-```
+**Crew** (`faction: "crew"`): accent cyan `#00FFFF`; silhouettes read as individuals.
+**Corp** (`faction: "corp"`): accent magenta `#FF00FF`; silhouettes read as a role at a glance.
 
-`hair` and `accessories` are optional (character renders without them; may look incomplete).
+## The nine
 
-## Crew vs Corp Conventions
-
-**Crew:**
-- `faction: "crew"`
-- Accent: `#00FFFF` (cyan)
-- Silhouette: distinct individuality — each member reads differently
-- Build: reflects personality (Trevor athletic, Neil lean-slouch, etc.)
-
-**Corp:**
-- `faction: "corp"`
-- Accent: `#FF00FF` (magenta)
-- Silhouette: archetype legibility — reads role at a glance
-- Build: reflects threat (Enforcer athletic, Cryptolocker stocky, Auditor lean)
-
-## Costume Variant Rules
-
-Prefix costume variant name to differentiate:
-- `office_*`: workplace costume (blazer, dress shirt)
-- `field_*`: field/operational costume (jacket, cargo)
-
-Same body geometry, different `accessories` list. Both variants coexist as separate entries under the same character name with variant suffix, or via a `variant` field if the pipeline supports it.
-
-## All 9 Characters — Current Registry Summary
-
-| Name | Faction | head_count | build | hair | Notes |
-|---|---|---|---|---|---|
-| sasha | crew | 6.8 | athletic | bob | Office + field variants |
-| trevor | crew | 7.0 | athletic | tousled | Motorcycle jacket |
-| neil | crew | 6.5 | lean | tousled | Hoodie, glasses |
-| lynx | crew | 6.7 | lean | undercut | Wallet chain |
-| steve | crew | — | — | — | Non-humanoid: CRT+server+wheel |
-| enforcer | corp | 6.8 | athletic | visor | Blank matte visor |
-| auditor | corp | 6.6 | lean | none | Clipboard |
-| cryptolocker | corp | — | stocky | — | Non-humanoid: safe-on-legs |
-| syndicate | corp | 6.7 | lean | styled | Business suit |
+Current values live in the files; `docs/next_session_prompt.md` and the overview tracker carry the
+table of head counts and IoU per character. Per-character build logs are `docs/qa/migration-<name>.md`.

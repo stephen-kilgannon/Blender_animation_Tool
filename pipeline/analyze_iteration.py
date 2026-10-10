@@ -53,7 +53,7 @@ def analyze_iteration_report(report_path: str) -> dict:
             "category": "visual_quality",
             "message": "Visual QA failed in Blender review.",
             "details": "Check zoom-out (silhouette/composition) and zoom-in (strokes/artifacts).",
-            "fix": "Adjust head_count (±0.25), build variant (lean/athletic/stocky), or accessories list.",
+            "fix": "Adjust anatomy widths, girths or head_count, or the look's wardrobe pieces, in registry/characters/<name>.json.",
         })
     
     if not analysis["actions"]:

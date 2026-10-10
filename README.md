@@ -67,7 +67,7 @@ If you skip this step, the pipeline will try to find `blender` on your `PATH`.
 
 ## Step 3: Build all characters
 
-Run the build orchestrator from the project root. This generates every template library and all 9 character `.blend` files in sequence.
+Run the build orchestrator from the project root. This assembles all 9 character `.blend` files and renders their turnarounds, silhouettes and emotions.
 
 ```bash
 .venv\Scripts\python.exe pipeline/build_all.py
@@ -77,13 +77,8 @@ Run the build orchestrator from the project root. This generates every template 
 
 | Step | Script | Output |
 |------|--------|--------|
-| 1 | `gen_props_library.py` | `library/props_library.blend` |
-| 2 | `gen_humanoid_template.py` | `library/humanoid_template.blend` |
-| 3 | `gen_bot_template.py` | `library/bot_template.blend` |
-| 4 | `gen_heavy_mech_template.py` | `library/heavy_mech_template.blend` |
-| 5 | `gen_hair_library.py` | `library/hair_library.blend` |
-| 6 | `assemble_characters.py` | `characters/<name>/<name>.blend` × 9 |
-| 7 | `render_batch.py` | `renders/<name>/` — PNG turnarounds |
+| 1 | `assemble_characters.py` | `characters/<name>/<name>.blend` × 9 |
+| 2 | `render_batch.py` | `renders/<name>/` — PNG turnarounds |
 
 The full build takes roughly **5–8 minutes** on a modern machine.
 
@@ -156,7 +151,7 @@ $b = "C:\Program Files\Blender Foundation\Blender 5.1\blender.exe"
 $root = (Get-Location).Path
 
 & $b --factory-startup --background --python-expr "import sys; sys.path.insert(0, r'$root')" --python pipeline/character/infrastructure/assemble_characters.py `
-  -- registry/characters library characters --character sasha
+  -- registry/characters characters --character sasha
 ```
 
 ## Iterative quality loop (build -> render -> validate -> review)
@@ -210,46 +205,34 @@ registry/
     animations.json
   render/              ← render profiles
     render_profiles.json
-  materials.json       ← pipeline-level material config
+  anatomy/             ← shared archetype defaults (humanoid, bot)
+  wardrobe/            ← garments as primitive stacks
+  bodyparts/           ← body parts as primitive stacks
+  features/            ← face features
+  schemas/             ← JSON Schema per file type (the authority)
 ```
 
-Each character JSON specifies archetype, faction, anatomy, skin tone, hair, color palette, accessories, signature FX, and looks/costumes. **No Python changes are needed** to add a new character — add a JSON file under `registry/characters/` and re-run the build.
+Each character JSON specifies archetype, faction, anatomy overrides, a role palette (its one colour source), line
+style, face and emotions, hair, and looks. A look names wardrobe pieces from `registry/wardrobe/`. **No Python changes
+are needed** to add a character, a look or a garment: add JSON and re-run the build. The definition of a character
+file is `registry/schemas/character.schema.json`; `registry/characters/sasha.json` is a complete worked example.
 
-Example entry (humanoid):
+Abbreviated shape (humanoid):
 ```json
 {
   "archetype": "humanoid",
   "faction": "crew",
-  "anatomy": {
-    "head_count": 5.5,
-    "build": "lean",
-    "face_width": 0.78
-  },
-  "skin": { "tone": "#C49D6C" },
-  "hair": {
-    "mode": "procedural",
-    "color": "#3D2B1A",
-    "cap_top_z": 5.05,
-    "cap_bottom_z": 4.15,
-    "cap_half_w": 0.38,
-    "strand_count": 3
-  },
-  "colors": {
-    "suit": "#2C2C2C",
-    "undershirt": "#A2CFFE",
-    "glow": "#00FFFF"
-  },
-  "accessories": [
-    { "type": "executive_tablet" }
-  ],
-  "fx": [
-    { "type": "lapel_glow", "color": "#00FFFF", "attach": "chest_left", "default_size": 0.08 }
-  ]
+  "palette": {"skin": "#B89870", "hair": "#3D2B1A", "suit": "#2A3447", "shirt": "#B8D0E4",
+              "accent": "#00FFFF", "glow": "#00FFFF", "line": "#1A1410", "line.warm": "#4A3528",
+              "iris": "#6E8E7A", "lip": "#7A5548"},
+  "style": {"base_radius_frac": 0.0035, "shadow_shift": -0.34, "highlight_shift": 0.22,
+            "weights": {"silhouette": 1.0, "contour": 0.62, "edge": 0.4, "detail": 0.24}},
+  "anatomy": {"head_count": 6.0, "head_h": "…", "widths": {"…": "…"}, "girths": {"…": "…"}},
+  "face": {"…": "…"},
+  "emotions": {"Neutral": {}, "Angry": {}, "Stressed": {}, "Happy": {}, "Focused": {}, "Defeated": {}},
+  "looks": {"office": {"pieces": ["shirt_v", "trousers_slim", "shoes_heeled", "blazer"]}}
 }
 ```
-
-Hair modes: `"none"`, `"procedural"` (geometry params inline), `"library"` (appends a library asset).  
-FX attach points: `chest_left`, `chest_right`, `torso_front`, `face_centre`, `forearm_left`, `forearm_right`, `body_centre`.
 
 ---
 

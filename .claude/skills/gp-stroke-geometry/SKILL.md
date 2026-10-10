@@ -7,7 +7,7 @@ description: Use when writing or debugging GP stroke generators — covers point
 
 ## Overview
 
-All stroke geometry helpers are in `pipeline/gp_utils.py`. This skill covers WHICH values to pass, not how to implement the helpers (those exist). The biggest quality gains come from hitting the point count targets — going from 16-pt ovals to 200-pt ovals eliminates all visible polygon edges.
+All stroke geometry helpers are in `pipeline/gp/infrastructure/gp_utils.py`. This skill covers WHICH values to pass, not how to implement the helpers (those exist). The biggest quality gains come from hitting the point count targets — going from 16-pt ovals to 200-pt ovals eliminates all visible polygon edges.
 
 ## Available Helpers
 
