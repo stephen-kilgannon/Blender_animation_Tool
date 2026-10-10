@@ -2,6 +2,10 @@
 
 One-sentence summaries of significant commits.
 
+## 2026-10-10 (phase 6 final gate)
+
+**0efb314** - Captured the Phase 6 pre-flight baseline: all nine characters on the draw engine, 2649 tests green, and all 114 renders hashed by pixel data so the deletions can be proven not to change output.
+
 ## 2026-10-10 (phase 5 nine characters)
 
 **c5aad4a** - Phase 5 complete: all nine characters render through the draw engine with distinct measured proportions, faces and emotion blocks and Tier A/B passing (Tier C below the bar for all), and the next-session prompt is a standalone Phase 6 handoff.
