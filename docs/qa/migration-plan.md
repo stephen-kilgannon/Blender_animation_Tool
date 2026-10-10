@@ -13,7 +13,7 @@ Per the human ruling after Phase 4.5, the reference wins over `character_spec.md
 | sasha | humanoid | 5.65 (6.00) | 6.8 | blazer, shirt_v, trousers_slim, shoes_heeled, field_vest, shirt_collar, cargo_trousers, boots_tactical, belt_glow | — | expressions.jpeg |
 | trevor | humanoid | 6.97 (7.40) | 7.0 | leather_jacket, tshirt, jeans_ripped, boots_combat, belt_holster | all five | character_spec.md |
 | neil | humanoid | 7.29 (7.74) | 6.5 | hoodie, jeans_slim, shoes_canvas, glasses_thick | all four | character_spec.md |
-| lynx | humanoid | 6.70 (7.12) | 6.7 | hoodie, cargo_trousers, boots_tactical | hoodie | character_spec.md + profile.md + spec.md |
+| lynx | humanoid | 6.70 (7.12; registry 6.92 plus hair, see migration-lynx.md) | 6.7 | hoodie, cargo_joggers, boots_ankle | cargo_joggers, boots_ankle (Task 5) | character_spec.md + profile.md + spec.md |
 | auditor | humanoid | 7.70 (8.18) | 6.6 | dress_shirt, tie, trousers_wide, shoes_dress, glasses_wire | all five | character_spec.md |
 | cryptolocker | **bot** | n/a — model sheet | 7'0" | box_torso, chest_display, wheel_base | all three | n/a — bot |
 | enforcer | humanoid | n/a — model sheet | 6.8 | bodysuit_seamless, visor_head | both | n/a — spec says no facial expressions |
@@ -52,7 +52,11 @@ starts at row 170 of 1024, so check its crop before trusting the number.
   `tie` would serve.
 - `crt_head`, `claw_arms`, `antenna`, `stickers`: Task 10 (steve).
 
-lynx's `cargo_trousers` and `boots_tactical` already exist, tuned on sasha's field look.
+lynx's look named sasha's field `cargo_trousers` and `boots_tactical`. Task 5 added lynx's own `cargo_joggers`
+(same shape on the `trousers` role, legs extended to the hoodie hem, outer-thigh cargo pockets) and `boots_ankle`
+(per-view ankle-boot blobs anchored at the toe), so sasha's field piece and goldens are untouched. lynx wears the
+hoodie with `{"hem_flare": 0.3, "waist_suppression": 0.96, "scale": 0.92, "hem_at": 0.6}`: `scale` reaches every
+hoodie blob (cuffs, rib, pocket, hood) and `hem_at` keeps the panel hem on the scaled rib; `hoodie.json` is unchanged.
 
 ## Hair and head styles (Task P1)
 
@@ -65,7 +69,7 @@ A character selects `hair.style` (`registry/bodyparts/hair/<style>.json`) and `h
 |---|---|---|---|
 | trevor | `tousled` | `angular` | applied in P1; `face.detail.stubble` 0.6, `mass.width` 0.95 |
 | neil | `messy` | `narrow` | applied in Task 4; `mass.width` 0.96; crown lowered, fringe raised 0.04 so the brows clear the glasses, back of the profile mass scaled 1.25; `narrow` profile nose deepened (neil is the only user of both) |
-| lynx | `undercut` | `sharp` | authored, not applied; top sweeps to image-left, shaved sides are a `skin.shadow` body part; the hood is down in the reference, so the hood belongs to the `hoodie` piece, not the hair |
+| lynx | `undercut` | `sharp` | applied in Task 5 (lynx is the only user of both, adjusted in place): front/quarter mass redrawn from front.jpeg (sweep over image-left to the jaw, ragged crown, shaved band only on image-right), profile mass deeper at the back with hair to the nape and the shaved patch hidden in profile; `sharp` front narrowed to 0.82 of its width, quarter 0.85 |
 | auditor | `receding` | `long` | authored, not applied; short, neat, high temples |
 | syndicate | none named (default bob) | none named (default skull) | sleek dark chin-length bob: sasha's `hair.json` with `mass.width` ~1.0 and `fringe.side` set to the model sheet's parting |
 | enforcer | `none` | none named | the visor helmet is a wardrobe piece (Task 8) |

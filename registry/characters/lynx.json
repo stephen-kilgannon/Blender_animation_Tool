@@ -1,68 +1,130 @@
 {
   "archetype": "humanoid",
   "faction": "crew",
-  "palette": "crew_cyan",
+  "engine": "draw",
+  "palette": {
+    "skin": "#CAAA8C",
+    "hair": "#423E2C",
+    "suit": "#1A1E20",
+    "shirt": "#1A1E20",
+    "trousers": "#3C4340",
+    "accent": "#00FFFF",
+    "glow": "#00FFFF",
+    "line": "#1A1410",
+    "line.warm": "#4A3528",
+    "iris": "#6E7A6A",
+    "lip": "#A87A66"
+  },
+  "style": {
+    "base_radius_frac": 0.0035,
+    "weights": {"silhouette": 1.0, "contour": 0.62, "edge": 0.4, "detail": 0.24},
+    "shadow_shift": -0.34,
+    "highlight_shift": 0.22
+  },
   "anatomy": {
-    "head_count": 6.7,
-    "head_w": 0.8,
+    "head_count": 6.92,
     "head_h": 1.0,
-    "neck_frac": 0.066,
-    "torso_h_frac": 0.31,
-    "torso_to_waist_frac": 0.208,
-    "waist_to_hip_frac": 0.102,
-    "hip_to_crotch_frac": 0.064,
-    "thigh_frac": 0.192,
-    "shin_frac": 0.192,
-    "armpit_drop_frac": 0.093,
-    "shoe_frac": 0.093,
-    "torso_hw_s": 0.72,
-    "torso_hw_w": 0.42,
-    "arm_w": 0.28,
-    "jacket_waist_hw": 0.46,
-    "hip_hw": 0.82,
-    "leg_w": 0.34,
-    "waist_pinch": 0.95,
-    "shoulder_slope": 0.03,
-    "eye_rx": 0.158,
-    "eye_rz": 0.09,
-    "brow_weight": 32,
-    "jaw_taper": 0.72,
-    "face_width": 0.78,
-    "shoulder_scale": 0.88,
-    "build": "lean"
-  },
-  "face": {
-    "scale": 1.0
-  },
-  "skin": {
-    "tone": "#C4A882"
-  },
-  "pose": {
-    "weight_shift": 0.08,
-    "hip_tilt": 0.04,
-    "shoulder_lean": 0.03,
-    "head_tilt": 0.02,
-    "spine_curve": 0.0,
-    "arm_spread_l": 0.18,
-    "arm_spread_r": 0.12,
-    "elbow_bend_l": 0.0,
-    "elbow_bend_r": 0.0
-  },
-  "hands": {
-    "left": {
-      "preset": "open_relaxed"
+    "build": "lean",
+    "widths": {
+      "face_width": 0.78,
+      "neck_hw": 0.19,
+      "torso_hw_s": 0.72,
+      "jacket_waist_hw": 0.66,
+      "hip_hw": 0.66,
+      "leg_w": 0.3,
+      "arm_w": 0.22,
+      "crotch_x": 0.35,
+      "knee_x": 0.41,
+      "ankle_x": 0.42,
+      "jaw_taper": 0.74
     },
-    "right": {
-      "preset": "open_relaxed"
+    "girths": {
+      "crown": [0.3, 0.44],
+      "head": [0.34, 0.48],
+      "chin": [0.22, 0.15],
+      "neck": [0.19, 0.21],
+      "shoulder": [0.86, 0.46],
+      "armpit": [0.72, 0.56],
+      "chest": [0.72, 0.56],
+      "waist": [0.68, 0.54],
+      "hip": [0.32, 0.38],
+      "elbow": [0.15, 0.14],
+      "wrist": [0.12, 0.1],
+      "hand": [0.13, 0.09],
+      "knee": [0.15, 0.2],
+      "ankle": [0.085, 0.09],
+      "toe": [0.09, 0.2]
+    },
+    "segments": {
+      "neck_frac": 0.01,
+      "shoulder_drop_frac": 0.044,
+      "armpit_drop_frac": 0.108,
+      "torso_to_waist_frac": 0.25,
+      "waist_to_hip_frac": 0.145,
+      "hip_to_crotch_frac": 0.083,
+      "thigh_frac": 0.204,
+      "shin_frac": 0.21
+    },
+    "offsets": {
+      "crown": [0, -0.18, 0],
+      "head": [0, -0.18, 0],
+      "chin": [0, -0.18, 0],
+      "neck": [0, -0.04, 0],
+      "shoulder": [0, -0.02, 0],
+      "armpit": [0, -0.12, 0],
+      "chest": [0, -0.12, 0],
+      "waist": [0, -0.14, 0],
+      "hip": [0, -0.23, 0],
+      "knee": [0, -0.13, 0],
+      "ankle": [0, -0.01, 0],
+      "toe": [0, -0.01, 0]
     }
   },
-  "hair": {
-    "mode": "library",
-    "library_object": "undercut",
-    "scale": 1.0,
-    "offset_z": 0.0,
-    "color": "#4A4830"
+  "face": {
+    "proportions": {
+      "eye_line": 0.48,
+      "brow_line": 0.57,
+      "nose_line": 0.28,
+      "mouth_line": 0.16,
+      "ear_line": 0.44,
+      "cheekbone_line": 0.37,
+      "jaw_width": 0.64,
+      "chin_width": 0.32,
+      "forehead_width": 0.8,
+      "cheekbone_width": 0.98
+    },
+    "eyes": {
+      "spacing": 0.48,
+      "width": 0.3,
+      "height": 0.15,
+      "tilt": 0.05,
+      "lid_cover": 0.3,
+      "crease": 0.06,
+      "lash_weight": 0.5,
+      "iris_frac": 0.62,
+      "pupil_frac": 0.3,
+      "catchlight": 0.2
+    },
+    "brows": {"thickness": 0.065, "length": 0.96, "arch": 0.03, "inner_drop": 0.03, "lift": 0.0},
+    "nose": {"length": 0.22, "bridge_width": 0.08, "tip_width": 0.15, "nostril_flare": 0.4},
+    "mouth": {"width": 0.44, "upper_fullness": 0.035, "lower_fullness": 0.055, "corner_turn": 0.04, "philtrum": 0.05},
+    "ears": {"height": 0.28, "width": 0.12, "protrusion": 0.06},
+    "detail": {"nasolabial": 0.0, "under_eye": 0.2, "stubble": 0.0, "highlight_color": "#DCBFA2"}
   },
+  "skin": {"tone": "#CAAA8C"},
+  "pose": {
+    "targets": {
+      "elbow.L": {"anchor": "waist", "du": -0.84, "dv": 0.07, "dy": 0.0},
+      "elbow.R": {"anchor": "waist", "du": 0.84, "dv": 0.07, "dy": 0.0},
+      "wrist.L": {"anchor": "waist", "du": -0.88, "dv": -1.15, "dy": 0.0},
+      "wrist.R": {"anchor": "waist", "du": 0.88, "dv": -1.15, "dy": 0.0},
+      "hand.L": {"anchor": "waist", "du": -0.85, "dv": -1.38, "dy": 0.0},
+      "hand.R": {"anchor": "waist", "du": 0.85, "dv": -1.38, "dy": 0.0}
+    }
+  },
+  "hands": {"finger_spread": 0.24, "curl": 0.25, "thumb": 0.4},
+  "head": {"style": "sharp"},
+  "hair": {"style": "undercut", "parts": {"mass": {"width": 1.0}}, "volume": 1.0},
   "accessories": [
     {
       "mode": "library",
@@ -95,114 +157,45 @@
   "looks": {
     "default": {
       "pieces": [
-        "hoodie",
-        "cargo_trousers",
-        "boots_tactical"
-      ],
-      "colors": {
-        "boots": "#151515",
-        "trousers": "#3A3E36",
-        "undershirt": "#0D0D0D",
-        "hoodie": "#0D0D0D"
-      }
+        "cargo_joggers",
+        {"type": "hoodie", "params": {"hem_flare": 0.3, "waist_suppression": 0.96, "scale": 0.92, "hem_at": 0.6}},
+        "boots_ankle"
+      ]
     }
   },
   "emotions": {
     "Neutral": {
-      "brow.L": {
-        "inner_dz": 0.04,
-        "outer_dz": -0.02
-      },
-      "eye.L": {
-        "lid_cover": 0.22
-      },
-      "mouth": {
-        "shape": "parted",
-        "corner_turn": 0.0,
-        "openness": 0.9
-      }
+      "brow.L": {"inner_dz": -0.02, "outer_dz": 0.02, "rot": -0.02},
+      "brow.R": {"inner_dz": 0.0, "outer_dz": 0.06},
+      "eye.L": {"lid_cover": 0.32, "squint": 0.1},
+      "mouth": {"shape": "closed", "corner_turn": 0.24, "openness": 0.85, "rot": 0.1}
     },
     "Angry": {
-      "brow.L": {
-        "inner_dz": -0.1,
-        "outer_dz": 0.14,
-        "rot": -0.08
-      },
-      "eye.L": {
-        "lid_cover": 0.38,
-        "squint": 0.22
-      },
-      "mouth": {
-        "shape": "grimace",
-        "corner_turn": -0.3,
-        "openness": 0.55
-      }
+      "brow.L": {"inner_dz": -0.14, "outer_dz": 0.12, "rot": -0.1},
+      "eye.L": {"lid_cover": 0.4, "squint": 0.32},
+      "mouth": {"shape": "grimace", "corner_turn": -0.3, "openness": 0.6}
     },
     "Stressed": {
-      "brow.L": {
-        "inner_dz": 0.16,
-        "outer_dz": 0.08,
-        "rot": 0.05
-      },
-      "eye.L": {
-        "lid_cover": 0.1,
-        "squint": -0.15
-      },
-      "mouth": {
-        "shape": "open_o",
-        "corner_turn": -0.1,
-        "openness": 1.6
-      }
+      "brow.L": {"inner_dz": 0.16, "outer_dz": 0.0, "rot": 0.07},
+      "eye.L": {"lid_cover": 0.08, "squint": -0.16},
+      "mouth": {"shape": "grimace", "corner_turn": -0.24, "openness": 1.15}
     },
     "Happy": {
-      "brow.L": {
-        "inner_dz": 0.06,
-        "outer_dz": 0.12
-      },
-      "eye.L": {
-        "lid_cover": 0.3,
-        "squint": 0.18
-      },
-      "mouth": {
-        "shape": "smile",
-        "corner_turn": 0.4,
-        "openness": 1.35
-      }
+      "brow.L": {"inner_dz": 0.04, "outer_dz": 0.1},
+      "eye.L": {"lid_cover": 0.3, "squint": 0.26},
+      "mouth": {"shape": "smile", "corner_turn": 0.36, "openness": 1.1},
+      "brow.R": {"inner_dz": 0.06, "outer_dz": 0.14}
     },
     "Focused": {
-      "brow.L": {
-        "inner_dz": -0.08,
-        "outer_dz": 0.04,
-        "rot": -0.04
-      },
-      "eye.L": {
-        "lid_cover": 0.26,
-        "squint": 0.1
-      },
-      "mouth": {
-        "shape": "closed",
-        "corner_turn": 0.0,
-        "openness": 1.05
-      }
+      "brow.L": {"inner_dz": -0.1, "outer_dz": 0.0, "rot": -0.05},
+      "eye.L": {"lid_cover": 0.36, "squint": 0.3},
+      "mouth": {"shape": "closed", "corner_turn": -0.02, "openness": 0.9}
     },
     "Defeated": {
-      "brow.L": {
-        "inner_dz": -0.04,
-        "outer_dz": -0.22,
-        "rot": 0.06
-      },
-      "eye.L": {
-        "lid_cover": 0.42,
-        "squint": 0.05
-      },
-      "mouth": {
-        "shape": "frown",
-        "corner_turn": -0.25,
-        "openness": 0.75
-      },
-      "jaw": {
-        "dv": -0.02
-      }
+      "brow.L": {"inner_dz": 0.04, "outer_dz": -0.16, "rot": 0.06},
+      "eye.L": {"lid_cover": 0.5, "squint": 0.02},
+      "mouth": {"shape": "frown", "corner_turn": -0.22, "openness": 0.7},
+      "jaw": {"dv": -0.02}
     }
   }
 }
