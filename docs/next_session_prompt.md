@@ -1,106 +1,134 @@
 # Next Session: Phase 6, the Final Gate of the Primitive Draw Engine
 
-**Written 2026-10-10, at the close of Phase 5.** Supersedes the "human call after Phase 5 Task 3" handoff.
+**Written 2026-10-10, at the close of Phase 5.** This prompt is standalone: everything needed to start Phase 6 is here
+or linked from here.
+
+## Goal
+
+Phase 6 is the last phase of the primitive draw engine. It **deletes the legacy drawing path** and the `"engine"`
+flag, leaving one drawing system with no shim, no dead branch and no duplicated source of truth. It builds nothing new
+and changes no geometry: renders must be byte-comparable before and after.
+
+Plan: [`docs/superpowers/plans/2026-09-20-primitive-draw-engine-phase-6-final-gate.md`](superpowers/plans/2026-09-20-primitive-draw-engine-phase-6-final-gate.md).
+Spec: `docs/superpowers/specs/2026-09-19-primitive-draw-engine-design.md` (§2 goal 4, §4.4, §11). Where a plan and the
+spec disagree, the spec wins.
 
 ## Where things stand
 
-Phase 5 is merged into `master` (branch `phase-5-nine-characters`, not pushed). **Eight of nine characters render
-through `pipeline/draw/`**: sasha, trevor, neil, lynx, auditor, steve (the one bot), cryptolocker and enforcer.
-**syndicate is still on the legacy path**: the user dropped her from Phase 5 after six iterations reached front IoU
-0.665 against her only reference, a soft 258-pixel three-quarter crop from the old model sheet.
+Phase 5 is merged into `master` (not pushed). **All nine characters render through `pipeline/draw/`**; the legacy path
+has no users. The suite is **2649 passed, 17 skipped**. `renders/` and `library/` were rebuilt clean with
+`pipeline/build_all.py` (no tracebacks; 12 PNGs per character, 18 for sasha).
 
-The suite is **2571 passed, 25 skipped**. `renders/` and `library/` were rebuilt clean with `build_all.py` on the
-branch (exit 0, no tracebacks; 12 PNGs per character, 18 for sasha).
+| Character | Archetype | head_count | front IoU | side IoU | Notes |
+|---|---|---|---|---|---|
+| sasha | humanoid | 6.0 | 0.8562 | 0.8768 | two looks (office, field) |
+| trevor | humanoid | 7.4 | 0.8888 | 0.8716 | |
+| neil | humanoid | 7.74 | 0.8826 | 0.8549 | |
+| lynx | humanoid | 6.92 | 0.9082 | 0.8750 | |
+| auditor | humanoid | 6.84 | 0.8890 | — | front art only |
+| steve | bot | 5.0 | 0.8587 | 0.8596 | `registry/anatomy/bot.json` |
+| cryptolocker | humanoid, `FACELESS` | 7.45 | 0.8715 | — | masked hacker; front art only |
+| enforcer | humanoid, `FACELESS` | 8.0 | 0.8677 | — | armoured trooper; front art only |
+| syndicate | humanoid | 7.85 | 0.8656 | — | crimson overcoat; front art only |
 
-| Character | head_count | front IoU | side IoU | Notes |
-|---|---|---|---|---|
-| sasha | 6.0 | 0.8562 | 0.8768 | |
-| trevor | 7.4 | 0.8888 | 0.8716 | |
-| neil | 7.74 | 0.8826 | 0.8549 | |
-| lynx | 6.92 | 0.9082 | 0.8750 | |
-| auditor | 6.84 | 0.8890 | — | front art only |
-| steve | 5.0 | 0.8587 | 0.8596 | bot archetype |
-| cryptolocker | 7.4 | 0.8677 | — | masked humanoid (`FACELESS`), new art |
-| enforcer | 8.0 | 0.8677 | — | armoured humanoid (`FACELESS`), new art |
-| syndicate | — | 0.6029 (legacy render) | — | **legacy** |
+Gates (Tier A and B, all passing): front IoU 0.85, side IoU 0.84, per-role colour 96.8, palette 54.21, proportions
+±12%, head counts and face/emotion blocks distinct. **Tier C (the CLAUDE.md visual checklist) is below the bar for
+every character**, roughly 5–6.5 per category; it was non-blocking by ruling throughout Phase 5. Phase 6 does not
+change geometry, so it does not touch Tier C.
 
-Gates: front IoU 0.85, side 0.84, role colour 96.8, palette 54.21, proportions ±12%. **Tier C is below the bar for
-every character** (roughly 5–6.5 per category), non-blocking by ruling. The Task 7, 8 and 10 commits were
-self-scored and had no independent review.
+## What Phase 6 deletes, in order
 
-## Phase 6 and its blocker
+Tasks 3–8 are strictly ordered: each removes the last consumer of the next one's target.
 
-Phase 6 ([plan](superpowers/plans/2026-09-20-primitive-draw-engine-phase-6-final-gate.md)) is the last phase: it
-deletes the legacy drawing path (`gen_humanoid_template.py`, the bot and mech templates, the costume path,
-`draw_registry`, `compute_landmarks`, `registry/materials.json`) and the `"engine"` flag. It builds nothing new.
+| Task | Deliverable |
+|---|---|
+| 1 | Pre-flight: verify the state, capture and hash a render baseline in `renders/_phase6_baseline/` |
+| 2 | Relocate `EMOTION_FRAME_MAP` and the material table into `pipeline/draw/` |
+| 3 | Delete the legacy branch in `assemble_characters.py` |
+| 4 | Delete `gen_humanoid_template.py` |
+| 5 | Delete `gen_bot_template.py` and `gen_heavy_mech_template.py` |
+| 6 | Delete the costume path (`costume_pieces.py`, `bot_pieces.py`, `gen_costume_library.py`), `draw_registry` |
+| 7 | Delete `compute_landmarks`, `apply_scale_to_gp_object`, `registry/materials.json` |
+| 8 | Delete the `"engine"` key from all nine registry files and the schema (deleted, not defaulted) |
+| 9 | Final verification: renders byte-comparable against the Task 1 baseline |
+| 10 | Documentation and the phase result |
 
-**Its Task 1 stops if any character is still legacy, and syndicate is.** Deleting the legacy path with her on it
-would leave her with no renderer. Make this call first, with the user:
+Rules from the plan: **verify before deleting** (prove nothing reachable depends on the target), **one deletion per
+commit** with the full suite green, and a CHANGELOG line after every commit under
+`## <date> (phase 6 final gate)`.
 
-1. **Migrate syndicate first (recommended).** The user offered to draw a clean, front-facing, white-background
-   `characters/syndicate/front.png` like cryptolocker's and enforcer's. Her work in progress is parked in the
-   git-ignored ledger as `.superpowers/sdd/2026-09-20-primitive-draw-engine-phase-5-nine-characters/syndicate-wip-iter6.json`
-   (sasha-based anatomy at head_count 6.6, her own face block and generated emotions, hand-on-hip `pose.targets`,
-   the blazer closed with look param `open_front` 0.12, the committed `lapels` trim, head offsets −0.05). Copy it to
-   `registry/characters/syndicate.json`, re-measure against the new art and iterate (Phase 5 template, rulings 1–10
-   in the Task 4 brief). Then rerun Phase 5 Task 11's checks.
-2. **Remove syndicate from the cast** (registry file, references, `ALL_NINE` and the other lists that name nine
-   characters). Only if the user wants it.
-3. **Keep a legacy renderer for one character.** This contradicts the spec's goal 4 (one drawing system); do not
-   take it without the user's explicit say.
+## Plan-versus-code mismatches to check first
 
-Then run Phase 6 as written: Task 1 pre-flight and render baseline, one deletion per commit, the suite green after
-each, and renders byte-comparable against the baseline at Task 9.
+The Phase 6 plan was written before Phase 5 ran. Check each step against today's code and log a ruling where they
+differ. Known ones:
+
+1. **Task 1 Step 2 expects no skips.** The suite has 17 by design: per-character side-IoU gates parametrised over
+   characters without side art (auditor, cryptolocker, enforcer, syndicate) and similar. Decide whether those count;
+   they are not failures.
+2. **The draw path may still read the legacy template.** `build_all.py` runs `gen_humanoid_template.py` to produce
+   `library/humanoid_template.blend`, and `assemble_characters.py` builds every character from a template `.blend`.
+   Task 2 must find out what the draw path still takes from that template (object, materials, cameras, frame map)
+   before Task 4 deletes the generator.
+3. **Bot-specific legacy code paths added in Phase 5** to keep steve on the draw path: `render_batch` skips
+   `_adjust_cameras_for_bot` for draw characters, and `character_schema._validate_bot` routes a draw bot through the
+   schema. With the legacy path gone, both conditions become dead and should be simplified.
+4. **`characters/characters_registry.json`** still has five readers that default to it; delete it or repoint them
+   (carried from Phase 2).
+5. **`gen` blocks** remain in steve's registry file (bot identity: `bot_class`, `display_type`, ...). `_validate_bot`
+   reads them; decide their fate when the legacy bot templates go.
+6. **`GP.Lip` shares its name** with a legacy `registry/materials.json` entry; it goes when `materials.json` goes.
 
 ## Start here
 
-Read the [overview tracker](superpowers/plans/2026-09-20-primitive-draw-engine-overview.md), **"Phase 5 findings
-carried forward"** first, then the Phase 6 plan. The spec is
-`docs/superpowers/specs/2026-09-19-primitive-draw-engine-design.md`; where a plan and the spec disagree, the spec
-wins. Per-character logs are `docs/qa/migration-<name>.md`; `docs/qa/migration-plan.md` has the piece and style
-assignments. The Phase 5 SDD ledger with every ruling is
-`.superpowers/sdd/2026-09-20-primitive-draw-engine-phase-5-nine-characters/progress.md` (git-ignored).
+1. Read this file, then the [overview tracker](superpowers/plans/2026-09-20-primitive-draw-engine-overview.md)'s
+   **"Phase 5 findings carried forward"**, then the Phase 6 plan in full.
+2. Cut a branch from local `master` in the main checkout (`git switch -c phase-6-final-gate master`). No worktrees.
+3. Run `pipeline/build_all.py` once and the suite once, and confirm the numbers above before Task 1.
+4. Execute the plan task by task (the plan names `superpowers:subagent-driven-development` or
+   `superpowers:executing-plans`).
+
+Per-character logs are `docs/qa/migration-<name>.md`; `docs/qa/migration-plan.md` has the piece and style
+assignments; `docs/qa/tier-b-baseline.md` has the gate derivations.
 
 ## Open items that are not Phase 6
 
-- **Tier C below the bar everywhere.** The common caps: the rectilinear body (box torso, tube limbs), small hands,
-  flat details. This primitive set may have a ceiling below 7 (Phase 4.6 checkpoint finding).
-- **Exit-criteria gaps from Phase 5:** 25 skips (per-character gates for characters without side art, plus
-  syndicate's); cryptolocker and trevor share head_count 7.4 (Task 9's distinctness check expects all different).
+- **Tier C below the bar everywhere.** The caps: the rectilinear body (box torso, tube limbs), small hands, flat
+  details, shared skulls. The Phase 4.6 checkpoint suggested this primitive set may top out below 7.
+- **No independent review** of the Phase 5 Task 7–10 commits (cryptolocker, enforcer, syndicate, steve).
+- **Syndicate's hair** is trevor's tousled crop, not the reference's swept-back volume; a `slicked` hair style would
+  fix it. His jaw needs a narrower, longer head style.
 - **Enforcer's head ratio** is the tightest proportion (−10.9% of ±12%): the default skull is a fixed 1.0 × 0.84 blob
   his helmet must cover.
-- Carried from earlier phases: `characters/characters_registry.json` (delete or repoint its five readers), per-look
-  colour, accessories and FX with no owner, the two `__init__.py` operator sets, the extension zip shipping `tests/`,
-  `docs/` and `registry/`, and a stale `ISSUES.md`.
+- `registry/wardrobe/lapels.json` was made for an earlier syndicate design and is now unused.
+- Carried from Phase 0: the two `__init__.py` files register different operator sets, the extension zip ships
+  `tests/`, `docs/` and `registry/`, and `ISSUES.md` is stale. Per-look colour and accessories/FX have no owner.
 
 ## Things that will still bite you
 
 1. **Blender's exit code is meaningless.** Judge every headless run by grepping its log for `Traceback` and checking
    the artifacts exist.
-2. **Use the project venv:** `.venv\Scripts\python.exe -m pytest tests/ -q`.
-3. **Branches, not worktrees.** Cut branches from local `master` in the main checkout.
-4. **`renders/` and `library/` are gitignored and go stale on a branch switch or merge.** Run `pipeline/build_all.py`
-   once before trusting Tier B.
+2. **Use the project venv:** `.venv\Scripts\python.exe -m pytest tests/ -q`. System Python lacks the test deps.
+3. **Branches, not worktrees.** One checkout, one `library/`, one `renders/`.
+4. **`renders/` and `library/` are gitignored and go stale on a branch switch or merge.** Rebuild before trusting
+   any render-based gate.
 5. **Prefer a WIP commit to `git stash`.**
-6. **Goldens change only through `scripts/regen_golden.py`, which writes CRLF.** Judge by
-   `git diff --ignore-space-at-eol`, restore CRLF-only files, and run `git update-index --refresh` if `git status`
-   still lists them.
-7. **Two test files carry a UTF-8 BOM** (`tests/test_assemble_characters.py`, `tests/test_costume_pieces.py`), and
-   `CHANGELOG.md` and `docs/qa/migration-plan.md` contain a stray cp1252 byte: edit them with a byte-preserving
-   decode (`errors="surrogateescape"`), or the write fails.
-8. **Mirrored wardrobe parts are not x-flipped** for the R side: a mirrored blob must be symmetric about 0.
-9. **The per-view filter share is near its 25% cap.** Prefer per-view point dicts (`"pts": {"front": …, "side": …}`)
-   to `views` filters.
-10. **Blob density floor is 48 points** (control points × subdivisions, checked per view).
-11. **`pose.targets` do not carry child joints** (target hands as well as wrists), and offsets mirror x for `.L`
-    joints while targets do not.
-12. **IoU centres each silhouette on its bounding box**, so an asymmetric pose shifts the whole figure: the extremes
-    (an outstretched elbow, a stepped-out foot) decide alignment.
-13. **A reference's light details matter to the palette gate:** enforcer's palette fell from 59.9 to 18.1 once his
-    silver logo and badge were drawn.
-14. **JSON Schema traps.** A catch-all `patternProperties` disables `additionalProperties: false`; new palette roles
-    must also go into the feature, wardrobe and bodypart schema `mat` enums.
-15. **Camera framing reads `bound_box`,** which is stale until `view_layer.update()`.
+6. **A branch switch can half-complete** if `.git/HEAD` cannot be written (it happened once under the sandbox): the
+   index and files move but HEAD does not. Check `git branch --show-current` after every switch.
+7. **Goldens change only through `scripts/regen_golden.py`, which writes CRLF.** Judge by
+   `git diff --ignore-space-at-eol`, `git checkout --` the CRLF-only files, then `git update-index --refresh`. Phase 6
+   must leave every golden byte-identical in content.
+8. **Two test files carry a UTF-8 BOM** (`tests/test_assemble_characters.py`, `tests/test_costume_pieces.py`), and
+   `CHANGELOG.md`, `CLAUDE.md`, `docs/qa/migration-plan.md` and the overview contain a stray cp1252 byte: edit them with
+   a byte-preserving decode (`errors="surrogateescape"`).
+9. **Blender 5.1 traps, both fixed, easy to reintroduce:** strokes sharing a `fill_id` fill as one even-odd shape
+   (`add_curve_stroke` gives each its own); `World.use_nodes = False` is ignored (use
+   `pipeline/shared/infrastructure/world.set_flat_background`).
+10. **Camera framing reads `bound_box`,** which is stale until `view_layer.update()`.
+11. **PowerShell 5.1 `*>` buffers Python output** until the process ends: use `python -u`.
+12. **JSON Schema traps.** A catch-all `patternProperties` disables `additionalProperties: false`; use
+    `propertyNames` with an enum.
+13. **Only `pipeline/draw/adapter.py` may import bpy under `pipeline/draw/`**, and `tests/test_debt_ratchet.py`
+    guards the Phase 0 deletions; both must stay green.
 
 ## Verifying a build
 
