@@ -8,6 +8,8 @@ One-sentence summaries of significant commits.
 
 **27584e2** - Collapsed the two definitions of the emotion frame map into one in pipeline/draw/constants.py and repointed render_batch, removing its last dependency on gen_humanoid_template.
 
+**1685c36** - Deleted the legacy drawing branch, the two slot maps, the colour/skin/face/fx helpers and the separate bot path from assemble_characters; all nine characters take one path and every render is pixel-identical.
+
 ## 2026-10-10 (phase 5 nine characters)
 
 **c5aad4a** - Phase 5 complete: all nine characters render through the draw engine with distinct measured proportions, faces and emotion blocks and Tier A/B passing (Tier C below the bar for all), and the next-session prompt is a standalone Phase 6 handoff.
