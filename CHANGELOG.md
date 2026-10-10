@@ -4,6 +4,12 @@ One-sentence summaries of significant commits.
 
 ## 2026-10-10 (phase 5 nine characters)
 
+**893538b** - Migrated enforcer to the draw engine as a faceless armoured humanoid at head_count 8.0 (front IoU 0.8677, palette 18.12), with the visor on the hair role and the red HUD on glow so no palette role was needed.
+
+**8cd8c34** - Added enforcer's pieces: helmet_visor, plate_carrier (with the silver logo and badge that brought his palette under the ceiling), armour_guards and duty_belt.
+
+**7a2a172** - Cryptolocker's mask features, drawstrings, sling bag and USB pouch draw profile shapes instead of view filters, keeping the per-view filter share under its 25% cap.
+
 **e4e9729** - Migrated cryptolocker to the draw engine as a masked humanoid (new art in 3e29a8f made him a hooded human in a Guy Fawkes mask) at head_count 7.4, front IoU 0.8677, with no face or emotions and a character_spec.md written from the art.
 
 **edce266** - Added cryptolocker's pieces: hood_up (drapes onto the shoulders below the neck notch), mask_fawkes, zip_jacket, sling_bag, usb_pouch and wrist_device.
