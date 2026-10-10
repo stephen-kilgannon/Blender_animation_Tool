@@ -165,3 +165,53 @@ def test_a_figure_without_a_side_reference_is_between_its_front_and_side_at_quar
     cfg = _migrated_cfg(name)
     f, s, q = (_character_width(cfg, v) for v in ("front", "side", "quarter"))
     assert min(f, s) <= q <= max(f, s), (name, f, s, q)
+
+
+def _depth_ratios(cfg):
+    anatomy = resolve_anatomy(load_anatomy(cfg["archetype"], REG), cfg["anatomy"])
+    return {j: d / w for j, (w, d) in anatomy["girths"].items()}
+
+
+def _measured_depth_bands(archetype):
+    ratios = []
+    for name in sorted(HAS_SIDE_REFERENCE):
+        cfg = json.loads(
+            (ROOT / "registry" / "characters" / f"{name}.json").read_text(encoding="utf-8"))
+        if cfg.get("engine") == "draw" and cfg["archetype"] == archetype:
+            ratios.append(_depth_ratios(cfg))
+    joints = {j for r in ratios for j in r}
+    return {j: (min(v), max(v)) for j in joints
+            if len(v := [r[j] for r in ratios if j in r]) >= 2}
+
+
+# girths are authored to three decimals: a 0.0005 rounding on a width near 0.3 moves d/w by up to ~0.003
+GIRTH_ROUNDING_TOLERANCE = 0.005
+
+
+def _ratios_outside_the_measured_bands(cfg):
+    bands = _measured_depth_bands(cfg["archetype"])
+    return {j: (round(r, 4), round(bands[j][0], 4), round(bands[j][1], 4))
+            for j, r in _depth_ratios(cfg).items()
+            if j in bands and not (bands[j][0] - GIRTH_ROUNDING_TOLERANCE <= r
+                                    <= bands[j][1] + GIRTH_ROUNDING_TOLERANCE)}
+
+
+# the interpolation checks above hold for any depths; this one bounds them by the
+# characters whose depths were measured from side art
+@pytest.mark.parametrize("name", NO_SIDE_REFERENCE)
+def test_unmeasured_depths_stay_within_the_measured_characters_depth_ratios(name):
+    cfg = _migrated_cfg(name)
+    if cfg["archetype"] != "humanoid":
+        pytest.skip(f"{name} is a {cfg['archetype']}; the measured characters are humanoids")
+    assert not _ratios_outside_the_measured_bands(cfg), (
+        name, _ratios_outside_the_measured_bands(cfg))
+
+
+def test_the_depth_band_check_rejects_depths_six_times_too_deep():
+    cfg = json.loads(
+        (ROOT / "registry" / "characters" / "auditor.json").read_text(encoding="utf-8"))
+    cfg["anatomy"] = dict(cfg["anatomy"])
+    cfg["anatomy"]["girths"] = {
+        j: [w, d * 6] for j, (w, d) in resolve_anatomy(
+            load_anatomy("humanoid", REG), cfg["anatomy"])["girths"].items()}
+    assert _ratios_outside_the_measured_bands(cfg)
