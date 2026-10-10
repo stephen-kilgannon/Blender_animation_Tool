@@ -176,10 +176,8 @@ class TestEmotions:
         assert EMOTION_FRAMES == {"Neutral": 1, "Angry": 2, "Stressed": 3,
                                   "Happy": 4, "Focused": 5, "Defeated": 6}
 
-    def test_the_frame_numbers_match_the_legacy_map(self):
-        from pipeline.character.infrastructure.gen_humanoid_template import (
-            EMOTION_FRAME_MAP,
-        )
+    def test_the_frame_numbers_match_the_shared_map(self):
+        from pipeline.draw.constants import EMOTION_FRAME_MAP
         from pipeline.draw.face import EMOTION_FRAMES
         assert EMOTION_FRAMES == EMOTION_FRAME_MAP
 

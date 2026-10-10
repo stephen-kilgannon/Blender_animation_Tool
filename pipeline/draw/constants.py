@@ -25,6 +25,10 @@ LAYER_HINTS = ("body", "exposed", "garment", "face", "hair", "fx")
 
 VIEWS = ("front", "side", "quarter")
 
+EMOTIONS = ("Neutral", "Angry", "Stressed", "Happy", "Focused", "Defeated")
+
+EMOTION_FRAME_MAP = {name: i + 1 for i, name in enumerate(EMOTIONS)}
+
 MIN_POINTS = {
     "tube":   100,
     "panel":  100,

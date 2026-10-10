@@ -122,3 +122,16 @@ def test_render_resolution_is_1024():
     _set_render_settings(scene)
     assert scene.render.resolution_x == 1024
     assert scene.render.resolution_y == 1024
+
+
+def test_render_batch_imports_the_frame_map_from_draw_constants():
+    import pathlib
+    src = (pathlib.Path(__file__).parent.parent / "pipeline" / "render"
+           / "infrastructure" / "render_batch.py").read_text(encoding="utf-8")
+    assert "from pipeline.draw.constants import EMOTION_FRAME_MAP" in src
+    assert "gen_humanoid_template" not in src
+
+
+def test_render_batch_still_sees_all_six_frames():
+    from pipeline.render.infrastructure.render_batch import EMOTION_FRAME_MAP
+    assert len(EMOTION_FRAME_MAP) == 6

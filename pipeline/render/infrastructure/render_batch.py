@@ -4,7 +4,7 @@ import sys
 import bpy
 from pipeline.character.domain.look_frames import look_frame
 from pipeline.character.infrastructure.character_library import load_registry
-from pipeline.character.infrastructure.gen_humanoid_template import EMOTION_FRAME_MAP
+from pipeline.draw.constants import EMOTION_FRAME_MAP
 from pipeline.shared.infrastructure.world import set_flat_background
 
 RENDER_DIR = os.path.abspath("renders")

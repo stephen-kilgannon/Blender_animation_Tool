@@ -7,6 +7,7 @@ import math
 import os
 
 from pipeline.draw.anatomy import bodypart_path, load_anatomy
+from pipeline.draw.constants import EMOTION_FRAME_MAP, EMOTIONS  # noqa: F401
 from pipeline.draw.primitives import emit_part
 from pipeline.draw.projection import VIEW_AZIMUTH, half_extent, project, screen_right
 from pipeline.draw.scaling import block_number, scale_factor
@@ -163,8 +164,7 @@ def _fitted(skeleton: Skeleton, path: Path, view: str, outline: list) -> Path:
     return dataclasses.replace(path, points=tuple(points))
 
 
-EMOTIONS = ("Neutral", "Angry", "Stressed", "Happy", "Focused", "Defeated")
-EMOTION_FRAMES = {name: i + 1 for i, name in enumerate(EMOTIONS)}
+EMOTION_FRAMES = EMOTION_FRAME_MAP
 
 TRANSFORM_KEYS = (
     "du", "dv", "rot", "scale",

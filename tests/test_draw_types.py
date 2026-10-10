@@ -92,3 +92,30 @@ def test_draw_package_imports_without_bpy():
         capture_output=True, text=True,
     )
     assert result.returncode == 0, result.stderr
+
+
+def test_the_emotion_frame_map_lives_in_constants():
+    from pipeline.draw.constants import EMOTION_FRAME_MAP
+    assert EMOTION_FRAME_MAP == {
+        "Neutral": 1, "Angry": 2, "Stressed": 3,
+        "Happy": 4, "Focused": 5, "Defeated": 6,
+    }
+
+
+def test_the_frame_map_has_one_definition():
+    from pipeline.draw.constants import EMOTION_FRAME_MAP
+    from pipeline.draw.face import EMOTION_FRAMES
+    assert EMOTION_FRAMES is EMOTION_FRAME_MAP, (
+        "face.py must re-export the constant, not define a second copy"
+    )
+
+
+def test_the_emotion_names_are_in_frame_order():
+    from pipeline.draw.constants import EMOTION_FRAME_MAP, EMOTIONS
+    assert list(EMOTIONS) == sorted(EMOTION_FRAME_MAP,
+                                    key=EMOTION_FRAME_MAP.get)
+
+
+def test_the_frame_numbers_are_one_through_six():
+    from pipeline.draw.constants import EMOTION_FRAME_MAP
+    assert sorted(EMOTION_FRAME_MAP.values()) == [1, 2, 3, 4, 5, 6]
