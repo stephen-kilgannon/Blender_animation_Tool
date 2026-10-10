@@ -16,7 +16,7 @@ Per the human ruling after Phase 4.5, the reference wins over `character_spec.md
 | lynx | humanoid | 6.70 (7.12; registry 6.92 plus hair, see migration-lynx.md) | 6.7 | hoodie, cargo_joggers, boots_ankle | cargo_joggers, boots_ankle (Task 5) | character_spec.md + profile.md + spec.md |
 | auditor | humanoid | 7.70 (8.18; mis-measured, registry 6.84 from landmarks, see migration-auditor.md) | 6.6 | dress_shirt, tie, trousers_wide, shoes_dress, glasses_wire | all five (Task 6) | character_spec.md |
 | cryptolocker | humanoid, masked (art changed in `3e29a8f`) | 6.72 (registry 7.4 to the crown; the hood is the measured head) | ~6'0" | cargo_joggers, zip_jacket, usb_pouch, sling_bag, wrist_device, boots_combat, hood_up, mask_fawkes | zip_jacket, usb_pouch, sling_bag, wrist_device, hood_up, mask_fawkes (Task 7) | n/a — fixed mask, `FACELESS` |
-| enforcer | humanoid | n/a — model sheet | 6.8 | bodysuit_seamless, visor_head | both | n/a — spec says no facial expressions |
+| enforcer | humanoid, faceless (art changed in `3e29a8f`) | 8.58 (registry 8.0, see migration-enforcer.md) | 6.8 | cargo_joggers, zip_jacket, plate_carrier, duty_belt, armour_guards, boots_combat, helmet_visor | helmet_visor, plate_carrier, armour_guards, duty_belt (Task 8) | n/a — spec says no facial expressions; `FACELESS` |
 | syndicate | humanoid | n/a — model sheet | 6.7 | blazer, lapels, shirt_v, trousers_slim, shoes_heeled | lapels | character_spec.md |
 | steve | bot | 3.46 (3.67) | ~4'8" | crt_head, box_torso, claw_arms, wheel_base, antenna, chest_display, stickers | all seven | n/a — bot |
 
@@ -102,6 +102,8 @@ A character selects `hair.style` (`registry/bodyparts/hair/<style>.json`) and `h
   all, and only the `FACELESS` humanoids (cryptolocker, enforcer) may omit them.
 - **Task 8's preferred visor option is stale.** A look-level `colors` block is a schema error for a draw-engine
   character, which takes all colour from `palette`. The visor needs a palette role.
+  *Resolved 2026-10-10:* in the new art the visor is black and only its HUD is crimson, so the visor is `hair`
+  and the HUD `glow`; no role was added (see migration-enforcer.md).
 
 ## Shared-file values after Task 2
 
