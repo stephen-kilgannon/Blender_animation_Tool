@@ -4,6 +4,11 @@ One-sentence summaries of significant commits.
 
 ## 2026-10-10 (phase 5 nine characters)
 
+**1f6bc9c** - Migrated lynx to the draw engine at head_count 6.92 (hair to 7.14) in the reused hoodie, own cargo_joggers and boots_ankle, and redrawn undercut/sharp styles, with front IoU 0.9082 and side 0.8750, character_spec.md ruled authoritative over profile.md and spec.md, and sasha, trevor and neil unchanged.
+
+**3f35816** - Added lynx's cargo_joggers (cargo trousers on the trousers role, so sasha's field piece and goldens stay untouched) and boots_ankle (per-view ankle boots anchored at the toe).
+
+
 **301b315** - Migrated neil to the draw engine at head_count 7.74, resolving the duplicate side.jpeg/side.jpg reference in favour of side.jpeg (the two files are byte-identical), with front IoU 0.8826 and side 0.8549 and sasha and trevor unchanged.
 
 **59f54ec** - Added neil's wardrobe pieces (hoodie with its fit set by look params so lynx can reuse it, jeans_slim, tee_crew, shoes_canvas, and glasses_thick drawn on the line layer over the face).
