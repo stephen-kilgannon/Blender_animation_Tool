@@ -4,6 +4,12 @@ One-sentence summaries of significant commits.
 
 ## 2026-10-10 (phase 5 nine characters)
 
+**ba11fca** - Migrated auditor to the draw engine at head_count 6.84, with side and quarter views judged by interpolation checks since only a front reference exists, depth girths from the archetype's ratios, front IoU 0.8890, and sasha, trevor, neil and lynx unchanged.
+
+**3d9ca08** - Added auditor's wardrobe pieces (dress_shirt, tie, trousers_wide drawn as belt-to-hem leg blobs, shoes_dress, glasses_wire), all three-view except the shirt pocket to stay inside the per-view filter budget.
+
+**08e6fb6** - The quarter interpolation checks now run on every character without a side reference (auditor, cryptolocker, enforcer, syndicate), skipping each until it migrates.
+
 **1f6bc9c** - Migrated lynx to the draw engine at head_count 6.92 (hair to 7.14) in the reused hoodie, own cargo_joggers and boots_ankle, and redrawn undercut/sharp styles, with front IoU 0.9082 and side 0.8750, character_spec.md ruled authoritative over profile.md and spec.md, and sasha, trevor and neil unchanged.
 
 **3f35816** - Added lynx's cargo_joggers (cargo trousers on the trousers role, so sasha's field piece and goldens stay untouched) and boots_ankle (per-view ankle boots anchored at the toe).
