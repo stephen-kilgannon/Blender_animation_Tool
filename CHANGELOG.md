@@ -4,6 +4,8 @@ One-sentence summaries of significant commits.
 
 ## 2026-10-10 (phase 5 nine characters)
 
+**40e2923** - Migrated steve to the draw engine as the first bot archetype (bot.json, chassis/claw/wheel bodyparts, seven bot pieces) on the humanoid layer stack, weight classes and roles, with no face or emotion frames, the last top-level colors block deleted, front IoU 0.8587 and side 0.8596, and every other migrated character unchanged.
+
 **6598787** - Characters without side art now have every joint's depth/width ratio checked against the range of the side-referenced characters (±0.005 for girth rounding), a real constraint where the quarter interpolation checks accepted any depths.
 
 **ba11fca** - Migrated auditor to the draw engine at head_count 6.84, with side and quarter views judged by interpolation checks since only a front reference exists, depth girths from the archetype's ratios, front IoU 0.8890, and sasha, trevor, neil and lynx unchanged.
