@@ -30,7 +30,7 @@ shoulder 0.986, waist 1.182, hip 1.148, knee 0.626, ankle 0.388 (head units, arm
 
 | Quantity | Measured | From spec | Used |
 |---|---|---|---|
-| head_count | 6.72 (hood as head) | ~6'0" | 7.4 to the crown; the hood rises to 7.61 |
+| head_count | 6.72 (hood as head) | ~6'0" | 7.45 to the crown (7.4 until Task 9, nudged so no two humanoids share one); the hood rises to about 7.66 |
 | build | — | average, athletic | widths from lynx, widened for the padded jacket |
 | shoulder half-width | 0.986 (with arms) | — | `torso_hw_s` 1.00 |
 | waist half-width | 1.182 (with arms) | — | `jacket_waist_hw` 0.95 |
@@ -77,7 +77,7 @@ None.
 | 8 | drape starts below the neck notch (restores the proportion ratios) | 0.8677 | — | — | n/a | — |
 | 9–10 | warm line, blob density, depth band, profile mask into the hood | 0.8677 | 6.5 | 6.0 | n/a | 7.0 |
 
-Final: front IoU 0.8677 (gate 0.85); palette 12.17 (ceiling 54.21); role colours suit 7.1, trousers 1.4,
+Final: front IoU 0.8677 at head_count 7.4, 0.8715 at 7.45 after the Task 9 nudge (gate 0.85); palette 12.17 (ceiling 54.21); role colours suit 7.1, trousers 1.4,
 suit.shadow 41.1 (gate 96.8); proportion ratios head_count −3.9%, shoulder/head +10.9%, waist/shoulder −0.5%,
 height/width −1.9% (gate ±12%; shoulder/head is the tightest).
 
