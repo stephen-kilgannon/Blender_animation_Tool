@@ -1,0 +1,22 @@
+{
+  "piece": "zip_jacket",
+  "parts": [
+    {"id": "body", "prim": "panel", "from": "shoulder", "to": "hip",
+     "open_front": 0.0, "hem_at": 0.7, "hem_flare": 0.05, "waist_suppression": 1.0,
+     "collar_rise": 0.0, "shoulder_slope": 0.15, "shade": 0.2, "shade_side": "right",
+     "shade_views": ["side"], "mat": "suit", "weight": "contour", "layer_hint": "garment"},
+    {"prim": "sleeve", "arm": "arm.{side}", "girth_a": 0.2, "head_cap": "flat", "taper": 0.9, "cuff": 0.06,
+     "shoulder_seam": 0.40, "break_at": 0.92, "mat": "suit", "weight": "contour", "layer_hint": "garment",
+     "mirror": true},
+    {"prim": "band", "at": "wrist.{side}", "mat": "suit.shadow", "weight": "edge", "layer_hint": "garment",
+     "width": 0.10, "wrap": 0.55, "mirror": true},
+    {"prim": "seam", "from": "neck", "to": "hip.C", "mat": "suit.shadow", "weight": "edge", "layer_hint": "garment",
+     "offset": 0.0, "span": [0.05, 0.86], "segments": 40, "views": ["front", "quarter"]},
+    {"prim": "patch", "anchor": "waist", "kind": "zip", "w": 0.04, "h": 0.30, "du": -0.36, "dv": -0.15,
+     "mat": "suit.shadow", "weight": "detail", "layer_hint": "garment", "views": ["front", "quarter"]},
+    {"prim": "patch", "anchor": "waist", "kind": "zip", "w": 0.04, "h": 0.30, "du": 0.36, "dv": -0.15,
+     "mat": "suit.shadow", "weight": "detail", "layer_hint": "garment", "views": ["front", "quarter"]},
+    {"prim": "seam", "path_of": "body", "mat": "suit.shadow", "weight": "detail", "layer_hint": "garment",
+     "offset": -0.02, "dash": 0.5}
+  ]
+}

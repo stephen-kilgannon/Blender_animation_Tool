@@ -1,0 +1,7 @@
+{
+  "piece": "wrist_device",
+  "parts": [
+    {"prim": "band", "at": "wrist.R", "mat": "line", "weight": "edge", "layer_hint": "garment", "width": 0.08, "wrap": 0.6},
+    {"prim": "patch", "anchor": "wrist.R", "kind": "welt", "w": 0.09, "h": 0.08, "du": 0.06, "mat": "glow", "weight": "detail", "layer_hint": "fx"}
+  ]
+}

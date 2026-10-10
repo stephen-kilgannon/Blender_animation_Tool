@@ -1,0 +1,94 @@
+{
+  "piece": "usb_pouch",
+  "parts": [
+    {
+      "id": "pouch",
+      "prim": "blob",
+      "anchor": "hip.L",
+      "mat": "suit.shadow",
+      "weight": "contour",
+      "layer_hint": "garment",
+      "subdivisions": 12,
+      "views": [
+        "front",
+        "quarter"
+      ],
+      "pts": {
+        "front": [
+          [-0.26, 0.5],
+          [0.12, 0.5],
+          [0.14, 0.04],
+          [-0.26, 0.04]
+        ],
+        "quarter": [
+          [-0.22, 0.5],
+          [0.1, 0.5],
+          [0.12, 0.04],
+          [-0.22, 0.04]
+        ]
+      }
+    },
+    {
+      "prim": "blob",
+      "anchor": "hip.L",
+      "mat": "suit.shadow",
+      "weight": "contour",
+      "layer_hint": "garment",
+      "subdivisions": 12,
+      "views": [
+        "side"
+      ],
+      "pts": [
+        [-0.12, 0.5],
+        [0.12, 0.5],
+        [0.12, 0.04],
+        [-0.12, 0.04]
+      ]
+    },
+    {
+      "prim": "seam",
+      "path_of": "pouch",
+      "mat": "line",
+      "weight": "detail",
+      "layer_hint": "garment",
+      "offset": -0.04,
+      "dash": 0.5,
+      "views": [
+        "front",
+        "quarter"
+      ]
+    },
+    {
+      "prim": "patch",
+      "anchor": "hip.L",
+      "kind": "welt",
+      "w": 0.06,
+      "h": 0.08,
+      "du": -0.14,
+      "dv": 0.52,
+      "mat": "shirt",
+      "weight": "detail",
+      "layer_hint": "garment",
+      "views": [
+        "front",
+        "quarter"
+      ]
+    },
+    {
+      "prim": "patch",
+      "anchor": "hip.L",
+      "kind": "welt",
+      "w": 0.06,
+      "h": 0.08,
+      "du": 0.0,
+      "dv": 0.52,
+      "mat": "shirt",
+      "weight": "detail",
+      "layer_hint": "garment",
+      "views": [
+        "front",
+        "quarter"
+      ]
+    }
+  ]
+}
