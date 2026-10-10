@@ -4,6 +4,8 @@ One-sentence summaries of significant commits.
 
 ## 2026-10-10 (phase 5 nine characters)
 
+**e28344d** - Added syndicate's lapels piece (accent trim notched over the blazer lapels); her migration is paused for clean front art, as her only reference is a soft three-quarter model-sheet crop that topped out at front IoU 0.665.
+
 **893538b** - Migrated enforcer to the draw engine as a faceless armoured humanoid at head_count 8.0 (front IoU 0.8677, palette 18.12), with the visor on the hair role and the red HUD on glow so no palette role was needed.
 
 **8cd8c34** - Added enforcer's pieces: helmet_visor, plate_carrier (with the silver logo and badge that brought his palette under the ceiling), armour_guards and duty_belt.
