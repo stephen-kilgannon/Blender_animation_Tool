@@ -44,11 +44,12 @@ def _scaffold(name, characters_dir=None):
     return scaffold(name, REG, characters_dir or str(ROOT / "characters"), cfg=_legacy(name))
 
 
+# stands enforcer's raw scene in for its matte: a reference no metric can key
 @pytest.fixture
 def sheet_only_characters(tmp_path):
     import shutil
     for name, src, dst in (("sasha", "front.jpeg", "front.jpeg"),
-                           ("enforcer", "reference_mockup.jpeg", "front.png")):
+                           ("enforcer", "front.png", "front_matte.png")):
         (tmp_path / name).mkdir()
         shutil.copy(ROOT / "characters" / name / src, tmp_path / name / dst)
     return str(tmp_path)
@@ -169,18 +170,18 @@ def test_scaffold_emits_iris_and_lip_roles(name):
     assert {"iris", "lip"} <= set(_scaffold(name)["palette"])
 
 
-@pytest.mark.parametrize("name", ["cryptolocker", "enforcer", "syndicate"])
-def test_the_raw_model_sheet_is_still_refused_as_a_reference(name):
+@pytest.mark.parametrize("name", ["cryptolocker", "enforcer"])
+def test_the_raw_scene_is_refused_as_a_reference(name):
     from measure_character import measure_proportions
     with pytest.raises(ValueError, match="no isolable figure"):
-        measure_proportions(str(ROOT / "characters" / name / "reference_mockup.jpeg"))
+        measure_proportions(str(ROOT / "characters" / name / "front.png"))
 
 
 @pytest.mark.parametrize("name", ["cryptolocker", "enforcer", "syndicate"])
 def test_the_cropped_figure_is_registered_and_measures_as_a_standing_figure(name):
     from measure_character import measure_proportions
     path = reference_path(name, str(ROOT / "characters"))
-    assert path.endswith("front.png")
+    assert path.endswith(("front.png", "front_matte.png"))
     assert measure_proportions(path)["head_count"] > 1.0
 
 

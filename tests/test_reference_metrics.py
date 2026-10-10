@@ -406,9 +406,10 @@ def test_side_faces_right_lists_steve_because_his_screen_is_on_the_right():
     assert "steve" in SIDE_FACES_RIGHT
 
 
-def test_the_three_sheet_characters_reference_their_cropped_front_png():
-    for character in ("cryptolocker", "enforcer", "syndicate"):
-        assert REFERENCE_FILES[character] == "front.png"
+def test_the_corp_characters_reference_their_cropped_or_matted_figure():
+    assert REFERENCE_FILES["syndicate"] == "front.png"
+    for character in ("cryptolocker", "enforcer"):
+        assert REFERENCE_FILES[character] == "front_matte.png"
 
 
 def test_the_crop_script_keeps_the_figure_and_drops_labels_and_leader_lines():
@@ -426,7 +427,22 @@ def test_the_crop_script_keeps_the_figure_and_drops_labels_and_leader_lines():
     assert mask[50, 55] and not mask[12, 10] and not mask[60, 5]
 
 
-def test_cropped_references_are_flat_grey_keyed_at_the_reference_tolerance():
+def test_the_matte_snaps_a_traced_line_to_the_ink_and_keeps_an_inkless_edge():
+    import sys
+    sys.path.insert(0, str(ROOT / "scripts"))
+    from matte_reference import figure_mask
+    rgb = np.empty((100, 100, 3), dtype=np.uint8)
+    rgb[:] = (40, 50, 52)
+    rgb[20:81, 30:71] = (60, 60, 60)
+    rgb[20, 30:71] = rgb[80, 30:71] = rgb[20:81, 30] = (5, 5, 5)
+    rgb[20:81, 70] = (200, 230, 230)
+    mask = figure_mask(rgb, [(24, 14), (76, 14), (76, 86), (24, 86)])
+    assert mask[50, 50] and mask[50, 31]
+    assert not mask[50, 26] and not mask[16, 50]
+    assert mask[50, 73]
+
+
+def test_cropped_and_matted_references_are_flat_and_keyed_at_the_reference_tolerance():
     for character in ("cryptolocker", "enforcer", "syndicate"):
         path = reference_path(character, str(ROOT / "characters"))
         img = np.asarray(Image.open(path).convert("RGB"))
