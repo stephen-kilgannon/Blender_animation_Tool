@@ -22,6 +22,8 @@ One-sentence summaries of significant commits.
 
 **758d732** - Deleted the engine migration flag, the bot camera override and the last hand-written validation vocabulary (now typed enums in the character schema); every Tier A and migration gate covers all nine characters without a filter.
 
+**f66a05c** - Deleted the stale characters/characters_registry.json (a second copy of the cast) and the template-linking CreateCharacterOperator; every reader now defaults to registry/characters.
+
 ## 2026-10-10 (phase 5 nine characters)
 
 **c5aad4a** - Phase 5 complete: all nine characters render through the draw engine with distinct measured proportions, faces and emotion blocks and Tier A/B passing (Tier C below the bar for all), and the next-session prompt is a standalone Phase 6 handoff.
