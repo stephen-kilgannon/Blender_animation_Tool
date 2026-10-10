@@ -1,0 +1,162 @@
+{
+  "piece": "plate_carrier",
+  "parts": [
+    {
+      "prim": "blob",
+      "anchor": "chest",
+      "mat": "shirt",
+      "weight": "contour",
+      "layer_hint": "garment",
+      "subdivisions": 8,
+      "pts": {
+        "front": [
+          [0.0, 0.127],
+          [0.233, 0.233],
+          [0.318, 0.382],
+          [0.657, 0.318],
+          [0.742, 0.0],
+          [0.763, -0.636],
+          [0.742, -1.378],
+          [0.0, -1.42],
+          [-0.742, -1.378],
+          [-0.763, -0.636],
+          [-0.742, 0.0],
+          [-0.657, 0.318],
+          [-0.318, 0.382],
+          [-0.233, 0.233]
+        ],
+        "side": [
+          [-0.53, 0.106],
+          [-0.424, 0.127],
+          [-0.424, -1.272],
+          [-0.53, -1.293],
+          [-0.636, -1.272],
+          [-0.636, 0.085]
+        ],
+        "quarter": [
+          [-0.085, 0.127],
+          [0.125, 0.233],
+          [0.201, 0.382],
+          [0.507, 0.318],
+          [0.583, 0.0],
+          [0.602, -0.636],
+          [0.583, -1.378],
+          [-0.085, -1.42],
+          [-0.753, -1.378],
+          [-0.772, -0.636],
+          [-0.753, 0.0],
+          [-0.676, 0.318],
+          [-0.371, 0.382],
+          [-0.295, 0.233]
+        ]
+      },
+      "id": "carrier"
+    },
+    {
+      "prim": "blob",
+      "anchor": "chest",
+      "mat": "shirt",
+      "weight": "contour",
+      "layer_hint": "garment",
+      "subdivisions": 12,
+      "views": [
+        "side"
+      ],
+      "pts": [
+        [0.424, 0.106],
+        [0.594, 0.085],
+        [0.594, -1.272],
+        [0.424, -1.272]
+      ]
+    },
+    {
+      "prim": "seam",
+      "path_of": "carrier",
+      "mat": "shirt.shadow",
+      "weight": "detail",
+      "layer_hint": "garment",
+      "offset": -0.04,
+      "dash": 0.5,
+      "views": [
+        "front",
+        "quarter"
+      ]
+    },
+    {
+      "prim": "patch",
+      "anchor": "chest",
+      "kind": "welt",
+      "w": 0.954,
+      "h": 0.445,
+      "dv": -0.382,
+      "mat": "shirt.shadow",
+      "weight": "detail",
+      "layer_hint": "garment",
+      "views": [
+        "front",
+        "quarter"
+      ]
+    },
+    {
+      "prim": "patch",
+      "anchor": "chest",
+      "kind": "welt",
+      "w": 0.848,
+      "h": 0.53,
+      "dv": -1.039,
+      "mat": "shirt.shadow",
+      "weight": "detail",
+      "layer_hint": "garment",
+      "views": [
+        "front",
+        "quarter"
+      ]
+    },
+    {
+      "prim": "patch",
+      "anchor": "chest",
+      "kind": "welt",
+      "w": 0.148,
+      "h": 0.191,
+      "du": 0.488,
+      "dv": -0.318,
+      "mat": "iris",
+      "weight": "detail",
+      "layer_hint": "garment",
+      "views": [
+        "front",
+        "quarter"
+      ]
+    },
+    {
+      "prim": "patch",
+      "anchor": "chest",
+      "kind": "welt",
+      "w": 0.36,
+      "h": 0.08,
+      "dv": -0.48,
+      "mat": "iris",
+      "weight": "detail",
+      "layer_hint": "garment",
+      "views": [
+        "front",
+        "quarter"
+      ]
+    },
+    {
+      "prim": "patch",
+      "anchor": "chest",
+      "kind": "welt",
+      "w": 0.14,
+      "h": 0.14,
+      "dv": -0.28,
+      "mat": "iris",
+      "weight": "detail",
+      "layer_hint": "garment",
+      "views": [
+        "front",
+        "quarter"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,95 @@
+{
+  "piece": "duty_belt",
+  "parts": [
+    {
+      "prim": "band",
+      "at": "hip.C",
+      "width": 0.12,
+      "wrap": 0.55,
+      "mat": "hair",
+      "weight": "edge",
+      "layer_hint": "garment"
+    },
+    {
+      "prim": "patch",
+      "anchor": "hip.C",
+      "kind": "welt",
+      "w": 0.16,
+      "h": 0.1,
+      "mat": "suit.shadow",
+      "weight": "detail",
+      "layer_hint": "garment",
+      "views": [
+        "front",
+        "quarter"
+      ]
+    },
+    {
+      "prim": "patch",
+      "anchor": "hip.L",
+      "kind": "flap",
+      "w": 0.2,
+      "h": 0.5,
+      "du": -0.3,
+      "dv": -0.2,
+      "mat": "hair",
+      "weight": "contour",
+      "layer_hint": "garment"
+    },
+    {
+      "prim": "patch",
+      "anchor": "hip.R",
+      "kind": "welt",
+      "w": 0.16,
+      "h": 0.16,
+      "du": 0.12,
+      "dv": 0.3,
+      "mat": "suit.shadow",
+      "weight": "edge",
+      "layer_hint": "garment",
+      "views": [
+        "front",
+        "quarter"
+      ]
+    },
+    {
+      "prim": "patch",
+      "anchor": "hip.R",
+      "kind": "flap",
+      "w": 0.1,
+      "h": 0.3,
+      "du": 0.38,
+      "dv": 0.3,
+      "mat": "hair",
+      "weight": "edge",
+      "layer_hint": "garment",
+      "views": [
+        "front",
+        "quarter"
+      ]
+    },
+    {
+      "prim": "blob",
+      "anchor": "hip.{side}",
+      "mat": "hair",
+      "weight": "contour",
+      "layer_hint": "garment",
+      "subdivisions": 6,
+      "mirror": true,
+      "views": [
+        "front",
+        "quarter"
+      ],
+      "pts": [
+        [0, 0.12],
+        [0.18, 0.12],
+        [0.2, -0.02],
+        [0.18, -0.2],
+        [0, -0.22],
+        [-0.18, -0.2],
+        [-0.2, -0.02],
+        [-0.18, 0.12]
+      ]
+    }
+  ]
+}
