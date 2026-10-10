@@ -61,12 +61,12 @@ def test_the_layer_stack_order_is_fixed_and_eleven_long():
     assert len(set(LAYER_STACK)) == 11
 
 
-def _humanoid_files():
+def _faced_files():
     return [p for p in sorted(CHARACTERS.glob("*.json"))
-            if json.loads(p.read_text(encoding="utf-8")).get("archetype") == "humanoid"]
+            if "face" in json.loads(p.read_text(encoding="utf-8"))]
 
 
-@pytest.mark.parametrize("path", _humanoid_files(), ids=lambda p: p.stem)
+@pytest.mark.parametrize("path", _faced_files(), ids=lambda p: p.stem)
 def test_all_six_emotion_frames_exist_at_the_same_numbers_for_every_character(path):
     cfg = json.loads(path.read_text(encoding="utf-8"))
     emotions = cfg.get("emotions")

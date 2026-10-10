@@ -370,7 +370,7 @@ class TestMigrated:
         others = [
             json.dumps(_cfg(n)["emotions"], sort_keys=True)
             for n in _migrated()
-            if n != name and _cfg(n)["archetype"] == "humanoid"
+            if n != name and "emotions" in _cfg(n)
         ]
         if not others:
             pytest.skip("no other migrated humanoid to compare against")
@@ -381,7 +381,7 @@ class TestMigrated:
 
     def test_its_face_block_is_not_a_copy_of_sashas(self, name):
         cfg = _cfg(name)
-        if name == "sasha" or cfg["archetype"] != "humanoid":
+        if name == "sasha" or "face" not in cfg:
             pytest.skip("not applicable")
         sasha = json.dumps(_cfg("sasha")["face"], sort_keys=True)
         assert json.dumps(cfg["face"], sort_keys=True) != sasha, (

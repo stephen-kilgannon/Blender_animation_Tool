@@ -86,7 +86,8 @@ def test_insert_emotions_is_purely_additive_and_keeps_line_endings():
 def test_every_humanoid_registry_file_now_has_all_six_emotions():
     for path in sorted((ROOT / "registry" / "characters").glob("*.json")):
         cfg = json.loads(path.read_text(encoding="utf-8"))
-        if cfg.get("archetype") != "humanoid":
+        # a masked humanoid declares neither face nor emotions (test_character_migration guards which)
+        if cfg.get("archetype") != "humanoid" or "face" not in cfg:
             continue
         assert "emotions" in cfg, path.stem
         assert set(cfg["emotions"]) == set(EMOTIONS), path.stem
@@ -96,7 +97,7 @@ def test_the_generated_blocks_are_not_all_identical():
     blocks = {}
     for path in sorted((ROOT / "registry" / "characters").glob("*.json")):
         cfg = json.loads(path.read_text(encoding="utf-8"))
-        if cfg.get("archetype") != "humanoid":
+        if "emotions" not in cfg:
             continue
         blocks[path.stem] = json.dumps(cfg["emotions"], sort_keys=True)
     assert len(set(blocks.values())) > 1
