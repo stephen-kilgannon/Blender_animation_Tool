@@ -24,7 +24,7 @@ Hashes are of decoded RGBA pixels, because Blender stamps the render date into e
 | `pipeline/` modules | 119 | 97 |
 | `pipeline/` lines | 9,574 | 5,326 |
 | `registry/` JSON files | 93 | 92 |
-| Tests passing | 2,649 (17 skipped) | 2,373 (17 skipped) |
+| Tests passing | 2,649 (17 skipped) | 2,375 (17 skipped) |
 | `build_all.py` steps | 7 | 2 (assemble, render) |
 
 Total lines deleted across Phase 6: **7,697** (461 added), of which 4,284 in `pipeline/` and 3,112 in `tests/`.
@@ -51,7 +51,7 @@ The plan's ten targets accounted for 3,176 lines. The rest came from dead code t
 
 | Criterion | Status |
 |---|---|
-| Suite: all pass, no skips, no xfails, no errors | 2,373 pass, 0 xfail, 0 errors; **17 skips remain**. All are structural parametrised gates (face gates for the three faceless characters, the bot emotions gate, "not a copy of sasha" for sasha herself). Ruled not failures. |
+| Suite: all pass, no skips, no xfails, no errors | 2,375 pass, 0 xfail, 0 errors; **17 skips remain**. All are structural parametrised gates (face gates for the three faceless characters, the bot emotions gate, "not a copy of sasha" for sasha herself). Ruled not failures. |
 | Every render pixel-identical to the baseline | pass (0 / 0 / 0) |
 | Every spec §4.4 item deleted | pass |
 | No `"engine"` key; a file carrying one fails validation | pass (`test_a_file_carrying_the_flag_fails_validation`) |

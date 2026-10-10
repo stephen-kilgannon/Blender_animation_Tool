@@ -293,5 +293,5 @@ one bot.
   hair/props/build-variant path, the stale legacy cast registry, the `engine` flag and the last
   hand-written validation vocabulary (bot identity enums now live in the schema's `gen`). `EMOTION_FRAME_MAP` has
   one definition in `pipeline/draw/constants.py`; `build_all.py` is assemble plus render; the assemble CLI takes
-  `<registry> <output_dir>`. 7,697 lines deleted, 2373 tests pass, 17 skipped (structural). Result:
+  `<registry> <output_dir>`. 7,697 lines deleted, 2375 tests pass, 17 skipped (structural). Result:
   [docs/qa/phase-6-result.md](docs/qa/phase-6-result.md).

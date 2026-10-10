@@ -13,7 +13,7 @@ pre-flight baseline and its method are in [`docs/qa/phase-6-baseline.md`](qa/pha
 - `pipeline/build_all.py` is two steps: assemble, render. The assemble CLI is
   `assemble_characters.py -- <registry> <output_dir> [--character NAME]`; a third positional (the old `library`
   argument) is rejected.
-- 2373 tests pass, 17 skipped (structural: face gates for faceless characters and the bot). A from-scratch build
+- 2375 tests pass, 17 skipped (structural: face gates for faceless characters and the bot). A from-scratch build
   gives 0 tracebacks and all 114 renders pixel-identical to the pre-Phase-6 baseline.
 - Character schema: `registry/schemas/character.schema.json` is the only validation vocabulary. Bot identity
   (`gen`) is typed there, required for bots and forbidden for humanoids; there is no top-level `colors` block.
