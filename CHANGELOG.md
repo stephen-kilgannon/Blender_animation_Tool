@@ -4,6 +4,8 @@ One-sentence summaries of significant commits.
 
 ## 2026-10-10 (phase 5 nine characters)
 
+**6598787** - Characters without side art now have every joint's depth/width ratio checked against the range of the side-referenced characters (±0.005 for girth rounding), a real constraint where the quarter interpolation checks accepted any depths.
+
 **ba11fca** - Migrated auditor to the draw engine at head_count 6.84, with side and quarter views judged by interpolation checks since only a front reference exists, depth girths from the archetype's ratios, front IoU 0.8890, and sasha, trevor, neil and lynx unchanged.
 
 **3d9ca08** - Added auditor's wardrobe pieces (dress_shirt, tie, trousers_wide drawn as belt-to-hem leg blobs, shoes_dress, glasses_wire), all three-view except the shirt pocket to stay inside the per-view filter budget.
