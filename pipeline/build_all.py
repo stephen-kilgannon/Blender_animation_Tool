@@ -11,12 +11,6 @@ _B = [
 ]
 
 STEPS = [
-    ("Props library",
-     [*_B, "--python", "pipeline/asset/infrastructure/gen_props_library.py",
-      "--", "library/props_library.blend"]),
-    ("Hair library",
-     [*_B, "--python", "pipeline/asset/infrastructure/gen_hair_library.py",
-      "--", "library/hair_library.blend"]),
     ("Assemble characters",
      [*_B, "--python", "pipeline/character/infrastructure/assemble_characters.py",
       "--", "registry/characters", "characters"]),

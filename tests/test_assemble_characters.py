@@ -16,100 +16,6 @@ def test_get_output_path():
     assert path == "characters/sasha/sasha.blend"
 
 
-def test_attach_hair_bob_overrides_gp_hair_material():
-    from pipeline.gp.infrastructure.stroke_variants import attach_hair
-    from pipeline.gp.infrastructure.gp_utils import hex_to_rgba
-
-    mock_scene = MagicMock()
-    mock_gp_obj = MagicMock()
-    hair_mat = MagicMock()
-    hair_mat.name = "GP.Hair"
-    mock_gp_obj.data.materials = [hair_mat]
-    mock_gp_obj.parent = None
-
-    with patch("pipeline.gp.infrastructure.stroke_variants.bpy"):
-        attach_hair(mock_scene, mock_gp_obj, {
-            "mode": "procedural", "color": "#3D2B1A",
-            "cap_top_z": 5.05, "cap_bottom_z": 4.15, "cap_half_w": 0.38,
-            "inward_curve": 0.05, "strand_count": 0, "strand_width": 15,
-            "highlight_width": 15, "highlight_pts": [],
-        }, "library/hair.blend")
-
-    expected = hex_to_rgba("#3D2B1A")
-    assert hair_mat.grease_pencil.fill_color == pytest.approx(expected, abs=1e-3)
-
-
-def test_attach_hair_none_is_noop():
-    from pipeline.gp.infrastructure.stroke_variants import attach_hair
-
-    mock_scene = MagicMock()
-    mock_gp_obj = MagicMock()
-    mock_gp_obj.data.materials = []
-
-    with patch("pipeline.gp.infrastructure.stroke_variants.bpy") as mock_bpy:
-        attach_hair(mock_scene, mock_gp_obj, {"style": "none", "color": "#000000"}, "lib")
-        mock_bpy.ops.wm.append.assert_not_called()
-
-
-def test_attach_hair_tousled_appends_library_asset():
-    from pipeline.gp.infrastructure.stroke_variants import attach_hair
-
-    mock_scene = MagicMock()
-    mock_gp_obj = MagicMock()
-    mock_gp_obj.parent = None
-    mock_gp_obj.data.materials = []
-
-    with patch("pipeline.gp.infrastructure.stroke_variants.bpy") as mock_bpy:
-        mock_bpy.data.objects = {}
-        attach_hair(mock_scene, mock_gp_obj, {"mode": "library", "library_object": "tousled", "color": "#2A1A0A"}, "lib/hair.blend")
-        mock_bpy.ops.wm.append.assert_called_once()
-
-
-def test_attach_accessory_appends_and_overrides_color():
-    from pipeline.gp.infrastructure.stroke_variants import attach_accessory
-    from pipeline.gp.infrastructure.gp_utils import hex_to_rgba
-
-    mock_scene = MagicMock()
-    mock_arm_obj = MagicMock()
-    mock_arm_obj.type = "ARMATURE"
-    mock_arm_obj.data.bones = {"spine": MagicMock()}  # belt_right maps to spine
-    mock_gp_obj = MagicMock()
-    mock_gp_obj.parent = mock_arm_obj
-
-    prop_mat = MagicMock()
-    prop_obj = MagicMock()
-    prop_obj.data.materials = [prop_mat]
-
-    with patch("pipeline.gp.infrastructure.stroke_variants.bpy") as mock_bpy:
-        mock_bpy.data.objects = {"prop.hip_pouch": prop_obj}
-        attach_accessory(mock_scene, mock_gp_obj,
-                         {"type": "hip_pouch", "color": "#535C38", "attach": "belt_right"},
-                         "lib/props.blend")
-        mock_bpy.ops.wm.append.assert_called_once()
-
-    expected = hex_to_rgba("#535C38")
-    assert prop_mat.grease_pencil.fill_color == pytest.approx(expected, abs=1e-3)
-
-
-def test_attach_accessory_hides_when_no_armature():
-    from pipeline.gp.infrastructure.stroke_variants import attach_accessory
-
-    mock_scene = MagicMock()
-    mock_gp_obj = MagicMock()
-    mock_gp_obj.parent = None
-
-    prop_obj = MagicMock()
-    prop_obj.data.materials = []
-
-    with patch("pipeline.gp.infrastructure.stroke_variants.bpy") as mock_bpy:
-        mock_bpy.data.objects = {"prop.hip_pouch": prop_obj}
-        attach_accessory(mock_scene, mock_gp_obj,
-                         {"type": "hip_pouch", "color": "#535C38", "attach": "belt_right"},
-                         "lib/props.blend")
-
-    assert prop_obj.hide_render is True
-
-
 def test_assemble_validates_schema_on_entry():
     from pipeline.character.infrastructure.assemble_characters import assemble_character
     cfg = {
@@ -121,33 +27,6 @@ def test_assemble_validates_schema_on_entry():
          patch("pipeline.character.infrastructure.assemble_characters.os.makedirs"):
         with pytest.raises(ValueError, match="anatomy block is required"):
             assemble_character("sasha", cfg, "characters")
-
-
-def test_attach_hair_bob_strand_uses_width_15():
-    from pipeline.gp.infrastructure.stroke_variants import attach_hair
-
-    mock_scene = MagicMock()
-    mock_gp_obj = MagicMock()
-    hair_mat = MagicMock()
-    hair_mat.name = "GP.Hair"
-    mock_gp_obj.data.materials = [hair_mat]
-    mock_gp_obj.parent = None
-
-    captured_widths = []
-
-    def fake_add_polyline_stroke(frame, points, mat_idx=0, line_width=10, cyclic=False, fill_color=None):
-        captured_widths.append(line_width)
-
-    with patch("pipeline.gp.infrastructure.stroke_variants.bpy"), \
-         patch("pipeline.gp.infrastructure.stroke_variants.add_polyline_stroke", side_effect=fake_add_polyline_stroke), \
-         patch("pipeline.gp.infrastructure.stroke_variants.new_gp_layer", return_value=MagicMock()), \
-         patch("pipeline.gp.infrastructure.stroke_variants.new_gp_frame", return_value=MagicMock()), \
-         patch("pipeline.gp.infrastructure.stroke_variants.make_gp_material", return_value=MagicMock()):
-        attach_hair(mock_scene, mock_gp_obj,
-                    {"style": "bob", "color": "#3D2B1A", "strand_count": 3, "highlight_color": "#5A4030"},
-                    "library/hair.blend")
-
-    assert all(w == 15 for w in captured_widths), f"Expected all widths=15, got {captured_widths}"
 
 
 def test_add_gp_effects_adds_glow():
