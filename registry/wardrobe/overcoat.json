@@ -1,0 +1,149 @@
+{
+  "piece": "overcoat",
+  "parts": [
+    {
+      "id": "body",
+      "prim": "panel",
+      "from": "shoulder",
+      "to": "hip",
+      "open_front": 0.5,
+      "hem_at": 1.0,
+      "hem_flare": 0.3,
+      "waist_suppression": 1.0,
+      "collar_rise": 0.2,
+      "shoulder_slope": 0.08,
+      "shade": 0.25,
+      "shade_side": "right",
+      "shade_views": [
+        "side"
+      ],
+      "mat": "shirt",
+      "weight": "contour",
+      "layer_hint": "garment"
+    },
+    {
+      "prim": "blob",
+      "anchor": "hip.C",
+      "mat": "shirt",
+      "weight": "contour",
+      "layer_hint": "garment",
+      "subdivisions": 12,
+      "pts": {
+        "front": [
+          [0.78, 0.48],
+          [0.893, -0.113],
+          [1.007, -0.707],
+          [1.12, -1.3],
+          [0.87, -1.3],
+          [0.62, -1.3],
+          [0.513, -0.707],
+          [0.407, -0.113],
+          [0.3, 0.48]
+        ],
+        "quarter": [
+          [0.613, 0.48],
+          [0.709, -0.113],
+          [0.806, -0.707],
+          [0.902, -1.3],
+          [0.689, -1.3],
+          [0.477, -1.3],
+          [0.386, -0.707],
+          [0.296, -0.113],
+          [0.205, 0.48]
+        ],
+        "side": [
+          [-0.45, 0.48],
+          [0.5, 0.48],
+          [0.62, -1.3],
+          [-0.55, -1.3]
+        ]
+      }
+    },
+    {
+      "prim": "blob",
+      "anchor": "hip.C",
+      "mat": "shirt",
+      "weight": "contour",
+      "layer_hint": "garment",
+      "subdivisions": 12,
+      "pts": {
+        "front": [
+          [-0.3, 0.48],
+          [-0.407, -0.113],
+          [-0.513, -0.707],
+          [-0.62, -1.3],
+          [-0.87, -1.3],
+          [-1.12, -1.3],
+          [-1.007, -0.707],
+          [-0.893, -0.113],
+          [-0.78, 0.48]
+        ],
+        "quarter": [
+          [-0.305, 0.48],
+          [-0.396, -0.113],
+          [-0.486, -0.707],
+          [-0.577, -1.3],
+          [-0.789, -1.3],
+          [-1.002, -1.3],
+          [-0.906, -0.707],
+          [-0.809, -0.113],
+          [-0.713, 0.48]
+        ],
+        "side": [
+          [-0.45, 0.48],
+          [-0.3, 0.48],
+          [-0.4, -1.3],
+          [-0.55, -1.3]
+        ]
+      }
+    },
+    {
+      "prim": "sleeve",
+      "arm": "arm.{side}",
+      "girth_a": 0.24,
+      "head_cap": "flat",
+      "taper": 0.9,
+      "cuff": 0.05,
+      "shoulder_seam": 0.42,
+      "break_at": 0.92,
+      "mat": "shirt",
+      "weight": "contour",
+      "layer_hint": "garment",
+      "mirror": true
+    },
+    {
+      "prim": "notch",
+      "anchor": "chest",
+      "width": 0.22,
+      "gorge_z": 0.24,
+      "inset": 0.2,
+      "peak": 0.3,
+      "roll": 0.2,
+      "length": 2.4,
+      "mat": "shirt",
+      "weight": "edge",
+      "layer_hint": "garment"
+    },
+    {
+      "prim": "patch",
+      "anchor": "hip.{side}",
+      "kind": "flap",
+      "w": 0.3,
+      "h": 0.1,
+      "dv": 0.25,
+      "mat": "shirt.shadow",
+      "weight": "detail",
+      "layer_hint": "garment",
+      "mirror": true
+    },
+    {
+      "prim": "seam",
+      "path_of": "body",
+      "mat": "shirt.shadow",
+      "weight": "detail",
+      "layer_hint": "garment",
+      "offset": -0.02,
+      "dash": 0.5
+    }
+  ]
+}
