@@ -15,7 +15,7 @@ Per the human ruling after Phase 4.5, the reference wins over `character_spec.md
 | neil | humanoid | 7.29 (7.74) | 6.5 | hoodie, jeans_slim, shoes_canvas, glasses_thick | all four | character_spec.md |
 | lynx | humanoid | 6.70 (7.12; registry 6.92 plus hair, see migration-lynx.md) | 6.7 | hoodie, cargo_joggers, boots_ankle | cargo_joggers, boots_ankle (Task 5) | character_spec.md + profile.md + spec.md |
 | auditor | humanoid | 7.70 (8.18; mis-measured, registry 6.84 from landmarks, see migration-auditor.md) | 6.6 | dress_shirt, tie, trousers_wide, shoes_dress, glasses_wire | all five (Task 6) | character_spec.md |
-| cryptolocker | **bot** | n/a — model sheet | 7'0" | box_torso, chest_display, wheel_base | all three | n/a — bot |
+| cryptolocker | humanoid, masked (art changed in `3e29a8f`) | 6.72 (registry 7.4 to the crown; the hood is the measured head) | ~6'0" | cargo_joggers, zip_jacket, usb_pouch, sling_bag, wrist_device, boots_combat, hood_up, mask_fawkes | zip_jacket, usb_pouch, sling_bag, wrist_device, hood_up, mask_fawkes (Task 7) | n/a — fixed mask, `FACELESS` |
 | enforcer | humanoid | n/a — model sheet | 6.8 | bodysuit_seamless, visor_head | both | n/a — spec says no facial expressions |
 | syndicate | humanoid | n/a — model sheet | 6.7 | blazer, lapels, shirt_v, trousers_slim, shoes_heeled | lapels | character_spec.md |
 | steve | bot | 3.46 (3.67) | ~4'8" | crt_head, box_torso, claw_arms, wheel_base, antenna, chest_display, stickers | all seven | n/a — bot |
@@ -94,10 +94,12 @@ A character selects `hair.style` (`registry/bodyparts/hair/<style>.json`) and `h
 
 - **cryptolocker is a bot.** Its registry `archetype` is `bot`, not `humanoid`, but the plan runs it as Task 7
   through the humanoid template, before Task 10 builds the bot path. Either Task 7 moves after Task 10, or Task 10's
-  bot work moves first.
+  bot work moves first. *Superseded 2026-10-10:* new art (`3e29a8f`) makes cryptolocker a masked human; he migrated
+  as a humanoid with no face or emotions (see migration-cryptolocker.md).
 - **enforcer has no face.** Its spec says "no facial expressions", but the gate requires every humanoid to declare
   six distinct emotions. Either enforcer gets a non-humanoid archetype, or the emotion tests need an exemption the
-  plan does not define.
+  plan does not define. *Resolved 2026-10-10 (`88c6454`):* a humanoid declares face and emotions together or not at
+  all, and only the `FACELESS` humanoids (cryptolocker, enforcer) may omit them.
 - **Task 8's preferred visor option is stale.** A look-level `colors` block is a schema error for a draw-engine
   character, which takes all colour from `palette`. The visor needs a palette role.
 
