@@ -16,6 +16,8 @@ One-sentence summaries of significant commits.
 
 **570050e** - Deleted both competing costume systems (about 1,900 lines across costume_pieces, bot_pieces, gen_costume_library, the CostumePiece ABC and draw_registry) and their empty packages; garments are registry JSON only.
 
+**6818342** - Deleted compute_landmarks, apply_scale_to_gp_object, registry/materials.json and four orphaned gp_utils helpers, leaving the measured proportions with exactly one home in registry JSON.
+
 ## 2026-10-10 (phase 5 nine characters)
 
 **c5aad4a** - Phase 5 complete: all nine characters render through the draw engine with distinct measured proportions, faces and emotion blocks and Tier A/B passing (Tier C below the bar for all), and the next-session prompt is a standalone Phase 6 handoff.
