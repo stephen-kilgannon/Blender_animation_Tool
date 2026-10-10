@@ -4,6 +4,8 @@ One-sentence summaries of significant commits.
 
 ## 2026-10-10 (phase 5 nine characters)
 
+**bbb0f86** - Phase 5 result recorded: eight of nine characters render through the draw engine with Tier A and B passing (Tier C below the bar for all), syndicate stays legacy by human call, and the next-session prompt hands off to Phase 6 with syndicate as its blocker.
+
 **e28344d** - Added syndicate's lapels piece (accent trim notched over the blazer lapels); her migration is paused for clean front art, as her only reference is a soft three-quarter model-sheet crop that topped out at front IoU 0.665.
 
 **893538b** - Migrated enforcer to the draw engine as a faceless armoured humanoid at head_count 8.0 (front IoU 0.8677, palette 18.12), with the visor on the hair role and the red HUD on glow so no palette role was needed.
