@@ -28,6 +28,8 @@ One-sentence summaries of significant commits.
 
 **acc4cd8** - Primitive draw engine complete: the legacy path and 7,697 lines deleted with every render pixel-identical, and CLAUDE.md, the README and the skill docs reconciled with the result.
 
+**883921d** - Fixed the colour validators crashing on the registry/characters directory by moving load_registry into a bpy-free domain module both can use.
+
 ## 2026-10-10 (phase 5 nine characters)
 
 **c5aad4a** - Phase 5 complete: all nine characters render through the draw engine with distinct measured proportions, faces and emotion blocks and Tier A/B passing (Tier C below the bar for all), and the next-session prompt is a standalone Phase 6 handoff.
