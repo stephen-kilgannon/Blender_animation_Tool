@@ -9,10 +9,6 @@
       "weight": "contour",
       "layer_hint": "garment",
       "subdivisions": 12,
-      "views": [
-        "front",
-        "quarter"
-      ],
       "pts": {
         "front": [
           [-0.26, 0.5],
@@ -25,25 +21,14 @@
           [0.1, 0.5],
           [0.12, 0.04],
           [-0.22, 0.04]
+        ],
+        "side": [
+          [-0.12, 0.5],
+          [0.12, 0.5],
+          [0.12, 0.04],
+          [-0.12, 0.04]
         ]
       }
-    },
-    {
-      "prim": "blob",
-      "anchor": "hip.L",
-      "mat": "suit.shadow",
-      "weight": "contour",
-      "layer_hint": "garment",
-      "subdivisions": 12,
-      "views": [
-        "side"
-      ],
-      "pts": [
-        [-0.12, 0.5],
-        [0.12, 0.5],
-        [0.12, 0.04],
-        [-0.12, 0.04]
-      ]
     },
     {
       "prim": "seam",
@@ -52,11 +37,7 @@
       "weight": "detail",
       "layer_hint": "garment",
       "offset": -0.04,
-      "dash": 0.5,
-      "views": [
-        "front",
-        "quarter"
-      ]
+      "dash": 0.5
     },
     {
       "prim": "patch",

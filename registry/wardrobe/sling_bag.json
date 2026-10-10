@@ -8,10 +8,6 @@
       "weight": "contour",
       "layer_hint": "garment",
       "subdivisions": 12,
-      "views": [
-        "front",
-        "quarter"
-      ],
       "pts": {
         "front": [
           [0.58, 0.18],
@@ -24,6 +20,12 @@
           [0.62, 0.1],
           [0.0, -0.62],
           [-0.12, -0.54]
+        ],
+        "side": [
+          [-0.2, 0.3],
+          [-0.08, 0.3],
+          [-0.42, -0.5],
+          [-0.52, -0.5]
         ]
       }
     },
@@ -34,11 +36,7 @@
       "mat": "suit.shadow",
       "weight": "contour",
       "layer_hint": "garment",
-      "subdivisions": 8,
-      "views": [
-        "front",
-        "quarter"
-      ],
+      "subdivisions": 12,
       "pts": {
         "front": [
           [0.34, -0.3],
@@ -55,25 +53,14 @@
           [-0.26, -0.98],
           [-0.36, -0.86],
           [0.08, -0.32]
+        ],
+        "side": [
+          [-0.44, -0.4],
+          [-0.3, -0.4],
+          [-0.3, -0.92],
+          [-0.46, -0.92]
         ]
       }
-    },
-    {
-      "prim": "blob",
-      "anchor": "chest",
-      "mat": "suit.shadow",
-      "weight": "contour",
-      "layer_hint": "garment",
-      "subdivisions": 12,
-      "views": [
-        "side"
-      ],
-      "pts": [
-        [-0.44, -0.4],
-        [-0.3, -0.4],
-        [-0.3, -0.92],
-        [-0.46, -0.92]
-      ]
     },
     {
       "prim": "seam",
@@ -82,11 +69,7 @@
       "weight": "detail",
       "layer_hint": "garment",
       "offset": -0.03,
-      "dash": 0.4,
-      "views": [
-        "front",
-        "quarter"
-      ]
+      "dash": 0.4
     }
   ]
 }
