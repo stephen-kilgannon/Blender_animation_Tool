@@ -4,6 +4,14 @@ One-sentence summaries of significant commits.
 
 ## 2026-10-10 (phase 5 nine characters)
 
+**c5aad4a** - Phase 5 complete: all nine characters render through the draw engine with distinct measured proportions, faces and emotion blocks and Tier A/B passing (Tier C below the bar for all), and the next-session prompt is a standalone Phase 6 handoff.
+
+**3475e52** - Cryptolocker's head_count moved 7.4 to 7.45 so no two humanoids share one (front IoU 0.8715).
+
+**f09958c** - Migrated syndicate to the draw engine against the user's new clean front art (a man in a crimson overcoat) at head_count 7.85, front IoU 0.8656, with the spec updated to the art.
+
+**43ef5cb** - Added syndicate's overcoat (hip-length panel plus straight A-line skirt blobs) and waistcoat pieces.
+
 **bbb0f86** - Phase 5 result recorded: eight of nine characters render through the draw engine with Tier A and B passing (Tier C below the bar for all), syndicate stays legacy by human call, and the next-session prompt hands off to Phase 6 with syndicate as its blocker.
 
 **e28344d** - Added syndicate's lapels piece (accent trim notched over the blazer lapels); her migration is paused for clean front art, as her only reference is a soft three-quarter model-sheet crop that topped out at front IoU 0.665.
