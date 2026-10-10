@@ -72,3 +72,30 @@ def test_new_schema_all_9_characters_in_registry_pass():
     for f in sorted(chars_dir.glob("*.json")):
         cfg = json.loads(f.read_text())
         validate_character(f.stem, cfg)
+
+
+def test_no_template_generator_modules_remain():
+    import importlib
+    import pytest as _pytest
+    for name in ("gen_bot_template", "gen_heavy_mech_template"):
+        with _pytest.raises(ModuleNotFoundError):
+            importlib.import_module(
+                f"pipeline.character.infrastructure.{name}"
+            )
+
+
+def test_every_declared_bot_class_has_a_character_using_it():
+    import glob
+    import json
+    from pipeline.character.domain.character_schema import VALID_BOT_CLASSES
+    declared = set()
+    for f in sorted(glob.glob("registry/characters/*.json")):
+        cfg = json.loads(open(f, encoding="utf-8").read())
+        bc = cfg.get("gen", {}).get("bot_class")
+        if bc:
+            declared.add(bc)
+    unused = VALID_BOT_CLASSES - declared
+    assert not unused, (
+        f"these bot classes are in the enum but no character uses them: "
+        f"{sorted(unused)}"
+    )

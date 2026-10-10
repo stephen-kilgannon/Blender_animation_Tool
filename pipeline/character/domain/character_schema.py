@@ -14,9 +14,9 @@ VALID_FX_TYPES = {
     "scanning_line", "cage", "shield", "aura",
     "screen_glow", "lapel_glow", "denied_stamp", "terminal_data",
 }
-VALID_BOT_CLASSES = {"companion", "heavy_mech"}
+VALID_BOT_CLASSES = {"companion"}
 VALID_LOCOMOTION = {"gyro_single", "tank_quad"}
-VALID_DISPLAY_TYPES = {"crt_boxy", "industrial_lock"}
+VALID_DISPLAY_TYPES = {"crt_boxy"}
 VALID_ANTENNA_STYLES = {"dual_bent", "none"}
 
 _BOT_REQUIRED_GEN = [
