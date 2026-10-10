@@ -1,8 +1,11 @@
 # Syndicate — The Shadow Syndicate (The External Threat)
 
+## Reference Images
+- **Front**: `front.png` (clean, white background, 2026-10-10)
+
 ## Visual Identity
-- **Height**: 5'9" (6.7 heads)
-- **Build**: Professional predator, casual lean
+- **Height**: ~6'1", tall and lean (about 7.85 heads to the crown)
+- **Build**: Professional predator; broad shoulders under a long coat, standing square
 - **Role**: Human corporate antagonist, power broker
 - **Team**: Corp (magenta/crimson palette)
 
@@ -15,9 +18,12 @@
 - Sharp, calculating eyes
 - Professional styled hair
 
-**Wardrobe:**
+**Wardrobe (front.png):**
+- Knee-length crimson overcoat, open, with notch lapels, flap pockets and a breast pocket
+- Black buttoned waistcoat over a crimson shirt and a dark crimson tie
+- Black straight trousers, black dress shoes
+- Short dark hair swept back with volume on top; a confident smirk
 - Expensive business attire with predatory edge
-- Magenta power accents (#FF00FF) on suit details
 - Black-Hole pitch device (dramatic presentation tool)
 - Tailored perfection that moves like a weapon
 - Corporate power dressing elevated to threat level
@@ -29,10 +35,10 @@
 - Magenta light effects when presenting threats
 
 ## Color Blocking
-- **Primary**: Charcoal business suit (#2A2A2A)
-- **Secondary**: Crisp white or dark shirt (contrast)
-- **Accent**: Magenta power effects (#FF00FF)
-- **Details**: Crimson tie or accessories (#DC143C)
+- **Primary**: Crimson overcoat and shirt (#551D33)
+- **Secondary**: Black waistcoat, trousers and shoes (#2B2C30, #1C181E)
+- **Accent**: Crimson-magenta rim light and power effects (#B03A62)
+- **Details**: Dark crimson tie
 - **Atmosphere**: Magenta aura during presentations
 
 ## Movement & Personality

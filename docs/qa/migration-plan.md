@@ -17,7 +17,7 @@ Per the human ruling after Phase 4.5, the reference wins over `character_spec.md
 | auditor | humanoid | 7.70 (8.18; mis-measured, registry 6.84 from landmarks, see migration-auditor.md) | 6.6 | dress_shirt, tie, trousers_wide, shoes_dress, glasses_wire | all five (Task 6) | character_spec.md |
 | cryptolocker | humanoid, masked (art changed in `3e29a8f`) | 6.72 (registry 7.4 to the crown; the hood is the measured head) | ~6'0" | cargo_joggers, zip_jacket, usb_pouch, sling_bag, wrist_device, boots_combat, hood_up, mask_fawkes | zip_jacket, usb_pouch, sling_bag, wrist_device, hood_up, mask_fawkes (Task 7) | n/a — fixed mask, `FACELESS` |
 | enforcer | humanoid, faceless (art changed in `3e29a8f`) | 8.58 (registry 8.0, see migration-enforcer.md) | 6.8 | cargo_joggers, zip_jacket, plate_carrier, duty_belt, armour_guards, boots_combat, helmet_visor | helmet_visor, plate_carrier, armour_guards, duty_belt (Task 8) | n/a — spec says no facial expressions; `FACELESS` |
-| syndicate | humanoid | n/a — model sheet | 6.7 | blazer, lapels, shirt_v, trousers_slim, shoes_heeled | lapels | character_spec.md |
+| syndicate | humanoid (art changed 2026-10-10) | 7.39 (7.85) | ~6'1" | dress_shirt, trousers_slim, shoes_dress, waistcoat, tie, overcoat | overcoat, waistcoat (Task 9); lapels made for the old design, unused | character_spec.md |
 | steve | bot | 3.46 (3.67) | ~4'8" | crt_head, box_torso, claw_arms, wheel_base, antenna, chest_display, stickers | all seven | n/a — bot |
 
 **Model sheets.** cryptolocker, enforcer and syndicate share one `reference_mockup.jpeg`, a composed model sheet
