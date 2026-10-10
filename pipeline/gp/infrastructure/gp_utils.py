@@ -1,5 +1,4 @@
 import bpy
-import math
 
 from pipeline.draw.curves import catmull_rom, catmull_rom_closed  # noqa: F401
 
@@ -16,16 +15,6 @@ def hex_to_rgba(hex_str: str) -> tuple:
     g = _srgb_to_linear(int(h[2:4], 16) / 255.0)
     b = _srgb_to_linear(int(h[4:6], 16) / 255.0)
     return (r, g, b, 1.0)
-
-
-def darken(rgba: tuple, factor: float) -> tuple:
-    r, g, b, a = rgba
-    return (r * (1.0 - factor), g * (1.0 - factor), b * (1.0 - factor), a)
-
-
-def lighten(rgba: tuple, factor: float) -> tuple:
-    r, g, b, a = rgba
-    return (r + (1.0 - r) * factor, g + (1.0 - g) * factor, b + (1.0 - b) * factor, a)
 
 
 def make_gp_material(
@@ -68,22 +57,6 @@ def _configure_gp_material(mat, fill_color, stroke_color, show_stroke, show_fill
     else:
         gp.fill_color = (0.0, 0.0, 0.0, 0.0)
     gp.color = stroke_color
-
-
-def bezier_oval(cx: float, cz: float, rx: float, rz: float, n: int = 200, y: float = 0.0) -> list:
-    pts = []
-    for i in range(n):
-        a = 2 * math.pi * i / n
-        pts.append((cx + rx * math.cos(a), y, cz + rz * math.sin(a)))
-    return pts
-
-
-def bezier_oval_side(cy: float, cz: float, ry: float, rz: float, n: int = 200, x: float = 0.0) -> list:
-    pts = []
-    for i in range(n):
-        a = 2 * math.pi * i / n
-        pts.append((x, cy + ry * math.cos(a), cz + rz * math.sin(a)))
-    return pts
 
 
 def _own_fill_id(drawing) -> int:

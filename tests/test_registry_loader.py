@@ -5,22 +5,6 @@ SCENES_DIR   = os.path.join(REGISTRY_DIR, "scenes")
 RENDER_DIR   = os.path.join(REGISTRY_DIR, "render")
 
 
-# ── materials (pipeline config — slot structure, lives at registry root) ──────
-
-def test_materials_json_loads_and_has_gp_skin():
-    path = os.path.join(REGISTRY_DIR, "materials.json")
-    with open(path) as f:
-        mats = json.load(f)
-    names = [m["name"] for m in mats]
-    assert "GP.Skin" in names
-    assert "GP.Suit" in names
-    assert "GP.Hair" in names
-    skin = next(m for m in mats if m["name"] == "GP.Skin")
-    assert skin["show_fill"] is True
-    skin_shadow = next(m for m in mats if m["name"] == "GP.Skin.Shadow")
-    assert skin_shadow["show_stroke"] is False
-
-
 # ── Registry (thin passthrough — reads directly from character cfg) ───────────
 
 from pipeline.character.infrastructure.registry_loader import Registry

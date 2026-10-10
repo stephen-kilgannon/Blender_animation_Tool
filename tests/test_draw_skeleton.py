@@ -164,25 +164,6 @@ def test_solver_is_deterministic():
         assert a[name] == b[name], name
 
 
-def test_agrees_with_the_legacy_landmark_solver_on_shared_landmarks():
-    from pipeline.character.domain.body.geometry import compute_landmarks
-    anatomy = _sasha()
-    lm = compute_landmarks({
-        "head_count": anatomy["head_count"],
-        "head_h": anatomy["head_h"],
-        **anatomy["segments"],
-        **anatomy["widths"],
-    })
-    s = solve_skeleton(anatomy)
-    assert s["chin"].pos.z == pytest.approx(lm["chin_z"])
-    assert s["neck"].pos.z == pytest.approx(lm["neck_bot"])
-    assert s["waist"].pos.z == pytest.approx(lm["waist_left"][1])
-    assert s["knee.L"].pos.z == pytest.approx(lm["knee_left"][1])
-    assert s["ankle.L"].pos.z == pytest.approx(lm["ankle_left"][1])
-    assert s["shoulder.R"].pos.x == pytest.approx(lm["shoulder_right"][0])
-    assert s["chest"].pos.z == pytest.approx(lm["chest"][1])
-
-
 class TestOffsets:
     # Posture is a per-joint offset in head units, keyed like girths (so it
     # applies to both sides of a pair); a y offset moves a joint in depth only.

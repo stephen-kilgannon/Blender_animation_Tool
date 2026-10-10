@@ -143,27 +143,6 @@ def test_make_gp_material_sets_show_stroke_true():
         assert mock_mat.grease_pencil.show_stroke is True
         assert mock_mat.grease_pencil.show_fill is False
 
-# ── bezier_oval ───────────────────────────────────────────────────────────────
-
-def test_bezier_oval_point_count():
-    from pipeline.gp.infrastructure.gp_utils import bezier_oval
-    pts = bezier_oval(0.0, 2.5, 0.4, 0.5, n=200)
-    assert len(pts) == 200
-
-def test_bezier_oval_is_closed_shape():
-    from pipeline.gp.infrastructure.gp_utils import bezier_oval
-    pts = bezier_oval(0.0, 2.5, 0.4, 0.5, n=200)
-    assert pts[0] != pts[-1]
-
-def test_bezier_oval_center():
-    from pipeline.gp.infrastructure.gp_utils import bezier_oval
-    import statistics
-    pts = bezier_oval(1.0, 3.0, 0.5, 0.25, n=200)
-    xs = [p[0] for p in pts]
-    zs = [p[2] for p in pts]
-    assert statistics.mean(xs) == pytest.approx(1.0, abs=0.01)
-    assert statistics.mean(zs) == pytest.approx(3.0, abs=0.01)
-
 # ── catmull_rom ───────────────────────────────────────────────────────────────
 
 def test_catmull_rom_returns_smooth_curve():
@@ -304,22 +283,4 @@ def test_cyclic_flag_reaches_the_stroke():
     frame = _FakeFrame()
     add_curve_stroke(frame, _LINE, line_width=13, cyclic=True, taper=0.0)
     assert frame.drawing.strokes[-1].cyclic is True
-
-# ── darken / lighten ──────────────────────────────────────────────────────────
-
-def test_darken_reduces_rgb():
-    from pipeline.gp.infrastructure.gp_utils import darken
-    result = darken((0.5, 0.4, 0.3, 1.0), 0.5)
-    assert result[0] == pytest.approx(0.25)
-    assert result[1] == pytest.approx(0.20)
-    assert result[2] == pytest.approx(0.15)
-    assert result[3] == pytest.approx(1.0)
-
-def test_lighten_increases_rgb():
-    from pipeline.gp.infrastructure.gp_utils import lighten
-    result = lighten((0.2, 0.3, 0.4, 1.0), 0.5)
-    assert result[0] == pytest.approx(0.6, abs=0.01)
-    assert result[1] == pytest.approx(0.65, abs=0.01)
-    assert result[2] == pytest.approx(0.7, abs=0.01)
-
 

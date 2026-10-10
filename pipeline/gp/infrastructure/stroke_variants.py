@@ -5,53 +5,9 @@ from pipeline.character.domain.gen_params import get_build_params, get_attach_bo
 from pipeline.gp.infrastructure.gp_utils import hex_to_rgba, new_gp_layer, new_gp_frame, add_polyline_stroke, make_gp_material
 
 
-
-def compute_head_bounds(body_top: float, head_height: float) -> dict:
-    chin = body_top - head_height
-    return {
-        "top": body_top,
-        "chin": chin,
-        "centre_y": (body_top + chin) / 2,
-        "head_height": head_height,
-    }
-
-
-def scale_stroke_points_to_head_count(
-    points: list, bounds: dict, target_head_count: float
-) -> list:
-    chin = bounds["chin"]
-    current_body_h = chin
-    target_body_h = (target_head_count - 1.0) * bounds["head_height"]
-    if current_body_h == 0:
-        return points
-    scale = target_body_h / current_body_h
-    result = []
-    for x, y, z in points:
-        if z >= chin:
-            result.append((x, y, z))
-        else:
-            # Scale from chin downward: chin stays fixed, floor stretches down for
-            # taller characters (6.8 heads → body 5.8 units below chin, floor at -1.8).
-            # Previous formula (z * scale) pushed neck/shoulder ABOVE the head crown.
-            result.append((x, y, chin + (z - chin) * scale))
-    return result
-
-
 def shoulder_x_for_build(build: str, base_x: float) -> float:
     params = get_build_params(build)
     return base_x * params["shoulder_scale"]
-
-
-def apply_scale_to_gp_object(gp_obj, target_head_count: float) -> None:
-    gp_data = gp_obj.data
-    bounds = compute_head_bounds(body_top=5.0, head_height=1.0)
-    for layer in gp_data.layers:
-        for frame in layer.frames:
-            for stroke in frame.drawing.strokes:
-                pts = [(p.position[0], p.position[1], p.position[2]) for p in stroke.points]
-                scaled = scale_stroke_points_to_head_count(pts, bounds, target_head_count)
-                for i, co in enumerate(scaled):
-                    stroke.points[i].position = co
 
 
 def apply_build_variant_to_gp_object(gp_obj, build: str) -> None:
