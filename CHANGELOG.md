@@ -6,6 +6,8 @@ One-sentence summaries of significant commits.
 
 **0efb314** - Captured the Phase 6 pre-flight baseline: all nine characters on the draw engine, 2649 tests green, and all 114 renders hashed by pixel data so the deletions can be proven not to change output.
 
+**27584e2** - Collapsed the two definitions of the emotion frame map into one in pipeline/draw/constants.py and repointed render_batch, removing its last dependency on gen_humanoid_template.
+
 ## 2026-10-10 (phase 5 nine characters)
 
 **c5aad4a** - Phase 5 complete: all nine characters render through the draw engine with distinct measured proportions, faces and emotion blocks and Tier A/B passing (Tier C below the bar for all), and the next-session prompt is a standalone Phase 6 handoff.
