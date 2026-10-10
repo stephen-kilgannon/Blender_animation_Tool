@@ -129,7 +129,7 @@ def render_character(name: str, blend_path: str, cfg: dict = None) -> None:
     scene = bpy.context.scene
     _set_render_settings(scene)
     bot_class = (cfg or {}).get("gen", {}).get("bot_class")
-    if bot_class:
+    if bot_class and (cfg or {}).get("engine") != "draw":
         _adjust_cameras_for_bot(name, bot_class)
     out_dir = os.path.join(RENDER_DIR, name)
     os.makedirs(out_dir, exist_ok=True)

@@ -82,6 +82,23 @@ def test_render_character_adjusts_cameras_for_companion_bot():
     mock_adj.assert_called_once_with("steve", "companion")
 
 
+# a draw-engine character's cameras are framed on its strokes when it is assembled
+def test_render_character_keeps_the_assembled_framing_for_a_draw_engine_bot():
+    with patch("pipeline.render.infrastructure.render_batch.bpy") as mock_bpy, \
+         patch("pipeline.render.infrastructure.render_batch._set_render_settings"), \
+         patch("pipeline.render.infrastructure.render_batch._adjust_cameras_for_bot") as mock_adj, \
+         patch("pipeline.render.infrastructure.render_batch.render_pass"), \
+         patch("os.makedirs"):
+        mock_bpy.context.scene = MagicMock()
+        mock_bpy.data.objects.__iter__ = MagicMock(return_value=iter([]))
+        rb.render_character(
+            "steve",
+            "characters/steve/steve.blend",
+            cfg={"engine": "draw", "gen": {"bot_class": "companion"}, "looks": {}},
+        )
+    mock_adj.assert_not_called()
+
+
 def test_render_character_skips_camera_adjust_for_humanoid():
     with patch("pipeline.render.infrastructure.render_batch.bpy") as mock_bpy, \
          patch("pipeline.render.infrastructure.render_batch._set_render_settings"), \

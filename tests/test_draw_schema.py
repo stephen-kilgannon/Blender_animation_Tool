@@ -221,6 +221,16 @@ def test_validate_character_tolerates_a_missing_jsonschema_as_inside_blender():
         validate_character("sasha", cfg)
 
 
+def test_validate_character_routes_a_draw_bot_through_the_schema():
+    from pipeline.character.domain.character_schema import validate_character
+    cfg = json.loads((ROOT / "registry" / "characters" / "steve.json").read_text(encoding="utf-8"))
+    validate_character("steve", cfg)
+    cfg["mood"] = "brooding"
+    with pytest.raises(ValueError) as exc:
+        validate_character("steve", cfg)
+    assert "mood" in str(exc.value)
+
+
 def test_validate_character_routes_a_draw_character_through_the_schema():
     from pipeline.character.domain.character_schema import validate_character
     cfg = _sasha()

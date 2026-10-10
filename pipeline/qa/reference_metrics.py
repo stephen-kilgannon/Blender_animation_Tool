@@ -38,7 +38,7 @@ SIDE_REFERENCE_FILES = {
 
 
 # the engine draws every profile facing screen-left, as sasha's side.jpeg does
-SIDE_FACES_RIGHT = frozenset({"trevor", "neil", "lynx"})
+SIDE_FACES_RIGHT = frozenset({"trevor", "neil", "lynx", "steve"})
 
 
 def side_reference_path(character: str, characters_dir: str = "characters") -> str:

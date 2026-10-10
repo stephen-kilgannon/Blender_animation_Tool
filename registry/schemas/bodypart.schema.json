@@ -18,7 +18,10 @@
         "arm",
         "hand",
         "leg",
-        "foot"
+        "foot",
+        "chassis",
+        "claw",
+        "wheel"
       ]
     },
     "mirror": {

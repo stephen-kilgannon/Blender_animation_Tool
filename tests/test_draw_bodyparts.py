@@ -11,6 +11,8 @@ from tests.draw_helpers import REG, assert_wellformed, sasha_skeleton
 
 BODYPARTS = pathlib.Path(REG) / "bodyparts"
 EXPECTED = ("hair", "head", "neck", "torso", "arm", "hand", "leg", "foot")
+BOT_EXPECTED = ("chassis", "claw", "wheel")
+ALL_PARTS = EXPECTED + BOT_EXPECTED
 
 
 def _load(name):
@@ -26,15 +28,16 @@ def _defaults():
     return load_anatomy("humanoid", REG)["primitive_defaults"]
 
 
-def test_all_eight_files_exist():
-    assert sorted(p.stem for p in BODYPARTS.glob("*.json")) == sorted(EXPECTED)
+def test_the_humanoid_and_bot_files_exist():
+    assert sorted(p.stem for p in BODYPARTS.glob("*.json")) == sorted(ALL_PARTS)
 
 
 def test_the_archetype_bodypart_list_matches_the_files():
     assert set(load_anatomy("humanoid", REG)["bodyparts"]) == set(EXPECTED)
+    assert set(load_anatomy("bot", REG)["bodyparts"]) == set(BOT_EXPECTED)
 
 
-@pytest.mark.parametrize("name", EXPECTED)
+@pytest.mark.parametrize("name", ALL_PARTS)
 def test_file_has_the_expected_shape(name):
     doc = _load(name)
     assert doc["part"] == name
@@ -42,13 +45,13 @@ def test_file_has_the_expected_shape(name):
     assert doc["parts"], name
 
 
-@pytest.mark.parametrize("name", EXPECTED)
+@pytest.mark.parametrize("name", ALL_PARTS)
 def test_every_part_names_a_real_primitive(name):
     for part in _load(name)["parts"]:
         assert part["prim"] in PRIMITIVES, (name, part["prim"])
 
 
-@pytest.mark.parametrize("name", EXPECTED)
+@pytest.mark.parametrize("name", ALL_PARTS)
 def test_every_part_uses_a_valid_role_weight_and_hint(name):
     for part in _load(name)["parts"]:
         assert part["mat"] in ROLES, (name, part.get("mat"))
@@ -56,14 +59,14 @@ def test_every_part_uses_a_valid_role_weight_and_hint(name):
         assert part["layer_hint"] in LAYER_HINTS, (name, part.get("layer_hint"))
 
 
-@pytest.mark.parametrize("name", EXPECTED)
+@pytest.mark.parametrize("name", ALL_PARTS)
 def test_no_part_writes_a_raw_line_width(name):
     raw = (BODYPARTS / f"{name}.json").read_text(encoding="utf-8")
     assert "line_width" not in raw
     assert "base_radius" not in raw
 
 
-@pytest.mark.parametrize("name", EXPECTED)
+@pytest.mark.parametrize("name", ALL_PARTS)
 def test_mirrored_parts_use_the_side_token(name):
     doc = _load(name)
     if not doc["mirror"]:
@@ -72,7 +75,7 @@ def test_mirrored_parts_use_the_side_token(name):
     assert SIDE_TOKEN in joined, f"{name} is mirrored but uses no {SIDE_TOKEN}"
 
 
-@pytest.mark.parametrize("name", EXPECTED)
+@pytest.mark.parametrize("name", ALL_PARTS)
 @pytest.mark.parametrize("view", VIEWS)
 def test_every_bodypart_emits_in_every_view(name, view):
     doc = _load(name)
@@ -92,7 +95,7 @@ def test_every_bodypart_emits_in_every_view(name, view):
 
 
 def test_every_path_of_reference_resolves_within_its_own_file():
-    for name in EXPECTED:
+    for name in ALL_PARTS:
         doc = _load(name)
         ids = {p["id"] for p in doc["parts"] if "id" in p}
         for part in doc["parts"]:
@@ -106,7 +109,7 @@ def test_hand_has_a_palm_and_five_fingers():
     assert len(blobs) == 6
 
 
-@pytest.mark.parametrize("name", EXPECTED)
+@pytest.mark.parametrize("name", ALL_PARTS)
 @pytest.mark.parametrize("view", VIEWS)
 def test_every_part_meets_its_density_floor(name, view):
     doc = _load(name)

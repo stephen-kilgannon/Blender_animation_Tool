@@ -1,0 +1,7 @@
+{
+  "part": "chassis",
+  "mirror": false,
+  "parts": [
+    {"id": "box", "prim": "tube", "from": "neck", "to": "hip.C", "mat": "skin", "weight": "silhouette", "layer_hint": "body", "cap": "flat", "segments": 60}
+  ]
+}

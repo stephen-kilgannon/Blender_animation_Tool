@@ -48,7 +48,7 @@ def scaffold(name: str, registry_dir: str = "registry",
     sasha = _load(registry_dir, "sasha")
 
     anatomy = dict(cfg.get("anatomy", {}))
-    neutral = load_anatomy("humanoid", registry_dir)
+    neutral = load_anatomy(cfg.get("archetype", "humanoid"), registry_dir)
     flat = {k: anatomy.pop(k) for k in list(anatomy) if k in neutral["widths"]}
     anatomy["widths"] = {**neutral["widths"], **anatomy.get("widths", {}), **flat}
     anatomy["girths"] = {**neutral["girths"], **anatomy.get("girths", {})}

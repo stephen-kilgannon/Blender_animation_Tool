@@ -35,15 +35,19 @@ def validate_character(name: str, cfg: dict) -> None:
         raise ValueError(f"{name}: unknown archetype {archetype!r}")
 
 
+def _validate_draw(name: str, cfg: dict) -> None:
+    try:
+        import jsonschema  # noqa: F401
+    except ImportError:
+        # jsonschema is venv-only, so inside Blender the schema is enforced by the test suite instead
+        return
+    from pipeline.draw.schema import validate
+    validate("character", cfg, name)
+
+
 def _validate_humanoid(name: str, cfg: dict) -> None:
     if cfg.get("engine") == "draw":
-        try:
-            import jsonschema  # noqa: F401
-        except ImportError:
-            # jsonschema is venv-only, so inside Blender the schema is enforced by the test suite instead
-            return
-        from pipeline.draw.schema import validate
-        validate("character", cfg, name)
+        _validate_draw(name, cfg)
         return
     if "anatomy" not in cfg:
         raise ValueError(f"{name}: anatomy block is required")
@@ -85,6 +89,8 @@ def _validate_humanoid_new(name: str, cfg: dict) -> None:
 
 
 def _validate_bot(name: str, cfg: dict) -> None:
+    if cfg.get("engine") == "draw":
+        _validate_draw(name, cfg)
     gen = cfg.get("gen", {})
     for field in _BOT_REQUIRED_GEN:
         if field not in gen:

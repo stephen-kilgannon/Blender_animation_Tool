@@ -1,0 +1,7 @@
+{
+  "piece": "chest_display",
+  "parts": [
+    {"prim": "patch", "anchor": "chest", "kind": "zip", "du": -0.12, "dv": -0.15, "w": 0.36, "h": 0.42, "mat": "hair", "weight": "edge", "layer_hint": "garment"},
+    {"prim": "patch", "anchor": "chest", "kind": "welt", "du": -0.12, "dv": -0.15, "w": 0.14, "h": 0.28, "mat": "glow", "weight": "edge", "layer_hint": "fx"}
+  ]
+}

@@ -10,6 +10,16 @@
     "looks"
   ],
   "additionalProperties": false,
+  "allOf": [
+    {
+      "if": {"properties": {"archetype": {"const": "humanoid"}}, "required": ["archetype"]},
+      "then": {"required": ["face", "emotions"]}
+    },
+    {
+      "if": {"properties": {"archetype": {"const": "bot"}}, "required": ["archetype"]},
+      "then": {"properties": {"face": false, "emotions": false}}
+    }
+  ],
   "properties": {
     "archetype": {
       "enum": [

@@ -247,6 +247,18 @@ def test_scaffold_takes_a_passed_config_in_place_of_the_registry_file():
     assert json.dumps(cfg, sort_keys=True) == before
 
 
+# a bot is not a scaled human: its scaffold starts from the bot archetype's dimensions
+def test_scaffolding_a_bot_starts_from_the_bot_archetype():
+    from migrate_character import scaffold
+    bot = load_anatomy("bot", REG)
+    cfg = scaffold("steve", REG, str(ROOT / "characters"), cfg=_legacy("steve"))
+    assert cfg["anatomy"]["girths"] == {**bot["girths"], **cfg["anatomy"]["girths"]}
+    assert set(cfg["anatomy"]["girths"]) == set(bot["girths"])
+    assert cfg["anatomy"]["girths"]["ankle"] == bot["girths"]["ankle"]
+    assert cfg["anatomy"]["widths"]["ankle_x"] == bot["widths"]["ankle_x"]
+    assert "face" not in cfg and "emotions" not in cfg
+
+
 def test_scaffold_does_not_write_the_registry_file():
     before = (CHARACTERS / "neil.json").read_bytes()
     _scaffold("neil")

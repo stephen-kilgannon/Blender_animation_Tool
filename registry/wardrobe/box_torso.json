@@ -1,0 +1,9 @@
+{
+  "piece": "box_torso",
+  "parts": [
+    {"id": "panel", "prim": "tube", "from": "neck", "to": "hip.C", "mat": "suit", "weight": "contour", "layer_hint": "garment", "cap": "flat", "segments": 60, "shade": 0.2, "shade_views": ["front", "quarter"]},
+    {"prim": "band", "at": "neck", "mat": "suit.shadow", "weight": "edge", "layer_hint": "garment", "width": 0.05, "wrap": 0.0},
+    {"prim": "band", "at": "waist", "mat": "suit.shadow", "weight": "detail", "layer_hint": "garment", "width": 0.02, "wrap": 0.0},
+    {"prim": "band", "at": "hip.C", "mat": "suit.shadow", "weight": "edge", "layer_hint": "garment", "width": 0.05, "wrap": 0.0}
+  ]
+}

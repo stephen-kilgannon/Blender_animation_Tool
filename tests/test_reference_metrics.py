@@ -390,6 +390,22 @@ def test_side_faces_right_lists_the_humanoid_side_references_facing_right(name):
     assert (name in SIDE_FACES_RIGHT) == _toes_point_right(path)
 
 
+def _screen_faces_right(path) -> bool:
+    mask = load_mask(path)
+    rows = np.where(mask.any(axis=1))[0]
+    head = mask[rows[0]:rows[0] + (rows[-1] - rows[0]) // 4]
+    rgb = np.asarray(Image.open(path).convert("RGB")).astype(int)[rows[0]:rows[0] + len(head)]
+    cyan = head & (rgb[..., 1] > 180) & (rgb[..., 2] > 180) & (rgb[..., 0] < 160)
+    return np.where(cyan)[1].mean() > np.where(head)[1].mean()
+
+
+# a wheel has no toes, so a bot's facing is read from where its screen is
+def test_side_faces_right_lists_steve_because_his_screen_is_on_the_right():
+    from pipeline.qa.reference_metrics import SIDE_FACES_RIGHT, side_reference_path
+    assert _screen_faces_right(side_reference_path("steve", str(ROOT / "characters")))
+    assert "steve" in SIDE_FACES_RIGHT
+
+
 def test_the_three_sheet_characters_reference_their_cropped_front_png():
     for character in ("cryptolocker", "enforcer", "syndicate"):
         assert REFERENCE_FILES[character] == "front.png"

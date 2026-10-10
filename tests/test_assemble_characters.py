@@ -876,3 +876,36 @@ def test_emotion_data_comes_only_from_the_registry():
         assert shape not in src, (
             f"mouth shape {shape!r} is still hardcoded in assemble_characters.py"
         )
+
+
+def _steve_cfg():
+    import json
+    import pathlib
+    root = pathlib.Path(__file__).parent.parent
+    return json.loads((root / "registry" / "characters" / "steve.json").read_text(encoding="utf-8"))
+
+
+def test_a_draw_engine_bot_is_routed_to_the_draw_engine():
+    from pipeline.character.infrastructure.assemble_characters import assemble_character
+    with patch("pipeline.character.infrastructure.assemble_characters.bpy") as mock_bpy, \
+         patch("pipeline.character.infrastructure.assemble_characters.shutil"), \
+         patch("pipeline.character.infrastructure.assemble_characters.os.makedirs"), \
+         patch("pipeline.character.infrastructure.assemble_characters._draw_engine_looks") as draw, \
+         patch("pipeline.character.infrastructure.assemble_characters.apply_signature_fx") as legacy_fx:
+        mock_bpy.data.objects.get.return_value = MagicMock()
+        assemble_character("steve", _steve_cfg(), "library", "characters")
+    draw.assert_called_once()
+    legacy_fx.assert_not_called()
+
+
+def test_a_bot_without_emotions_keys_only_its_view_frames():
+    from pipeline.character.domain.look_frames import look_frame
+    from pipeline.character.infrastructure import assemble_characters as ac
+    adapter = MagicMock()
+    adapter.frames_for.side_effect = lambda gp, n, *a, **k: {"frame": n}
+    with patch("pipeline.draw.adapter.DrawAdapter", return_value=adapter):
+        ac._draw_engine_looks(MagicMock(), _steve_cfg(), "registry")
+    requested = [c.args[1] for c in adapter.frames_for.call_args_list]
+    assert requested == [look_frame(0, v) for v in ("front", "side", "quarter")]
+    assert adapter.apply.call_count == 3
+

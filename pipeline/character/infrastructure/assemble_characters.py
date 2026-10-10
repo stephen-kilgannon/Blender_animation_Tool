@@ -254,9 +254,13 @@ def _draw_engine_looks(gp_obj, cfg: dict, registry_dir: str) -> None:
     for index, look_name in enumerate(cfg["looks"]):
         for view in VIEW_FRAMES:
             frames = adapter.frames_for(gp_obj.data, look_frame(index, view))
-            for emotion in (None, "Neutral"):
+            for emotion in (None, "Neutral") if "emotions" in cfg else (None,):
                 paths = build_paths(cfg, look_name, view, registry_dir, emotion=emotion)
                 adapter.apply(frames, specs_for(paths, view), gp_obj.data)
+
+    # a bot's expression is its screen, drawn with its look, so it has no emotion frames
+    if "emotions" not in cfg:
+        return
 
     # Frame 1 is both the front view and Neutral, so only the other five get their own
     # frame. Each keys every layer: the first look's front body, unchanged, plus that
@@ -325,7 +329,7 @@ def assemble_character(name: str, cfg: dict, library_dir: str, output_dir: str,
         for layer in gp_obj.data.layers:
             layer.use_lights = False
 
-    if gp_obj and archetype == "humanoid" and uses_draw_engine(cfg):
+    if gp_obj and uses_draw_engine(cfg):
         _clear_gp_data(gp_obj.data)
         _draw_engine_looks(gp_obj, cfg, registry_dir)
         _add_gp_effects(gp_obj)
