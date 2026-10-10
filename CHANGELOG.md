@@ -10,6 +10,8 @@ One-sentence summaries of significant commits.
 
 **1685c36** - Deleted the legacy drawing branch, the two slot maps, the colour/skin/face/fx helpers and the separate bot path from assemble_characters; all nine characters take one path and every render is pixel-identical.
 
+**085596b** - Deleted gen_humanoid_template.py and the template-generation build step; a character is built from registry data and an empty Grease Pencil object, and the assemble CLI no longer takes a library argument.
+
 ## 2026-10-10 (phase 5 nine characters)
 
 **c5aad4a** - Phase 5 complete: all nine characters render through the draw engine with distinct measured proportions, faces and emotion blocks and Tier A/B passing (Tier C below the bar for all), and the next-session prompt is a standalone Phase 6 handoff.
