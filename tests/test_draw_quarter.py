@@ -9,6 +9,7 @@ from pipeline.draw.engine import build_paths
 from pipeline.draw.palette import build_palette
 from pipeline.draw.projection import half_extent, screen_right
 from pipeline.draw.skeleton import solve_skeleton
+from pipeline.qa.reference_metrics import HAS_SIDE_REFERENCE
 
 ROOT = pathlib.Path(__file__).parent.parent
 REG = str(ROOT / "registry")
@@ -119,3 +120,48 @@ def test_there_is_no_quarter_reference_image_and_that_is_recorded():
         "the iteration log must state that Tier B cannot score the quarter view"
     )
     assert not (ROOT / "characters" / "sasha" / "quarter.jpeg").exists()
+
+
+# with no side art, these checks are the only objective test of two of three views
+ALL_NINE = ("sasha", "trevor", "neil", "lynx", "steve",
+            "auditor", "cryptolocker", "enforcer", "syndicate")
+NO_SIDE_REFERENCE = [n for n in ALL_NINE if n not in HAS_SIDE_REFERENCE]
+
+
+def _migrated_cfg(name):
+    cfg = json.loads(
+        (ROOT / "registry" / "characters" / f"{name}.json").read_text(encoding="utf-8"))
+    if cfg.get("engine") != "draw":
+        pytest.skip(f"{name} is not migrated yet")
+    return cfg
+
+
+def _character_width(cfg, view):
+    look = next(iter(cfg["looks"]))
+    palette = build_palette(cfg["palette"], cfg["style"])
+    specs = composite(build_paths(cfg, look, view, REG), view, cfg["style"], palette,
+                      float(cfg["anatomy"]["head_count"]))
+    us = [_u(view, p) for s in specs for p in s.points]
+    return max(us) - min(us)
+
+
+def test_the_characters_without_a_side_reference_are_the_four_corp_humanoids():
+    assert NO_SIDE_REFERENCE == ["auditor", "cryptolocker", "enforcer", "syndicate"]
+
+
+@pytest.mark.parametrize("name", NO_SIDE_REFERENCE)
+def test_characters_without_a_side_reference_still_interpolate(name):
+    cfg = _migrated_cfg(name)
+    s = solve_skeleton(resolve_anatomy(load_anatomy("humanoid", REG), cfg["anatomy"]))
+    for jname, joint in s.joints.items():
+        f = half_extent(joint.girth, "front")
+        d = half_extent(joint.girth, "side")
+        q = half_extent(joint.girth, "quarter")
+        assert min(f, d) - 1e-9 <= q <= max(f, d) + 1e-9, (name, jname)
+
+
+@pytest.mark.parametrize("name", NO_SIDE_REFERENCE)
+def test_a_figure_without_a_side_reference_is_between_its_front_and_side_at_quarter(name):
+    cfg = _migrated_cfg(name)
+    f, s, q = (_character_width(cfg, v) for v in ("front", "side", "quarter"))
+    assert min(f, s) <= q <= max(f, s), (name, f, s, q)
