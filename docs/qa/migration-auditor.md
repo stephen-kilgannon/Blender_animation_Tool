@@ -31,6 +31,10 @@ skin (#C8AF98) is within 28 of it, so `load_reference_mask` keys the face and ha
 same holes inflate the reference's `shoulder_over_head` (2.671), which the render, with a solid face, cannot reach
 exactly; the render sits at −8.5%, inside the ±12% gate.
 
+Evidence (`load_reference_mask("characters/auditor/front.jpeg")`, set pixels in a row against the row's extent from
+first to last set pixel): row 200 (forehead) 38 of 88, row 250 (eyes and glasses) 57 of 91, row 265 (nose) 40 of 74,
+row 280 (mouth) 47 of 60. The missing pixels are skin. The hands key out the same way.
+
 **Landmarks instead** (pixels in the 1024-row image): hair top 172, skull top ~178, chin 296, floor 985. With the
 engine's 1-unit skull (crown to chin) and the floor at 0: 118 px per registry unit, chin at z 5.84, head_count
 **6.84**, hair top at 6.89. The spec's 6.6 is close; the reference wins.
