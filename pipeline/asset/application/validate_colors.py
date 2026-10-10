@@ -74,8 +74,8 @@ def validate_character(name: str, colors: dict, renders_dir: str,
 def run_validation(registry_path: str, renders_dir: str,
                    output_dir: str, threshold: float = 10.0) -> None:
     import json
-    with open(registry_path) as f:
-        registry = json.load(f)
+    from pipeline.character.domain.registry import load_registry
+    registry = load_registry(registry_path)
     os.makedirs(output_dir, exist_ok=True)
     summary = {}
 

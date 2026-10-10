@@ -14,7 +14,7 @@ def test_load_registry_reads_json():
         json.dump(data, f)
         path = f.name
     try:
-        from pipeline.character.infrastructure.character_library import load_registry
+        from pipeline.character.domain.registry import load_registry
         result = load_registry(path)
         assert result == data
     finally:
@@ -22,13 +22,13 @@ def test_load_registry_reads_json():
 
 
 def test_load_registry_raises_on_missing_file():
-    from pipeline.character.infrastructure.character_library import load_registry
+    from pipeline.character.domain.registry import load_registry
     with pytest.raises(FileNotFoundError):
         load_registry("/nonexistent/path/registry.json")
 
 
 def test_load_registry_from_directory(tmp_path):
-    from pipeline.character.infrastructure.character_library import load_registry
+    from pipeline.character.domain.registry import load_registry
     d = tmp_path / "chars"
     d.mkdir()
     (d / "alpha.json").write_text(json.dumps({"archetype": "humanoid"}))
@@ -41,7 +41,7 @@ def test_load_registry_from_directory(tmp_path):
 
 
 def test_load_registry_directory_sorted_by_name(tmp_path):
-    from pipeline.character.infrastructure.character_library import load_registry
+    from pipeline.character.domain.registry import load_registry
     d = tmp_path / "chars"
     d.mkdir()
     (d / "zebra.json").write_text(json.dumps({"archetype": "humanoid"}))
@@ -51,7 +51,7 @@ def test_load_registry_directory_sorted_by_name(tmp_path):
 
 
 def test_load_registry_file_path_still_works(tmp_path):
-    from pipeline.character.infrastructure.character_library import load_registry
+    from pipeline.character.domain.registry import load_registry
     f = tmp_path / "characters.json"
     f.write_text(json.dumps({"sasha": {"archetype": "humanoid"}}))
     result = load_registry(str(f))

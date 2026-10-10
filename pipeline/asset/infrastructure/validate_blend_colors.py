@@ -3,6 +3,7 @@ import sys
 import json
 
 import bpy
+from pipeline.character.domain.registry import load_registry
 from pipeline.gp.infrastructure.gp_utils import hex_to_rgba
 
 
@@ -83,8 +84,7 @@ def main() -> None:
         if idx + 1 < len(argv):
             character_filter = argv[idx + 1]
 
-    with open(registry_path) as f:
-        registry = json.load(f)
+    registry = load_registry(registry_path)
 
     if character_filter and character_filter not in registry:
         print(f"[validate_blend] Character not found: {character_filter}")

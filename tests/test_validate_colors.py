@@ -82,3 +82,25 @@ def test_validate_character_fails_when_colors_mismatch():
         colors = {"suit": "#2C2C2C"}
         result = validate_character("sasha", colors, renders_dir, threshold=15)
     assert result["pass"] is False
+
+
+def test_run_validation_reads_a_registry_directory(tmp_path):
+    import json
+    from pipeline.asset.application.validate_colors import run_validation
+    reg = tmp_path / "characters"
+    reg.mkdir()
+    (reg / "sasha.json").write_text(json.dumps({"archetype": "humanoid"}), encoding="utf-8")
+    out = tmp_path / "out"
+    with pytest.raises(SystemExit):
+        run_validation(str(reg), str(tmp_path / "renders"), str(out))
+    summary = json.loads((out / "summary.json").read_text(encoding="utf-8"))
+    assert summary == {"sasha": {"pass": False, "reason": "render missing"}}
+
+
+def test_the_registry_loader_needs_no_bpy():
+    import ast
+    import pathlib
+    src = (pathlib.Path(__file__).parent.parent / "pipeline" / "character" / "domain"
+           / "registry.py").read_text(encoding="utf-8")
+    imports = [n.names[0].name for n in ast.walk(ast.parse(src)) if isinstance(n, ast.Import)]
+    assert "bpy" not in imports

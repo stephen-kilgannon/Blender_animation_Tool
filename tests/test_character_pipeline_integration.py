@@ -23,7 +23,8 @@ ALL_CHARACTERS = [
 
 @pytest.mark.parametrize("name", ALL_CHARACTERS)
 def test_all_characters_load_from_real_registry(name):
-    from pipeline.character.infrastructure.character_library import load_registry, get_character_config
+    from pipeline.character.domain.registry import load_registry
+    from pipeline.character.infrastructure.character_library import get_character_config
     registry = load_registry(REGISTRY_PATH)
     config = get_character_config(registry, name)
     assert "archetype" in config
@@ -34,7 +35,8 @@ def test_all_characters_load_from_real_registry(name):
 
 @pytest.mark.parametrize("name", ALL_CHARACTERS)
 def test_all_characters_faction_maps_to_vfx_group(name):
-    from pipeline.character.infrastructure.character_library import load_registry, get_character_config, FACTION_VFX
+    from pipeline.character.domain.registry import load_registry
+    from pipeline.character.infrastructure.character_library import get_character_config, FACTION_VFX
     registry = load_registry(REGISTRY_PATH)
     config = get_character_config(registry, name)
     faction = config["faction"]
@@ -67,7 +69,8 @@ def test_full_character_pipeline_walkthrough(name):
     Run the 3-operator pipeline for each character using real registry data:
     BuildEmotionMap (humanoids) → SetupSpriteCameras → LinkLibraryVFX
     """
-    from pipeline.character.infrastructure.character_library import load_registry, get_character_config
+    from pipeline.character.domain.registry import load_registry
+    from pipeline.character.infrastructure.character_library import get_character_config
     from pipeline.character.infrastructure.character_operators import (
         BuildEmotionMapOperator,
         SetupSpriteCamerasOperator,

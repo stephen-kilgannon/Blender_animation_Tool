@@ -1,7 +1,7 @@
 import os
 import sys
 import bpy
-from pipeline.character.infrastructure.character_library import load_registry
+from pipeline.character.domain.registry import load_registry
 from pipeline.character.domain.character_schema import validate_character
 from pipeline.character.domain.look_frames import VIEW_FRAMES, look_frame
 from pipeline.shared.infrastructure.world import set_flat_background
