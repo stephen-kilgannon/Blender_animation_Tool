@@ -1,0 +1,26 @@
+{
+  "piece": "cargo_joggers",
+  "parts": [
+    {"prim": "band", "at": "waist", "width": 0.07, "wrap": 0.50,
+     "mat": "trousers", "weight": "edge", "layer_hint": "garment"},
+    {"prim": "panel", "from": "waist", "to": "hip", "open_front": 0.0,
+     "hem_flare": 0.0, "waist_suppression": 1.0, "shoulder_slope": 0.0, "hem_at": 0.3,
+     "mat": "trousers", "weight": "contour", "layer_hint": "garment"},
+    {"id": "leg", "prim": "tube", "from": "hip.{side}", "to": "ankle.{side}",
+     "girth_a": 1.05, "taper": 2.00, "extend_a": 0.25, "cap": "flat", "segments": 100,
+     "mat": "trousers", "weight": "contour", "layer_hint": "garment",
+     "mirror": true},
+    {"prim": "patch", "anchor": "hip.L", "kind": "cargo", "w": 0.3,
+     "h": 0.55, "du": -0.22, "dv": -0.3, "mat": "trousers", "weight": "detail",
+     "layer_hint": "garment", "views": ["front", "quarter"]},
+    {"prim": "patch", "anchor": "hip.R", "kind": "cargo", "w": 0.3,
+     "h": 0.55, "du": 0.22, "dv": -0.3, "mat": "trousers", "weight": "detail",
+     "layer_hint": "garment", "views": ["front", "quarter"]},
+    {"prim": "patch", "anchor": "hip.R", "kind": "cargo", "w": 0.3,
+     "h": 0.55, "du": 0.3, "dv": -0.3, "mat": "trousers", "weight": "detail",
+     "layer_hint": "garment", "views": ["side"]},
+    {"prim": "seam", "from": "hip.{side}", "to": "ankle.{side}",
+     "mat": "trousers.shadow", "weight": "detail", "layer_hint": "garment",
+     "offset": 0.0, "segments": 40, "mirror": true}
+  ]
+}
