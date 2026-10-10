@@ -20,6 +20,8 @@ One-sentence summaries of significant commits.
 
 **31475ff** - Deleted the legacy hair, prop and build-variant path (stroke_variants, gen_params, anatomy_profiles, registry_loader, gen_hair_library, gen_props_library) that Task 3 left reachable only from its own tests; build_all is now assemble plus render.
 
+**758d732** - Deleted the engine migration flag, the bot camera override and the last hand-written validation vocabulary (now typed enums in the character schema); every Tier A and migration gate covers all nine characters without a filter.
+
 ## 2026-10-10 (phase 5 nine characters)
 
 **c5aad4a** - Phase 5 complete: all nine characters render through the draw engine with distinct measured proportions, faces and emotion blocks and Tier A/B passing (Tier C below the bar for all), and the next-session prompt is a standalone Phase 6 handoff.
