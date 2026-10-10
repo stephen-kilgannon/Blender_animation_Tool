@@ -26,6 +26,8 @@ One-sentence summaries of significant commits.
 
 **e515c17** - Phase 6 verification: 7,697 lines deleted with every one of 114 renders pixel-identical to the pre-deletion baseline after a from-scratch build.
 
+**acc4cd8** - Primitive draw engine complete: the legacy path and 7,697 lines deleted with every render pixel-identical, and CLAUDE.md, the README and the skill docs reconciled with the result.
+
 ## 2026-10-10 (phase 5 nine characters)
 
 **c5aad4a** - Phase 5 complete: all nine characters render through the draw engine with distinct measured proportions, faces and emotion blocks and Tier A/B passing (Tier C below the bar for all), and the next-session prompt is a standalone Phase 6 handoff.
