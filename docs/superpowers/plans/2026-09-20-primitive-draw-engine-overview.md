@@ -33,7 +33,7 @@ numpy + Pillow for reference metrics.
 | 4 | [phase-4-face-rig-emotions](2026-09-20-primitive-draw-engine-phase-4-face-rig-emotions.md) | Nine-feature face rig, emotions as transform data, all six frames | ⚠️ Done with deferrals — 1619 tests, front IoU 0.8718, side 0.8479, both front hair xfails lifted; emotions 7.03 (at the bar), technical 7.5 (< 8.0), views unchanged; side palette strict xfail (see findings) |
 | 4.5 | [phase-4-5-shape-pass](2026-10-04-primitive-draw-engine-phase-4-5-shape-pass.md) | Sasha body/garment shape pass and four face blockers before Phase 5 | ⚠️ Done, Tier C not lifted, merged into master 2026-10-04 — 1712 tests, 0 xfailed, front IoU 0.8610, side 0.8636, side palette xfail lifted (metric fix); independent Tier C 5.5 / 5.2 / 6.5 / 6.5, all FAIL; GO condition still not met, Phase 5 go/no-go is a human call (see findings) |
 | 4.6 | [phase-4-6-shoulders-collar](2026-10-04-primitive-draw-engine-phase-4-6-shoulders-collar.md) | Sasha sloped shoulders, skin inside the sleeves, shirt collar, blind three-scorer checkpoint | ⚠️ Done, merged into master 2026-10-04, checkpoint FAILS on its absolute criterion — 1744 tests, front IoU 0.8511 (margin 0.0011), side 0.8760, palettes 35.96 / 33.20; pairwise 18/18 for the change, but mean front silhouette 5.83 / turnaround 5.67 against 7.0 / 6.25; no collar band change; does not block Phase 5 Tasks 1–3 (see findings) |
-| 5 | [phase-5-nine-characters](2026-09-20-primitive-draw-engine-phase-5-nine-characters.md) | Remaining 8 characters migrated | ⚠️ Tasks 1–3 done on branch `phase-5-nine-characters`, stopped for the human call — 1938 tests; trevor migrated (front IoU 0.8950, side 0.8725, worst role 22.6), sasha unchanged; trevor's Tier C 5.67 / 5.17 / 6.17 / 6.50, all below the bar, non-blocking by ruling (see findings) |
+| 5 | [phase-5-nine-characters](2026-09-20-primitive-draw-engine-phase-5-nine-characters.md) | Remaining 8 characters migrated | ⚠️ Done with syndicate dropped by human call, merged into master 2026-10-10 — 8 of 9 on the draw engine, 2571 tests pass (25 skipped), 57 golden files; every migrated character passes Tier A and B; Tier C below the bar for all (see findings) |
 | 6 | [phase-6-final-gate](2026-09-20-primitive-draw-engine-phase-6-final-gate.md) | Legacy path deleted, `"engine"` flag deleted | ⬜ Not started |
 
 Update the Status column as phases land. Phase 3 is deliberately early — view-aware
@@ -41,6 +41,48 @@ primitives are the riskiest assumption in the design, and it must fail with one 
 migrated, not eight.
 
 ---
+
+## Phase 5 findings carried forward
+
+**Result (Task 11, 2026-10-10).** Eight of nine characters render through `pipeline/draw/`. **syndicate stays on the
+legacy path**: the user dropped her from the phase after six iterations topped out at front IoU 0.665 against her
+only reference, a soft 258-pixel three-quarter crop from the old model sheet. Her work in progress (sasha-based, own
+face and generated emotions, hand-on-hip `pose.targets`, closed blazer, `lapels` trim) is parked in the git-ignored
+ledger as `syndicate-wip-iter6.json`; `registry/wardrobe/lapels.json` is committed. A legacy character renders
+faceless and empty in side and quarter, so any scene with syndicate shows that until she migrates.
+
+| Character | head_count | front IoU | side IoU | Notes |
+|---|---|---|---|---|
+| sasha | 6.0 | 0.8562 | 0.8768 | margin 0.0062 after the P2 mask |
+| trevor | 7.4 | 0.8888 | 0.8716 | tousled hair, angular head, stubble |
+| neil | 7.74 | 0.8826 | 0.8549 | |
+| lynx | 6.92 | 0.9082 | 0.8750 | |
+| auditor | 6.84 | 0.8890 | — | front reference only; depth band |
+| steve | 5.0 | 0.8587 | 0.8596 | bot archetype |
+| cryptolocker | 7.4 | 0.8677 | — | masked humanoid, new art (`3e29a8f`) |
+| enforcer | 8.0 | 0.8677 | — | faceless armoured humanoid, new art |
+| syndicate | — | — | — | legacy (dropped) |
+
+**Plan departures, each ruled during the phase:**
+- cryptolocker was a bot in the plan; the user's new art made him a hooded human in a Guy Fawkes mask.
+- A humanoid now declares `face` and `emotions` together or not at all (`88c6454`); only the `FACELESS` humanoids
+  (cryptolocker, enforcer) may omit them.
+- Enforcer's visor needed no palette role: in the new art it is black and only the HUD is red (`hair` and `glow`).
+- Reference art for cryptolocker and enforcer is the user's clean white-background `front.png` (`33b1eb9`); the
+  model sheet is deleted, and the hand mattes built for the interim scene art were reverted.
+- The bot path ran before cryptolocker; steve shares the humanoid layer stack, weight classes and roles.
+
+**Open, carried into the next phase:**
+- **Tier C is below the bar for every character** (roughly 5–6.5 per category); the landing rule made it
+  non-blocking. The common caps are the rectilinear body (box torso, tube limbs), small hands and flat details.
+- **No independent review** of the Task 7, 8 and 10 commits (self-scored Tier C, one pass each).
+- **Exit criteria not met:** syndicate is legacy; Tier C fails; skips remain (25, per-character gates for
+  characters without side art plus syndicate's); cryptolocker and trevor share head_count 7.4.
+- Enforcer's head ratio is the tightest proportion (−10.9% of ±12%): the default skull is a fixed 1.0 × 0.84 blob
+  that the helmet must cover, so a smaller head needs a smaller head style, not a smaller helmet.
+- Role-vocabulary stretches, documented per character: steve's casing on `skin`, cryptolocker's mask on `shirt` and
+  hood void on `hair`, enforcer's visor on `hair` and silver logo on `iris`.
+- The per-view filter share is near its 25% cap; new pieces should prefer per-view point dicts to `views` filters.
 
 ## Phase 5 Tasks 1–3 findings carried forward
 
