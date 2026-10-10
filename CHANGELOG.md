@@ -4,6 +4,16 @@ One-sentence summaries of significant commits.
 
 ## 2026-10-10 (phase 5 nine characters)
 
+**e4e9729** - Migrated cryptolocker to the draw engine as a masked humanoid (new art in 3e29a8f made him a hooded human in a Guy Fawkes mask) at head_count 7.4, front IoU 0.8677, with no face or emotions and a character_spec.md written from the art.
+
+**edce266** - Added cryptolocker's pieces: hood_up (drapes onto the shoulders below the neck notch), mask_fawkes, zip_jacket, sling_bag, usb_pouch and wrist_device.
+
+**88c6454** - A humanoid now declares face and emotions together or not at all, so masked characters (cryptolocker, enforcer) carry neither, guarded by a FACELESS gate.
+
+**33b1eb9** - Clean white-background front references replace cryptolocker's and enforcer's server-room scenes, so the 54009ca mattes are reverted and the unmeasurable-reference fixture now synthesises noise.
+
+**54009ca** - Matted cryptolocker's and enforcer's scene references onto flat green (reverted in 33b1eb9 when clean art arrived).
+
 **40e2923** - Migrated steve to the draw engine as the first bot archetype (bot.json, chassis/claw/wheel bodyparts, seven bot pieces) on the humanoid layer stack, weight classes and roles, with no face or emotion frames, the last top-level colors block deleted, front IoU 0.8587 and side 0.8596, and every other migrated character unchanged.
 
 **6598787** - Characters without side art now have every joint's depth/width ratio checked against the range of the side-referenced characters (±0.005 for girth rounding), a real constraint where the quarter interpolation checks accepted any depths.
