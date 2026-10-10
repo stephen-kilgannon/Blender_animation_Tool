@@ -76,24 +76,6 @@ def test_get_character_config_raises_on_unknown_name():
         get_character_config({}, "unknown_char")
 
 
-# ── get_template_name ─────────────────────────────────────────────────────────
-
-def test_get_template_name_humanoid():
-    from pipeline.character.infrastructure.character_library import get_template_name
-    assert get_template_name("humanoid") == "humanoid_template.blend"
-
-
-def test_get_template_name_bot():
-    from pipeline.character.infrastructure.character_library import get_template_name
-    assert get_template_name("bot") == "bot_template.blend"
-
-
-def test_get_template_name_raises_on_unknown_archetype():
-    from pipeline.character.infrastructure.character_library import get_template_name
-    with pytest.raises(ValueError, match="vehicle"):
-        get_template_name("vehicle")
-
-
 # ── setup_emotion_shape_keys ──────────────────────────────────────────────────
 
 def test_setup_emotion_shape_keys_adds_basis_if_no_shape_keys():

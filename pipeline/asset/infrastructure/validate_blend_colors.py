@@ -73,7 +73,7 @@ def validate_character_blend(name: str, colors: dict, characters_dir: str) -> di
 
 def main() -> None:
     argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
-    registry_path = argv[0] if len(argv) > 0 else "characters/characters_registry.json"
+    registry_path = argv[0] if len(argv) > 0 else "registry/characters"
     characters_dir = argv[1] if len(argv) > 1 else "characters"
     output_dir = argv[2] if len(argv) > 2 else "validation_blend"
     character_filter = None

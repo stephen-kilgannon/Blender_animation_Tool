@@ -43,7 +43,7 @@ def analyze_iteration_report(report_path: str) -> dict:
             "category": "colors",
             "message": f"Color accuracy {color_accuracy:.2%} below threshold.",
             "details": f"Check {report.get('color_report_path')} for per-slot deltas.",
-            "fix": "Adjust hex values in characters_registry.json colors section.",
+            "fix": "Adjust hex values in the palette block of registry/characters/<name>.json.",
         })
     
     visual_review = report.get("visual_review")

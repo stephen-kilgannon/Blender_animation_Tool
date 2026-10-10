@@ -137,7 +137,7 @@ def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--character", required=True)
     parser.add_argument("--max-iterations", type=int, default=3)
-    parser.add_argument("--registry", default="characters/characters_registry.json")
+    parser.add_argument("--registry", default="registry/characters")
     parser.add_argument("--characters-dir", default="characters")
     parser.add_argument("--renders-dir", default="renders")
     parser.add_argument("--validation-dir", default="validation_blend")

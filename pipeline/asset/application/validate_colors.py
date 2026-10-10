@@ -106,7 +106,7 @@ def run_validation(registry_path: str, renders_dir: str,
 if __name__ == "__main__":
     import sys
     args = sys.argv[1:]
-    reg = args[0] if len(args) > 0 else "characters/characters_registry.json"
+    reg = args[0] if len(args) > 0 else "registry/characters"
     rnd = args[1] if len(args) > 1 else "renders"
     out = args[2] if len(args) > 2 else "validation"
     run_validation(reg, rnd, out)

@@ -1,45 +1,10 @@
 import bpy
 from pipeline.character.infrastructure.character_library import (
-    load_registry,
-    get_character_config,
-    get_template_name,
     setup_emotion_shape_keys,
     setup_sprite_cameras,
     link_library_vfx,
     FACTION_VFX,
 )
-
-
-class CreateCharacterOperator(bpy.types.Operator):
-    bl_idname = "pipeline.create_character"
-    bl_label = "Create Character"
-    bl_options = {"REGISTER", "UNDO"}
-
-    character_name: bpy.props.StringProperty(name="Character Name", default="")
-    registry_path: bpy.props.StringProperty(
-        name="Registry Path", default="characters/characters_registry.json"
-    )
-    library_dir: bpy.props.StringProperty(name="Library Dir", default="library/")
-
-    def execute(self, context):
-        if not self.character_name:
-            self.report({"ERROR"}, "Character name is required")
-            return {"CANCELLED"}
-        try:
-            registry = load_registry(self.registry_path)
-            config = get_character_config(registry, self.character_name)
-            template_name = get_template_name(config["archetype"])
-        except (FileNotFoundError, KeyError, ValueError) as exc:
-            self.report({"ERROR"}, str(exc))
-            return {"CANCELLED"}
-        template_path = f"{self.library_dir}{template_name}"
-        bpy.ops.wm.link(
-            filepath=template_path,
-            directory=f"{template_path}/Collection/",
-            filename=self.character_name,
-        )
-        self.report({"INFO"}, f"Created '{self.character_name}' from {template_name}")
-        return {"FINISHED"}
 
 
 class BuildEmotionMapOperator(bpy.types.Operator):
@@ -98,7 +63,6 @@ class LinkLibraryVFXOperator(bpy.types.Operator):
 
 
 _classes = (
-    CreateCharacterOperator,
     BuildEmotionMapOperator,
     SetupSpriteCamerasOperator,
     LinkLibraryVFXOperator,

@@ -1,7 +1,7 @@
 """
 Integration tests for the character pipeline.
 
-These tests use the real characters_registry.json and real library constants.
+These tests use the real registry/characters/ files and real library constants.
 bpy is mocked via conftest.py. All character data flows from the actual registry
 file so any drift between the registry and the library/operators is caught here.
 """
@@ -10,7 +10,7 @@ import pytest
 from unittest.mock import MagicMock, patch
 
 REGISTRY_PATH = os.path.abspath(
-    os.path.join(os.path.dirname(__file__), "..", "characters", "characters_registry.json")
+    os.path.join(os.path.dirname(__file__), "..", "registry", "characters")
 )
 
 ALL_CHARACTERS = [
@@ -33,62 +33,12 @@ def test_all_characters_load_from_real_registry(name):
 
 
 @pytest.mark.parametrize("name", ALL_CHARACTERS)
-def test_all_characters_resolve_to_valid_template(name):
-    from pipeline.character.infrastructure.character_library import load_registry, get_character_config, get_template_name
-    registry = load_registry(REGISTRY_PATH)
-    config = get_character_config(registry, name)
-    template = get_template_name(config["archetype"])
-    assert template in ("humanoid_template.blend", "bot_template.blend")
-
-
-@pytest.mark.parametrize("name", ALL_CHARACTERS)
 def test_all_characters_faction_maps_to_vfx_group(name):
     from pipeline.character.infrastructure.character_library import load_registry, get_character_config, FACTION_VFX
     registry = load_registry(REGISTRY_PATH)
     config = get_character_config(registry, name)
     faction = config["faction"]
     assert faction in FACTION_VFX, f"'{name}' faction '{faction}' not in FACTION_VFX"
-
-
-# ── CreateCharacterOperator with real registry ────────────────────────────────
-
-@pytest.mark.parametrize("name", ALL_CHARACTERS)
-def test_create_character_operator_returns_finished_for_all_characters(name):
-    from pipeline.character.infrastructure.character_operators import CreateCharacterOperator
-    op = CreateCharacterOperator()
-    op.character_name = name
-    op.registry_path = REGISTRY_PATH
-    op.library_dir = "library/"
-    context = MagicMock()
-    with patch("pipeline.character.infrastructure.character_operators.bpy"):
-        result = op.execute(context)
-    assert result == {"FINISHED"}, f"Expected FINISHED for '{name}', got {result}"
-
-
-@pytest.mark.parametrize("name,expected_template", [
-    ("sasha",       "humanoid_template.blend"),
-    ("trevor",      "humanoid_template.blend"),
-    ("neil",        "humanoid_template.blend"),
-    ("lynx",        "humanoid_template.blend"),
-    ("steve",       "bot_template.blend"),
-    ("enforcer",    "humanoid_template.blend"),
-    ("cryptolocker","bot_template.blend"),
-    ("syndicate",   "humanoid_template.blend"),
-    ("auditor",     "humanoid_template.blend"),
-])
-def test_create_character_operator_links_correct_template(name, expected_template):
-    from pipeline.character.infrastructure.character_operators import CreateCharacterOperator
-    op = CreateCharacterOperator()
-    op.character_name = name
-    op.registry_path = REGISTRY_PATH
-    op.library_dir = "library/"
-    context = MagicMock()
-    with patch("pipeline.character.infrastructure.character_operators.bpy") as mock_bpy:
-        op.execute(context)
-    filepath = mock_bpy.ops.wm.link.call_args.kwargs["filepath"]
-    assert expected_template in filepath, (
-        f"'{name}': expected '{expected_template}' in filepath, got '{filepath}'"
-    )
 
 
 # ── VFX operators with real constants ───────────────────────────────────────
@@ -114,12 +64,11 @@ def test_link_library_vfx_operator_delegates_correctly_for_real_factions(faction
 @pytest.mark.parametrize("name", ALL_CHARACTERS)
 def test_full_character_pipeline_walkthrough(name):
     """
-    Run the 4-operator pipeline for each character using real registry data:
-    CreateCharacter → BuildEmotionMap (humanoids) → SetupSpriteCameras → LinkLibraryVFX
+    Run the 3-operator pipeline for each character using real registry data:
+    BuildEmotionMap (humanoids) → SetupSpriteCameras → LinkLibraryVFX
     """
     from pipeline.character.infrastructure.character_library import load_registry, get_character_config
     from pipeline.character.infrastructure.character_operators import (
-        CreateCharacterOperator,
         BuildEmotionMapOperator,
         SetupSpriteCamerasOperator,
         LinkLibraryVFXOperator,
@@ -127,14 +76,6 @@ def test_full_character_pipeline_walkthrough(name):
 
     registry = load_registry(REGISTRY_PATH)
     config = get_character_config(registry, name)
-
-    # Step 1: Create character from real registry
-    op = CreateCharacterOperator()
-    op.character_name = name
-    op.registry_path = REGISTRY_PATH
-    op.library_dir = "library/"
-    with patch("pipeline.character.infrastructure.character_operators.bpy"):
-        assert op.execute(MagicMock()) == {"FINISHED"}, f"CreateCharacter failed for '{name}'"
 
     # Step 2: Build emotion map — humanoid characters only (bots use screen expressions)
     if config["archetype"] == "humanoid":

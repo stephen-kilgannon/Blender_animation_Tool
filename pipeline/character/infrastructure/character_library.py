@@ -33,14 +33,6 @@ def get_character_config(registry, name):
     return registry[name]
 
 
-def get_template_name(archetype):
-    if archetype == "humanoid":
-        return "humanoid_template.blend"
-    if archetype == "bot":
-        return "bot_template.blend"
-    raise ValueError(f"Unknown archetype: {archetype!r}")
-
-
 def setup_emotion_shape_keys(obj):
     if obj.data.shape_keys is None:
         obj.shape_key_add(name="Basis")
