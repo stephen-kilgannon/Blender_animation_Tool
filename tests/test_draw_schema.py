@@ -247,3 +247,17 @@ def test_the_old_face_colour_keys_are_schema_errors(block, key):
     with pytest.raises(ValueError) as exc:
         validate("character", cfg, "sasha", REG)
     assert key in str(exc.value)
+
+
+def test_a_faceless_humanoid_validates_without_face_and_emotions():
+    cfg = _sasha()
+    del cfg["face"], cfg["emotions"]
+    validate("character", cfg, "masked", REG)
+
+
+@pytest.mark.parametrize("drop", ["face", "emotions"])
+def test_a_humanoid_with_only_one_of_face_and_emotions_fails(drop):
+    cfg = _sasha()
+    del cfg[drop]
+    with pytest.raises(ValueError):
+        validate("character", cfg, "half", REG)

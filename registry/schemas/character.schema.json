@@ -13,7 +13,7 @@
   "allOf": [
     {
       "if": {"properties": {"archetype": {"const": "humanoid"}}, "required": ["archetype"]},
-      "then": {"required": ["face", "emotions"]}
+      "then": {"dependentRequired": {"face": ["emotions"], "emotions": ["face"]}}
     },
     {
       "if": {"properties": {"archetype": {"const": "bot"}}, "required": ["archetype"]},

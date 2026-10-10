@@ -33,6 +33,8 @@ def _cfg(name):
 # frozen at a018a83 so the scaffold tests outlive the migrations that rewrite these files
 LEGACY = ROOT / "tests" / "fixtures" / "legacy"
 LEGACY_HUMANOIDS = ("trevor", "neil", "lynx", "auditor", "enforcer", "syndicate")
+# humanoids whose face is covered (cryptolocker's mask, enforcer's visor): no face features, no emotions
+FACELESS = ("cryptolocker", "enforcer")
 
 
 def _legacy(name):
@@ -333,14 +335,14 @@ class TestMigrated:
 
     def test_humanoids_declare_all_six_emotions(self, name):
         cfg = _cfg(name)
-        if cfg["archetype"] != "humanoid":
-            pytest.skip("bots have no face features")
+        if "emotions" not in cfg:
+            pytest.skip("no face features: a bot, or a masked humanoid")
         assert set(cfg["emotions"]) == set(EMOTIONS), name
 
     def test_every_emotion_emits_face_paths_only(self, name):
         cfg = _cfg(name)
-        if cfg["archetype"] != "humanoid":
-            pytest.skip("bots have no face features")
+        if "emotions" not in cfg:
+            pytest.skip("no face features: a bot, or a masked humanoid")
         look = next(iter(cfg["looks"]))
         for emotion in EMOTIONS:
             specs = _specs(name, look, "front", emotion=emotion)
@@ -349,8 +351,8 @@ class TestMigrated:
 
     def test_the_six_emotions_are_geometrically_distinct(self, name):
         cfg = _cfg(name)
-        if cfg["archetype"] != "humanoid":
-            pytest.skip("bots have no face features")
+        if "emotions" not in cfg:
+            pytest.skip("no face features: a bot, or a masked humanoid")
         look = next(iter(cfg["looks"]))
         shapes = {
             e: tuple(tuple(round(c, 5) for c in p)
@@ -362,8 +364,8 @@ class TestMigrated:
 
     def test_its_emotions_block_is_not_a_copy_of_anothers(self, name):
         cfg = _cfg(name)
-        if cfg["archetype"] != "humanoid":
-            pytest.skip("bots have no face features")
+        if "emotions" not in cfg:
+            pytest.skip("no face features: a bot, or a masked humanoid")
         mine = json.dumps(cfg["emotions"], sort_keys=True)
         others = [
             json.dumps(_cfg(n)["emotions"], sort_keys=True)
@@ -498,3 +500,12 @@ def test_side_proportions_are_within_tolerance(name):
     for key in SIDE_PROPORTION_KEYS:
         assert abs(got[key] - want[key]) / want[key] <= PROPORTION_TOLERANCE, (
             name, key, got[key], want[key])
+
+
+@pytest.mark.parametrize("name", ALL_NINE)
+def test_only_bots_and_declared_faceless_humanoids_lack_emotions(name):
+    cfg = _cfg(name)
+    if cfg.get("engine") != "draw" or cfg["archetype"] == "bot":
+        pytest.skip("legacy, or a bot")
+    assert ("emotions" in cfg) == (name not in FACELESS), name
+    assert ("face" in cfg) == ("emotions" in cfg), name
