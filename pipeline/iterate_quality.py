@@ -91,14 +91,13 @@ def _prompt_yes_no(question: str) -> bool:
             return False
 
 
-def _build_assemble_cmd(registry: str, library_dir: str, characters_dir: str, character: str) -> list[str]:
+def _build_assemble_cmd(registry: str, characters_dir: str, character: str) -> list[str]:
     return [
         *_BACKGROUND_PREFIX,
         "--python",
         "pipeline/character/infrastructure/assemble_characters.py",
         "--",
         registry,
-        library_dir,
         characters_dir,
         "--character",
         character,
@@ -139,7 +138,6 @@ def main() -> None:
     parser.add_argument("--character", required=True)
     parser.add_argument("--max-iterations", type=int, default=3)
     parser.add_argument("--registry", default="characters/characters_registry.json")
-    parser.add_argument("--library-dir", default="library")
     parser.add_argument("--characters-dir", default="characters")
     parser.add_argument("--renders-dir", default="renders")
     parser.add_argument("--validation-dir", default="validation_blend")
@@ -165,7 +163,7 @@ def main() -> None:
         print(f"\n[iterate_quality] Iteration {iteration}/{args.max_iterations} for {args.character}")
 
         assemble_rc = _run(
-            _build_assemble_cmd(args.registry, args.library_dir, args.characters_dir, args.character),
+            _build_assemble_cmd(args.registry, args.characters_dir, args.character),
             "Assemble character",
         )
         render_rc = _run(

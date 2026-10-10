@@ -1,9 +1,5 @@
-import inspect
 import os
-import re
 from pipeline.build_all import STEPS, ROOT
-from pipeline.character.infrastructure import assemble_characters
-from pipeline.character.infrastructure.assemble_characters import TEMPLATE_MAP
 
 
 def test_no_step_references_a_shim_path():
@@ -40,29 +36,33 @@ def test_every_step_puts_repo_root_on_sys_path():
         assert "sys.path.insert" in expr
 
 
-def test_every_library_artifact_assemble_needs_is_built_before_assembly():
-    assemble_idx = next(i for i, (name, _) in enumerate(STEPS) if name == "Assemble characters")
-
-    required = set(TEMPLATE_MAP.values())
-    source = inspect.getsource(assemble_characters)
-    required |= set(re.findall(r'os\.path\.join\(library_dir,\s*"([^"]+\.blend)"\)', source))
-
-    assert required, (
-        "no library artifacts discovered in TEMPLATE_MAP or assemble_characters.py source "
-        "- this test would be vacuously true, which defeats its purpose"
-    )
-
-    for filename in required:
-        building_steps = [
-            i for i, (_, cmd) in enumerate(STEPS)
-            if any(filename in arg for arg in cmd)
-        ]
-        assert building_steps, f"no STEPS entry builds {filename}, required by assemble_characters.py"
-        assert min(building_steps) < assemble_idx, (
-            f"{filename} is built after 'Assemble characters', but assemble needs it first"
-        )
-
-
 def test_library_dir_is_present_in_a_fresh_checkout():
     keep = os.path.join(ROOT, "library", ".gitkeep")
     assert os.path.exists(keep), "library/ must survive a clean clone for the documented commands to work"
+
+
+def test_no_step_generates_a_humanoid_template():
+    for name, cmd in STEPS:
+        joined = " ".join(cmd)
+        assert "gen_humanoid_template" not in joined, name
+        assert "humanoid_template.blend" not in joined, name
+
+
+def test_the_module_is_gone():
+    import importlib
+    import pytest as _pytest
+    with _pytest.raises(ModuleNotFoundError):
+        importlib.import_module(
+            "pipeline.character.infrastructure.gen_humanoid_template"
+        )
+
+
+def test_the_build_still_has_an_assemble_and_a_render_step():
+    names = [n for n, _ in STEPS]
+    assert any("ssemble" in n for n in names)
+    assert any("ender" in n for n in names)
+
+
+def test_the_assemble_step_takes_no_library_argument():
+    cmd = next(c for name, c in STEPS if name == "Assemble characters")
+    assert cmd[cmd.index("--") + 1:] == ["registry/characters", "characters"]

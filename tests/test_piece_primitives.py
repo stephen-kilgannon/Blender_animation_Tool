@@ -1,6 +1,6 @@
 import pytest
 from pipeline.character.application.anatomy_profiles import resolve_anatomy
-from pipeline.character.infrastructure.gen_humanoid_template import compute_landmarks
+from pipeline.character.domain.body.geometry import compute_landmarks
 from pipeline.gp.domain.stroke_spec import StrokeSpec
 
 

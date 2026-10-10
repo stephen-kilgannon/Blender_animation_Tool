@@ -1,6 +1,6 @@
 import sys, os
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from pipeline.character.infrastructure.gen_humanoid_template import compute_landmarks
+from pipeline.character.domain.body.geometry import compute_landmarks
 
 
 def test_arm_o_derived_from_anatomy():

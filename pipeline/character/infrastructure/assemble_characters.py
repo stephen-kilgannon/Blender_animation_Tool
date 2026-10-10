@@ -1,5 +1,4 @@
 import os
-import shutil
 import sys
 import bpy
 from pipeline.character.infrastructure.character_library import load_registry
@@ -7,23 +6,8 @@ from pipeline.character.domain.character_schema import validate_character
 from pipeline.character.domain.look_frames import VIEW_FRAMES, look_frame
 from pipeline.shared.infrastructure.world import set_flat_background
 
-TEMPLATE_MAP = {
-    "humanoid":          "humanoid_template.blend",
-    "humanoid_template": "humanoid_template.blend",
-    "bot:companion":     "bot_template.blend",
-    "bot:heavy_mech":    "heavy_mech_template.blend",
-}
-
 def uses_draw_engine(cfg: dict) -> bool:
     return cfg.get("engine") == "draw"
-
-
-def get_template_path(archetype: str, library_dir: str, body_template: str = None,
-                      bot_class: str = None) -> str:
-    key = {"bot": f"bot:{bot_class or 'companion'}"}.get(archetype, body_template or archetype)
-    if key not in TEMPLATE_MAP:
-        raise ValueError(f"Unknown template key: {key!r}. Valid: {list(TEMPLATE_MAP)}")
-    return f"{library_dir}/{TEMPLATE_MAP[key]}"
 
 
 def get_output_path(name: str, base_dir: str) -> str:
@@ -89,37 +73,22 @@ def _draw_engine_looks(gp_obj, cfg: dict, registry_dir: str) -> None:
         adapter.apply(adapter.frames_for(gp_obj.data, frame), body + face, gp_obj.data)
 
 
-def assemble_character(name: str, cfg: dict, library_dir: str, output_dir: str,
+def assemble_character(name: str, cfg: dict, output_dir: str,
                        registry_dir: str = "registry") -> None:
     validate_character(name, cfg)
 
-    archetype = cfg["archetype"]
-    template_path = get_template_path(archetype, library_dir,
-                                      bot_class=cfg.get("gen", {}).get("bot_class"))
     output_path = get_output_path(name, output_dir)
-
     os.makedirs(os.path.dirname(output_path), exist_ok=True)
-    shutil.copy(template_path, output_path)
-    bpy.ops.wm.open_mainfile(filepath=output_path)
 
-    collection_name = "HUM_Template" if archetype == "humanoid" else "BOT_Template"
-    bpy.ops.wm.append(
-        filepath=template_path + f"/Collection/{collection_name}",
-        directory=template_path + "/Collection/",
-        filename=collection_name,
-    )
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    bpy.ops.object.grease_pencil_add(type="EMPTY")
+    gp_obj = bpy.context.active_object
+    gp_obj.name = "HUM.GP" if cfg["archetype"] == "humanoid" else "BOT.GP"
+    gp_obj.data.name = gp_obj.name
 
-    gp_name = "HUM.GP" if archetype == "humanoid" else "BOT.GP"
-    gp_obj = bpy.data.objects.get(gp_name)
-    for suffix in (".001", ".002", ".003"):
-        dup = bpy.data.objects.get(f"{gp_name}{suffix}")
-        if dup:
-            bpy.data.objects.remove(dup, do_unlink=True)
-
-    if gp_obj:
-        _clear_gp_data(gp_obj.data)
-        _draw_engine_looks(gp_obj, cfg, registry_dir)
-        _add_gp_effects(gp_obj)
+    _clear_gp_data(gp_obj.data)
+    _draw_engine_looks(gp_obj, cfg, registry_dir)
+    _add_gp_effects(gp_obj)
 
     scene = bpy.context.scene
     scene.render.resolution_x = 512
@@ -182,11 +151,10 @@ def _add_sprite_cameras(scene, char_name: str, gp_obj) -> None:
     emo_cam.data.ortho_scale = emotion_ortho_scale
 
 
-def main(registry_path: str, library_dir: str, output_dir: str,
-         registry_dir: str = "registry") -> None:
+def main(registry_path: str, output_dir: str, registry_dir: str = "registry") -> None:
     registry = load_registry(registry_path)
     for name, cfg in registry.items():
-        assemble_character(name, cfg, library_dir, output_dir, registry_dir)
+        assemble_character(name, cfg, output_dir, registry_dir)
 
 
 if __name__ == "__main__":
@@ -213,9 +181,13 @@ if __name__ == "__main__":
             char_skip = {idx}
 
     positional = [a for i, a in enumerate(args) if i not in skip | char_skip and not a.startswith("--")]
+    if len(positional) > 2:
+        # a third positional is the pre-Phase-6 library argument; silently shifting it
+        # into the output slot would write .blend files into library/
+        print(f"[assemble] usage: <registry> <output_dir> [--character NAME]; got {positional}")
+        sys.exit(1)
     reg_path = positional[0] if len(positional) > 0 else os.path.join(registry_dir, "characters")
-    lib      = positional[1] if len(positional) > 1 else "library"
-    out      = positional[2] if len(positional) > 2 else "characters"
+    out      = positional[1] if len(positional) > 1 else "characters"
 
     if character_filter:
         registry = load_registry(reg_path)
@@ -223,6 +195,6 @@ if __name__ == "__main__":
         if cfg is None:
             print(f"[assemble] Character not found: {character_filter}")
             sys.exit(1)
-        assemble_character(character_filter, cfg, lib, out, registry_dir)
+        assemble_character(character_filter, cfg, out, registry_dir)
     else:
-        main(reg_path, lib, out, registry_dir)
+        main(reg_path, out, registry_dir)

@@ -23,7 +23,7 @@ See [vision.md](vision.md) for the full show premise, character backgrounds, and
 **Layers:**
 - `pipeline/` — Blender operators + Python helpers
 - `characters/` — Registry JSON + generated .blend files
-- `library/` — Generated template .blend files (gitignored)
+- `library/` — Generated library .blend files (gitignored)
 - `scenes/` — Assembled scene .blend files (gitignored)
 - `output/` — Rendered PNG frame sequences (gitignored)
 
@@ -87,8 +87,7 @@ $pre = @("--factory-startup", "--background", "--python-expr", "import sys; sys.
 & .venv\Scripts\python.exe pipeline/build_all.py
 
 # Individual steps:
-& $b @pre --python pipeline/character/infrastructure/gen_humanoid_template.py -- library/humanoid_template.blend
-& $b @pre --python pipeline/character/infrastructure/assemble_characters.py -- registry/characters library characters
+& $b @pre --python pipeline/character/infrastructure/assemble_characters.py -- registry/characters characters
 & $b @pre --python pipeline/render/infrastructure/render_batch.py -- --character sasha
 & $b @pre --python pipeline/render/infrastructure/render_batch.py -- --all
 
@@ -102,8 +101,7 @@ $pre = @("--factory-startup", "--background", "--python-expr", "import sys; sys.
 $b = "C:\Program Files\Blender Foundation\Blender 5.1\blender.exe"
 $root = (Get-Location).Path
 $pre = @("--factory-startup", "--background", "--python-expr", "import sys; sys.path.insert(0, r'$root')")
-& $b @pre --python pipeline/character/infrastructure/gen_humanoid_template.py -- library/humanoid_template.blend
-& $b @pre --python pipeline/character/infrastructure/assemble_characters.py -- registry/characters library characters --character sasha
+& $b @pre --python pipeline/character/infrastructure/assemble_characters.py -- registry/characters characters --character sasha
 & $b @pre --python pipeline/render/infrastructure/render_batch.py -- --character sasha
 ```
 

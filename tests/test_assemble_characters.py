@@ -1,7 +1,6 @@
 ﻿import pytest
 from unittest.mock import patch, MagicMock, call
 from pipeline.character.infrastructure.assemble_characters import (
-    get_template_path,
     get_output_path,
 )
 
@@ -10,31 +9,6 @@ from pipeline.character.infrastructure.assemble_characters import (
 def _flat_background():
     with patch("pipeline.character.infrastructure.assemble_characters.set_flat_background"):
         yield
-
-
-def test_get_template_path_humanoid():
-    path = get_template_path("humanoid", library_dir="library")
-    assert path == "library/humanoid_template.blend"
-
-
-def test_get_template_path_bot():
-    path = get_template_path("bot", library_dir="library")
-    assert path == "library/bot_template.blend"
-
-
-def test_get_template_path_unknown_raises():
-    with pytest.raises(ValueError, match="Unknown"):
-        get_template_path("alien", library_dir="library")
-
-
-def test_get_template_path_unknown_raises_with_body_template():
-    with pytest.raises(ValueError, match="Unknown template key: 'nonexistent'"):
-        get_template_path("humanoid", library_dir="library", body_template="nonexistent")
-
-
-def test_get_template_path_sasha_body_not_supported():
-    with pytest.raises(ValueError, match="Unknown template key: 'sasha_body'"):
-        get_template_path("humanoid", library_dir="library", body_template="sasha_body")
 
 
 def test_get_output_path():
@@ -144,10 +118,9 @@ def test_assemble_validates_schema_on_entry():
         "costumes": {},
     }
     with patch("pipeline.character.infrastructure.assemble_characters.bpy"), \
-         patch("pipeline.character.infrastructure.assemble_characters.shutil"), \
          patch("pipeline.character.infrastructure.assemble_characters.os.makedirs"):
         with pytest.raises(ValueError, match="anatomy block is required"):
-            assemble_character("sasha", cfg, "library", "characters")
+            assemble_character("sasha", cfg, "characters")
 
 
 def test_attach_hair_bob_strand_uses_width_15():
@@ -448,11 +421,10 @@ def _steve_cfg():
 def test_a_draw_engine_bot_is_routed_to_the_draw_engine():
     from pipeline.character.infrastructure.assemble_characters import assemble_character
     with patch("pipeline.character.infrastructure.assemble_characters.bpy") as mock_bpy, \
-         patch("pipeline.character.infrastructure.assemble_characters.shutil"), \
          patch("pipeline.character.infrastructure.assemble_characters.os.makedirs"), \
          patch("pipeline.character.infrastructure.assemble_characters._draw_engine_looks") as draw:
-        mock_bpy.data.objects.get.return_value = MagicMock()
-        assemble_character("steve", _steve_cfg(), "library", "characters")
+        mock_bpy.context.active_object = MagicMock()
+        assemble_character("steve", _steve_cfg(), "characters")
     draw.assert_called_once()
 
 
@@ -498,3 +470,36 @@ def test_the_draw_engine_function_survives():
         _draw_engine_looks,
     )
     assert callable(_draw_engine_looks)
+
+
+def _assemble_sasha_with_mock_bpy():
+    from pipeline.character.infrastructure.assemble_characters import assemble_character
+    with patch("pipeline.character.infrastructure.assemble_characters.bpy") as mock_bpy, \
+         patch("pipeline.character.infrastructure.assemble_characters.os.makedirs"), \
+         patch("pipeline.character.infrastructure.assemble_characters._draw_engine_looks") as draw:
+        gp_obj = MagicMock()
+        mock_bpy.context.active_object = gp_obj
+        drawn = []
+        draw.side_effect = lambda obj, *a: drawn.append((obj, obj.name))
+        assemble_character("sasha", TestDrawEngineRouting()._cfg(), "characters")
+    return mock_bpy, gp_obj, drawn
+
+
+def test_a_character_is_built_from_an_empty_file_not_a_template():
+    mock_bpy, _, _ = _assemble_sasha_with_mock_bpy()
+    mock_bpy.ops.wm.read_factory_settings.assert_called_once_with(use_empty=True)
+    mock_bpy.ops.object.grease_pencil_add.assert_called_once_with(type="EMPTY")
+    mock_bpy.ops.wm.open_mainfile.assert_not_called()
+    mock_bpy.ops.wm.append.assert_not_called()
+
+
+def test_the_new_grease_pencil_object_is_what_the_draw_engine_fills():
+    _, gp_obj, drawn = _assemble_sasha_with_mock_bpy()
+    assert drawn == [(gp_obj, "HUM.GP")]
+
+
+def test_assemble_reads_nothing_from_the_library():
+    src = _assemble_src()
+    for name in ("library_dir", "TEMPLATE_MAP", "get_template_path", "shutil",
+                 "_template.blend"):
+        assert name not in src, f"{name} is still present"

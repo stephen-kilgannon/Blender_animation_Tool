@@ -88,7 +88,7 @@ def test_command_builders_name_real_scripts_with_repo_root_on_sys_path():
     )
 
     commands = (
-        _build_assemble_cmd("registry/characters", "library", "characters", "sasha"),
+        _build_assemble_cmd("registry/characters", "characters", "sasha"),
         _build_render_cmd("registry/characters", "characters", "sasha"),
         _build_validate_cmd("registry/characters", "characters", "validation_blend", "sasha"),
     )
@@ -114,7 +114,7 @@ def test_no_command_builder_references_a_deleted_shim():
         "pipeline/validate_blend_colors.py",
     )
     commands = (
-        _build_assemble_cmd("registry/characters", "library", "characters", "sasha"),
+        _build_assemble_cmd("registry/characters", "characters", "sasha"),
         _build_render_cmd("registry/characters", "characters", "sasha"),
         _build_validate_cmd("registry/characters", "characters", "validation_blend", "sasha"),
     )
