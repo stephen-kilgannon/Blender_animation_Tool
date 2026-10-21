@@ -22,6 +22,8 @@ One-sentence summaries of significant commits.
 
 **77845bb** - Added `pipeline/draw/landmarks.py` `build_landmarks`, which turns vocabulary entries into world `(u, v)` points from skeleton joints, face anchors after `apply_emotion`, and min/max/centroid picks over parts matched by `Path.source` (with `band`/`across`), leaving out any landmark the view hides or no drawn part matches; every visible landmark is produced for all nine characters.
 
+**add339e** - build_landmarks now picks over the paths the render keeps after side-view occlusion, gives the centroid of points tied at a min/max extreme so path order cannot move `ground`, and rejects anchor derivations outside the front view; the pipeline.qa import guard now resolves relative imports.
+
 ## 2026-10-10 (phase 6 final gate)
 
 **0efb314** - Captured the Phase 6 pre-flight baseline: all nine characters on the draw engine, 2649 tests green, and all 114 renders hashed by pixel data so the deletions can be proven not to change output.
