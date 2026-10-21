@@ -20,6 +20,8 @@ One-sentence summaries of significant commits.
 
 **8274608** - Added `Path.source` (`<registry file>#<part id or parts[i]>[.L|.R]`), stamped in build_paths and build_face_paths without touching the golden serialisation, so every drawn path names the registry part it came from and the vocabulary's region lookup now resolves all nine characters.
 
+**77845bb** - Added `pipeline/draw/landmarks.py` `build_landmarks`, which turns vocabulary entries into world `(u, v)` points from skeleton joints, face anchors after `apply_emotion`, and min/max/centroid picks over parts matched by `Path.source` (with `band`/`across`), leaving out any landmark the view hides or no drawn part matches; every visible landmark is produced for all nine characters.
+
 ## 2026-10-10 (phase 6 final gate)
 
 **0efb314** - Captured the Phase 6 pre-flight baseline: all nine characters on the draw engine, 2649 tests green, and all 114 renders hashed by pixel data so the deletions can be proven not to change output.
