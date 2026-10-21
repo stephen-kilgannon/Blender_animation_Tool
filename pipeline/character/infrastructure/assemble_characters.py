@@ -4,6 +4,7 @@ import bpy
 from pipeline.character.domain.registry import load_registry
 from pipeline.character.domain.character_schema import validate_character
 from pipeline.character.domain.look_frames import VIEW_FRAMES, look_frame
+from pipeline.character.domain.sprite_framing import frame_bounds, sprite_cameras
 from pipeline.shared.infrastructure.world import set_flat_background
 
 def get_output_path(name: str, base_dir: str) -> str:
@@ -24,7 +25,7 @@ def _clear_gp_data(gp_data) -> None:
     gp_data.materials.clear()
 
 
-def _draw_engine_looks(gp_obj, cfg: dict, registry_dir: str) -> None:
+def _draw_engine_looks(gp_obj, cfg: dict, registry_dir: str) -> list:
     from pipeline.draw.adapter import DrawAdapter
     from pipeline.draw.anatomy import load_anatomy, resolve_anatomy
     from pipeline.draw.compositor import composite
@@ -45,16 +46,21 @@ def _draw_engine_looks(gp_obj, cfg: dict, registry_dir: str) -> None:
     def specs_for(paths, view):
         return composite(paths, view, cfg["style"], palette, height)
 
+    # The cameras frame the strokes of the scene's current frame, the first look's front.
+    framed = []
     for index, look_name in enumerate(cfg["looks"]):
         for view in VIEW_FRAMES:
             frames = adapter.frames_for(gp_obj.data, look_frame(index, view))
             for emotion in (None, "Neutral") if "emotions" in cfg else (None,):
                 paths = build_paths(cfg, look_name, view, registry_dir, emotion=emotion)
-                adapter.apply(frames, specs_for(paths, view), gp_obj.data)
+                specs = specs_for(paths, view)
+                adapter.apply(frames, specs, gp_obj.data)
+                if index == 0 and view == "front":
+                    framed += specs
 
     # a bot's expression is its screen, drawn with its look, so it has no emotion frames
     if "emotions" not in cfg:
-        return
+        return framed
 
     # Frame 1 is both the front view and Neutral, so only the other five get their own
     # frame. Each keys every layer: the first look's front body, unchanged, plus that
@@ -67,6 +73,7 @@ def _draw_engine_looks(gp_obj, cfg: dict, registry_dir: str) -> None:
         face = specs_for(build_paths(cfg, first_look, "front", registry_dir,
                                      emotion=emotion), "front")
         adapter.apply(adapter.frames_for(gp_obj.data, frame), body + face, gp_obj.data)
+    return framed
 
 
 def assemble_character(name: str, cfg: dict, output_dir: str,
@@ -83,14 +90,14 @@ def assemble_character(name: str, cfg: dict, output_dir: str,
     gp_obj.data.name = gp_obj.name
 
     _clear_gp_data(gp_obj.data)
-    _draw_engine_looks(gp_obj, cfg, registry_dir)
+    framed_specs = _draw_engine_looks(gp_obj, cfg, registry_dir)
     _add_gp_effects(gp_obj)
 
     scene = bpy.context.scene
     scene.render.resolution_x = 512
     scene.render.resolution_y = 512
     scene.frame_end = 60
-    _add_sprite_cameras(scene, name, gp_obj)
+    _add_sprite_cameras(scene, name, framed_specs)
 
     # Grey background matching reference (#737373)
     world = bpy.context.scene.world
@@ -106,45 +113,13 @@ def assemble_character(name: str, cfg: dict, output_dir: str,
     print(f"[assemble] {name} → {output_path}")
 
 
-_FRAME_FILL = 0.97
-
-
-def compute_ortho_scale(gp_height: float) -> float:
-    return gp_height / _FRAME_FILL
-
-
-def _add_sprite_cameras(scene, char_name: str, gp_obj) -> None:
-    gp_height = 5.0
-    center_z = 2.5
-    if gp_obj is not None:
-        # bound_box is cached until the depsgraph re-evaluates the strokes just drawn
-        bpy.context.view_layer.update()
-        bb = gp_obj.bound_box
-        zs = [v[2] for v in bb]
-        if zs:
-            gp_height = max(zs) - min(zs)
-            center_z = (max(zs) + min(zs)) / 2.0
-    ortho_scale = compute_ortho_scale(gp_height)
-    positions_rots = {
-        "front":   ((0.0,    -6.0,  center_z), (1.5708, 0.0, 0.0)),
-        "side":    ((6.0,     0.0,  center_z), (1.5708, 0.0, 1.5708)),
-        "quarter": ((4.243, -4.243, center_z), (1.5708, 0.0, 0.7854)),
-    }
-    for angle_name, (loc, rot) in positions_rots.items():
-        bpy.ops.object.camera_add(rotation=rot, location=loc)
+def _add_sprite_cameras(scene, char_name: str, framed_specs: list) -> None:
+    for framing in sprite_cameras(*frame_bounds(framed_specs)).values():
+        bpy.ops.object.camera_add(rotation=framing.rotation, location=framing.location)
         cam = bpy.context.active_object
-        cam.name = f"{char_name}_{angle_name}_cam"
+        cam.name = f"{char_name}_{framing.name}_cam"
         cam.data.type = "ORTHO"
-        cam.data.ortho_scale = ortho_scale
-
-    max_z = center_z + gp_height / 2.0
-    emotion_center_z = max_z - gp_height * 0.12
-    emotion_ortho_scale = gp_height * 0.22 / _FRAME_FILL
-    bpy.ops.object.camera_add(rotation=(1.5708, 0.0, 0.0), location=(0.0, -6.0, emotion_center_z))
-    emo_cam = bpy.context.active_object
-    emo_cam.name = f"{char_name}_emotion_cam"
-    emo_cam.data.type = "ORTHO"
-    emo_cam.data.ortho_scale = emotion_ortho_scale
+        cam.data.ortho_scale = framing.ortho_scale
 
 
 def main(registry_path: str, output_dir: str, registry_dir: str = "registry") -> None:

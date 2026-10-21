@@ -44,65 +44,25 @@ def test_add_gp_effects_adds_glow():
     assert added_types.count("FX_RIM") == 0
 
 
-def test_compute_ortho_scale_5unit_character():
-    from pipeline.character.infrastructure.assemble_characters import compute_ortho_scale
-    assert abs(compute_ortho_scale(5.0) - 5.0 / 0.97) < 0.01
+def _column(z_min, z_max):
+    from pipeline.gp.domain.stroke_spec import StrokeSpec
+    return [StrokeSpec(points=[(0.0, 0.0, z_min), (0.0, 0.0, z_max)], material="m",
+                       line_width=0, cyclic=True)]
 
 
-def test_compute_ortho_scale_sasha_height():
-    from pipeline.character.infrastructure.assemble_characters import compute_ortho_scale
-    # Sasha measured world height: 5.093 units
-    assert abs(compute_ortho_scale(5.09) - 5.09 / 0.97) < 0.01
-
-
-def test_compute_ortho_scale_increases_with_height():
-    from pipeline.character.infrastructure.assemble_characters import compute_ortho_scale
-    assert compute_ortho_scale(7.0) > compute_ortho_scale(5.0)
-
-
-def test_add_sprite_cameras_uses_gp_obj_bounding_box():
+def test_add_sprite_cameras_frames_the_given_strokes():
     from pipeline.character.infrastructure.assemble_characters import _add_sprite_cameras
-    mock_gp = MagicMock()
-    # 8-point bounding box: z spans 0.0 to 5.0
-    mock_gp.bound_box = [
-        (0, 0, 0), (1, 0, 0), (1, 1, 0), (0, 1, 0),
-        (0, 0, 5), (1, 0, 5), (1, 1, 5), (0, 1, 5),
-    ]
-    mock_scene = MagicMock()
     with patch("pipeline.character.infrastructure.assemble_characters.bpy") as mock_bpy:
-        mock_cam = MagicMock()
-        mock_bpy.context.active_object = mock_cam
-        _add_sprite_cameras(mock_scene, "test_char", mock_gp)
-    # 4 cameras added: front, side, quarter, emotion
-    assert mock_bpy.ops.object.camera_add.call_count == 4
-    # Last camera is the emotion camera: ortho_scale = 5.0 * 0.22 / 0.97
-    assert abs(mock_cam.data.ortho_scale - 5.0 * 0.22 / 0.97) < 0.01
-
-
-def test_add_sprite_cameras_refreshes_the_depsgraph_before_reading_bounds():
-    from pipeline.character.infrastructure.assemble_characters import _add_sprite_cameras
-    events = []
-    mock_gp = MagicMock()
-    type(mock_gp).bound_box = property(
-        lambda self: events.append("bounds") or [(0, 0, 0), (0, 0, 6)]
-    )
-    with patch("pipeline.character.infrastructure.assemble_characters.bpy") as mock_bpy:
-        mock_bpy.context.view_layer.update.side_effect = lambda: events.append("update")
-        _add_sprite_cameras(MagicMock(), "test_char", mock_gp)
-    assert events[:2] == ["update", "bounds"]
-
-
-def test_add_sprite_cameras_fallback_when_gp_obj_none():
-    from pipeline.character.infrastructure.assemble_characters import _add_sprite_cameras
-    mock_scene = MagicMock()
-    with patch("pipeline.character.infrastructure.assemble_characters.bpy") as mock_bpy:
-        mock_cam = MagicMock()
-        mock_bpy.context.active_object = mock_cam
-        _add_sprite_cameras(mock_scene, "test_char", None)
-    # 4 cameras added: front, side, quarter, emotion
-    assert mock_bpy.ops.object.camera_add.call_count == 4
-    # Last camera is the emotion camera: ortho_scale = 5.0 * 0.22 / 0.97
-    assert abs(mock_cam.data.ortho_scale - 5.0 * 0.22 / 0.97) < 0.01
+        cams = []
+        type(mock_bpy.context).active_object = property(
+            lambda self: cams.append(MagicMock()) or cams[-1])
+        _add_sprite_cameras(MagicMock(), "test_char", _column(0.0, 5.0))
+    calls = mock_bpy.ops.object.camera_add.call_args_list
+    assert [c.kwargs["location"] for c in calls] == [
+        (0.0, -6.0, 2.5), (6.0, 0.0, 2.5), (4.243, -4.243, 2.5), (0.0, -6.0, 5.0 - 5.0 * 0.12)]
+    assert [c.name for c in cams] == [f"test_char_{n}_cam"
+                                      for n in ("front", "side", "quarter", "emotion")]
+    assert [c.data.ortho_scale for c in cams] == [5.0 / 0.97] * 3 + [5.0 * 0.22 / 0.97]
 
 
 def test_emotion_ortho_scale_is_face_only():
@@ -289,7 +249,8 @@ def test_a_draw_engine_bot_is_routed_to_the_draw_engine():
     from pipeline.character.infrastructure.assemble_characters import assemble_character
     with patch("pipeline.character.infrastructure.assemble_characters.bpy") as mock_bpy, \
          patch("pipeline.character.infrastructure.assemble_characters.os.makedirs"), \
-         patch("pipeline.character.infrastructure.assemble_characters._draw_engine_looks") as draw:
+         patch("pipeline.character.infrastructure.assemble_characters._draw_engine_looks",
+               return_value=_column(0.0, 5.0)) as draw:
         mock_bpy.context.active_object = MagicMock()
         assemble_character("steve", _steve_cfg(), "characters")
     draw.assert_called_once()
@@ -347,7 +308,7 @@ def _assemble_sasha_with_mock_bpy():
         gp_obj = MagicMock()
         mock_bpy.context.active_object = gp_obj
         drawn = []
-        draw.side_effect = lambda obj, *a: drawn.append((obj, obj.name))
+        draw.side_effect = lambda obj, *a: drawn.append((obj, obj.name)) or _column(0.0, 5.0)
         assemble_character("sasha", TestDrawEngineRouting()._cfg(), "characters")
     return mock_bpy, gp_obj, drawn
 

@@ -1,6 +1,7 @@
 import bpy
 
 from pipeline.draw.curves import catmull_rom, catmull_rom_closed  # noqa: F401
+from pipeline.gp.domain.stroke_envelope import envelope
 
 
 def _srgb_to_linear(v: float) -> float:
@@ -66,19 +67,6 @@ def _own_fill_id(drawing) -> int:
     return len(drawing.strokes)
 
 
-_LEAD_IN = 0.15
-_LEAD_IN_START = 0.5
-
-
-def _envelope(i: int, n: int, cyclic: bool, taper: float) -> float:
-    if cyclic or taper <= 0.0 or n < 2:
-        return 1.0
-    t = i / (n - 1)
-    lead = _LEAD_IN_START + (1.0 - _LEAD_IN_START) * min(t / _LEAD_IN, 1.0)
-    falloff = 1.0 - taper * t
-    return max(min(lead, falloff), 0.05)
-
-
 def add_curve_stroke(
     frame,
     points: list,
@@ -97,7 +85,7 @@ def add_curve_stroke(
     base_radius = line_width / 1000.0
     n = len(points)
     for i, co in enumerate(points):
-        r = base_radius * _envelope(i, n, cyclic, taper)
+        r = base_radius * envelope(i, n, cyclic, taper)
         stroke.points[i].position = co
         stroke.points[i].radius = r
         stroke.points[i].opacity = 1.0

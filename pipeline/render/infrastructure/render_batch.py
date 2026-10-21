@@ -4,6 +4,7 @@ import sys
 import bpy
 from pipeline.character.domain.look_frames import look_frame
 from pipeline.character.domain.registry import load_registry
+from pipeline.character.domain.sprite_framing import RENDER_RESOLUTION
 from pipeline.draw.constants import EMOTION_FRAME_MAP
 from pipeline.shared.infrastructure.world import set_flat_background
 
@@ -13,8 +14,7 @@ RENDER_DIR = os.path.abspath("renders")
 def _set_render_settings(scene) -> None:
     scene.render.engine = "BLENDER_EEVEE"
     scene.render.image_settings.file_format = "PNG"
-    scene.render.resolution_x = 1024
-    scene.render.resolution_y = 1024
+    scene.render.resolution_x, scene.render.resolution_y = RENDER_RESOLUTION
     scene.view_settings.view_transform = "Standard"
     scene.view_settings.look = "None"
     world = bpy.data.worlds.new("RenderWorld")
