@@ -5,6 +5,7 @@ import numpy as np
 import pytest
 from scipy import ndimage, optimize
 
+from pipeline.character.domain.look_frames import VIEW_FRAMES
 from pipeline.character.domain.sprite_framing import to_pixel
 from pipeline.draw.constants import EMOTIONS
 from pipeline.draw.materials import OUTLINE_ROLE, shows_stroke
@@ -24,9 +25,8 @@ RENDERS = ROOT / "renders"
 REGISTRY = str(ROOT / "registry")
 CONFIGS = {p.stem: json.loads(p.read_text(encoding="utf-8"))
            for p in sorted((ROOT / "registry" / "characters").glob("*.json"))}
-VIEWS = ("front", "side", "quarter")
 ALL_LOOK_VIEWS = [(n, look, view, None) for n, cfg in CONFIGS.items()
-                  for look in cfg["looks"] for view in VIEWS]
+                  for look in cfg["looks"] for view in VIEW_FRAMES]
 ALL_EMOTIONS = [(n, next(iter(cfg["looks"])), "front", e) for n, cfg in CONFIGS.items()
                 if "emotions" in cfg for e in EMOTIONS]
 WITH_EMOTIONS = [n for n, cfg in CONFIGS.items() if "emotions" in cfg]
@@ -97,7 +97,8 @@ def _outer_radius(points, radii, point_px, axis):
     # an extreme landmark is the extreme stroke centre; the figure's edge is the widest
     # stroke centred within the tolerance of it (a tapered seam can hold the extreme
     # centre while the outline beside it holds the edge)
-    return radii[np.abs(points[:, axis] - point_px[axis]) <= MAX_PX].max()
+    near = radii[np.abs(points[:, axis] - point_px[axis]) <= MAX_PX]
+    return near.max() if near.size else None
 
 
 _OUTWARD = {"top": (1, -1), "bottom": (1, 1), "left": (0, -1), "right": (0, 1)}
@@ -117,7 +118,9 @@ def test_extreme_landmarks_land_within_1px(character, look, view, emotion):
     assert extremes, f"{character} {view}: no extreme landmark to check"
     for name, side in extremes.items():
         axis, sign = _OUTWARD[side]
-        edge = pixels[name][axis] + sign * _outer_radius(points, radii, pixels[name], axis)
+        radius = _outer_radius(points, radii, pixels[name], axis)
+        assert radius is not None, (name, pixels[name], "no drawn stroke centred within tolerance")
+        edge = pixels[name][axis] + sign * radius
         assert abs(edge - edges[side]) <= MAX_PX, (name, edge, edges[side])
 
     # crown is not the figure's top for hair, hoods or antennas, so the top is the
@@ -152,18 +155,29 @@ def _predicted_patch(cfg, drawn, cam, box):
     return crop.reshape(y1 - y0, s, x1 - x0, s, 3).mean(axis=(1, 3))
 
 
-def _registration(predicted, blender):
+def _registration(predicted, blender, weight):
     # Blender filters each pixel over a ~1.5 px footprint; fit that blur together with
-    # the sub-pixel shift that carries the raster's eye onto Blender's
+    # the sub-pixel shift that carries the raster's iris onto Blender's, scored only on
+    # the pixels the iris and pupil cover so the shift is theirs
+    inner = np.zeros_like(weight)
+    inner[4:-4, 4:-4] = weight[4:-4, 4:-4]
+
     def cost(p):
         dx, dy, sigma = p
         model = np.stack([ndimage.shift(ndimage.gaussian_filter(predicted[..., c], abs(sigma)),
                                         (dy, dx), order=1, mode="nearest") for c in range(3)], -1)
-        return float(((model - blender)[4:-4, 4:-4] ** 2).mean())
+        return float(((model - blender) ** 2).sum(axis=-1)[inner].sum() / (3 * inner.sum()))
     start = min(((dx, dy, 0.5) for dx in (-1.0, 0.0, 1.0) for dy in (-1.0, 0.0, 1.0)), key=cost)
     fit = optimize.minimize(cost, start, method="Nelder-Mead",
                             options={"xatol": 0.01, "fatol": 1e-9})
     return fit.x[0], fit.x[1], float(np.sqrt(fit.fun))
+
+
+def _covered(drawn, sources, cam, box):
+    samples = paint_samples(drawn, [int(p.source in sources) for p, _ in drawn], "front", cam)
+    y0, y1, x0, x1 = box
+    s = SUPERSAMPLE
+    return samples[y0 * s:y1 * s, x0 * s:x1 * s].reshape(y1 - y0, s, x1 - x0, s).any(axis=(1, 3))
 
 
 @pytest.mark.parametrize("character", WITH_EMOTIONS)
@@ -177,11 +191,24 @@ def test_iris_centres_land_within_1px(character):
     cam = render_frame(cfg, look, "front", REGISTRY, emotion="Neutral")
     drawn = drawn_paths(cfg, look, "front", REGISTRY, emotion="Neutral")
     pixels = landmark_pixels(cfg, look, "front", vocab, REGISTRY, emotion="Neutral")
+    right = screen_right(cam.view)
     for side in ("L", "R"):
-        x, y = pixels[f"iris.centre.{side}"]
-        half = 24
-        box = (int(y) - half, int(y) + half, int(x) - half, int(x) + half)
+        name = f"iris.centre.{side}"
+        iris = vocab.landmarks[name]["derive"]["part"]
+        pupil = f"features/eye.json#parts[2].{side}"
+        paths = [spec for p, spec in drawn if p.source == iris]
+        assert len(paths) == 1, (name, iris, len(paths))
+        vertices = np.array([to_pixel(x * right.x + y * right.y, z, cam) for x, y, z in paths[0].points])
+        assert np.allclose(pixels[name], vertices.mean(axis=0), rtol=0.0, atol=1e-6),             (name, pixels[name], vertices.mean(axis=0))
+
+        margin = 8
+        lo, hi = np.floor(vertices.min(axis=0)).astype(int), np.ceil(vertices.max(axis=0)).astype(int)
+        box = (lo[1] - margin, hi[1] + margin, lo[0] - margin, hi[0] + margin)
+        inside = ((vertices[:, 0] >= box[2] + 4) & (vertices[:, 0] <= box[3] - 4)
+                  & (vertices[:, 1] >= box[0] + 4) & (vertices[:, 1] <= box[1] - 4))
+        assert inside.all(), (name, "iris path leaves the registered patch")
+        weight = _covered(drawn, {iris, pupil}, cam, box)
         predicted = _predicted_patch(cfg, drawn, cam, box)
-        dx, dy, rms = _registration(predicted, blender[box[0]:box[1], box[2]:box[3]])
-        assert rms <= 0.05, f"{character} {side}: the raster does not model the Blender eye (rms {rms:.3f})"
-        assert np.hypot(dx, dy) <= MAX_PX, f"{character} iris.centre.{side} lands ({dx:+.2f}, {dy:+.2f}) px off"
+        dx, dy, rms = _registration(predicted, blender[box[0]:box[1], box[2]:box[3]], weight)
+        assert rms <= 0.05, f"{character} {side}: the raster does not model the Blender iris (rms {rms:.3f})"
+        assert np.hypot(dx, dy) <= MAX_PX, f"{character} {name} lands ({dx:+.2f}, {dy:+.2f}) px off"

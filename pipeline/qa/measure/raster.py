@@ -21,6 +21,8 @@ SUPERSAMPLE = 4
 
 
 def _check_emotion_frame(cfg: dict, look: str, view: str, emotion: str | None) -> None:
+    if emotion is not None and "emotions" not in cfg:
+        raise ValueError(f"emotion {emotion!r} asked of a character with no 'emotions' block")
     first = next(iter(cfg["looks"]))
     if emotion is not None and (look, view) != (first, EMOTION_VIEW):
         raise ValueError(f"emotion frames draw the first look's front ({first!r}, {EMOTION_VIEW!r}), "
@@ -171,6 +173,9 @@ def paint(drawn: list, labels: list, view: str, cam: CameraFraming) -> np.ndarra
 
 def rasterise(cfg: dict, look: str, view: str, vocab, registry_dir: str = "registry",
               emotion: str | None = None) -> np.ndarray:
+    if len(vocab.regions) >= 256:
+        raise ValueError(f"vocabulary {vocab.name} has {len(vocab.regions)} regions; "
+                         f"the uint8 label image holds at most 255")
     cam = render_frame(cfg, look, view, registry_dir, emotion)
     drawn = drawn_paths(cfg, look, view, registry_dir, emotion)
     return paint(drawn, [_label(vocab, path) for path, _ in drawn], view, cam)

@@ -89,9 +89,11 @@ def figure_height(cfg: dict, registry_dir: str = "registry") -> float:
 # body and face composite apart, body first; a bot's expression is drawn with its look
 def frame_passes(cfg: dict, look: str, view: str, registry_dir: str = "registry",
                  emotion: str | None = None) -> list:
+    if "emotions" not in cfg:
+        if emotion is not None:
+            raise ValueError(f"emotion {emotion!r} asked of a character with no 'emotions' block")
+        return [build_paths(cfg, look, view, registry_dir)]
     body = build_paths(cfg, look, view, registry_dir)
-    if "emotions" not in cfg and emotion is None:
-        return [body]
     face = build_paths(cfg, look, view, registry_dir,
                        emotion=RESTING_EMOTION if emotion is None else emotion)
     return [body, face]

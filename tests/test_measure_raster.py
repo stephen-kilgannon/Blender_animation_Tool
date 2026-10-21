@@ -144,3 +144,21 @@ def test_the_rasteriser_imports_no_bpy():
     imported |= {n.module for n in ast.walk(tree) if isinstance(n, ast.ImportFrom)}
     assert "pipeline.draw.adapter" not in imported
     assert not any(m and m.split(".")[0] == "bpy" for m in imported)
+
+
+def test_an_emotion_of_a_character_without_emotions_raises():
+    from pipeline.character.domain.sprite_framing import frame_passes
+    cfg = _cfg("steve")
+    with pytest.raises(ValueError, match="no 'emotions' block"):
+        frame_passes(cfg, "default", "front", emotion="Happy")
+    with pytest.raises(ValueError, match="no 'emotions' block"):
+        render_frame(cfg, "default", "front", emotion="Happy")
+
+
+def test_rasterise_refuses_more_regions_than_uint8_labels_hold():
+    from dataclasses import replace
+    cfg = _cfg("steve")
+    vocab = vocabulary_for(cfg)
+    wide = replace(vocab, regions={f"r{i}": {"sources": ["*"]} for i in range(256)})
+    with pytest.raises(ValueError, match="at most 255"):
+        rasterise(cfg, "default", "front", wide)
