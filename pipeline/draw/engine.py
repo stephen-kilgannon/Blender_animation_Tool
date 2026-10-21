@@ -3,7 +3,7 @@ import json
 import os
 from dataclasses import fields, replace
 
-from pipeline.draw.anatomy import bodypart_path, load_anatomy, resolve_anatomy
+from pipeline.draw.anatomy import bodypart_path, load_anatomy, part_source, resolve_anatomy
 from pipeline.draw.face import build_face_paths, resolve_emotion
 from pipeline.draw.hands import shape_hand_part
 from pipeline.draw.primitives import JSON_KEY_ALIASES, PRIMITIVES, emit_part
@@ -100,29 +100,34 @@ def resolve_look(cfg: dict, look_name: str, registry_dir: str = "registry") -> d
         )
     look = looks[look_name]
 
-    parts, orders = [], []
+    parts, orders, sources = [], [], []
     for order, entry in enumerate(look.get("pieces", []), start=1):
         if isinstance(entry, str):
             name, params = entry, {}
         else:
             name, params = entry["type"], entry.get("params", {})
         doc = load_wardrobe(name, registry_dir)
-        expanded = _expand_sides(_apply_params(name, doc["parts"], params))
-        parts.extend(expanded)
-        orders.extend([order] * len(expanded))
+        for index, authored in enumerate(_apply_params(name, doc["parts"], params)):
+            for part in _expand_sides([authored]):
+                parts.append(part)
+                orders.append(order)
+                sources.append(part_source(f"wardrobe/{name}.json", index, part,
+                                           part.get("side")))
 
     return {
         "pieces": list(look.get("pieces", [])),
         "colors": dict(look.get("colors", {})),
         "parts": parts,
         "orders": orders,
+        "sources": sources,
     }
 
 
 def _bodypart_parts(doc: dict) -> list:
+    indexed = list(enumerate(doc["parts"]))
     if not doc["mirror"]:
-        return list(doc["parts"])
-    return [{**part, "side": side} for side in SIDES for part in doc["parts"]]
+        return indexed
+    return [(i, {**part, "side": side}) for side in SIDES for i, part in indexed]
 
 
 FRINGE_SIDES = ("L", "R")
@@ -189,22 +194,25 @@ def build_paths(cfg: dict, look_name: str, view: str,
         if style == NO_STYLE:
             continue
         emitted = {}
-        for part in _bodypart_parts(load_bodypart(name, registry_dir, style)):
+        file = f"bodyparts/{name}.json" if style is None else f"bodyparts/{name}/{style}.json"
+        for index, part in _bodypart_parts(load_bodypart(name, registry_dir, style)):
             part = _gated(part, cfg)
             if part is None:
                 continue
             spec = resolve_bodypart(name, part, cfg)
-            paths.extend(emit_part(skeleton, view, spec, defaults, emitted=emitted))
+            source = part_source(file, index, part, part.get("side"))
+            paths.extend(replace(p, source=source)
+                         for p in emit_part(skeleton, view, spec, defaults, emitted=emitted))
 
     # A look lists its pieces inner to outer; order carries that into z-order so
     # a blazer covers its shirt whatever their joint depths say.
     emitted = {}
     look = resolve_look(cfg, look_name, registry_dir)
-    for part, order in zip(look["parts"], look["orders"]):
+    for part, order, source in zip(look["parts"], look["orders"], look["sources"]):
         part = _gated(part, cfg)
         if part is None:
             continue
-        paths.extend(replace(p, order=order)
+        paths.extend(replace(p, order=order, source=source)
                      for p in emit_part(skeleton, view, part, defaults, emitted=emitted))
 
     return paths

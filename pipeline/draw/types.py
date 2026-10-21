@@ -51,3 +51,4 @@ class Path:
     depth: float
     order: int = 0
     sub_layer: str = ""
+    source: str = ""

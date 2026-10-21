@@ -20,6 +20,11 @@ def load_anatomy(archetype: str, registry_dir: str = "registry") -> dict:
         return json.load(f)
 
 
+def part_source(file: str, index: int, part: dict, side: str | None = None) -> str:
+    label = part["id"] if "id" in part else f"parts[{index}]"
+    return f"{file}#{label}" + (f".{side}" if side else "")
+
+
 def bodypart_path(part: str, registry_dir: str = "registry",
                   style: str | None = None) -> str:
     if style is None:

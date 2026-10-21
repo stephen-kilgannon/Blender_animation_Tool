@@ -6,7 +6,7 @@ import json
 import math
 import os
 
-from pipeline.draw.anatomy import bodypart_path, load_anatomy
+from pipeline.draw.anatomy import bodypart_path, load_anatomy, part_source
 from pipeline.draw.constants import EMOTION_FRAME_MAP, EMOTIONS  # noqa: F401
 from pipeline.draw.primitives import emit_part
 from pipeline.draw.projection import VIEW_AZIMUTH, half_extent, project, screen_right
@@ -418,10 +418,12 @@ def build_face_paths(skeleton: Skeleton, face: dict, emotion: dict, view: str,
                       else _foreshortening(skeleton, base[key], view))
             emitted = {}
             clips = {}
-            for part in doc["parts"]:
+            for index, part in enumerate(doc["parts"]):
                 spec = _resolve_face_part(part, doc, face, transform, scale, side,
                                           squash, clips)
                 out = emit_part(rig, view, spec, defaults, emitted=emitted)
+                source = part_source(f"features/{feature_name}.json", index, part, side)
+                out = [dataclasses.replace(p, source=source) for p in out]
                 if side == "R" and spec["prim"] == "blob":
                     out = [_reversed(p) for p in out]
                 if feature_name != "ear" and view != "front":

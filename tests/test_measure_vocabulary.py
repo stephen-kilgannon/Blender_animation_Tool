@@ -314,7 +314,6 @@ def _builds(cfg):
                 yield look, view, "Neutral"
 
 
-@pytest.mark.xfail(strict=True, reason="Path.source arrives in Task 3")
 @pytest.mark.parametrize("character", CHARACTERS)
 def test_every_source_of_every_character_maps_to_one_region(character):
     cfg = _cfg(character)
