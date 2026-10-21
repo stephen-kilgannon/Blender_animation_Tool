@@ -20,6 +20,8 @@ One-sentence summaries of significant commits.
 
 **108a081** - Added the M4 rasteriser (`pipeline/qa/measure/raster.py`), which draws vocabulary region labels in the exact Blender sprite frame, layer by layer as the adapter applies strokes, and a Blender acceptance test over all 66 frames: minimum silhouette IoU 0.9911 (steve front), extreme edges within 0.74 px, iris landmarks within 0.28 px.
 
+**1f3f603** - Made the iris acceptance test check the landmark itself (centroid of its own drawn iris path, registration scored on iris and pupil pixels only: within 0.27 px), and made the rasteriser refuse 256+ regions and an emotion for a character without emotions.
+
 ## 2026-10-21 (reference measurement)
 
 **914930f** - Added scripts/compare_renders.py, which counts differing pixels between two render trees, and captured the clean nine-character baseline in renders/_measure_baseline/ (114 PNGs) that later tasks prove unchanged against.
