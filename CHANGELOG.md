@@ -10,6 +10,10 @@ One-sentence summaries of significant commits.
 
 **27c3552** - Added the 19-task implementation plan for the reference measurement system, ordered so each component's acceptance test lands before the next uses it and every golden and render stays identical.
 
+## 2026-10-21 (reference measurement)
+
+**914930f** - Added scripts/compare_renders.py, which counts differing pixels between two render trees, and captured the clean nine-character baseline in renders/_measure_baseline/ (114 PNGs) that later tasks prove unchanged against.
+
 ## 2026-10-10 (phase 6 final gate)
 
 **0efb314** - Captured the Phase 6 pre-flight baseline: all nine characters on the draw engine, 2649 tests green, and all 114 renders hashed by pixel data so the deletions can be proven not to change output.
