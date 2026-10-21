@@ -16,6 +16,10 @@ One-sentence summaries of significant commits.
 
 **bd2ba70** - Moved sprite framing into the pure `pipeline/character/domain/sprite_framing.py` (cameras, `to_pixel`, `RENDER_RESOLUTION`) with a `frame_bounds` that reproduces Blender's `bound_box` bit for bit (first look's front frame, radius-widened, float32), so the measurement rasteriser frames renders exactly as Blender does; all 114 renders stay pixel-identical.
 
+**fb86837** - Moved the choice of which strokes frame the sprite cameras out of the bpy-bound assemble loop into pure `framing_specs` (keyed on `look_frame(0, "front")`, shared by assemble and the rasteriser, pinned to what assemble applies), with a test that every camera centres on u = 0; all 114 renders stay pixel-identical.
+
+**108a081** - Added the M4 rasteriser (`pipeline/qa/measure/raster.py`), which draws vocabulary region labels in the exact Blender sprite frame, layer by layer as the adapter applies strokes, and a Blender acceptance test over all 66 frames: minimum silhouette IoU 0.9911 (steve front), extreme edges within 0.74 px, iris landmarks within 0.28 px.
+
 ## 2026-10-21 (reference measurement)
 
 **914930f** - Added scripts/compare_renders.py, which counts differing pixels between two render trees, and captured the clean nine-character baseline in renders/_measure_baseline/ (114 PNGs) that later tasks prove unchanged against.
