@@ -8,6 +8,8 @@ One-sentence summaries of significant commits.
 
 **4f35b29** - Refocused vision.md's roadmap on a character engine (look and feel, poses, motion, interaction, segment output) producing segments stitched downstream, and marked Kitsu and episode tooling out of scope in CLAUDE.md.
 
+**27c3552** - Added the 19-task implementation plan for the reference measurement system, ordered so each component's acceptance test lands before the next uses it and every golden and render stays identical.
+
 ## 2026-10-10 (phase 6 final gate)
 
 **0efb314** - Captured the Phase 6 pre-flight baseline: all nine characters on the draw engine, 2649 tests green, and all 114 renders hashed by pixel data so the deletions can be proven not to change output.
