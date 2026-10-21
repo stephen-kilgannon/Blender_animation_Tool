@@ -6,6 +6,8 @@ One-sentence summaries of significant commits.
 
 **4c7c93b** - Added the reference measurement spec (exact, registry-mapped comparison of renders against any character's own reference images, alongside visual review), the Tier C quality lift spec that builds on it, and a handover for the next session.
 
+**4f35b29** - Refocused vision.md's roadmap on a character engine (look and feel, poses, motion, interaction, segment output) producing segments stitched downstream, and marked Kitsu and episode tooling out of scope in CLAUDE.md.
+
 ## 2026-10-10 (phase 6 final gate)
 
 **0efb314** - Captured the Phase 6 pre-flight baseline: all nine characters on the draw engine, 2649 tests green, and all 114 renders hashed by pixel data so the deletions can be proven not to change output.
