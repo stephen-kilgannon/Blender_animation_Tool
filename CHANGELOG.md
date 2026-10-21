@@ -14,6 +14,8 @@ One-sentence summaries of significant commits.
 
 **914930f** - Added scripts/compare_renders.py, which counts differing pixels between two render trees, and captured the clean nine-character baseline in renders/_measure_baseline/ (114 PNGs) that later tasks prove unchanged against.
 
+**5c9d2ff** - Added the M1 measurement vocabulary (base, humanoid, humanoid_faceless and bot layers under registry/measurement/vocabulary/ with a JSON Schema), whose landmarks declare their views and engine derivation and whose regions map every registry part a character draws, plus pipeline/qa/measure with the extends resolver, first-match region lookup and versioned point migration.
+
 ## 2026-10-10 (phase 6 final gate)
 
 **0efb314** - Captured the Phase 6 pre-flight baseline: all nine characters on the draw engine, 2649 tests green, and all 114 renders hashed by pixel data so the deletions can be proven not to change output.
