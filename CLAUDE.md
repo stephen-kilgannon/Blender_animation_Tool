@@ -233,7 +233,8 @@ one bot.
 - **Phase 1** ✅ — Python operators + registry (complete)
 - **Phase 2** ✅ — Procedural Grease Pencil character generation (complete)
 - **Phase 3** ⏳ — Scene assembly + animation loops (scene assembly done; gen_animation_clips.py remaining)
-- **Phase 4** ⏳ — Production tooling: Kitsu, camera rigs, video export (not started)
+- **Phase 4** ✖ — Production tooling (Kitsu, camera rigs, episode export): out of scope since 2026-10-21; the
+  pipeline is a character engine producing stitchable segments. Roadmap: [vision.md](vision.md) Part 2.
 - **Primitive Draw Engine — Phase 0** ✅ — Debt purge: mesh-era modules, the five import
   shims, PALETTE_COLORS and a shipped test file deleted; build commands repointed at real
   DDD paths; three debt-ratchet tests guard against regression (640 tests pass). See

@@ -50,66 +50,59 @@ The corp faction is a roster of archetypes, not a fixed team:
 
 Satirical sci-fi. The humour comes from recognition — the audience is people who work in tech and robotics, who know what a bug bounty is, who've sat in the same open-plan offices, who understand why Neil's paranoia is completely reasonable.
 
-Production format: short self-contained shots assembled and stitched into episodes. Each shot is an atom — independently renderable, independently testable. Episodes are sequences. This keeps the pipeline scalable and lets the show grow incrementally without requiring a full episode to be finished before anything ships.
+Production format: short character segments, stitched into episodes outside this pipeline. A segment is an atom — characters looking, moving, emoting and interacting, independently renderable, independently testable. Stitching, backgrounds, sound and edit are done downstream by hand. This keeps the pipeline focused on the one thing that is hard to do by hand at scale: on-model characters in motion.
 
 ---
 
 ## Part 2: Pipeline Roadmap
 
-The pipeline's job is to make the show producible by a small team (or a well-instructed agent). Every creative decision should eventually be expressible as a config change. New character = JSON entry. New scene layout = JSON entry. New shot = JSON entry.
+The pipeline is a **character engine**. Its job is to produce segments of the show's characters — how they look, move, emote, evolve and interact — that are on-model in every frame and ready to stitch. Scenes, backgrounds, sound, edit and episode assembly are not its job; they happen downstream.
+
+Every character decision is a registry change. New character = JSON entry. New look = JSON entry. New pose, motion clip or interaction = JSON entry. Only a new shape primitive is Python.
 
 ---
 
-### Current State
+### Stage 1 — Primitive Draw Engine ✅ Complete
 
-| Phase | Status | What it delivers |
-|-------|--------|-----------------|
-| Phase 1 | ✅ Complete | 9 procedural Grease Pencil characters, registry-driven, all tests passing |
-| Phase 2 | ✅ Complete | Full character renders — turnarounds, silhouettes, 6 emotions per character |
-| Phase 3 | ✅ Complete | Config-driven scenes, idle animation loops, Blender-validated playback |
+Every character is a composition of registry parts drawn by eight shape primitives over a 3D skeleton: body parts, wardrobe pieces, face features, hair and emotions, all JSON. Front, side and quarter views are drawn from one skeleton. All nine characters build through it; the legacy template path is deleted. Details: `CLAUDE.md` Phase Status (Primitive Draw Engine Phases 0–6).
 
-**Phase 3 — complete:**
-- Config-driven scene assembly (`scene_builder.py`) — camera, resolution, world baked into `.blend`
-- `shot_expander.py` — cartesian-product `vary` blocks expand shot templates into concrete scenes
-- 7 scenes rendering: `office_scene_01` + 6 `crew_solo` variants across storyboard/dramatic profiles
-- `gen_animation_clips.py` — sinusoidal idle loops (breathing, weight shift) baked into `library/animations_library.blend`
-- `inspect_scenes.py` + `validate_animation.py` — Blender validation gates confirm animation plays in assembled scenes; wired into `build_all.py`
+### Stage 2 — Look and Feel ⏳ In progress
 
----
+Each character matches its own reference images in `characters/<name>/`.
 
-### Phase 4 — Production Tooling
+- **Reference measurement system** — exact comparison of any render against any character's reference images (landmarks, regions, multi-view 3D targets), mapped to the registry keys that move each error; a grounding tool used alongside visual review, with a regression ratchet. Spec: `docs/superpowers/specs/2026-10-21-reference-measurement-design.md`.
+- **Tier C quality lift** — faces, arms and hands, per-character identity and the full emotion range brought to the visual bar, registry-first. Spec: `docs/superpowers/specs/2026-10-21-tier-c-quality-lift-design.md`.
 
-The infrastructure that turns assembled scenes into a manageable production.
+### Stage 3 — Poses
 
-- **Kitsu integration** — production tracking via gazu SDK; shot filename/path formatters; standard `.anim` / `.fx` / `.lighting` collection hierarchy in scene files; server sync so shot status is tracked centrally
-- **Procedural camera tools** — Follow Path constraint rigs, Damped Track, dolly zoom operator; enables cinematic camera moves without manual keyframing
-- **Video export** — stitch rendered shot sequences into episodes via FFmpeg; configurable from shot list
-- **More scene layouts** — action sequences, confrontation layouts, HQ apartment interiors, field locations; all additive JSON entries in `layouts_registry.json`
+Any pose from registry data: hands on hips, arms crossed, sitting, pointing, leaning, slumped. A pose is joint positions on the 3D skeleton; the primitives redraw around it. This is where primitives are strengthened for bent limbs, self-overlap and foreshortening. The measurement system extends to pose references so characters stay on-model off the turnaround.
 
----
+### Stage 4 — Motion
 
-### Phase 5 — Full Production Pipeline
+Poses over time: keyframes with timing and easing, and a library of reusable clips (idle, walk, gesture, react) layered with the emotion system. Motion checks join the measurement system: proportions held across frames, no popping or jitter, no parts passing through each other. Open design question for this stage: redraw each frame from the skeleton, or a cut-out rig (one layer per part, bone-driven) for in-betweens.
 
-The pieces that make the show watchable as a finished product.
+### Stage 5 — Interaction
 
-- **Dialogue and audio** — lip sync pipeline, subtitle export, audio track assembly per shot
-- **Compositing** — post-processing and colour grading per render profile; visual consistency across shots
-- **Antagonist expansion** — new villain archetypes (black hats, corporate bureaucrats, rogue AI) as registry-driven characters; same procedural pattern as the crew, no Python changes required
-- **Environment backgrounds** — server room, street exterior, HQ apartment, office interior; assets that match the poster aesthetic (dark, moody, tech-heavy)
+Two or more characters in shared space: correct front-to-back layering between characters, eye lines, relative placement and contact (handshake, hand on shoulder, shove, handing over an object).
 
----
+### Stage 6 — Segment Output
 
-### Phase 6 — Scale & Community
+A segment is rendered as a frame sequence or video with a transparent background, framed by a simple segment camera, ready to composite and stitch. Defined by a segment registry entry: which characters, which looks, which clips and interactions, how long.
 
-- **Community antagonists** — the show's antagonist roster is open; anyone from the robotics and software space can become a villain; new antagonist = JSON entry only
-- **Episode assembly automation** — shot sequencing driven from Kitsu, auto-stitch to final video with titles and credits
-- **Extended character roster** — additional crew or recurring characters added the same way: one registry entry, full procedural build
+### Evolution
+
+The character roster grows the same way it was built: new crew, recurring characters and antagonists from the robotics and software world are registry entries, measured against their own reference images from day one.
+
+### Existing scene tooling
+
+The Phase 3 scene assembly (`scene_builder.py`, `shot_expander.py`, `registry/scenes/`, render profiles, idle loops) predates this focus. It stays as-is until Stage 6, which decides what of it the segment output reuses and what is retired. Kitsu integration, scene layouts, episode assembly, dialogue and compositing are out of scope.
 
 ---
 
 ### Guiding Principles
 
-1. **Config-driven everything** — a new shot, layout, render profile, or character requires only a JSON edit; no Python changes
-2. **Short shots as atoms** — every shot is independently renderable and reviewable; episodes emerge from stitching
-3. **The pipeline serves the show** — every technical decision is justified by what the show needs to produce
-4. **Testable at every layer** — pure Python logic tested directly; bpy-dependent code patched in tests; 461 tests and growing
+1. **Config-driven everything** — a new character, look, pose, clip or segment requires only a JSON edit; no Python changes
+2. **Segments as atoms** — every segment is independently renderable and reviewable; episodes are stitched downstream
+3. **The pipeline serves the characters** — every technical decision is justified by on-model characters in motion
+4. **Grounded in the references** — each character's own images are the target; measurement and visual review together decide
+5. **Testable at every layer** — pure Python logic tested directly; bpy-dependent code patched in tests
