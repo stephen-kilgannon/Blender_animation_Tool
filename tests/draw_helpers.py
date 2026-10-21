@@ -1,5 +1,6 @@
 import json
 import math
+import os
 import pathlib
 
 from pipeline.draw.anatomy import load_anatomy, resolve_anatomy
@@ -8,7 +9,7 @@ from pipeline.draw.projection import project
 from pipeline.draw.skeleton import solve_skeleton
 
 ROOT = pathlib.Path(__file__).parent.parent
-REG = str(ROOT / "registry")
+REG = os.environ.get("DRAW_REGISTRY", str(ROOT / "registry"))
 
 
 def sasha_anatomy():

@@ -1,27 +1,14 @@
 from __future__ import annotations
 
 from pipeline.draw.compositor import material_name
-from pipeline.draw.constants import LAYER_STACK, ROLES
+from pipeline.draw.constants import LAYER_STACK
+from pipeline.draw.materials import (  # noqa: F401
+    FILL_ROLES, OUTLINE_ROLE, OVERLAY_ROLES, STROKE_ROLES, shows_fill, shows_stroke,
+)
 from pipeline.gp.domain.stroke_spec import GpAdapterBase
 from pipeline.gp.infrastructure.gp_utils import (
     add_curve_stroke, hex_to_rgba, new_gp_frame, new_gp_layer, reuse_or_make_gp_material,
 )
-
-STROKE_ROLES = ("line", "line.warm")
-FILL_ROLES = tuple(sorted(ROLES - set(STROKE_ROLES)))
-# Seams are open strokes; a fill-only material draws an open stroke as the sliver its
-# polyline encloses, so overlays stroke in their own colour to draw at their weight.
-OVERLAY_ROLES = tuple(r for r in FILL_ROLES if r.endswith((".shadow", ".hi")) or r == "glow")
-# A base fill outlines itself on the same stroke, so a later fill occludes an
-# earlier part's outline; overlays stroke in their own colour, never an outline colour.
-OUTLINE_ROLE = {
-    "skin": "line.warm",
-    "hair": "line.warm",
-    "suit": "line",
-    "shirt": "line",
-    "trousers": "line",
-    "accent": "line",
-}
 
 _LAYER_OPACITY = {
     "body_shadow": 0.4,
@@ -51,8 +38,8 @@ class DrawAdapter(GpAdapterBase):
                 name,
                 fill_color=None if is_line else rgba,
                 stroke_color=stroke,
-                show_stroke=is_line or outline is not None or role in OVERLAY_ROLES,
-                show_fill=not is_line,
+                show_stroke=shows_stroke(role),
+                show_fill=shows_fill(role),
             )
             index[name] = len(gp_data.materials)
             gp_data.materials.append(mat)
