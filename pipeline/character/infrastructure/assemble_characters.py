@@ -4,7 +4,9 @@ import bpy
 from pipeline.character.domain.registry import load_registry
 from pipeline.character.domain.character_schema import validate_character
 from pipeline.character.domain.look_frames import VIEW_FRAMES, look_frame
-from pipeline.character.domain.sprite_framing import frame_bounds, sprite_cameras
+from pipeline.character.domain.sprite_framing import (
+    figure_height, frame_bounds, frame_passes, framing_specs, sprite_cameras,
+)
 from pipeline.shared.infrastructure.world import set_flat_background
 
 def get_output_path(name: str, base_dir: str) -> str:
@@ -25,42 +27,30 @@ def _clear_gp_data(gp_data) -> None:
     gp_data.materials.clear()
 
 
-def _draw_engine_looks(gp_obj, cfg: dict, registry_dir: str) -> list:
+def _draw_engine_looks(gp_obj, cfg: dict, registry_dir: str) -> None:
     from pipeline.draw.adapter import DrawAdapter
-    from pipeline.draw.anatomy import load_anatomy, resolve_anatomy
     from pipeline.draw.compositor import composite
     from pipeline.draw.engine import build_paths
     from pipeline.draw.face import EMOTION_FRAMES
     from pipeline.draw.palette import build_palette
-    from pipeline.draw.skeleton import solve_skeleton
 
     adapter = DrawAdapter()
     palette = build_palette(cfg["palette"], cfg["style"])
     adapter.build_materials(gp_obj.data, palette)
     adapter.build_layers(gp_obj.data)
-
-    anatomy = resolve_anatomy(load_anatomy(cfg["archetype"], registry_dir),
-                              cfg.get("anatomy", {}))
-    height = solve_skeleton({**anatomy, "pose": cfg.get("pose", {})}).height()
+    height = figure_height(cfg, registry_dir)
 
     def specs_for(paths, view):
         return composite(paths, view, cfg["style"], palette, height)
 
-    # The cameras frame the strokes of the scene's current frame, the first look's front.
-    framed = []
     for index, look_name in enumerate(cfg["looks"]):
         for view in VIEW_FRAMES:
             frames = adapter.frames_for(gp_obj.data, look_frame(index, view))
-            for emotion in (None, "Neutral") if "emotions" in cfg else (None,):
-                paths = build_paths(cfg, look_name, view, registry_dir, emotion=emotion)
-                specs = specs_for(paths, view)
-                adapter.apply(frames, specs, gp_obj.data)
-                if index == 0 and view == "front":
-                    framed += specs
+            for paths in frame_passes(cfg, look_name, view, registry_dir):
+                adapter.apply(frames, specs_for(paths, view), gp_obj.data)
 
-    # a bot's expression is its screen, drawn with its look, so it has no emotion frames
     if "emotions" not in cfg:
-        return framed
+        return
 
     # Frame 1 is both the front view and Neutral, so only the other five get their own
     # frame. Each keys every layer: the first look's front body, unchanged, plus that
@@ -73,7 +63,6 @@ def _draw_engine_looks(gp_obj, cfg: dict, registry_dir: str) -> list:
         face = specs_for(build_paths(cfg, first_look, "front", registry_dir,
                                      emotion=emotion), "front")
         adapter.apply(adapter.frames_for(gp_obj.data, frame), body + face, gp_obj.data)
-    return framed
 
 
 def assemble_character(name: str, cfg: dict, output_dir: str,
@@ -90,14 +79,14 @@ def assemble_character(name: str, cfg: dict, output_dir: str,
     gp_obj.data.name = gp_obj.name
 
     _clear_gp_data(gp_obj.data)
-    framed_specs = _draw_engine_looks(gp_obj, cfg, registry_dir)
+    _draw_engine_looks(gp_obj, cfg, registry_dir)
     _add_gp_effects(gp_obj)
 
     scene = bpy.context.scene
     scene.render.resolution_x = 512
     scene.render.resolution_y = 512
     scene.frame_end = 60
-    _add_sprite_cameras(scene, name, framed_specs)
+    _add_sprite_cameras(scene, name, framing_specs(cfg, registry_dir))
 
     # Grey background matching reference (#737373)
     world = bpy.context.scene.world

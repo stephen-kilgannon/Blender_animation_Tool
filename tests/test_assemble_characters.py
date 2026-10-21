@@ -65,16 +65,6 @@ def test_add_sprite_cameras_frames_the_given_strokes():
     assert [c.data.ortho_scale for c in cams] == [5.0 / 0.97] * 3 + [5.0 * 0.22 / 0.97]
 
 
-def test_emotion_ortho_scale_is_face_only():
-    _FRAME_FILL = 0.97
-    gp_height = 6.8
-    old_scale = gp_height * 0.40 / _FRAME_FILL
-    new_scale = gp_height * 0.22 / _FRAME_FILL
-    assert new_scale < old_scale * 0.60, \
-        f"New emotion scale {new_scale:.2f} is not tight enough vs old {old_scale:.2f}"
-    assert abs(new_scale - (6.8 * 0.22 / 0.97)) < 0.001
-
-
 class TestDrawEngineRouting:
     def _cfg(self):
         import json

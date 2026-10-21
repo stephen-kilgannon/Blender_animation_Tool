@@ -5,9 +5,12 @@ from unittest.mock import MagicMock, patch
 
 import pytest
 
+from pipeline.character.domain.look_frames import look_frame
 from pipeline.character.domain.sprite_framing import (
-    RENDER_RESOLUTION, frame_bounds, sprite_cameras, to_pixel,
+    RENDER_RESOLUTION, frame_bounds, framing_specs, sprite_cameras, to_pixel,
 )
+from pipeline.draw.projection import project
+from pipeline.draw.types import Vec3
 from pipeline.gp.domain.stroke_spec import StrokeSpec
 
 ROOT = pathlib.Path(__file__).parent.parent
@@ -84,12 +87,26 @@ def test_frame_bounds_rejects_no_strokes():
         frame_bounds([])
 
 
-def _frame_one_specs(cfg):
+def _applied_at(cfg, frame):
     from pipeline.character.infrastructure import assemble_characters as ac
     adapter = MagicMock()
     adapter.frames_for.side_effect = lambda gp, n, *a, **k: {"frame": n}
     with patch("pipeline.draw.adapter.DrawAdapter", return_value=adapter):
-        return ac._draw_engine_looks(MagicMock(), cfg, "registry")
+        ac._draw_engine_looks(MagicMock(), cfg, "registry")
+    return [s for c in adapter.apply.call_args_list if c.args[0]["frame"] == frame
+            for s in c.args[1]]
+
+
+def _cfg(name):
+    return json.loads((ROOT / "registry" / "characters" / f"{name}.json").read_text(encoding="utf-8"))
+
+
+@pytest.mark.parametrize("name", ["sasha", "steve"])
+def test_framing_specs_are_what_assemble_applies_at_the_framed_frame(name):
+    cfg = _cfg(name)
+    applied = _applied_at(cfg, look_frame(0, "front"))
+    assert applied
+    assert framing_specs(cfg) == applied
 
 
 def test_frame_bounds_matches_blender_bound_box():
@@ -97,9 +114,14 @@ def test_frame_bounds_matches_blender_bound_box():
     names = sorted(p.stem for p in (ROOT / "registry" / "characters").glob("*.json"))
     assert sorted(fixture["characters"]) == names
     for name, recorded in fixture["characters"].items():
-        cfg = json.loads((ROOT / "registry" / "characters" / f"{name}.json").read_text(encoding="utf-8"))
-        z_min, z_max = frame_bounds(_frame_one_specs(cfg))
+        z_min, z_max = frame_bounds(framing_specs(_cfg(name)))
         assert (z_min, z_max) == (recorded["z_min"], recorded["z_max"]), name
+
+
+def test_every_camera_location_projects_to_the_image_centre_column():
+    for cam in sprite_cameras(0.0, 5.0).values():
+        u, _, _ = project(Vec3(*cam.location), cam.view)
+        assert u == pytest.approx(0.0, abs=1e-9), cam.name
 
 
 def _literals(path):

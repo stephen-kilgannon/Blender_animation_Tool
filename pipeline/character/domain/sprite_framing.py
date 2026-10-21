@@ -1,6 +1,13 @@
 import struct
 from dataclasses import dataclass
 
+from pipeline.character.domain.look_frames import VIEW_FRAMES, look_frame
+from pipeline.draw.anatomy import load_anatomy, resolve_anatomy
+from pipeline.draw.compositor import composite
+from pipeline.draw.engine import build_paths
+from pipeline.draw.landmarks import RESTING_EMOTION
+from pipeline.draw.palette import build_palette
+from pipeline.draw.skeleton import solve_skeleton
 from pipeline.gp.domain.stroke_envelope import envelope
 
 RENDER_RESOLUTION = (1024, 1024)
@@ -11,6 +18,10 @@ _QUARTER_OFFSET = 4.243
 _TILT = 1.5708
 _EMOTION_TOP_MARGIN = 0.12
 _EMOTION_SPAN = 0.22
+# emotion frames draw the first look's front body with each emotion's face
+EMOTION_VIEW = "front"
+# bound_box reads the scene's current frame at assembly, which is the first look's front
+_FRAMED_FRAME = look_frame(0, "front")
 
 
 @dataclass(frozen=True)
@@ -32,7 +43,7 @@ def sprite_cameras(z_min: float, z_max: float) -> dict:
         ("front", "front", (0.0, -_DISTANCE), 0.0, center, scale),
         ("side", "side", (_DISTANCE, 0.0), 1.5708, center, scale),
         ("quarter", "quarter", (_QUARTER_OFFSET, -_QUARTER_OFFSET), 0.7854, center, scale),
-        ("emotion", "front", (0.0, -_DISTANCE), 0.0, emotion_center,
+        ("emotion", EMOTION_VIEW, (0.0, -_DISTANCE), 0.0, emotion_center,
          height * _EMOTION_SPAN / _FRAME_FILL),
     )
     return {
@@ -68,3 +79,40 @@ def to_pixel(u: float, v: float, cam: CameraFraming,
     width, height = resolution
     per_unit = max(width, height) / cam.ortho_scale
     return (width / 2.0 + u * per_unit, height / 2.0 - (v - cam.center_v) * per_unit)
+
+
+def figure_height(cfg: dict, registry_dir: str = "registry") -> float:
+    anatomy = resolve_anatomy(load_anatomy(cfg["archetype"], registry_dir), cfg.get("anatomy", {}))
+    return solve_skeleton({**anatomy, "pose": cfg.get("pose", {})}).height()
+
+
+# body and face composite apart, body first; a bot's expression is drawn with its look
+def frame_passes(cfg: dict, look: str, view: str, registry_dir: str = "registry",
+                 emotion: str | None = None) -> list:
+    body = build_paths(cfg, look, view, registry_dir)
+    if "emotions" not in cfg and emotion is None:
+        return [body]
+    face = build_paths(cfg, look, view, registry_dir,
+                       emotion=RESTING_EMOTION if emotion is None else emotion)
+    return [body, face]
+
+
+def frame_specs(cfg: dict, look: str, view: str, registry_dir: str = "registry",
+                emotion: str | None = None) -> list:
+    palette = build_palette(cfg["palette"], cfg["style"])
+    height = figure_height(cfg, registry_dir)
+    return [spec for paths in frame_passes(cfg, look, view, registry_dir, emotion)
+            for spec in composite(paths, view, cfg["style"], palette, height)]
+
+
+def look_view_at(cfg: dict, frame: int) -> tuple:
+    for index, look in enumerate(cfg["looks"]):
+        for view in VIEW_FRAMES:
+            if look_frame(index, view) == frame:
+                return look, view
+    raise KeyError(f"frame {frame} holds no look view of looks {list(cfg['looks'])}")
+
+
+def framing_specs(cfg: dict, registry_dir: str = "registry") -> list:
+    look, view = look_view_at(cfg, _FRAMED_FRAME)
+    return frame_specs(cfg, look, view, registry_dir)
