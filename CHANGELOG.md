@@ -14,6 +14,8 @@ One-sentence summaries of significant commits.
 
 **4f75375** - Narrowed the waistband, hem.upper, cuff, heel and toe derivations to the parts that define them, so a landmark whose defining part is occluded is absent instead of silently moving onto another part.
 
+**bd2ba70** - Moved sprite framing into the pure `pipeline/character/domain/sprite_framing.py` (cameras, `to_pixel`, `RENDER_RESOLUTION`) with a `frame_bounds` that reproduces Blender's `bound_box` bit for bit (first look's front frame, radius-widened, float32), so the measurement rasteriser frames renders exactly as Blender does; all 114 renders stay pixel-identical.
+
 ## 2026-10-21 (reference measurement)
 
 **914930f** - Added scripts/compare_renders.py, which counts differing pixels between two render trees, and captured the clean nine-character baseline in renders/_measure_baseline/ (114 PNGs) that later tasks prove unchanged against.
