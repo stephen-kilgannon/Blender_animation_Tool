@@ -4,11 +4,13 @@ import re
 from pipeline.draw.anatomy import load_anatomy, resolve_anatomy
 from pipeline.draw.engine import build_paths
 from pipeline.draw.face import apply_emotion, face_anchors, feature_scale, resolve_emotion
+from pipeline.draw.occlusion import occlude
 from pipeline.draw.projection import project
 from pipeline.draw.skeleton import solve_skeleton
 
 # a turnaround frame draws the resting face, so its face landmarks are this emotion's
 RESTING_EMOTION = "Neutral"
+ANCHOR_VIEWS = ("front",)
 PICKS = ("min_u", "max_u", "min_v", "max_v", "centroid")
 # lo + 1.0 * (hi - lo) can round below hi, which would drop the extreme point from a band
 _FRACTION_EPS = 1e-9
@@ -21,10 +23,18 @@ def source_matches(pattern: str, source: str) -> bool:
     return re.fullmatch(regex, target) is not None
 
 
+def _eps(span: float) -> float:
+    return _FRACTION_EPS * max(1.0, abs(span))
+
+
 def _within(value: float, lo: float, hi: float, frac) -> bool:
     span = hi - lo
-    eps = _FRACTION_EPS * max(1.0, abs(span))
+    eps = _eps(span)
     return lo + frac[0] * span - eps <= value <= lo + frac[1] * span + eps
+
+
+def _centroid(pts: list) -> tuple:
+    return (sum(u for u, _ in pts) / len(pts), sum(v for _, v in pts) / len(pts))
 
 
 def part_point(paths: list, derive: dict, view: str) -> tuple | None:
@@ -44,9 +54,13 @@ def part_point(paths: list, derive: dict, view: str) -> tuple | None:
     if not pts:
         return None
     if pick == "centroid":
-        return (sum(u for u, _ in pts) / len(pts), sum(v for _, v in pts) / len(pts))
+        return _centroid(pts)
+    # path order must not choose among points tied at the extreme (a flat sole's ground)
     axis = 0 if pick.endswith("_u") else 1
-    return (min if pick.startswith("min") else max)(pts, key=lambda p: p[axis])
+    values = [p[axis] for p in pts]
+    extreme = min(values) if pick.startswith("min") else max(values)
+    eps = _eps(max(values) - min(values))
+    return _centroid([p for p in pts if abs(p[axis] - extreme) <= eps])
 
 
 def _skeleton(cfg: dict, registry_dir: str):
@@ -79,9 +93,10 @@ def build_landmarks(cfg: dict, look: str, view: str, landmarks: dict,
     face_emotion = RESTING_EMOTION if emotion is None else emotion
     skeleton = _skeleton(cfg, registry_dir)
     anchors = _anchors(cfg, skeleton, face_emotion)
-    paths = build_paths(cfg, look, view, registry_dir)
+    # body and face are composited apart (assemble_characters), so each is occluded alone
+    paths = occlude(build_paths(cfg, look, view, registry_dir), view)
     if "emotions" in cfg:
-        paths = paths + build_paths(cfg, look, view, registry_dir, emotion=face_emotion)
+        paths = paths + occlude(build_paths(cfg, look, view, registry_dir, emotion=face_emotion), view)
 
     out = {}
     for name, entry in landmarks.items():
@@ -93,6 +108,9 @@ def build_landmarks(cfg: dict, look: str, view: str, landmarks: dict,
         if "joint" in derive:
             point = project(skeleton[derive["joint"]].pos, view)[:2]
         elif "anchor" in derive:
+            if view not in ANCHOR_VIEWS:
+                raise ValueError(f"landmark {name!r} derives anchor {derive['anchor']!r} in view {view!r}; "
+                                 f"anchors are not fitted to the skull outside {list(ANCHOR_VIEWS)}")
             if not anchors:
                 continue
             if derive["anchor"] not in anchors:

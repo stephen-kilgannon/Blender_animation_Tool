@@ -10,6 +10,7 @@ from pipeline.draw.anatomy import load_anatomy, resolve_anatomy
 from pipeline.draw.engine import build_paths
 from pipeline.draw.face import feature_scale
 from pipeline.draw.landmarks import build_landmarks, part_point, source_matches
+from pipeline.draw.occlusion import occlude
 from pipeline.draw.projection import VIEW_AZIMUTH, project
 from pipeline.draw.skeleton import solve_skeleton
 from pipeline.draw.types import Path, Vec3
@@ -38,6 +39,13 @@ def _lm(derive, views=("front",)):
 def _path(source, pts):
     return Path(points=tuple(Vec3(u, 0.0, v) for u, v in pts), closed=False, role="skin",
                 weight="body", layer_hint="body", depth=0.0, source=source)
+
+
+def _drawn(cfg, look, view):
+    paths = occlude(build_paths(cfg, look, view, REG), view)
+    if "emotions" in cfg:
+        paths += occlude(build_paths(cfg, look, view, REG, emotion="Neutral"), view)
+    return paths
 
 
 def _uv(paths, glob_, view):
@@ -166,10 +174,7 @@ def test_every_visible_vocabulary_landmark_is_produced_for_every_view(character)
     vocab = vocabulary_for(cfg, REG)
     for look in cfg["looks"]:
         for view in VIEWS:
-            paths = build_paths(cfg, look, view, REG)
-            if "emotions" in cfg:
-                paths += build_paths(cfg, look, view, REG, emotion="Neutral")
-            sources = {p.source for p in paths}
+            sources = {p.source for p in _drawn(cfg, look, view)}
             got = build_landmarks(cfg, look, view, vocab.landmarks, REG)
             expected = set()
             for name in vocab.visible(view):
@@ -222,16 +227,86 @@ def test_source_matches_is_the_vocabulary_semantics(pattern, source):
     assert source_matches(pattern, source) == qa_source_matches(pattern, source)
 
 
+def _imported_modules(source, package):
+    names = []
+    for node in ast.walk(ast.parse(source)):
+        if isinstance(node, ast.Import):
+            names += [a.name for a in node.names]
+        elif isinstance(node, ast.ImportFrom):
+            module = node.module or ""
+            if node.level:
+                base = package[:len(package) - node.level + 1]
+                module = ".".join(base + ([module] if module else []))
+            names += [module] + [f"{module}.{a.name}" for a in node.names]
+    return names
+
+
+def _imports_qa(source, package):
+    return any(n == "pipeline.qa" or n.startswith("pipeline.qa.") for n in _imported_modules(source, package))
+
+
 def test_pipeline_draw_never_imports_pipeline_qa():
-    offenders = []
-    for path in sorted((ROOT / "pipeline" / "draw").rglob("*.py")):
-        for node in ast.walk(ast.parse(path.read_text(encoding="utf-8"))):
-            if isinstance(node, ast.Import):
-                names = [a.name for a in node.names]
-            elif isinstance(node, ast.ImportFrom):
-                names = [node.module or ""] + [f"{node.module}.{a.name}" for a in node.names]
-            else:
-                continue
-            if any(n == "pipeline.qa" or n.startswith("pipeline.qa.") for n in names):
-                offenders.append(str(path.relative_to(ROOT)))
+    offenders = [str(path.relative_to(ROOT)) for path in sorted((ROOT / "pipeline" / "draw").rglob("*.py"))
+                 if _imports_qa(path.read_text(encoding="utf-8"), list(path.relative_to(ROOT).parent.parts))]
     assert offenders == []
+
+
+@pytest.mark.parametrize("source,package,bad", [
+    ("from ..qa.measure import vocabulary", ["pipeline", "draw"], True),
+    ("from .. import qa", ["pipeline", "draw"], True),
+    ("from ...qa import measure", ["pipeline", "draw", "primitives"], True),
+    ("import pipeline.qa.measure.vocabulary", ["pipeline", "draw"], True),
+    ("from pipeline import qa", ["pipeline", "draw"], True),
+    ("from .projection import project", ["pipeline", "draw"], False),
+    ("from .. import draw", ["pipeline", "draw"], False),
+])
+def test_qa_import_guard_resolves_relative_imports(source, package, bad):
+    assert _imports_qa(source, package) is bad
+
+
+@pytest.mark.parametrize("character", ALL)
+def test_side_part_picks_ignore_paths_the_render_occludes(character):
+    cfg = _cfg(character)
+    vocab = vocabulary_for(cfg, REG)
+    for look in cfg["looks"]:
+        raw = build_paths(cfg, look, "side", REG)
+        kept = _drawn(cfg, look, "side")
+        removed = [p for p in raw if p not in kept]
+        removed_pts = {project(pt, "side")[:2] for p in removed for pt in p.points}
+        kept_pts = {project(pt, "side")[:2] for p in kept for pt in p.points}
+        got = build_landmarks(cfg, look, "side", vocab.landmarks, REG)
+        for name in vocab.visible("side"):
+            derive = _derivation(vocab.landmarks[name], "side")
+            if "part" not in derive or name not in got:
+                continue
+            assert got[name] == part_point(kept, derive, "side"), name
+            if derive["pick"] != "centroid":
+                assert got[name] not in removed_pts - kept_pts, name
+
+
+def test_occlusion_moves_a_side_pick():
+    cfg = _cfg("cryptolocker")
+    look = next(iter(cfg["looks"]))
+    derive = vocabulary_for(cfg, REG).landmarks["waistband"]["derive"]
+    raw = part_point(build_paths(cfg, look, "side", REG), derive, "side")
+    got = build_landmarks(cfg, look, "side", {"w": _lm(derive, views=("side",))}, REG)["w"]
+    assert got == part_point(_drawn(cfg, look, "side"), derive, "side")
+    assert got != raw
+
+
+def test_tied_extreme_points_give_their_centroid_whatever_the_path_order():
+    a = _path("a.json#p", [(-2.0, 0.0), (1.0, 3.0)])
+    b = _path("a.json#q", [(4.0, 0.0), (0.0, 5.0)])
+    derive = {"part": "a.json", "pick": "min_v"}
+    assert part_point([a, b], derive, "front") == pytest.approx((1.0, 0.0))
+    assert part_point([b, a], derive, "front") == part_point([a, b], derive, "front")
+
+    cfg = _cfg("sasha")
+    paths = _drawn(cfg, "office", "side")
+    ground = {"part": "*", "pick": "min_v"}
+    assert part_point(paths, ground, "side") == pytest.approx(part_point(paths[::-1], ground, "side"))
+
+
+def test_anchor_outside_the_front_view_is_rejected():
+    with pytest.raises(ValueError, match="anchor"):
+        build_landmarks(_cfg("sasha"), "office", "side", {"n": _lm({"anchor": "nose"}, views=("side",))}, REG)
