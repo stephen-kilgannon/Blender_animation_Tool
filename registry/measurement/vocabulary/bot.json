@@ -1,0 +1,50 @@
+{
+  "name": "bot",
+  "extends": "base",
+  "version": "1.0.0",
+  "convention": ".R is +x: screen-right in the front render, the near side in the side and quarter renders, screen-left in a back view. Annotators follow it whatever the character's anatomy.",
+  "unit": ["head_box.top", "head_box.bottom"],
+  "alignment_sets": {
+    "figure": ["ground", "head_box.top", "chassis.top.L", "chassis.top.R", "wheel.centre"],
+    "head": ["head_box.top.L", "head_box.top.R", "head_box.bottom.L", "head_box.bottom.R"]
+  },
+  "landmarks": {
+    "head_box.top": {"group": "head", "views": ["front", "side", "quarter", "back"], "derive": {"part": ["wardrobe/crt_head.json#casing", "wardrobe/crt_head.json#parts[1]"], "pick": "max_v"}},
+    "head_box.bottom": {"group": "head", "views": ["front", "side", "quarter", "back"], "derive": {"part": ["wardrobe/crt_head.json#casing", "wardrobe/crt_head.json#parts[1]"], "pick": "min_v"}},
+    "head_box.top.L": {"group": "head", "views": ["front", "quarter", "back"], "twin": "head_box.top.R", "derive": {"part": ["wardrobe/crt_head.json#casing", "wardrobe/crt_head.json#parts[1]"], "pick": "min_u", "band": [0.9, 1.0]}},
+    "head_box.top.R": {"group": "head", "views": ["front", "quarter", "back"], "twin": "head_box.top.L", "derive": {"part": ["wardrobe/crt_head.json#casing", "wardrobe/crt_head.json#parts[1]"], "pick": "max_u", "band": [0.9, 1.0]}},
+    "head_box.bottom.L": {"group": "head", "views": ["front", "quarter", "back"], "twin": "head_box.bottom.R", "derive": {"part": ["wardrobe/crt_head.json#casing", "wardrobe/crt_head.json#parts[1]"], "pick": "min_u", "band": [0.0, 0.1]}},
+    "head_box.bottom.R": {"group": "head", "views": ["front", "quarter", "back"], "twin": "head_box.bottom.L", "derive": {"part": ["wardrobe/crt_head.json#casing", "wardrobe/crt_head.json#parts[1]"], "pick": "max_u", "band": [0.0, 0.1]}},
+    "screen.top": {"group": "screen", "views": ["front", "quarter"], "derive": {"part": "wardrobe/crt_head.json#parts[4]", "pick": "max_v"}},
+    "screen.bottom": {"group": "screen", "views": ["front", "quarter"], "derive": {"part": "wardrobe/crt_head.json#parts[4]", "pick": "min_v"}},
+    "screen.L": {"group": "screen", "views": ["front", "quarter"], "twin": "screen.R", "derive": {"part": "wardrobe/crt_head.json#parts[4]", "pick": "min_u"}},
+    "screen.R": {"group": "screen", "views": ["front", "quarter"], "twin": "screen.L", "derive": {"part": "wardrobe/crt_head.json#parts[4]", "pick": "max_u"}},
+    "antenna.tip.L": {"group": "head", "views": ["front", "side", "quarter", "back"], "twin": "antenna.tip.R", "derive": {"part": "wardrobe/antenna.json#parts[0]", "pick": "max_v"}},
+    "antenna.tip.R": {"group": "head", "views": ["front", "side", "quarter", "back"], "twin": "antenna.tip.L", "derive": {"part": "wardrobe/antenna.json#parts[1]", "pick": "max_v"}},
+    "chassis.top.L": {"group": "body", "views": ["front", "quarter", "back"], "twin": "chassis.top.R", "derive": {"part": ["bodyparts/chassis.json#box", "wardrobe/box_torso.json#panel"], "pick": "min_u", "band": [0.9, 1.0]}},
+    "chassis.top.R": {"group": "body", "views": ["front", "quarter", "back"], "twin": "chassis.top.L", "derive": {"part": ["bodyparts/chassis.json#box", "wardrobe/box_torso.json#panel"], "pick": "max_u", "band": [0.9, 1.0]}},
+    "chassis.bottom.L": {"group": "body", "views": ["front", "quarter", "back"], "twin": "chassis.bottom.R", "derive": {"part": ["bodyparts/chassis.json#box", "wardrobe/box_torso.json#panel"], "pick": "min_u", "band": [0.0, 0.1]}},
+    "chassis.bottom.R": {"group": "body", "views": ["front", "quarter", "back"], "twin": "chassis.bottom.L", "derive": {"part": ["bodyparts/chassis.json#box", "wardrobe/box_torso.json#panel"], "pick": "max_u", "band": [0.0, 0.1]}},
+    "shoulder.L": {"group": "body", "views": ["front", "quarter", "back"], "twin": "shoulder.R", "derive": {"joint": "shoulder.L"}},
+    "shoulder.R": {"group": "body", "views": ["front", "side", "quarter", "back"], "twin": "shoulder.L", "derive": {"joint": "shoulder.R"}},
+    "elbow.L": {"group": "body", "views": ["front", "quarter", "back"], "twin": "elbow.R", "derive": {"joint": "elbow.L"}},
+    "elbow.R": {"group": "body", "views": ["front", "side", "quarter", "back"], "twin": "elbow.L", "derive": {"joint": "elbow.R"}},
+    "wrist.L": {"group": "body", "views": ["front", "quarter", "back"], "twin": "wrist.R", "derive": {"joint": "wrist.L"}},
+    "wrist.R": {"group": "body", "views": ["front", "side", "quarter", "back"], "twin": "wrist.L", "derive": {"joint": "wrist.R"}},
+    "wheel.centre": {"group": "wheel", "views": ["front", "side", "quarter", "back"], "derive": {"part": "bodyparts/wheel.json#tyre", "pick": "centroid"}},
+    "wheel.top": {"group": "wheel", "views": ["front", "side", "quarter", "back"], "derive": {"part": "bodyparts/wheel.json#tyre", "pick": "max_v"}},
+    "wheel.bottom": {"group": "wheel", "views": ["front", "side", "quarter", "back"], "derive": {"part": "bodyparts/wheel.json#tyre", "pick": "min_v"}},
+    "wheel.rim.L": {"group": "wheel", "views": ["front", "quarter", "back"], "twin": "wheel.rim.R", "derive": {"part": "bodyparts/wheel.json#tyre", "pick": "min_u"}},
+    "wheel.rim.R": {"group": "wheel", "views": ["front", "quarter", "back"], "twin": "wheel.rim.L", "derive": {"part": "bodyparts/wheel.json#tyre", "pick": "max_u"}}
+  },
+  "regions": {
+    "screen": {"sources": ["wardrobe/crt_head.json#parts[4]", "wardrobe/crt_head.json#parts[5]", "wardrobe/crt_head.json#parts[6]", "wardrobe/crt_head.json#parts[7]", "wardrobe/crt_head.json#parts[8]", "wardrobe/crt_head.json#parts[9]", "wardrobe/crt_head.json#parts[10]", "wardrobe/crt_head.json#parts[11]", "wardrobe/crt_head.json#parts[12]", "wardrobe/crt_head.json#parts[14]"]},
+    "head": {"sources": ["wardrobe/crt_head.json"]},
+    "antenna": {"sources": ["wardrobe/antenna.json"]},
+    "display": {"sources": ["wardrobe/chest_display.json"]},
+    "stickers": {"sources": ["wardrobe/stickers.json"]},
+    "chassis": {"sources": ["bodyparts/chassis.json", "wardrobe/box_torso.json"]},
+    "arm": {"sources": ["bodyparts/claw.json", "wardrobe/claw_arms.json"]},
+    "wheel": {"sources": ["bodyparts/wheel.json", "wardrobe/wheel_base.json"]}
+  }
+}

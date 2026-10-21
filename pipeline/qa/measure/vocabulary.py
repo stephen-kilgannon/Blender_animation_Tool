@@ -1,0 +1,129 @@
+from __future__ import annotations
+import json
+import os
+import re
+from dataclasses import dataclass
+
+from pipeline.qa.measure.schema import validate
+
+FACELESS_SUFFIX = "_faceless"
+
+
+def source_matches(pattern: str, source: str) -> bool:
+    target = source if "#" in pattern else source.split("#", 1)[0]
+    regex = ".*".join(re.escape(piece) for piece in pattern.split("*"))
+    return re.fullmatch(regex, target) is not None
+
+
+def _version(text: str) -> tuple:
+    return tuple(int(n) for n in text.split("."))
+
+
+@dataclass(frozen=True)
+class Vocabulary:
+    name: str
+    version: str
+    convention: str
+    unit: tuple
+    landmarks: dict
+    regions: dict
+    alignment_sets: dict
+    migrations: list
+
+    def visible(self, view: str) -> list:
+        return [n for n, lm in self.landmarks.items() if view in lm["views"]]
+
+    def region_for(self, source: str, role: str) -> str | None:
+        for region, entry in self.regions.items():
+            if "roles" in entry and role not in entry["roles"]:
+                continue
+            if any(source_matches(g, source) for g in entry["sources"]):
+                return region
+        return None
+
+    def label_of(self, region: str) -> int:
+        names = list(self.regions)
+        if region not in names:
+            raise KeyError(f"no region {region!r}; valid regions are {names}")
+        return names.index(region) + 1
+
+
+def _read(name: str, registry_dir: str) -> dict:
+    path = os.path.join(registry_dir, "measurement", "vocabulary", f"{name}.json")
+    if not os.path.exists(path):
+        raise FileNotFoundError(f"no vocabulary {name!r} at {path}")
+    with open(path, encoding="utf-8") as f:
+        doc = json.load(f)
+    validate("vocabulary", doc, path, registry_dir)
+    if doc["name"] != name:
+        raise ValueError(f"{path} names itself {doc['name']!r}")
+    return doc
+
+
+def _chain(name: str, registry_dir: str) -> list:
+    docs, seen = [], []
+    while name is not None:
+        if name in seen:
+            raise ValueError(f"vocabulary extends cycle: {' -> '.join(seen + [name])}")
+        seen.append(name)
+        doc = _read(name, registry_dir)
+        docs.append(doc)
+        name = doc.get("extends")
+    return docs[::-1]
+
+
+def _merge(landmarks: dict, doc: dict) -> dict:
+    retired = {old for m in doc.get("migrations", []) for old in [*m["remove"], *m["rename"]]}
+    merged = dict(landmarks)
+    for name, entry in doc["landmarks"].items():
+        if entry is not None:
+            merged[name] = entry
+            continue
+        if name not in landmarks:
+            raise ValueError(f"vocabulary {doc['name']!r} removes {name!r}, which it does not inherit")
+        if name not in retired:
+            raise ValueError(
+                f"vocabulary {doc['name']!r} removes {name!r} without a migration entry "
+                f"that removes or renames it"
+            )
+        del merged[name]
+    return merged
+
+
+def load_vocabulary(name: str, registry_dir: str = "registry") -> Vocabulary:
+    landmarks, regions, alignment_sets, unit = {}, {}, {}, ()
+    for doc in _chain(name, registry_dir):
+        landmarks = _merge(landmarks, doc)
+        regions.update(doc.get("regions", {}))
+        alignment_sets.update(doc.get("alignment_sets", {}))
+        unit = doc.get("unit", unit)
+    return Vocabulary(name=name, version=doc["version"], convention=doc["convention"],
+                      unit=tuple(unit), landmarks=landmarks, regions=regions,
+                      alignment_sets=alignment_sets, migrations=list(doc.get("migrations", [])))
+
+
+def vocabulary_for(cfg: dict, registry_dir: str = "registry") -> Vocabulary:
+    archetype = cfg.get("archetype", "humanoid")
+    if archetype == "humanoid" and "face" not in cfg:
+        return load_vocabulary(archetype + FACELESS_SUFFIX, registry_dir)
+    return load_vocabulary(archetype, registry_dir)
+
+
+def migrate_points(points: dict, from_version: str, vocab: Vocabulary) -> dict:
+    start, end = _version(from_version), _version(vocab.version)
+    if start > end:
+        raise ValueError(
+            f"points made against {vocab.name} {from_version} are newer than "
+            f"the vocabulary ({vocab.version})"
+        )
+    out = dict(points)
+    for m in sorted(vocab.migrations, key=lambda m: _version(m["version"])):
+        if not start < _version(m["version"]) <= end:
+            continue
+        out = {m["rename"].get(k, k): v for k, v in out.items() if k not in m["remove"]}
+    unknown = sorted(k for k in out if k not in vocab.landmarks)
+    if unknown:
+        raise ValueError(
+            f"points {unknown} are not landmarks of {vocab.name} {vocab.version}"
+        )
+    return out

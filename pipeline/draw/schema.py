@@ -19,9 +19,13 @@ def load_schema(name: str, registry_dir: str = "registry") -> dict:
 
 def validate(name: str, doc: dict, label: str,
              registry_dir: str = "registry") -> None:
+    validate_against(load_schema(name, registry_dir), name, doc, label)
+
+
+def validate_against(schema: dict, name: str, doc: dict, label: str) -> None:
     import jsonschema
 
-    validator = jsonschema.Draft202012Validator(load_schema(name, registry_dir))
+    validator = jsonschema.Draft202012Validator(schema)
     errors = sorted(validator.iter_errors(doc), key=lambda e: list(e.absolute_path))
     if errors:
         lines = [

@@ -1,0 +1,50 @@
+{
+  "name": "humanoid_faceless",
+  "extends": "humanoid",
+  "version": "1.0.0",
+  "convention": ".R is +x: screen-right in the front render, the near side in the side and quarter renders, screen-left in a back view. Annotators follow it whatever the character's anatomy.",
+  "alignment_sets": {
+    "head": ["crown", "chin"]
+  },
+  "landmarks": {
+    "hairline": null,
+    "brow.inner.L": null,
+    "brow.inner.R": null,
+    "brow.peak.L": null,
+    "brow.peak.R": null,
+    "brow.outer.L": null,
+    "brow.outer.R": null,
+    "lid.apex.L": null,
+    "lid.apex.R": null,
+    "eye.inner.L": null,
+    "eye.inner.R": null,
+    "eye.outer.L": null,
+    "eye.outer.R": null,
+    "iris.centre.L": null,
+    "iris.centre.R": null,
+    "nose.bridge": null,
+    "nose.tip": null,
+    "alar.L": null,
+    "alar.R": null,
+    "subnasale": null,
+    "mouth.corner.L": null,
+    "mouth.corner.R": null,
+    "lip.upper": null,
+    "lip.lower": null,
+    "jaw.angle.L": null,
+    "jaw.angle.R": null,
+    "cheekbone.L": null,
+    "cheekbone.R": null,
+    "mask.top": {"group": "cover", "views": ["front", "side", "quarter"], "derive": {"part": "wardrobe/mask_fawkes.json#mask", "pick": "max_v"}},
+    "mask.bottom": {"group": "cover", "views": ["front", "side", "quarter"], "derive": {"part": "wardrobe/mask_fawkes.json#mask", "pick": "min_v"}},
+    "mask.L": {"group": "cover", "views": ["front", "quarter"], "twin": "mask.R", "derive": {"part": "wardrobe/mask_fawkes.json#mask", "pick": "min_u"}},
+    "mask.R": {"group": "cover", "views": ["front", "quarter"], "twin": "mask.L", "derive": {"part": "wardrobe/mask_fawkes.json#mask", "pick": "max_u"}},
+    "visor.top": {"group": "cover", "views": ["front", "side", "quarter"], "derive": {"part": "wardrobe/helmet_visor.json#visor", "pick": "max_v"}},
+    "visor.bottom": {"group": "cover", "views": ["front", "side", "quarter"], "derive": {"part": "wardrobe/helmet_visor.json#visor", "pick": "min_v"}},
+    "visor.L": {"group": "cover", "views": ["front", "quarter"], "twin": "visor.R", "derive": {"part": "wardrobe/helmet_visor.json#visor", "pick": "min_u"}},
+    "visor.R": {"group": "cover", "views": ["front", "quarter"], "twin": "visor.L", "derive": {"part": "wardrobe/helmet_visor.json#visor", "pick": "max_u"}}
+  },
+  "migrations": [
+    {"version": "1.0.0", "rename": {}, "remove": ["hairline", "brow.inner.L", "brow.inner.R", "brow.peak.L", "brow.peak.R", "brow.outer.L", "brow.outer.R", "lid.apex.L", "lid.apex.R", "eye.inner.L", "eye.inner.R", "eye.outer.L", "eye.outer.R", "iris.centre.L", "iris.centre.R", "nose.bridge", "nose.tip", "alar.L", "alar.R", "subnasale", "mouth.corner.L", "mouth.corner.R", "lip.upper", "lip.lower", "jaw.angle.L", "jaw.angle.R", "cheekbone.L", "cheekbone.R"]}
+  ]
+}

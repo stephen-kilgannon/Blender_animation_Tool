@@ -1,0 +1,116 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "vocabulary",
+  "description": "One measurement vocabulary layer. A part glob is a Path.source pattern '<registry-relative file>#<part id or parts[i]>[.<side>]'; '*' matches any run of characters and every other character, '[' and ']' included, is literal. A glob without '#' matches the file of a source.",
+  "type": "object",
+  "required": ["name", "version", "convention", "landmarks"],
+  "additionalProperties": false,
+  "properties": {
+    "name": {"type": "string", "pattern": "^[a-z][a-z0-9_]*$"},
+    "extends": {"type": "string", "pattern": "^[a-z][a-z0-9_]*$"},
+    "version": {"$ref": "#/$defs/version"},
+    "convention": {"type": "string", "minLength": 1},
+    "unit": {
+      "type": "array", "minItems": 2, "maxItems": 2,
+      "items": {"$ref": "#/$defs/name"}
+    },
+    "alignment_sets": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "array", "minItems": 2, "uniqueItems": true,
+        "items": {"$ref": "#/$defs/name"}
+      }
+    },
+    "landmarks": {
+      "type": "object",
+      "propertyNames": {"$ref": "#/$defs/name"},
+      "additionalProperties": {
+        "oneOf": [{"$ref": "#/$defs/landmark"}, {"type": "null"}]
+      }
+    },
+    "regions": {
+      "type": "object",
+      "propertyNames": {"pattern": "^[a-z][a-z0-9_]*$"},
+      "additionalProperties": {
+        "type": "object",
+        "required": ["sources"],
+        "additionalProperties": false,
+        "properties": {
+          "sources": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/glob"}},
+          "roles": {"type": "array", "minItems": 1, "items": {"type": "string", "minLength": 1}}
+        }
+      }
+    },
+    "migrations": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["version", "rename", "remove"],
+        "additionalProperties": false,
+        "properties": {
+          "version": {"$ref": "#/$defs/version"},
+          "rename": {
+            "type": "object",
+            "propertyNames": {"$ref": "#/$defs/name"},
+            "additionalProperties": {"$ref": "#/$defs/name"}
+          },
+          "remove": {"type": "array", "items": {"$ref": "#/$defs/name"}}
+        }
+      }
+    }
+  },
+  "$defs": {
+    "version": {"type": "string", "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)$"},
+    "name": {"type": "string", "pattern": "^[a-z][a-z0-9_]*(\\.[a-z0-9_]+)*(\\.[LR])?$"},
+    "glob": {"type": "string", "minLength": 1},
+    "view": {"enum": ["front", "side", "quarter", "back"]},
+    "fraction_range": {
+      "type": "array", "minItems": 2, "maxItems": 2,
+      "items": {"type": "number", "minimum": 0, "maximum": 1}
+    },
+    "derive": {
+      "oneOf": [
+        {
+          "type": "object", "required": ["joint"], "additionalProperties": false,
+          "properties": {"joint": {"type": "string", "minLength": 1}}
+        },
+        {
+          "type": "object", "required": ["anchor"], "additionalProperties": false,
+          "properties": {"anchor": {"type": "string", "minLength": 1}}
+        },
+        {
+          "type": "object", "required": ["part", "pick"], "additionalProperties": false,
+          "properties": {
+            "part": {
+              "oneOf": [
+                {"$ref": "#/$defs/glob"},
+                {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/glob"}}
+              ]
+            },
+            "pick": {"enum": ["min_u", "max_u", "min_v", "max_v", "centroid"]},
+            "band": {"$ref": "#/$defs/fraction_range"},
+            "across": {"$ref": "#/$defs/fraction_range"}
+          }
+        }
+      ]
+    },
+    "landmark": {
+      "type": "object",
+      "required": ["group", "views"],
+      "additionalProperties": false,
+      "anyOf": [{"required": ["derive"]}, {"required": ["derive_by_view"]}],
+      "properties": {
+        "group": {"type": "string", "minLength": 1},
+        "views": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"$ref": "#/$defs/view"}},
+        "twin": {"$ref": "#/$defs/name"},
+        "extreme": {"enum": ["top", "bottom", "left", "right"]},
+        "derive": {"$ref": "#/$defs/derive"},
+        "derive_by_view": {
+          "type": "object", "minProperties": 1,
+          "propertyNames": {"$ref": "#/$defs/view"},
+          "additionalProperties": {"$ref": "#/$defs/derive"}
+        }
+      }
+    }
+  }
+}
