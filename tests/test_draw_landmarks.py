@@ -285,13 +285,39 @@ def test_side_part_picks_ignore_paths_the_render_occludes(character):
 
 
 def test_occlusion_moves_a_side_pick():
-    cfg = _cfg("cryptolocker")
+    cfg = _cfg("syndicate")
     look = next(iter(cfg["looks"]))
-    derive = vocabulary_for(cfg, REG).landmarks["waistband"]["derive"]
+    derive = vocabulary_for(cfg, REG).landmarks["cuff.R"]["derive"]
     raw = part_point(build_paths(cfg, look, "side", REG), derive, "side")
-    got = build_landmarks(cfg, look, "side", {"w": _lm(derive, views=("side",))}, REG)["w"]
+    got = build_landmarks(cfg, look, "side", {"c": _lm(derive, views=("side",))}, REG)["c"]
     assert got == part_point(_drawn(cfg, look, "side"), derive, "side")
     assert got != raw
+
+
+@pytest.mark.parametrize("character", ALL)
+def test_waistband_sits_on_a_waist_part_or_is_absent(character):
+    cfg = _cfg(character)
+    vocab = vocabulary_for(cfg, REG)
+    if "waistband" not in vocab.landmarks:
+        return
+    derive = vocab.landmarks["waistband"]["derive"]
+    for look in cfg["looks"]:
+        for view in VIEWS:
+            waist = [p for p in _drawn(cfg, look, view) if any(source_matches(g, p.source) for g in _globs(derive))]
+            got = build_landmarks(cfg, look, view, vocab.landmarks, REG)
+            if not waist:
+                assert "waistband" not in got, (look, view)
+            else:
+                assert got["waistband"][1] == pytest.approx(
+                    max(project(pt, view)[1] for p in waist for pt in p.points)), (look, view)
+
+
+def test_sasha_field_side_waistband_is_absent_when_its_waist_parts_are_hidden():
+    cfg = _cfg("sasha")
+    kept = {p.source for p in _drawn(cfg, "field", "side")}
+    assert not {"wardrobe/cargo_trousers.json#parts[0]", "wardrobe/cargo_trousers.json#parts[1]"} & kept
+    assert "wardrobe/cargo_trousers.json#leg.R" in kept
+    assert "waistband" not in build_landmarks(cfg, "field", "side", vocabulary_for(cfg, REG).landmarks, REG)
 
 
 def test_tied_extreme_points_give_their_centroid_whatever_the_path_order():
