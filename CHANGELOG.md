@@ -2,6 +2,10 @@
 
 One-sentence summaries of significant commits.
 
+## 2026-10-21 (reference measurement and quality lift specs)
+
+**4c7c93b** - Added the reference measurement spec (exact, registry-mapped comparison of renders against any character's own reference images, alongside visual review), the Tier C quality lift spec that builds on it, and a handover for the next session.
+
 ## 2026-10-10 (phase 6 final gate)
 
 **0efb314** - Captured the Phase 6 pre-flight baseline: all nine characters on the draw engine, 2649 tests green, and all 114 renders hashed by pixel data so the deletions can be proven not to change output.
