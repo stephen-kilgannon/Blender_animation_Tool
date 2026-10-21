@@ -94,7 +94,7 @@ def test_extends_chain_merges_base_then_child_and_child_wins(tmp_path):
     vocab = load_vocabulary("kid", str(reg))
     assert list(vocab.landmarks) == ["a", "b", "c"]
     assert vocab.landmarks["b"]["views"] == ["side"]
-    assert vocab.version == "2.0.0"
+    assert vocab.version == "root@1.0.0/kid@2.0.0"
     assert vocab.name == "kid"
     assert vocab.unit == ("a", "c")
     assert list(vocab.regions) == ["r1", "r2"]
@@ -198,7 +198,7 @@ def test_adding_a_landmark_needs_no_migration(tmp_path):
     reg = _tmp_registry(tmp_path)
     _write(reg, "v", _doc("v", {"a": _lm(), "b": _lm()}, version="1.1.0", unit=["a", "b"]))
     vocab = load_vocabulary("v", str(reg))
-    assert migrate_points({"a": [1, 2]}, "1.0.0", vocab) == {"a": [1, 2]}
+    assert migrate_points({"a": [1, 2]}, "v@1.0.0", vocab) == {"a": [1, 2]}
 
 
 def test_a_rename_migration_moves_the_point(tmp_path):
@@ -206,8 +206,8 @@ def test_a_rename_migration_moves_the_point(tmp_path):
     _write(reg, "v", _doc("v", {"b": _lm()}, version="1.1.0", unit=["b", "b"],
                           migrations=[{"version": "1.1.0", "rename": {"a": "b"}, "remove": []}]))
     vocab = load_vocabulary("v", str(reg))
-    assert migrate_points({"a": [1, 2]}, "1.0.0", vocab) == {"b": [1, 2]}
-    assert migrate_points({"b": [3, 4]}, "1.1.0", vocab) == {"b": [3, 4]}
+    assert migrate_points({"a": [1, 2]}, "v@1.0.0", vocab) == {"b": [1, 2]}
+    assert migrate_points({"b": [3, 4]}, "v@1.1.0", vocab) == {"b": [3, 4]}
 
 
 def test_a_remove_migration_drops_the_point(tmp_path):
@@ -215,7 +215,7 @@ def test_a_remove_migration_drops_the_point(tmp_path):
     _write(reg, "v", _doc("v", {"b": _lm()}, version="2.0.0", unit=["b", "b"],
                           migrations=[{"version": "1.2.0", "rename": {}, "remove": ["a"]}]))
     vocab = load_vocabulary("v", str(reg))
-    assert migrate_points({"a": [1, 2], "b": [0, 0]}, "1.0.0", vocab) == {"b": [0, 0]}
+    assert migrate_points({"a": [1, 2], "b": [0, 0]}, "v@1.0.0", vocab) == {"b": [0, 0]}
 
 
 def test_a_point_the_vocabulary_does_not_know_is_rejected(tmp_path):
@@ -223,14 +223,41 @@ def test_a_point_the_vocabulary_does_not_know_is_rejected(tmp_path):
     _write(reg, "v", _doc("v", {"b": _lm()}, unit=["b", "b"]))
     vocab = load_vocabulary("v", str(reg))
     with pytest.raises(ValueError, match="'zz'"):
-        migrate_points({"zz": [1, 2]}, "1.0.0", vocab)
+        migrate_points({"zz": [1, 2]}, "v@1.0.0", vocab)
 
 
 def test_a_point_set_newer_than_the_vocabulary_is_rejected(tmp_path):
     reg = _tmp_registry(tmp_path)
     _write(reg, "v", _doc("v", {"b": _lm()}, unit=["b", "b"]))
     with pytest.raises(ValueError, match="newer"):
-        migrate_points({}, "1.10.0", load_vocabulary("v", str(reg)))
+        migrate_points({}, "v@1.10.0", load_vocabulary("v", str(reg)))
+
+
+def test_a_parent_rename_migrates_a_point_made_against_an_unchanged_child(tmp_path):
+    reg = _tmp_registry(tmp_path)
+    _write(reg, "parent", _doc("parent", {"menton": _lm()}, version="1.1.0", unit=["menton", "menton"],
+                               migrations=[{"version": "1.1.0", "rename": {"chin": "menton"}, "remove": []}]))
+    _write(reg, "child", _doc("child", {"mask": _lm()}, extends="parent"))
+    vocab = load_vocabulary("child", str(reg))
+    assert vocab.version == "parent@1.1.0/child@1.0.0"
+    old = {"chin": [1, 2], "mask": [3, 4]}
+    assert migrate_points(old, "parent@1.0.0/child@1.0.0", vocab) == {"menton": [1, 2], "mask": [3, 4]}
+
+
+def test_points_from_a_different_layer_chain_are_rejected(tmp_path):
+    reg = _tmp_registry(tmp_path)
+    _write(reg, "v", _doc("v", {"b": _lm()}, unit=["b", "b"]))
+    vocab = load_vocabulary("v", str(reg))
+    with pytest.raises(ValueError, match="do not share the layers"):
+        migrate_points({}, "w@1.0.0", vocab)
+    with pytest.raises(ValueError, match="layer"):
+        migrate_points({}, "1.0.0", vocab)
+
+
+def test_only_whole_figure_extremes_are_flagged():
+    vocab = load_vocabulary("base", REG)
+    assert vocab.landmarks["ground"]["extreme"] == "bottom"
+    assert "extreme" not in vocab.landmarks["crown"]
 
 
 def test_a_removal_without_a_migration_entry_is_rejected(tmp_path):

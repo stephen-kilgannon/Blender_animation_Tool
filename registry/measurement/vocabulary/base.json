@@ -4,6 +4,6 @@
   "convention": ".R is +x: screen-right in the front render, the near side in the side and quarter renders, screen-left in a back view. Annotators follow it whatever the character's anatomy.",
   "landmarks": {
     "ground": {"group": "figure", "views": ["front", "side", "quarter", "back"], "extreme": "bottom", "derive": {"part": "*", "pick": "min_v"}},
-    "crown": {"group": "head", "views": ["front", "side", "quarter", "back"], "extreme": "top", "derive": {"joint": "crown"}}
+    "crown": {"group": "head", "views": ["front", "side", "quarter", "back"], "derive": {"joint": "crown"}}
   }
 }

@@ -7,6 +7,8 @@ from dataclasses import dataclass
 from pipeline.qa.measure.schema import validate
 
 FACELESS_SUFFIX = "_faceless"
+LAYER_SEP = "@"
+CHAIN_SEP = "/"
 
 
 def source_matches(pattern: str, source: str) -> bool:
@@ -91,15 +93,17 @@ def _merge(landmarks: dict, doc: dict) -> dict:
 
 
 def load_vocabulary(name: str, registry_dir: str = "registry") -> Vocabulary:
-    landmarks, regions, alignment_sets, unit = {}, {}, {}, ()
+    landmarks, regions, alignment_sets, unit, layers, migrations = {}, {}, {}, (), [], []
     for doc in _chain(name, registry_dir):
         landmarks = _merge(landmarks, doc)
         regions.update(doc.get("regions", {}))
         alignment_sets.update(doc.get("alignment_sets", {}))
         unit = doc.get("unit", unit)
-    return Vocabulary(name=name, version=doc["version"], convention=doc["convention"],
+        layers.append(f"{doc['name']}{LAYER_SEP}{doc['version']}")
+        migrations.extend({**m, "layer": doc["name"]} for m in doc.get("migrations", []))
+    return Vocabulary(name=name, version=CHAIN_SEP.join(layers), convention=doc["convention"],
                       unit=tuple(unit), landmarks=landmarks, regions=regions,
-                      alignment_sets=alignment_sets, migrations=list(doc.get("migrations", [])))
+                      alignment_sets=alignment_sets, migrations=migrations)
 
 
 def vocabulary_for(cfg: dict, registry_dir: str = "registry") -> Vocabulary:
@@ -109,18 +113,36 @@ def vocabulary_for(cfg: dict, registry_dir: str = "registry") -> Vocabulary:
     return load_vocabulary(archetype, registry_dir)
 
 
+def layer_versions(version: str) -> dict:
+    out = {}
+    for layer in version.split(CHAIN_SEP):
+        name, sep, number = layer.partition(LAYER_SEP)
+        if not sep:
+            raise ValueError(f"vocabulary version {version!r} is not '<layer>@<x.y.z>' joined by '{CHAIN_SEP}'")
+        out[name] = _version(number)
+    return out
+
+
+# each layer is versioned on its own, so a parent's rename reaches an annotation made
+# against a child whose own version never moved
 def migrate_points(points: dict, from_version: str, vocab: Vocabulary) -> dict:
-    start, end = _version(from_version), _version(vocab.version)
-    if start > end:
+    start, end = layer_versions(from_version), layer_versions(vocab.version)
+    if list(start) != list(end):
         raise ValueError(
-            f"points made against {vocab.name} {from_version} are newer than "
-            f"the vocabulary ({vocab.version})"
+            f"points made against {from_version} do not share the layers of {vocab.version}"
+        )
+    newer = [layer for layer in end if start[layer] > end[layer]]
+    if newer:
+        raise ValueError(
+            f"points made against {from_version} are newer than the vocabulary "
+            f"({vocab.version}) in layers {newer}"
         )
     out = dict(points)
-    for m in sorted(vocab.migrations, key=lambda m: _version(m["version"])):
-        if not start < _version(m["version"]) <= end:
-            continue
-        out = {m["rename"].get(k, k): v for k, v in out.items() if k not in m["remove"]}
+    for layer in end:
+        steps = [m for m in vocab.migrations if m["layer"] == layer]
+        for m in sorted(steps, key=lambda m: _version(m["version"])):
+            if start[layer] < _version(m["version"]) <= end[layer]:
+                out = {m["rename"].get(k, k): v for k, v in out.items() if k not in m["remove"]}
     unknown = sorted(k for k in out if k not in vocab.landmarks)
     if unknown:
         raise ValueError(
