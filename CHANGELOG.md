@@ -10,6 +10,10 @@ One-sentence summaries of significant commits.
 
 **27c3552** - Added the 19-task implementation plan for the reference measurement system, ordered so each component's acceptance test lands before the next uses it and every golden and render stays identical.
 
+## 2026-10-22 (reference measurement)
+
+**4f75375** - Narrowed the waistband, hem.upper, cuff, heel and toe derivations to the parts that define them, so a landmark whose defining part is occluded is absent instead of silently moving onto another part.
+
 ## 2026-10-21 (reference measurement)
 
 **914930f** - Added scripts/compare_renders.py, which counts differing pixels between two render trees, and captured the clean nine-character baseline in renders/_measure_baseline/ (114 PNGs) that later tasks prove unchanged against.
