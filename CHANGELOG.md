@@ -18,6 +18,8 @@ One-sentence summaries of significant commits.
 
 **86a64e2** - Versioned the resolved vocabulary per layer (`base@1.0.0/humanoid@1.0.0/...`) and applied every layer's migrations, so a parent rename migrates annotations made against an unchanged child; crown no longer claims to be the figure's top extreme.
 
+**8274608** - Added `Path.source` (`<registry file>#<part id or parts[i]>[.L|.R]`), stamped in build_paths and build_face_paths without touching the golden serialisation, so every drawn path names the registry part it came from and the vocabulary's region lookup now resolves all nine characters.
+
 ## 2026-10-10 (phase 6 final gate)
 
 **0efb314** - Captured the Phase 6 pre-flight baseline: all nine characters on the draw engine, 2649 tests green, and all 114 renders hashed by pixel data so the deletions can be proven not to change output.
