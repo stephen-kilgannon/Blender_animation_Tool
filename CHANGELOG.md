@@ -16,6 +16,8 @@ One-sentence summaries of significant commits.
 
 **5c9d2ff** - Added the M1 measurement vocabulary (base, humanoid, humanoid_faceless and bot layers under registry/measurement/vocabulary/ with a JSON Schema), whose landmarks declare their views and engine derivation and whose regions map every registry part a character draws, plus pipeline/qa/measure with the extends resolver, first-match region lookup and versioned point migration.
 
+**86a64e2** - Versioned the resolved vocabulary per layer (`base@1.0.0/humanoid@1.0.0/...`) and applied every layer's migrations, so a parent rename migrates annotations made against an unchanged child; crown no longer claims to be the figure's top extreme.
+
 ## 2026-10-10 (phase 6 final gate)
 
 **0efb314** - Captured the Phase 6 pre-flight baseline: all nine characters on the draw engine, 2649 tests green, and all 114 renders hashed by pixel data so the deletions can be proven not to change output.
