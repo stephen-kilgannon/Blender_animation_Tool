@@ -1,0 +1,30 @@
+{
+  "character": "trevor",
+  "images": [
+    {
+      "file": "back.jpeg",
+      "view": "back",
+      "kind": "turnaround",
+      "look": "default",
+      "projection": "orthographic",
+      "align": "figure"
+    },
+    {
+      "file": "front.jpeg",
+      "view": "front",
+      "kind": "turnaround",
+      "look": "default",
+      "projection": "orthographic",
+      "align": "figure"
+    },
+    {
+      "file": "side.jpeg",
+      "view": "side",
+      "kind": "turnaround",
+      "look": "default",
+      "projection": "orthographic",
+      "facing": "right",
+      "align": "figure"
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "character": "auditor",
+  "images": [
+    {
+      "file": "front.jpeg",
+      "view": "front",
+      "kind": "turnaround",
+      "look": "default",
+      "projection": "orthographic",
+      "align": "figure"
+    }
+  ]
+}

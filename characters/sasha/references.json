@@ -1,0 +1,111 @@
+{
+  "character": "sasha",
+  "images": [
+    {
+      "file": "back.jpeg",
+      "view": "back",
+      "kind": "turnaround",
+      "look": "office",
+      "projection": "orthographic",
+      "align": "figure"
+    },
+    {
+      "file": "expressions.jpeg",
+      "kind": "expression_sheet",
+      "look": "office",
+      "projection": "posed",
+      "panels": [
+        {
+          "id": "r1c1",
+          "box": [
+            33,
+            32,
+            334,
+            335
+          ],
+          "view": "quarter",
+          "facing": "right",
+          "emotion": "Neutral",
+          "align": "head"
+        },
+        {
+          "id": "r1c3",
+          "box": [
+            693,
+            32,
+            994,
+            335
+          ],
+          "view": "quarter",
+          "facing": "left",
+          "emotion": "Stressed",
+          "align": "head"
+        },
+        {
+          "id": "r2c2",
+          "box": [
+            363,
+            361,
+            665,
+            664
+          ],
+          "view": "quarter",
+          "facing": "right",
+          "emotion": "Focused",
+          "align": "head"
+        },
+        {
+          "id": "r2c3",
+          "box": [
+            693,
+            361,
+            994,
+            664
+          ],
+          "view": "quarter",
+          "facing": "right",
+          "emotion": "Angry",
+          "align": "head"
+        },
+        {
+          "id": "r3c3",
+          "box": [
+            693,
+            685,
+            994,
+            991
+          ],
+          "view": "quarter",
+          "facing": "right",
+          "emotion": "Defeated",
+          "align": "head"
+        }
+      ]
+    },
+    {
+      "file": "front.jpeg",
+      "view": "front",
+      "kind": "turnaround",
+      "look": "office",
+      "projection": "orthographic",
+      "align": "figure"
+    },
+    {
+      "file": "side.jpeg",
+      "view": "side",
+      "kind": "turnaround",
+      "look": "office",
+      "projection": "orthographic",
+      "facing": "left",
+      "align": "figure"
+    },
+    {
+      "file": "silhouette.jpeg",
+      "view": "front",
+      "kind": "turnaround",
+      "look": "office",
+      "projection": "orthographic",
+      "align": "figure"
+    }
+  ]
+}

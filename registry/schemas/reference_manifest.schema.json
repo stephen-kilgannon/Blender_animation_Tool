@@ -1,0 +1,77 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "reference_manifest",
+  "description": "What each reference image in a character folder shows, declared by whoever adds the image after viewing it. 'file' is a bare file name in the character's own folder. 'facing' is the screen direction the character's nose (a bot's face) points; it is declared for side, quarter and free-angle views only. An image with 'panels' declares view, facing and align per panel instead. A panel 'box' is [x0, y0, x1, y1] in image pixels, x1 and y1 exclusive. 'look' must name one of the character's looks and 'emotion' one of the engine's emotions; the loader checks both.",
+  "type": "object",
+  "required": ["character", "images"],
+  "additionalProperties": false,
+  "properties": {
+    "character": {"type": "string", "pattern": "^[a-z][a-z0-9_]*$"},
+    "images": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/image"}}
+  },
+  "$defs": {
+    "file": {"type": "string", "pattern": "^[^/\\\\:]+\\.(jpeg|jpg|png)$"},
+    "named_view": {"enum": ["front", "side", "back", "quarter"]},
+    "view": {
+      "oneOf": [
+        {"$ref": "#/$defs/named_view"},
+        {
+          "type": "object", "required": ["angle"], "additionalProperties": false,
+          "properties": {"angle": {"type": "number"}}
+        }
+      ]
+    },
+    "facing": {"enum": ["left", "right"]},
+    "align": {"enum": ["figure", "head"]},
+    "kind": {"enum": ["turnaround", "closeup", "expression_sheet", "pose"]},
+    "projection": {"enum": ["orthographic", "perspective", "posed"]},
+    "faces_needed": {
+      "if": {
+        "required": ["view"],
+        "properties": {"view": {"anyOf": [{"const": "side"}, {"const": "quarter"}, {"type": "object"}]}}
+      },
+      "then": {"required": ["facing"]},
+      "else": {"not": {"required": ["facing"]}}
+    },
+    "panel": {
+      "type": "object",
+      "required": ["id", "box", "view", "align"],
+      "additionalProperties": false,
+      "properties": {
+        "id": {"type": "string", "pattern": "^[a-z0-9][a-z0-9_]*$"},
+        "box": {
+          "type": "array", "minItems": 4, "maxItems": 4,
+          "items": {"type": "integer", "minimum": 0}
+        },
+        "view": {"$ref": "#/$defs/view"},
+        "facing": {"$ref": "#/$defs/facing"},
+        "emotion": {"type": "string", "minLength": 1},
+        "align": {"$ref": "#/$defs/align"}
+      },
+      "allOf": [{"$ref": "#/$defs/faces_needed"}]
+    },
+    "image": {
+      "type": "object",
+      "required": ["file", "kind", "look", "projection"],
+      "additionalProperties": false,
+      "properties": {
+        "file": {"$ref": "#/$defs/file"},
+        "view": {"$ref": "#/$defs/view"},
+        "kind": {"$ref": "#/$defs/kind"},
+        "look": {"type": "string", "minLength": 1},
+        "projection": {"$ref": "#/$defs/projection"},
+        "facing": {"$ref": "#/$defs/facing"},
+        "align": {"$ref": "#/$defs/align"},
+        "panels": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/panel"}}
+      },
+      "allOf": [
+        {"$ref": "#/$defs/faces_needed"},
+        {
+          "if": {"required": ["panels"]},
+          "then": {"not": {"anyOf": [{"required": ["view"]}, {"required": ["align"]}]}},
+          "else": {"required": ["view", "align"]}
+        }
+      ]
+    }
+  }
+}

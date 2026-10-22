@@ -1,0 +1,13 @@
+{
+  "character": "enforcer",
+  "images": [
+    {
+      "file": "front.png",
+      "view": "front",
+      "kind": "turnaround",
+      "look": "default",
+      "projection": "orthographic",
+      "align": "figure"
+    }
+  ]
+}
