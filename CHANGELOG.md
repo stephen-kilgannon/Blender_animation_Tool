@@ -869,3 +869,5 @@ One-sentence summaries of significant commits.
 **b640b4a** - Add Sasha visual quality implementation plan — 9-task plan covering organic body geometry, jacket lapel architecture, cel shadows, hair volume, face features, and hard quality-gate iteration loop
 **84b7aaa** - Fix GP v3 fill rendering: propagate_fill_colors() pushes mat fill colors into stroke.fill_id and stroke.fill_color; removes deprecated show_fill/show_stroke no-ops; all character renders now show skin/hair/costume color fills
 
+
+**f60f0cd** - Added the M12 core (stage headers and cached results keyed on the registry hash, metric and aid plugin loading, registry key access) plus a ratchet test banning character names, reference file names, view lists and image sizes in measurement code.
