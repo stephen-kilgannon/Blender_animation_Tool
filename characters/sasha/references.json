@@ -16,19 +16,6 @@
       "projection": "posed",
       "panels": [
         {
-          "id": "r1c1",
-          "box": [
-            33,
-            32,
-            334,
-            335
-          ],
-          "view": "quarter",
-          "facing": "right",
-          "emotion": "Neutral",
-          "align": "head"
-        },
-        {
           "id": "r1c3",
           "box": [
             693,
@@ -42,19 +29,6 @@
           "align": "head"
         },
         {
-          "id": "r2c2",
-          "box": [
-            363,
-            361,
-            665,
-            664
-          ],
-          "view": "quarter",
-          "facing": "right",
-          "emotion": "Focused",
-          "align": "head"
-        },
-        {
           "id": "r2c3",
           "box": [
             693,
@@ -65,6 +39,18 @@
           "view": "quarter",
           "facing": "right",
           "emotion": "Angry",
+          "align": "head"
+        },
+        {
+          "id": "r3c1",
+          "box": [
+            33,
+            685,
+            334,
+            991
+          ],
+          "view": "front",
+          "emotion": "Focused",
           "align": "head"
         },
         {

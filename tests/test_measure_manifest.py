@@ -22,7 +22,7 @@ CHARACTERS_WITH_MANIFESTS = sorted(p.parent.name for p in CHARS.glob("*/referenc
 
 
 def _cfg(name):
-    return json.loads((ROOT / "registry" / "characters" / f"{name}.json").read_text())
+    return json.loads((ROOT / "registry" / "characters" / f"{name}.json").read_text(encoding="utf-8"))
 
 
 def _folder(tmp_path, files):
@@ -48,7 +48,7 @@ def _sheet():
 def test_init_lists_only_image_files_with_empty_fields(tmp_path):
     folder = _folder(tmp_path, ["front.jpeg", "side.jpg", "b.png", "spec.md", "clip.mp4", "sasha.blend"])
     path = init_manifest("sasha", str(tmp_path / "characters"))
-    doc = json.loads(pathlib.Path(path).read_text())
+    doc = json.loads(pathlib.Path(path).read_text(encoding="utf-8"))
     assert pathlib.Path(path) == folder / "references.json"
     assert doc["character"] == "sasha"
     assert [i["file"] for i in doc["images"]] == ["b.png", "front.jpeg", "side.jpg"]
@@ -62,12 +62,12 @@ def test_init_refuses_to_overwrite(tmp_path):
     (folder / "references.json").write_text("keep")
     with pytest.raises(FileExistsError):
         init_manifest("sasha", str(tmp_path / "characters"))
-    assert (folder / "references.json").read_text() == "keep"
+    assert (folder / "references.json").read_text(encoding="utf-8") == "keep"
 
 
 def test_a_skeleton_manifest_fails_the_schema(tmp_path):
     _folder(tmp_path, ["front.jpeg"])
-    doc = json.loads(pathlib.Path(init_manifest("sasha", str(tmp_path / "characters"))).read_text())
+    doc = json.loads(pathlib.Path(init_manifest("sasha", str(tmp_path / "characters"))).read_text(encoding="utf-8"))
     with pytest.raises(ValueError, match="reference_manifest schema"):
         validate("reference_manifest", doc, "skeleton", REG)
 
@@ -79,7 +79,7 @@ def test_facing_is_required_for_side_and_refused_for_front():
         validate("reference_manifest", doc, "t", REG)
     doc = _sheet()
     del doc["images"][1]["panels"][0]["facing"]
-    with pytest.raises(ValueError):
+    with pytest.raises(ValueError, match="'facing' is a required property"):
         validate("reference_manifest", doc, "t", REG)
 
 
@@ -130,7 +130,7 @@ def test_nearest_view_folds_a_free_angle(angle, view):
 
 def test_nearest_view_keeps_a_named_view():
     assert nearest_view("back") == "back"
-    with pytest.raises(ValueError):
+    with pytest.raises(ValueError, match="unknown view"):
         nearest_view("top")
 
 
@@ -169,7 +169,7 @@ def test_every_committed_manifest_validates(name):
 def test_no_manifest_lists_a_file_outside_its_folder():
     for name in CHARACTERS_WITH_MANIFESTS:
         folder = (CHARS / name).resolve()
-        doc = json.loads((CHARS / name / "references.json").read_text())
+        doc = json.loads((CHARS / name / "references.json").read_text(encoding="utf-8"))
         for image in doc["images"]:
             assert (folder / image["file"]).resolve().parent == folder, (name, image["file"])
 
