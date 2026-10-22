@@ -1,0 +1,71 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "annotation",
+  "description": "Landmarks and region labels placed on one reference image (or one panel of it) by someone looking at it. 'xy' is in full-image pixels, never panel pixels. A point counts only once 'checked_by' is set. 'not_visible' lists landmarks the vocabulary marks visible in this view that the image hides. 'vocabulary.version' is the vocabulary's chain string. 'regions.file' is a label PNG beside the annotation and 'regions.labels' maps its pixel values to region names.",
+  "type": "object",
+  "required": ["image", "panel", "sha256", "size", "vocabulary", "points", "not_visible", "regions", "user_reviewed"],
+  "additionalProperties": false,
+  "properties": {
+    "image": {"type": "string", "pattern": "^[^/\\\\:]+\\.(jpeg|jpg|png)$"},
+    "panel": {"type": ["string", "null"], "minLength": 1},
+    "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "size": {
+      "type": "array", "minItems": 2, "maxItems": 2,
+      "items": {"type": "integer", "minimum": 1}
+    },
+    "vocabulary": {
+      "type": "object",
+      "required": ["name", "version"],
+      "additionalProperties": false,
+      "properties": {
+        "name": {"type": "string", "pattern": "^[a-z][a-z0-9_]*$"},
+        "version": {"type": "string", "minLength": 1}
+      }
+    },
+    "points": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "required": ["xy", "placed_by", "placed_at", "checked_by", "checked_at"],
+        "additionalProperties": false,
+        "properties": {
+          "xy": {"type": "array", "minItems": 2, "maxItems": 2, "items": {"type": "number"}},
+          "placed_by": {"type": "string", "minLength": 1},
+          "placed_at": {"type": "string", "minLength": 1},
+          "checked_by": {"type": ["string", "null"], "minLength": 1},
+          "checked_at": {"type": ["string", "null"], "minLength": 1}
+        }
+      }
+    },
+    "not_visible": {"type": "array", "uniqueItems": true, "items": {"type": "string"}},
+    "regions": {
+      "oneOf": [
+        {"type": "null"},
+        {
+          "type": "object",
+          "required": ["file", "labels"],
+          "additionalProperties": false,
+          "properties": {
+            "file": {"type": "string", "pattern": "^[^/\\\\:]+\\.png$"},
+            "labels": {
+              "type": "object",
+              "patternProperties": {"^[1-9][0-9]*$": {"type": "string", "pattern": "^[a-z][a-z0-9_]*$"}},
+              "additionalProperties": false
+            }
+          }
+        }
+      ]
+    },
+    "user_reviewed": {
+      "oneOf": [
+        {"type": "null"},
+        {
+          "type": "object",
+          "required": ["by", "at"],
+          "additionalProperties": false,
+          "properties": {"by": {"type": "string", "minLength": 1}, "at": {"type": "string", "minLength": 1}}
+        }
+      ]
+    }
+  }
+}
