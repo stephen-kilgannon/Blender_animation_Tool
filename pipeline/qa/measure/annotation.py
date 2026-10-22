@@ -11,6 +11,10 @@ from pipeline.qa.measure.schema import validate
 from pipeline.qa.measure.vocabulary import load_vocabulary, migrate_points
 
 
+HEAD_GROUPS = ("face", "head")
+MAX_LABEL = 255
+
+
 class StaleAnnotation(ValueError):
     pass
 
@@ -29,6 +33,9 @@ def load_annotation(path: str, characters_dir: str = "characters", registry_dir:
     with open(path, encoding="utf-8") as f:
         ann = json.load(f)
     validate("annotation", ann, path, registry_dir)
+    both = sorted(set(ann["points"]) & set(ann["not_visible"]))
+    if both:
+        raise ValueError(f"{path} lists {both} in both points and not_visible")
     image = image_path(path, ann, characters_dir)
     if not os.path.isfile(image):
         raise FileNotFoundError(f"{path} annotates {ann['image']}, which is not at {image}")
@@ -53,7 +60,10 @@ def checked_points(ann: dict) -> dict:
 
 def missing_landmarks(ann: dict, unit, vocab) -> list:
     have = set(checked_points(ann)) | set(ann["not_visible"])
-    return [n for n in vocab.visible(nearest_view(unit.view)) if n not in have]
+    needed = vocab.visible(nearest_view(unit.view))
+    if unit.align == "head":
+        needed = [n for n in needed if vocab.landmarks[n]["group"] in HEAD_GROUPS]
+    return [n for n in needed if n not in have]
 
 
 def load_region_labels(ann: dict, path: str, registry_dir: str = "registry") -> np.ndarray:
@@ -71,6 +81,8 @@ def load_region_labels(ann: dict, path: str, registry_dir: str = "registry") -> 
         raise ValueError(f"{file} is {values.shape[1]}x{values.shape[0]}, the image is {w}x{h}")
     table = np.zeros(256, dtype=np.uint8)
     for value, region in ann["regions"]["labels"].items():
+        if int(value) > MAX_LABEL:
+            raise ValueError(f"{path} labels region {region!r} with {value}; label values stop at {MAX_LABEL}")
         table[int(value)] = vocab.label_of(region)
     unknown = sorted(int(v) for v in np.unique(values) if v and str(int(v)) not in ann["regions"]["labels"])
     if unknown:

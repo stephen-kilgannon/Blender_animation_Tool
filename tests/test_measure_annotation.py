@@ -105,11 +105,11 @@ def test_missing_lists_visible_unchecked_not_declared_hidden(tmp_path):
 def test_old_vocabulary_version_migrates_on_load(tmp_path):
     reg, chars, image = _setup(
         tmp_path, {"b": _lm(), "c": _lm()}, version="1.1.0",
-        migrations=[{"version": "1.1.0", "rename": {"a": "b"}, "remove": ["gone"]}])
-    path = _write(chars, _ann(image, {"a": _point(1, 2), "gone": _point(5, 6)}, not_visible=["a"]))
+        migrations=[{"version": "1.1.0", "rename": {"a": "b", "z": "c"}, "remove": ["gone"]}])
+    path = _write(chars, _ann(image, {"a": _point(1, 2), "gone": _point(5, 6)}, not_visible=["z"]))
     ann = load_annotation(path, str(chars), str(reg))
     assert list(ann["points"]) == ["b"]
-    assert ann["not_visible"] == ["b"]
+    assert ann["not_visible"] == ["c"]
     assert ann["vocabulary"]["version"] == "v@1.1.0"
 
 
@@ -224,3 +224,40 @@ def test_committed_annotation_migrates_to_the_current_vocabulary(path):
     ann = load_annotation(path, str(ROOT / "characters"), str(ROOT / "registry"))
     vocab = load_vocabulary(ann["vocabulary"]["name"], str(ROOT / "registry"))
     assert ann["vocabulary"]["version"] == vocab.version
+
+
+def test_a_head_aligned_unit_needs_only_face_and_head_landmarks(tmp_path):
+    reg, _, image = _setup(tmp_path, {"a": _lm(), "b": _lm(), "f": {**_lm(), "group": "face"}})
+    vocab = load_vocabulary("v", str(reg))
+    ann = _ann(image, {})
+    head = Unit(**{**_unit().__dict__, "align": "head"})
+    assert missing_landmarks(ann, head, vocab) == ["f"]
+    assert missing_landmarks(ann, _unit(), vocab) == ["a", "b", "f"]
+
+
+def test_a_region_label_above_255_is_rejected(tmp_path):
+    reg, chars, image = _setup(tmp_path)
+    values = np.zeros((1300, 700), dtype=np.uint8)
+    regions = _regions(chars, values)
+    regions["labels"]["256"] = "skin"
+    path = str(chars / "who" / "annotations" / "front.json")
+    with pytest.raises(ValueError, match="256"):
+        load_region_labels(_ann(image, {}, regions=regions), path, str(reg))
+    save_annotation(path, _ann(image, {"a": _point(1, 2)}, regions=regions))
+    with pytest.raises(ValueError, match="schema"):
+        load_annotation(path, str(chars), str(reg))
+
+
+def test_a_landmark_in_both_points_and_not_visible_is_rejected(tmp_path):
+    reg, chars, image = _setup(tmp_path)
+    path = _write(chars, _ann(image, {"a": _point(1, 2)}, not_visible=["a"]))
+    with pytest.raises(ValueError, match="'a'"):
+        load_annotation(path, str(chars), str(reg))
+
+
+def test_overlay_of_a_greyscale_image_is_rgb_at_the_source_size(tmp_path):
+    reg, _, image = _setup(tmp_path)
+    grey = tmp_path / "grey.png"
+    Image.new("L", (300, 400), 128).save(grey)
+    out = render_overlay(str(grey), _ann(image, {"a": _point(10, 10)}), load_vocabulary("v", str(reg)))
+    assert out.size == (300, 400) and out.mode == "RGB"
