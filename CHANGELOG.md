@@ -28,6 +28,8 @@ One-sentence summaries of significant commits.
 
 **f92fe35** - Added the M2 annotation tool (`scripts/measure_annotate.py`, a stdlib server on 127.0.0.1 serving `tools/annotate/index.html`) that records who placed and who checked each point, plus three registered placement aids (edge snap, ink-bounded region fill, L/R mirror) that only suggest a position the annotator must accept.
 
+**c1d01fd** - Review fix: the annotation server clears the user review on a claude region edit, re-stamps it on a user edit, answers 404 for missing files and 500 for unexpected errors, and refuses foreign Host headers and wrong POST Content-Types with 403.
+
 ## 2026-10-21 (reference measurement)
 
 **914930f** - Added scripts/compare_renders.py, which counts differing pixels between two render trees, and captured the clean nine-character baseline in renders/_measure_baseline/ (114 PNGs) that later tasks prove unchanged against.
