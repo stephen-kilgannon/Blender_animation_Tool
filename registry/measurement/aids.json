@@ -1,1 +1,5 @@
-[]
+[
+  "pipeline.qa.measure.aids.edge_snap",
+  "pipeline.qa.measure.aids.region_fill",
+  "pipeline.qa.measure.aids.mirror"
+]

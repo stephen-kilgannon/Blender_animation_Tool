@@ -117,8 +117,9 @@ def test_metric_spec_rejects_an_unknown_need():
         plugins.MetricSpec("m", "1.0.0", frozenset({"pixels"}), "head heights")
 
 
-def test_the_shipped_lists_are_empty_and_load():
-    assert plugins.load_metrics(REG) == [] and plugins.load_aids(REG) == {}
+def test_the_shipped_lists_load():
+    assert plugins.load_metrics(REG) == []
+    assert set(plugins.load_aids(REG)) == {"edge_snap", "region_fill", "mirror"}
 
 
 def test_a_listed_metric_is_discovered_and_removing_one_breaks_nothing(tmp_path, monkeypatch):
