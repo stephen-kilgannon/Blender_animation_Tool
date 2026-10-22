@@ -22,7 +22,7 @@ One-sentence summaries of significant commits.
 
 **1f3f603** - Made the iris acceptance test check the landmark itself (centroid of its own drawn iris path, registration scored on iris and pupil pixels only: within 0.27 px), and made the rasteriser refuse 256+ regions and an emotion for a character without emotions.
 
-**8d3dcd8** - Added the M2 reference manifest (schema, `pipeline/qa/measure/manifest.py`, `scripts/measure_init.py`) and declared all nine characters' `references.json` after viewing every image: 26 units, including five sasha emotion panels, with the render's left facing pinned against landmark geometry.
+**8d3dcd8** - Added the M2 reference manifest (schema, `pipeline/qa/measure/manifest.py`, `scripts/measure_init.py`) and declared all nine characters' `references.json` after viewing every image: 25 units, including five sasha emotion panels, with the render's left facing pinned against landmark geometry.
 
 ## 2026-10-21 (reference measurement)
 
