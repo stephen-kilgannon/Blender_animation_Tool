@@ -53,18 +53,26 @@ def serve(tmp_path):
         server.server_close()
 
 
-def _call(url, body=None, raw=None):
+def _call(url, body=None, raw=None, headers=None):
     data = raw if raw is not None else (json.dumps(body).encode() if body is not None else None)
-    req = urllib.request.Request(url, data=data, method="POST" if data is not None else "GET")
+    kind = {"Content-Type": "image/png" if raw is not None else "application/json"} if data is not None else {}
+    req = urllib.request.Request(url, data=data, method="POST" if data is not None else "GET",
+                                 headers={**kind, **(headers or {})})
     with urllib.request.urlopen(req) as res:
         payload = res.read()
         return json.loads(payload) if res.headers["Content-Type"] == "application/json" else payload
 
 
-def _status(url, body):
+def _status(url, body=None, raw=None, headers=None):
     with pytest.raises(urllib.error.HTTPError) as err:
-        _call(url, body)
+        _call(url, body, raw, headers)
     return err.value.code
+
+
+def _png(labels):
+    buf = io.BytesIO()
+    Image.fromarray(labels).save(buf, "PNG")
+    return buf.getvalue()
 
 
 def test_server_lists_units_by_stem_and_panel(serve):
@@ -127,6 +135,61 @@ def test_a_claude_edit_clears_the_user_review_and_claude_cannot_set_it(serve):
                                                        "user_reviewed": True})
     assert cleared["user_reviewed"] is None
     assert _status(claude + "/api/annotation/front", {"points": {}, "user_reviewed": True}) == 400
+
+
+def test_a_claude_region_edit_clears_the_user_review(serve):
+    user, _ = serve("user")
+    _call(user + "/api/annotation/front", {"points": {"crown": {"xy": [350, 40], "checked": True}},
+                                           "user_reviewed": True})
+    hair = _call(user + "/api/vocabulary")["regions"]["hair"]
+    labels = np.zeros((1300, 700), dtype=np.uint8)
+    labels[10:40, 10:40] = hair
+    _call(user + "/api/regions/front", raw=_png(labels))
+    assert _call(user + "/api/annotation/front")["user_reviewed"]["by"] == "user"
+    claude, _ = serve("claude")
+    _call(claude + "/api/regions/front", raw=_png(labels))
+    assert _call(claude + "/api/annotation/front")["user_reviewed"]["by"] == "user"
+    labels[50:60, 50:60] = hair
+    _call(claude + "/api/regions/front", raw=_png(labels))
+    assert _call(claude + "/api/annotation/front")["user_reviewed"] is None
+
+
+def test_a_user_edit_restamps_the_review(serve, monkeypatch):
+    import measure_annotate
+    stamps = iter(["2026-10-22T01:00:00Z", "2026-10-22T02:00:00Z", "2026-10-22T03:00:00Z"])
+    monkeypatch.setattr(measure_annotate, "_now", lambda: next(stamps))
+    user, _ = serve("user")
+    body = {"points": {"crown": {"xy": [350, 40], "checked": True}}, "user_reviewed": True}
+    assert _call(user + "/api/annotation/front", body)["user_reviewed"]["at"] == "2026-10-22T01:00:00Z"
+    assert _call(user + "/api/annotation/front", body)["user_reviewed"]["at"] == "2026-10-22T01:00:00Z"
+    body["points"]["crown"]["xy"] = [351, 40]
+    assert _call(user + "/api/annotation/front", body)["user_reviewed"]["at"] == "2026-10-22T03:00:00Z"
+
+
+def test_server_refuses_foreign_requests(serve):
+    base, chars = serve()
+    body = {"points": {"crown": {"xy": [350, 40], "checked": False}}}
+    assert _status(base + "/api/annotation/front", body, headers={"Content-Type": "text/plain"}) == 403
+    assert _status(base + "/api/regions/front", raw=b"x", headers={"Content-Type": "application/json"}) == 403
+    assert _status(base + "/api/annotation/front", body, headers={"Host": "evil.example:80"}) == 403
+    assert _status(base + "/api/units", headers={"Host": "evil.example:80"}) == 403
+    port = base.rsplit(":", 1)[1]
+    assert _call(base + "/api/annotation/front", body, headers={"Host": f"localhost:{port}"})["points"]
+    assert set(json.loads((chars / NAME / "annotations" / "front.json").read_text())["points"]) == {"crown"}
+
+
+def test_server_maps_missing_files_and_bad_shapes_and_failures(serve):
+    base, chars = serve()
+    assert _status(base + "/api/annotation/front", {"points": {"chin": {"xy": "here"}}}) == 400
+    assert _status(base + "/api/aid/mirror", {"unit": "front", "xy": [1], "params": {}}) == 400
+    assert _status(base + "/api/aid/mirror", {"unit": "front", "xy": [1, 1], "params": {"axis_x": "x"}}) == 400
+    labels = np.zeros((1300, 700), dtype=np.uint8)
+    labels[0, 0] = _call(base + "/api/vocabulary")["regions"]["hair"]
+    _call(base + "/api/regions/front", raw=_png(labels))
+    Image.new("RGB", (700, 1300)).save(chars / NAME / "annotations" / "front.regions.png")
+    assert _status(base + "/api/regions/front") == 500
+    (chars / NAME / "sheet.png").unlink()
+    assert _status(base + "/api/image/sheet.p1") == 404
 
 
 def test_server_refuses_a_point_not_in_the_vocabulary(serve):

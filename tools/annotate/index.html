@@ -89,7 +89,8 @@ async function api(path, opts) {
   }
   return (res.headers.get("Content-Type") || "").startsWith("application/json") ? res.json() : res.blob();
 }
-const post = (path, body) => api(path, { method: "POST", body: JSON.stringify(body) });
+const post = (path, body) => api(path, { method: "POST", headers: { "Content-Type": "application/json" },
+                                         body: JSON.stringify(body) });
 
 function loadImage(src) {
   return new Promise((ok, fail) => { const im = new Image(); im.onload = () => ok(im); im.onerror = fail; im.src = src; });
@@ -340,7 +341,8 @@ async function save() {
     for (const [n, p] of Object.entries(S.pts)) points[n] = { xy: p.xy, checked: p.checked };
     S.ann = await post(`/api/annotation/${encodeURIComponent(S.unit.id)}`,
                        { points, not_visible: [...S.hidden], user_reviewed: S.reviewed });
-    if (S.regionsDirty) await api(`/api/regions/${encodeURIComponent(S.unit.id)}`, { method: "POST", body: await labelsPng() });
+    if (S.regionsDirty) await api(`/api/regions/${encodeURIComponent(S.unit.id)}`, { method: "POST", headers: { "Content-Type": "image/png" },
+                                                                                    body: await labelsPng() });
     S.dirty = S.regionsDirty = false; $("dirty").textContent = "saved";
     S.reviewed = !!S.ann.user_reviewed; $("reviewed").checked = S.reviewed;
     refreshOverlay();

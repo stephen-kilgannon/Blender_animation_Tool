@@ -24,6 +24,7 @@ from pipeline.qa.measure.schema import validate  # noqa: E402
 from pipeline.qa.measure.vocabulary import vocabulary_for  # noqa: E402
 
 HOST = "127.0.0.1"
+HOST_NAMES = (HOST, "localhost")
 DEFAULT_PORT = 8765
 WHO = ("claude", "user")
 REVIEWER = "user"
@@ -33,6 +34,7 @@ REGIONS_SUFFIX = ".regions"
 JSON_TYPE = "application/json"
 PNG_TYPE = "image/png"
 HTML_TYPE = "text/html; charset=utf-8"
+REGIONS_ROUTE = "/api/regions/"
 
 
 class Refused(Exception):
@@ -48,6 +50,13 @@ def unit_id(unit) -> str:
 
 def _now() -> str:
     return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def _pair(value, what: str) -> list:
+    if not (isinstance(value, list) and len(value) == 2
+            and all(isinstance(v, (int, float)) and not isinstance(v, bool) for v in value)):
+        raise Refused(400, f"{what} must be [x, y] numbers, not {value!r}")
+    return [float(value[0]), float(value[1])]
 
 
 def _png(image: Image.Image) -> bytes:
@@ -115,7 +124,11 @@ class Annotator:
     def save(self, uid: str, body: dict) -> dict:
         ann, now = self.annotation(uid), _now()
         incoming = body.get("points", {})
-        hidden = list(body.get("not_visible", []))
+        hidden = body.get("not_visible", [])
+        if not (isinstance(incoming, dict) and all(isinstance(p, dict) for p in incoming.values())):
+            raise Refused(400, "points must map landmark names to {xy, checked} objects")
+        if not (isinstance(hidden, list) and all(isinstance(n, str) for n in hidden)):
+            raise Refused(400, "not_visible must be a list of landmark names")
         self._names(incoming, "points")
         self._names(hidden, "not_visible")
         both = sorted(set(incoming) & set(hidden))
@@ -124,7 +137,7 @@ class Annotator:
         w, h = ann["size"]
         points, changed = {}, set(ann["points"]) != set(incoming) or sorted(hidden) != sorted(ann["not_visible"])
         for name, p in incoming.items():
-            xy = [float(p["xy"][0]), float(p["xy"][1])]
+            xy = _pair(p.get("xy"), f"{name}.xy")
             if not (0 <= xy[0] <= w and 0 <= xy[1] <= h):
                 raise Refused(400, f"{name} at {xy} is outside the {w}x{h} image")
             old = ann["points"].get(name)
@@ -144,7 +157,9 @@ class Annotator:
 
     def _review(self, review, wanted: bool, changed: bool, now: str):
         if self.who == REVIEWER:
-            return (review or {"by": self.who, "at": now}) if wanted else None
+            if not wanted:
+                return None
+            return {"by": self.who, "at": now} if review is None or changed else review
         if wanted and review is None:
             raise Refused(400, f"only {REVIEWER!r} can mark an annotation reviewed")
         return None if changed else review
@@ -175,6 +190,8 @@ class Annotator:
         unknown = [v for v in present if v not in names]
         if unknown:
             raise Refused(400, f"region values {unknown} are not region labels; labels are {names}")
+        old = self._labels(uid, ann)
+        changed = (old is None and bool(present)) or (old is not None and not np.array_equal(old, values))
         file = f"{uid}{REGIONS_SUFFIX}{PNG}"
         target = os.path.join(os.path.dirname(self.annotation_file(uid)), file)
         os.makedirs(os.path.dirname(target), exist_ok=True)
@@ -185,6 +202,7 @@ class Annotator:
             if os.path.exists(target):
                 os.remove(target)
             ann["regions"] = None
+        ann["user_reviewed"] = self._review(ann["user_reviewed"], ann["user_reviewed"] is not None, changed, _now())
         return {"regions": self._write(uid, ann)["regions"]}
 
     def _labels(self, uid: str, ann: dict):
@@ -204,12 +222,17 @@ class Annotator:
     def aid(self, name: str, body: dict) -> dict:
         if name not in self.aids:
             raise Refused(404, f"no aid {name!r}; aids are {sorted(self.aids)}")
+        xy, params = _pair(body.get("xy"), "xy"), body.get("params", {})
+        if not isinstance(body.get("unit"), str) or not isinstance(params, dict):
+            raise Refused(400, "an aid request is {unit: <unit id>, xy: [x, y], params: {...}}")
         with Image.open(self.image_file(body["unit"])) as image:
             image.load()
             try:
-                return self.aids[name].apply(image, tuple(body["xy"]), body.get("params", {}))
+                return self.aids[name].apply(image, tuple(xy), params)
             except KeyError as e:
                 raise Refused(400, f"aid {name!r} needs param {e}")
+            except (TypeError, ValueError) as e:
+                raise Refused(400, f"aid {name!r} got a bad param: {e}")
 
     def handle(self, method: str, path: str, body: bytes):
         if method == "GET" and path == "/":
@@ -260,15 +283,33 @@ def _handler(app: Annotator):
         def do_POST(self):
             self._serve("POST")
 
+        # a page on another origin can POST to localhost or rebind a DNS name to it; both are refused here
+        def _foreign(self, method: str, path: str):
+            port = self.server.server_address[1]
+            if self.headers.get("Host") not in [f"{name}:{port}" for name in HOST_NAMES]:
+                return f"Host {self.headers.get('Host')!r} is not this server"
+            if method == "POST":
+                wanted = PNG_TYPE if path.startswith(REGIONS_ROUTE) else JSON_TYPE
+                got = (self.headers.get("Content-Type") or "").split(";")[0].strip().lower()
+                if got != wanted:
+                    return f"POST {path} needs Content-Type {wanted}, not {got or 'none'}"
+            return None
+
         def _serve(self, method: str):
             body = self.rfile.read(int(self.headers.get("Content-Length") or 0)) if method == "POST" else b""
+            path = urllib.parse.urlsplit(self.path).path
             try:
-                ctype, payload = app.handle(method, urllib.parse.urlsplit(self.path).path, body)
+                foreign = self._foreign(method, path)
+                if foreign:
+                    raise Refused(403, foreign)
+                ctype, payload = app.handle(method, path, body)
                 status = 200
             except Refused as e:
                 status, ctype, payload = e.status, JSON_TYPE, {"error": str(e)}
-            except (KeyError, TypeError, ValueError) as e:
-                status, ctype, payload = 400, JSON_TYPE, {"error": f"{type(e).__name__}: {e}"}
+            except FileNotFoundError as e:
+                status, ctype, payload = 404, JSON_TYPE, {"error": str(e)}
+            except Exception as e:
+                status, ctype, payload = 500, JSON_TYPE, {"error": f"{type(e).__name__}: {e}"}
             data = json.dumps(payload).encode() if ctype == JSON_TYPE else payload
             self.send_response(status)
             self.send_header("Content-Type", ctype)
