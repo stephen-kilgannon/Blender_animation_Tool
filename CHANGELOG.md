@@ -877,3 +877,5 @@ One-sentence summaries of significant commits.
 **f60f0cd** - Added the M12 core (stage headers and cached results keyed on the registry hash, metric and aid plugin loading, registry key access) plus a ratchet test banning character names, reference file names, view lists and image sizes in measurement code.
 
 **29a0261** - Added the M2 annotation format (schema, `load_annotation` that raises `StaleAnnotation` on any image hash change and migrates points to the current vocabulary, checked-point and missing-landmark queries, region label images, and the `measure_overlay` check over the image's own size and mode).
+
+**ca8423a** - Fixed the M2 annotation review findings: head-aligned units need only face and head landmarks, region label values are capped at 255, a landmark in both points and not_visible is rejected, and the greyscale overlay conversion is pinned by a test.
