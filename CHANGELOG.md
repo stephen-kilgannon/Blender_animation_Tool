@@ -30,6 +30,8 @@ One-sentence summaries of significant commits.
 
 **c1d01fd** - Review fix: the annotation server clears the user review on a claude region edit, re-stamps it on a user edit, answers 404 for missing files and 500 for unexpected errors, and refuses foreign Host headers and wrong POST Content-Types with 403.
 
+**8c1b000** - Annotated all eight sasha reference units (front, side, back, silhouette, expression panels r1c3/r2c3/r3c1/r3c3), each point placed and checked against its overlay, with regions painted on every unit except the solid-fill silhouette; ears, neck edges and waistband are declared not_visible only where the bob or jacket hides them.
+
 ## 2026-10-21 (reference measurement)
 
 **914930f** - Added scripts/compare_renders.py, which counts differing pixels between two render trees, and captured the clean nine-character baseline in renders/_measure_baseline/ (114 PNGs) that later tasks prove unchanged against.
