@@ -1,0 +1,273 @@
+{
+  "image": "expressions.jpeg",
+  "not_visible": [
+    "alar.L",
+    "ear.top.R",
+    "ear.bottom.R"
+  ],
+  "panel": "r1c3",
+  "points": {
+    "alar.R": {
+      "checked_at": "2026-10-22T07:32:38Z",
+      "checked_by": "claude",
+      "placed_at": "2026-10-22T07:32:09Z",
+      "placed_by": "claude",
+      "xy": [
+        834.0,
+        195.8
+      ]
+    },
+    "brow.inner.L": {
+      "checked_at": "2026-10-22T07:32:38Z",
+      "checked_by": "claude",
+      "placed_at": "2026-10-22T07:32:09Z",
+      "placed_by": "claude",
+      "xy": [
+        810.0,
+        140.0
+      ]
+    },
+    "brow.inner.R": {
+      "checked_at": "2026-10-22T07:32:38Z",
+      "checked_by": "claude",
+      "placed_at": "2026-10-22T07:32:09Z",
+      "placed_by": "claude",
+      "xy": [
+        835.7,
+        141.6
+      ]
+    },
+    "brow.outer.L": {
+      "checked_at": "2026-10-22T07:32:38Z",
+      "checked_by": "claude",
+      "placed_at": "2026-10-22T07:32:09Z",
+      "placed_by": "claude",
+      "xy": [
+        781.4,
+        143.7
+      ]
+    },
+    "brow.outer.R": {
+      "checked_at": "2026-10-22T07:32:38Z",
+      "checked_by": "claude",
+      "placed_at": "2026-10-22T07:32:09Z",
+      "placed_by": "claude",
+      "xy": [
+        876.0,
+        147.0
+      ]
+    },
+    "brow.peak.L": {
+      "checked_at": "2026-10-22T07:32:38Z",
+      "checked_by": "claude",
+      "placed_at": "2026-10-22T07:32:09Z",
+      "placed_by": "claude",
+      "xy": [
+        800.0,
+        137.0
+      ]
+    },
+    "brow.peak.R": {
+      "checked_at": "2026-10-22T07:32:38Z",
+      "checked_by": "claude",
+      "placed_at": "2026-10-22T07:32:09Z",
+      "placed_by": "claude",
+      "xy": [
+        849.3,
+        137.3
+      ]
+    },
+    "chin": {
+      "checked_at": "2026-10-22T07:32:38Z",
+      "checked_by": "claude",
+      "placed_at": "2026-10-22T07:32:09Z",
+      "placed_by": "claude",
+      "xy": [
+        832.0,
+        262.5
+      ]
+    },
+    "crown": {
+      "checked_at": "2026-10-22T07:32:38Z",
+      "checked_by": "claude",
+      "placed_at": "2026-10-22T07:32:09Z",
+      "placed_by": "claude",
+      "xy": [
+        846.0,
+        51.0
+      ]
+    },
+    "eye.inner.L": {
+      "checked_at": "2026-10-22T07:32:38Z",
+      "checked_by": "claude",
+      "placed_at": "2026-10-22T07:32:09Z",
+      "placed_by": "claude",
+      "xy": [
+        810.7,
+        163.7
+      ]
+    },
+    "eye.inner.R": {
+      "checked_at": "2026-10-22T07:32:38Z",
+      "checked_by": "claude",
+      "placed_at": "2026-10-22T07:32:09Z",
+      "placed_by": "claude",
+      "xy": [
+        843.6,
+        162.3
+      ]
+    },
+    "eye.outer.L": {
+      "checked_at": "2026-10-22T07:32:38Z",
+      "checked_by": "claude",
+      "placed_at": "2026-10-22T07:32:09Z",
+      "placed_by": "claude",
+      "xy": [
+        786.4,
+        159.4
+      ]
+    },
+    "eye.outer.R": {
+      "checked_at": "2026-10-22T07:32:38Z",
+      "checked_by": "claude",
+      "placed_at": "2026-10-22T07:32:09Z",
+      "placed_by": "claude",
+      "xy": [
+        869.3,
+        160.9
+      ]
+    },
+    "iris.centre.L": {
+      "checked_at": "2026-10-22T07:32:38Z",
+      "checked_by": "claude",
+      "placed_at": "2026-10-22T07:32:09Z",
+      "placed_by": "claude",
+      "xy": [
+        797.9,
+        161.6
+      ]
+    },
+    "iris.centre.R": {
+      "checked_at": "2026-10-22T07:32:38Z",
+      "checked_by": "claude",
+      "placed_at": "2026-10-22T07:32:38Z",
+      "placed_by": "claude",
+      "xy": [
+        853.5,
+        161.6
+      ]
+    },
+    "lid.apex.L": {
+      "checked_at": "2026-10-22T07:32:38Z",
+      "checked_by": "claude",
+      "placed_at": "2026-10-22T07:32:09Z",
+      "placed_by": "claude",
+      "xy": [
+        797.9,
+        154.4
+      ]
+    },
+    "lid.apex.R": {
+      "checked_at": "2026-10-22T07:32:38Z",
+      "checked_by": "claude",
+      "placed_at": "2026-10-22T07:32:09Z",
+      "placed_by": "claude",
+      "xy": [
+        854.3,
+        154.4
+      ]
+    },
+    "lip.lower": {
+      "checked_at": "2026-10-22T07:32:38Z",
+      "checked_by": "claude",
+      "placed_at": "2026-10-22T07:32:09Z",
+      "placed_by": "claude",
+      "xy": [
+        823.3,
+        241.7
+      ]
+    },
+    "lip.upper": {
+      "checked_at": "2026-10-22T07:32:38Z",
+      "checked_by": "claude",
+      "placed_at": "2026-10-22T07:32:09Z",
+      "placed_by": "claude",
+      "xy": [
+        823.3,
+        211.3
+      ]
+    },
+    "mouth.corner.L": {
+      "checked_at": "2026-10-22T07:32:38Z",
+      "checked_by": "claude",
+      "placed_at": "2026-10-22T07:32:09Z",
+      "placed_by": "claude",
+      "xy": [
+        808.5,
+        219.0
+      ]
+    },
+    "mouth.corner.R": {
+      "checked_at": "2026-10-22T07:32:38Z",
+      "checked_by": "claude",
+      "placed_at": "2026-10-22T07:32:09Z",
+      "placed_by": "claude",
+      "xy": [
+        845.0,
+        224.7
+      ]
+    },
+    "nose.bridge": {
+      "checked_at": "2026-10-22T07:32:38Z",
+      "checked_by": "claude",
+      "placed_at": "2026-10-22T07:32:09Z",
+      "placed_by": "claude",
+      "xy": [
+        827.3,
+        161.5
+      ]
+    },
+    "nose.tip": {
+      "checked_at": "2026-10-22T07:32:38Z",
+      "checked_by": "claude",
+      "placed_at": "2026-10-22T07:32:09Z",
+      "placed_by": "claude",
+      "xy": [
+        809.0,
+        193.0
+      ]
+    },
+    "subnasale": {
+      "checked_at": "2026-10-22T07:32:38Z",
+      "checked_by": "claude",
+      "placed_at": "2026-10-22T07:32:09Z",
+      "placed_by": "claude",
+      "xy": [
+        822.0,
+        200.0
+      ]
+    }
+  },
+  "regions": {
+    "file": "expressions.r1c3.regions.png",
+    "labels": {
+      "10": "skin",
+      "12": "jacket",
+      "15": "shirt",
+      "6": "eye",
+      "7": "brow",
+      "8": "mouth",
+      "9": "hair"
+    }
+  },
+  "sha256": "db1a26f2cff9c7c95b51d4eeac2555f49dac16252b95d2c9b77d3575ce90817d",
+  "size": [
+    1024,
+    1024
+  ],
+  "user_reviewed": null,
+  "vocabulary": {
+    "name": "humanoid",
+    "version": "base@1.0.0/humanoid@1.0.0"
+  }
+}

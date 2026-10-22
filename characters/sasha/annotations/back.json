@@ -1,0 +1,249 @@
+{
+  "image": "back.jpeg",
+  "not_visible": [
+    "chin",
+    "ear.top.L",
+    "ear.top.R",
+    "ear.bottom.L",
+    "ear.bottom.R",
+    "neck.jaw.L",
+    "neck.jaw.R",
+    "neck.collar.L",
+    "neck.collar.R",
+    "waistband"
+  ],
+  "panel": null,
+  "points": {
+    "ankle.L": {
+      "checked_at": "2026-10-22T07:29:33Z",
+      "checked_by": "claude",
+      "placed_at": "2026-10-22T07:29:16Z",
+      "placed_by": "claude",
+      "xy": [
+        245.0,
+        942.0
+      ]
+    },
+    "ankle.R": {
+      "checked_at": "2026-10-22T07:29:33Z",
+      "checked_by": "claude",
+      "placed_at": "2026-10-22T07:29:16Z",
+      "placed_by": "claude",
+      "xy": [
+        125.0,
+        942.0
+      ]
+    },
+    "crown": {
+      "checked_at": "2026-10-22T07:29:33Z",
+      "checked_by": "claude",
+      "placed_at": "2026-10-22T07:29:16Z",
+      "placed_by": "claude",
+      "xy": [
+        190.0,
+        65.0
+      ]
+    },
+    "cuff.L": {
+      "checked_at": "2026-10-22T07:29:33Z",
+      "checked_by": "claude",
+      "placed_at": "2026-10-22T07:29:16Z",
+      "placed_by": "claude",
+      "xy": [
+        306.0,
+        553.0
+      ]
+    },
+    "cuff.R": {
+      "checked_at": "2026-10-22T07:29:33Z",
+      "checked_by": "claude",
+      "placed_at": "2026-10-22T07:29:16Z",
+      "placed_by": "claude",
+      "xy": [
+        62.5,
+        552.0
+      ]
+    },
+    "elbow.L": {
+      "checked_at": "2026-10-22T07:29:33Z",
+      "checked_by": "claude",
+      "placed_at": "2026-10-22T07:29:16Z",
+      "placed_by": "claude",
+      "xy": [
+        284.0,
+        420.0
+      ]
+    },
+    "elbow.R": {
+      "checked_at": "2026-10-22T07:29:33Z",
+      "checked_by": "claude",
+      "placed_at": "2026-10-22T07:29:16Z",
+      "placed_by": "claude",
+      "xy": [
+        80.0,
+        420.0
+      ]
+    },
+    "ground": {
+      "checked_at": "2026-10-22T07:29:33Z",
+      "checked_by": "claude",
+      "placed_at": "2026-10-22T07:29:16Z",
+      "placed_by": "claude",
+      "xy": [
+        128.0,
+        1018.5
+      ]
+    },
+    "heel.L": {
+      "checked_at": "2026-10-22T07:29:33Z",
+      "checked_by": "claude",
+      "placed_at": "2026-10-22T07:29:16Z",
+      "placed_by": "claude",
+      "xy": [
+        243.5,
+        1017.5
+      ]
+    },
+    "heel.R": {
+      "checked_at": "2026-10-22T07:29:33Z",
+      "checked_by": "claude",
+      "placed_at": "2026-10-22T07:29:16Z",
+      "placed_by": "claude",
+      "xy": [
+        128.0,
+        1017.5
+      ]
+    },
+    "hem.leg.L": {
+      "checked_at": "2026-10-22T07:29:33Z",
+      "checked_by": "claude",
+      "placed_at": "2026-10-22T07:29:16Z",
+      "placed_by": "claude",
+      "xy": [
+        245.0,
+        931.0
+      ]
+    },
+    "hem.leg.R": {
+      "checked_at": "2026-10-22T07:29:33Z",
+      "checked_by": "claude",
+      "placed_at": "2026-10-22T07:29:16Z",
+      "placed_by": "claude",
+      "xy": [
+        124.0,
+        931.0
+      ]
+    },
+    "hem.upper": {
+      "checked_at": "2026-10-22T07:29:33Z",
+      "checked_by": "claude",
+      "placed_at": "2026-10-22T07:29:16Z",
+      "placed_by": "claude",
+      "xy": [
+        182.0,
+        560.0
+      ]
+    },
+    "hip.L": {
+      "checked_at": "2026-10-22T07:29:33Z",
+      "checked_by": "claude",
+      "placed_at": "2026-10-22T07:29:16Z",
+      "placed_by": "claude",
+      "xy": [
+        236.0,
+        590.0
+      ]
+    },
+    "hip.R": {
+      "checked_at": "2026-10-22T07:29:33Z",
+      "checked_by": "claude",
+      "placed_at": "2026-10-22T07:29:16Z",
+      "placed_by": "claude",
+      "xy": [
+        135.0,
+        590.0
+      ]
+    },
+    "knee.L": {
+      "checked_at": "2026-10-22T07:29:33Z",
+      "checked_by": "claude",
+      "placed_at": "2026-10-22T07:29:16Z",
+      "placed_by": "claude",
+      "xy": [
+        242.0,
+        757.0
+      ]
+    },
+    "knee.R": {
+      "checked_at": "2026-10-22T07:29:33Z",
+      "checked_by": "claude",
+      "placed_at": "2026-10-22T07:29:16Z",
+      "placed_by": "claude",
+      "xy": [
+        126.5,
+        758.0
+      ]
+    },
+    "shoulder.L": {
+      "checked_at": "2026-10-22T07:29:33Z",
+      "checked_by": "claude",
+      "placed_at": "2026-10-22T07:29:16Z",
+      "placed_by": "claude",
+      "xy": [
+        289.0,
+        271.0
+      ]
+    },
+    "shoulder.R": {
+      "checked_at": "2026-10-22T07:29:33Z",
+      "checked_by": "claude",
+      "placed_at": "2026-10-22T07:29:16Z",
+      "placed_by": "claude",
+      "xy": [
+        79.5,
+        268.5
+      ]
+    },
+    "wrist.L": {
+      "checked_at": "2026-10-22T07:29:33Z",
+      "checked_by": "claude",
+      "placed_at": "2026-10-22T07:29:16Z",
+      "placed_by": "claude",
+      "xy": [
+        307.5,
+        567.0
+      ]
+    },
+    "wrist.R": {
+      "checked_at": "2026-10-22T07:29:33Z",
+      "checked_by": "claude",
+      "placed_at": "2026-10-22T07:29:16Z",
+      "placed_by": "claude",
+      "xy": [
+        61.5,
+        566.0
+      ]
+    }
+  },
+  "regions": {
+    "file": "back.regions.png",
+    "labels": {
+      "10": "skin",
+      "11": "shoe",
+      "12": "jacket",
+      "15": "shirt",
+      "17": "trousers",
+      "9": "hair"
+    }
+  },
+  "sha256": "36393a74c0c427da6024b483b4cf640765c11e557c2b74bbd3f3342ce228ca55",
+  "size": [
+    367,
+    1024
+  ],
+  "user_reviewed": null,
+  "vocabulary": {
+    "name": "humanoid",
+    "version": "base@1.0.0/humanoid@1.0.0"
+  }
+}
