@@ -1,0 +1,32 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "measure_result",
+  "description": "One stage's result file. Every stage result carries a header recording what produced it; $defs/<stage> checks that header and leaves the stage's own body to later tasks.",
+  "$defs": {
+    "header": {
+      "type": "object",
+      "required": ["tool", "vocabulary", "plugins", "registry_hash", "reference_hashes"],
+      "additionalProperties": false,
+      "properties": {
+        "tool": {"type": "string", "pattern": "^\\d+\\.\\d+\\.\\d+$"},
+        "vocabulary": {"type": "string", "minLength": 1},
+        "plugins": {"type": "object", "additionalProperties": {"type": "string", "minLength": 1}},
+        "registry_hash": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+        "reference_hashes": {"type": "object", "additionalProperties": {"type": "string", "minLength": 1}}
+      }
+    },
+    "stage": {
+      "type": "object",
+      "required": ["header"],
+      "properties": {"header": {"$ref": "#/$defs/header"}}
+    },
+    "declare": {"$ref": "#/$defs/stage"},
+    "annotate": {"$ref": "#/$defs/stage"},
+    "align": {"$ref": "#/$defs/stage"},
+    "reconstruct": {"$ref": "#/$defs/stage"},
+    "measure": {"$ref": "#/$defs/stage"},
+    "sensitivity": {"$ref": "#/$defs/stage"},
+    "fit": {"$ref": "#/$defs/stage"},
+    "report": {"$ref": "#/$defs/stage"}
+  }
+}
