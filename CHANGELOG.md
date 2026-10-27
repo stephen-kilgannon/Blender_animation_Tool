@@ -10,6 +10,10 @@ One-sentence summaries of significant commits.
 
 **27c3552** - Added the 19-task implementation plan for the reference measurement system, ordered so each component's acceptance test lands before the next uses it and every golden and render stays identical.
 
+## 2026-10-27 (reference measurement)
+
+**3c9256b** - Fixed sasha's annotation review findings: edge landmarks (side ground, hem, cuff, heel; both hairlines; r3c3 mouth corners; r3c1 ears) moved onto their ink features, silhouette ground declared not_visible because the heels run out of frame, and regions repainted so background gaps stay 0, collar undersides are shirt, eye sockets and ear slivers are skin, with no straight polygon cuts.
+
 ## 2026-10-22 (reference measurement)
 
 **4f75375** - Narrowed the waistband, hem.upper, cuff, heel and toe derivations to the parts that define them, so a landmark whose defining part is occluded is absent instead of silently moving onto another part.
