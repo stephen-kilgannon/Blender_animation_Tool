@@ -43,7 +43,8 @@
     "nose.bridge",
     "nose.tip",
     "subnasale",
-    "waistband"
+    "waistband",
+    "crown"
   ],
   "panel": null,
   "points": {
@@ -67,16 +68,6 @@
         947.0
       ]
     },
-    "crown": {
-      "checked_at": "2026-10-22T07:31:13Z",
-      "checked_by": "claude",
-      "placed_at": "2026-10-22T07:31:01Z",
-      "placed_by": "claude",
-      "xy": [
-        191.0,
-        66.0
-      ]
-    },
     "elbow.L": {
       "checked_at": "2026-10-22T07:31:13Z",
       "checked_by": "claude",
@@ -95,6 +86,16 @@
       "xy": [
         290.0,
         420.0
+      ]
+    },
+    "head.top": {
+      "checked_at": "2026-10-27T09:14:08Z",
+      "checked_by": "claude",
+      "placed_at": "2026-10-27T09:13:26Z",
+      "placed_by": "claude",
+      "xy": [
+        191.0,
+        60.0
       ]
     },
     "hem.leg.L": {

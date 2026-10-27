@@ -1,6 +1,8 @@
 {
   "image": "expressions.jpeg",
-  "not_visible": [],
+  "not_visible": [
+    "crown"
+  ],
   "panel": "r3c1",
   "points": {
     "alar.L": {
@@ -113,16 +115,6 @@
         903.5
       ]
     },
-    "crown": {
-      "checked_at": "2026-10-22T07:37:06Z",
-      "checked_by": "claude",
-      "placed_at": "2026-10-22T07:36:42Z",
-      "placed_by": "claude",
-      "xy": [
-        190.0,
-        694.0
-      ]
-    },
     "ear.bottom.L": {
       "checked_at": "2026-10-22T07:56:52Z",
       "checked_by": "claude",
@@ -211,6 +203,16 @@
       "xy": [
         174.0,
         779.3
+      ]
+    },
+    "head.top": {
+      "checked_at": "2026-10-27T09:14:08Z",
+      "checked_by": "claude",
+      "placed_at": "2026-10-27T09:13:26Z",
+      "placed_by": "claude",
+      "xy": [
+        192.5,
+        686.0
       ]
     },
     "iris.centre.L": {

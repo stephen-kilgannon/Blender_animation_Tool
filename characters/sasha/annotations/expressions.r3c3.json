@@ -3,7 +3,8 @@
   "not_visible": [
     "alar.L",
     "ear.top.R",
-    "ear.bottom.R"
+    "ear.bottom.R",
+    "crown"
   ],
   "panel": "r3c3",
   "points": {
@@ -87,16 +88,6 @@
         899.0
       ]
     },
-    "crown": {
-      "checked_at": "2026-10-22T07:38:48Z",
-      "checked_by": "claude",
-      "placed_at": "2026-10-22T07:38:29Z",
-      "placed_by": "claude",
-      "xy": [
-        846.0,
-        694.0
-      ]
-    },
     "eye.inner.L": {
       "checked_at": "2026-10-22T07:38:48Z",
       "checked_by": "claude",
@@ -135,6 +126,16 @@
       "xy": [
         844.0,
         804.0
+      ]
+    },
+    "head.top": {
+      "checked_at": "2026-10-27T09:14:08Z",
+      "checked_by": "claude",
+      "placed_at": "2026-10-27T09:13:26Z",
+      "placed_by": "claude",
+      "xy": [
+        846.0,
+        686.0
       ]
     },
     "iris.centre.L": {

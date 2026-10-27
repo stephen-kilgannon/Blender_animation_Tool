@@ -1,6 +1,8 @@
 {
   "image": "front.jpeg",
-  "not_visible": [],
+  "not_visible": [
+    "crown"
+  ],
   "panel": null,
   "points": {
     "alar.L": {
@@ -143,16 +145,6 @@
         267.0
       ]
     },
-    "crown": {
-      "checked_at": "2026-10-22T07:20:59Z",
-      "checked_by": "claude",
-      "placed_at": "2026-10-22T07:17:19Z",
-      "placed_by": "claude",
-      "xy": [
-        182.5,
-        65.0
-      ]
-    },
     "cuff.L": {
       "checked_at": "2026-10-22T07:20:59Z",
       "checked_by": "claude",
@@ -291,6 +283,16 @@
       "xy": [
         177.5,
         128.8
+      ]
+    },
+    "head.top": {
+      "checked_at": "2026-10-27T09:14:08Z",
+      "checked_by": "claude",
+      "placed_at": "2026-10-27T09:13:26Z",
+      "placed_by": "claude",
+      "xy": [
+        176.5,
+        59.0
       ]
     },
     "hem.leg.L": {

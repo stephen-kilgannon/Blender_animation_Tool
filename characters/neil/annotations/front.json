@@ -3,7 +3,8 @@
   "not_visible": [
     "neck.collar.L",
     "neck.collar.R",
-    "waistband"
+    "waistband",
+    "crown"
   ],
   "panel": null,
   "points": {
@@ -147,16 +148,6 @@
         228.0
       ]
     },
-    "crown": {
-      "checked_at": "2026-10-27T08:49:06Z",
-      "checked_by": "claude",
-      "placed_at": "2026-10-27T08:46:52Z",
-      "placed_by": "claude",
-      "xy": [
-        195.5,
-        55.0
-      ]
-    },
     "cuff.L": {
       "checked_at": "2026-10-27T08:49:06Z",
       "checked_by": "claude",
@@ -295,6 +286,16 @@
       "xy": [
         188.5,
         104.5
+      ]
+    },
+    "head.top": {
+      "checked_at": "2026-10-27T09:14:08Z",
+      "checked_by": "claude",
+      "placed_at": "2026-10-27T09:13:26Z",
+      "placed_by": "claude",
+      "xy": [
+        175.0,
+        31.0
       ]
     },
     "hem.leg.L": {

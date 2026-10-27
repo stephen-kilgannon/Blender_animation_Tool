@@ -2,7 +2,8 @@
   "image": "back.jpeg",
   "not_visible": [
     "chin",
-    "waistband"
+    "waistband",
+    "crown"
   ],
   "panel": null,
   "points": {
@@ -24,16 +25,6 @@
       "xy": [
         150.0,
         953.0
-      ]
-    },
-    "crown": {
-      "checked_at": "2026-10-27T08:58:02Z",
-      "checked_by": "claude",
-      "placed_at": "2026-10-27T08:56:59Z",
-      "placed_by": "claude",
-      "xy": [
-        197.5,
-        60.5
       ]
     },
     "cuff.L": {
@@ -124,6 +115,16 @@
       "xy": [
         151.0,
         1007.6
+      ]
+    },
+    "head.top": {
+      "checked_at": "2026-10-27T09:14:08Z",
+      "checked_by": "claude",
+      "placed_at": "2026-10-27T09:13:26Z",
+      "placed_by": "claude",
+      "xy": [
+        206.5,
+        37.0
       ]
     },
     "heel.L": {
