@@ -1,8 +1,8 @@
 {
   "image": "front.jpeg",
   "not_visible": [
-    "shoulder.L",
-    "wheel.rim.R"
+    "crown",
+    "shoulder.L"
   ],
   "panel": null,
   "points": {
@@ -64,16 +64,6 @@
       "xy": [
         290.0,
         423.0
-      ]
-    },
-    "crown": {
-      "checked_at": "2026-10-27T14:08:53Z",
-      "checked_by": "claude",
-      "placed_at": "2026-10-27T14:07:34Z",
-      "placed_by": "claude",
-      "xy": [
-        189.0,
-        223.2
       ]
     },
     "elbow.L": {
@@ -217,13 +207,13 @@
       ]
     },
     "shoulder.R": {
-      "checked_at": "2026-10-27T14:08:53Z",
+      "checked_at": "2026-10-27T18:16:25Z",
       "checked_by": "claude",
-      "placed_at": "2026-10-27T14:07:34Z",
+      "placed_at": "2026-10-27T18:15:41Z",
       "placed_by": "claude",
       "xy": [
-        289.0,
-        451.5
+        300.0,
+        453.0
       ]
     },
     "wheel.bottom": {
@@ -237,12 +227,12 @@
       ]
     },
     "wheel.centre": {
-      "checked_at": "2026-10-27T14:08:53Z",
+      "checked_at": "2026-10-27T18:16:25Z",
       "checked_by": "claude",
-      "placed_at": "2026-10-27T14:07:34Z",
+      "placed_at": "2026-10-27T18:15:41Z",
       "placed_by": "claude",
       "xy": [
-        198.5,
+        198.4,
         877.5
       ]
     },
@@ -254,6 +244,16 @@
       "xy": [
         135.8,
         882.0
+      ]
+    },
+    "wheel.rim.R": {
+      "checked_at": "2026-10-27T18:16:25Z",
+      "checked_by": "claude",
+      "placed_at": "2026-10-27T18:15:41Z",
+      "placed_by": "claude",
+      "xy": [
+        261.0,
+        911.0
       ]
     },
     "wheel.top": {
