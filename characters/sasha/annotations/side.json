@@ -4,18 +4,19 @@
     "ear.top.R",
     "ear.bottom.R",
     "waistband",
-    "crown"
+    "crown",
+    "hip.R"
   ],
   "panel": null,
   "points": {
     "ankle.R": {
-      "checked_at": "2026-10-22T07:26:52Z",
+      "checked_at": "2026-10-27T13:24:34Z",
       "checked_by": "claude",
-      "placed_at": "2026-10-22T07:26:09Z",
+      "placed_at": "2026-10-27T13:20:00Z",
       "placed_by": "claude",
       "xy": [
-        212.0,
-        940.0
+        211.0,
+        944.0
       ]
     },
     "brow.inner.R": {
@@ -69,13 +70,13 @@
       ]
     },
     "elbow.R": {
-      "checked_at": "2026-10-22T07:26:52Z",
+      "checked_at": "2026-10-27T13:24:34Z",
       "checked_by": "claude",
-      "placed_at": "2026-10-22T07:26:09Z",
+      "placed_at": "2026-10-27T13:20:00Z",
       "placed_by": "claude",
       "xy": [
-        220.0,
-        418.0
+        218.75,
+        421.0
       ]
     },
     "eye.outer.R": {
@@ -138,24 +139,14 @@
         553.5
       ]
     },
-    "hip.R": {
-      "checked_at": "2026-10-22T07:26:52Z",
-      "checked_by": "claude",
-      "placed_at": "2026-10-22T07:26:09Z",
-      "placed_by": "claude",
-      "xy": [
-        190.0,
-        578.0
-      ]
-    },
     "knee.R": {
-      "checked_at": "2026-10-22T07:26:52Z",
+      "checked_at": "2026-10-27T13:24:34Z",
       "checked_by": "claude",
-      "placed_at": "2026-10-22T07:26:52Z",
+      "placed_at": "2026-10-27T13:20:00Z",
       "placed_by": "claude",
       "xy": [
-        200.0,
-        745.0
+        201.5,
+        743.0
       ]
     },
     "lid.apex.R": {
@@ -219,13 +210,13 @@
       ]
     },
     "shoulder.R": {
-      "checked_at": "2026-10-22T07:26:52Z",
+      "checked_at": "2026-10-27T13:24:34Z",
       "checked_by": "claude",
-      "placed_at": "2026-10-22T07:26:09Z",
+      "placed_at": "2026-10-27T13:20:00Z",
       "placed_by": "claude",
       "xy": [
-        222.0,
-        258.0
+        217.5,
+        258.5
       ]
     },
     "subnasale": {
@@ -249,13 +240,13 @@
       ]
     },
     "wrist.R": {
-      "checked_at": "2026-10-22T07:26:52Z",
+      "checked_at": "2026-10-27T13:24:34Z",
       "checked_by": "claude",
-      "placed_at": "2026-10-22T07:26:09Z",
+      "placed_at": "2026-10-27T13:20:00Z",
       "placed_by": "claude",
       "xy": [
-        190.0,
-        562.0
+        187.5,
+        558.5
       ]
     }
   },

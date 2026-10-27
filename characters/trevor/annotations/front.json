@@ -4,7 +4,15 @@
     "ear.top.L",
     "ear.top.R",
     "waistband",
-    "crown"
+    "crown",
+    "shoulder.L",
+    "shoulder.R",
+    "hip.L",
+    "hip.R",
+    "knee.L",
+    "knee.R",
+    "ankle.L",
+    "ankle.R"
   ],
   "panel": null,
   "points": {
@@ -26,26 +34,6 @@
       "xy": [
         201.8,
         142.0
-      ]
-    },
-    "ankle.L": {
-      "checked_at": "2026-10-27T08:24:39Z",
-      "checked_by": "claude",
-      "placed_at": "2026-10-27T08:24:24Z",
-      "placed_by": "claude",
-      "xy": [
-        72.5,
-        959.5
-      ]
-    },
-    "ankle.R": {
-      "checked_at": "2026-10-27T08:24:39Z",
-      "checked_by": "claude",
-      "placed_at": "2026-10-27T08:24:24Z",
-      "placed_by": "claude",
-      "xy": [
-        309.0,
-        959.5
       ]
     },
     "brow.inner.L": {
@@ -189,23 +177,23 @@
       ]
     },
     "elbow.L": {
-      "checked_at": "2026-10-27T08:24:39Z",
+      "checked_at": "2026-10-27T13:24:35Z",
       "checked_by": "claude",
-      "placed_at": "2026-10-27T08:24:24Z",
+      "placed_at": "2026-10-27T13:20:01Z",
       "placed_by": "claude",
       "xy": [
-        29.5,
-        385.5
+        29.25,
+        382.25
       ]
     },
     "elbow.R": {
-      "checked_at": "2026-10-27T08:24:39Z",
+      "checked_at": "2026-10-27T13:24:35Z",
       "checked_by": "claude",
-      "placed_at": "2026-10-27T08:24:24Z",
+      "placed_at": "2026-10-27T13:20:01Z",
       "placed_by": "claude",
       "xy": [
-        350.5,
-        385.5
+        350.25,
+        377.75
       ]
     },
     "eye.inner.L": {
@@ -308,26 +296,6 @@
         521.5
       ]
     },
-    "hip.L": {
-      "checked_at": "2026-10-27T08:24:39Z",
-      "checked_by": "claude",
-      "placed_at": "2026-10-27T08:24:24Z",
-      "placed_by": "claude",
-      "xy": [
-        143.0,
-        585.0
-      ]
-    },
-    "hip.R": {
-      "checked_at": "2026-10-27T08:24:39Z",
-      "checked_by": "claude",
-      "placed_at": "2026-10-27T08:24:24Z",
-      "placed_by": "claude",
-      "xy": [
-        243.0,
-        585.0
-      ]
-    },
     "iris.centre.L": {
       "checked_at": "2026-10-27T08:24:39Z",
       "checked_by": "claude",
@@ -366,26 +334,6 @@
       "xy": [
         225.0,
         166.0
-      ]
-    },
-    "knee.L": {
-      "checked_at": "2026-10-27T08:24:39Z",
-      "checked_by": "claude",
-      "placed_at": "2026-10-27T08:24:24Z",
-      "placed_by": "claude",
-      "xy": [
-        100.5,
-        772.5
-      ]
-    },
-    "knee.R": {
-      "checked_at": "2026-10-27T08:24:39Z",
-      "checked_by": "claude",
-      "placed_at": "2026-10-27T08:24:24Z",
-      "placed_by": "claude",
-      "xy": [
-        281.5,
-        772.5
       ]
     },
     "lid.apex.L": {
@@ -508,26 +456,6 @@
         145.5
       ]
     },
-    "shoulder.L": {
-      "checked_at": "2026-10-27T08:24:39Z",
-      "checked_by": "claude",
-      "placed_at": "2026-10-27T08:24:24Z",
-      "placed_by": "claude",
-      "xy": [
-        84.0,
-        248.0
-      ]
-    },
-    "shoulder.R": {
-      "checked_at": "2026-10-27T08:24:39Z",
-      "checked_by": "claude",
-      "placed_at": "2026-10-27T08:24:24Z",
-      "placed_by": "claude",
-      "xy": [
-        299.0,
-        248.0
-      ]
-    },
     "subnasale": {
       "checked_at": "2026-10-27T08:24:39Z",
       "checked_by": "claude",
@@ -539,23 +467,23 @@
       ]
     },
     "wrist.L": {
-      "checked_at": "2026-10-27T08:24:39Z",
+      "checked_at": "2026-10-27T13:24:35Z",
       "checked_by": "claude",
-      "placed_at": "2026-10-27T08:24:24Z",
+      "placed_at": "2026-10-27T13:21:44Z",
       "placed_by": "claude",
       "xy": [
-        74.0,
-        467.0
+        60.0,
+        465.0
       ]
     },
     "wrist.R": {
-      "checked_at": "2026-10-27T08:24:39Z",
+      "checked_at": "2026-10-27T13:24:35Z",
       "checked_by": "claude",
-      "placed_at": "2026-10-27T08:24:24Z",
+      "placed_at": "2026-10-27T13:21:44Z",
       "placed_by": "claude",
       "xy": [
-        307.0,
-        467.0
+        313.5,
+        466.5
       ]
     }
   },

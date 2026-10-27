@@ -9,30 +9,12 @@
     "neck.jaw.L",
     "neck.jaw.R",
     "waistband",
-    "crown"
+    "crown",
+    "ankle.L",
+    "ankle.R"
   ],
   "panel": null,
   "points": {
-    "ankle.L": {
-      "checked_at": "2026-10-27T08:35:24Z",
-      "checked_by": "claude",
-      "placed_at": "2026-10-27T08:34:11Z",
-      "placed_by": "claude",
-      "xy": [
-        257.0,
-        955.0
-      ]
-    },
-    "ankle.R": {
-      "checked_at": "2026-10-27T08:35:24Z",
-      "checked_by": "claude",
-      "placed_at": "2026-10-27T08:34:11Z",
-      "placed_by": "claude",
-      "xy": [
-        143.0,
-        955.0
-      ]
-    },
     "cuff.L": {
       "checked_at": "2026-10-27T08:35:24Z",
       "checked_by": "claude",
@@ -54,23 +36,23 @@
       ]
     },
     "elbow.L": {
-      "checked_at": "2026-10-27T08:35:24Z",
+      "checked_at": "2026-10-27T13:24:35Z",
       "checked_by": "claude",
-      "placed_at": "2026-10-27T08:34:11Z",
+      "placed_at": "2026-10-27T13:20:01Z",
       "placed_by": "claude",
       "xy": [
-        319.0,
-        395.0
+        320.25,
+        398.0
       ]
     },
     "elbow.R": {
-      "checked_at": "2026-10-27T08:35:24Z",
+      "checked_at": "2026-10-27T13:24:35Z",
       "checked_by": "claude",
-      "placed_at": "2026-10-27T08:34:11Z",
+      "placed_at": "2026-10-27T13:20:01Z",
       "placed_by": "claude",
       "xy": [
-        77.5,
-        395.0
+        77.0,
+        397.0
       ]
     },
     "ground": {
@@ -144,43 +126,43 @@
       ]
     },
     "hip.L": {
-      "checked_at": "2026-10-27T08:35:24Z",
+      "checked_at": "2026-10-27T13:24:35Z",
       "checked_by": "claude",
-      "placed_at": "2026-10-27T08:34:11Z",
+      "placed_at": "2026-10-27T13:20:01Z",
       "placed_by": "claude",
       "xy": [
-        248.0,
-        585.0
+        246.5,
+        577.5
       ]
     },
     "hip.R": {
-      "checked_at": "2026-10-27T08:35:24Z",
+      "checked_at": "2026-10-27T13:24:35Z",
       "checked_by": "claude",
-      "placed_at": "2026-10-27T08:34:11Z",
+      "placed_at": "2026-10-27T13:20:01Z",
       "placed_by": "claude",
       "xy": [
-        149.5,
-        585.0
+        151.0,
+        577.0
       ]
     },
     "knee.L": {
-      "checked_at": "2026-10-27T08:35:24Z",
+      "checked_at": "2026-10-27T13:24:35Z",
       "checked_by": "claude",
-      "placed_at": "2026-10-27T08:34:11Z",
+      "placed_at": "2026-10-27T13:20:01Z",
       "placed_by": "claude",
       "xy": [
-        254.0,
-        742.0
+        253.75,
+        738.0
       ]
     },
     "knee.R": {
-      "checked_at": "2026-10-27T08:35:24Z",
+      "checked_at": "2026-10-27T13:24:35Z",
       "checked_by": "claude",
-      "placed_at": "2026-10-27T08:34:11Z",
+      "placed_at": "2026-10-27T13:20:01Z",
       "placed_by": "claude",
       "xy": [
-        144.5,
-        742.0
+        144.75,
+        740.0
       ]
     },
     "neck.collar.L": {
@@ -204,43 +186,43 @@
       ]
     },
     "shoulder.L": {
-      "checked_at": "2026-10-27T08:35:24Z",
+      "checked_at": "2026-10-27T13:24:35Z",
       "checked_by": "claude",
-      "placed_at": "2026-10-27T08:34:11Z",
+      "placed_at": "2026-10-27T13:20:01Z",
       "placed_by": "claude",
       "xy": [
-        307.0,
-        245.0
+        312.5,
+        223.0
       ]
     },
     "shoulder.R": {
-      "checked_at": "2026-10-27T08:35:24Z",
+      "checked_at": "2026-10-27T13:24:35Z",
       "checked_by": "claude",
-      "placed_at": "2026-10-27T08:34:11Z",
+      "placed_at": "2026-10-27T13:20:01Z",
       "placed_by": "claude",
       "xy": [
-        92.0,
-        245.0
+        84.5,
+        222.0
       ]
     },
     "wrist.L": {
-      "checked_at": "2026-10-27T08:35:24Z",
+      "checked_at": "2026-10-27T13:24:35Z",
       "checked_by": "claude",
-      "placed_at": "2026-10-27T08:34:11Z",
+      "placed_at": "2026-10-27T13:21:44Z",
       "placed_by": "claude",
       "xy": [
-        324.0,
-        535.0
+        322.0,
+        521.5
       ]
     },
     "wrist.R": {
-      "checked_at": "2026-10-27T08:35:24Z",
+      "checked_at": "2026-10-27T13:24:35Z",
       "checked_by": "claude",
-      "placed_at": "2026-10-27T08:34:11Z",
+      "placed_at": "2026-10-27T13:21:44Z",
       "placed_by": "claude",
       "xy": [
-        77.0,
-        535.0
+        75.0,
+        522.5
       ]
     }
   },

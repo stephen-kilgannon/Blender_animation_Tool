@@ -44,50 +44,20 @@
     "nose.tip",
     "subnasale",
     "waistband",
-    "crown"
+    "crown",
+    "shoulder.L",
+    "shoulder.R",
+    "elbow.L",
+    "elbow.R",
+    "hip.L",
+    "hip.R",
+    "knee.L",
+    "knee.R",
+    "ankle.L",
+    "ankle.R"
   ],
   "panel": null,
   "points": {
-    "ankle.L": {
-      "checked_at": "2026-10-22T07:31:13Z",
-      "checked_by": "claude",
-      "placed_at": "2026-10-22T07:31:01Z",
-      "placed_by": "claude",
-      "xy": [
-        123.0,
-        947.0
-      ]
-    },
-    "ankle.R": {
-      "checked_at": "2026-10-22T07:31:13Z",
-      "checked_by": "claude",
-      "placed_at": "2026-10-22T07:31:01Z",
-      "placed_by": "claude",
-      "xy": [
-        244.5,
-        947.0
-      ]
-    },
-    "elbow.L": {
-      "checked_at": "2026-10-22T07:31:13Z",
-      "checked_by": "claude",
-      "placed_at": "2026-10-22T07:31:01Z",
-      "placed_by": "claude",
-      "xy": [
-        77.5,
-        420.0
-      ]
-    },
-    "elbow.R": {
-      "checked_at": "2026-10-22T07:31:13Z",
-      "checked_by": "claude",
-      "placed_at": "2026-10-22T07:31:01Z",
-      "placed_by": "claude",
-      "xy": [
-        290.0,
-        420.0
-      ]
-    },
     "head.top": {
       "checked_at": "2026-10-27T09:14:08Z",
       "checked_by": "claude",
@@ -118,84 +88,24 @@
         940.0
       ]
     },
-    "hip.L": {
-      "checked_at": "2026-10-22T07:31:13Z",
-      "checked_by": "claude",
-      "placed_at": "2026-10-22T07:31:01Z",
-      "placed_by": "claude",
-      "xy": [
-        132.5,
-        597.0
-      ]
-    },
-    "hip.R": {
-      "checked_at": "2026-10-22T07:31:13Z",
-      "checked_by": "claude",
-      "placed_at": "2026-10-22T07:31:01Z",
-      "placed_by": "claude",
-      "xy": [
-        235.5,
-        597.0
-      ]
-    },
-    "knee.L": {
-      "checked_at": "2026-10-22T07:31:13Z",
-      "checked_by": "claude",
-      "placed_at": "2026-10-22T07:31:01Z",
-      "placed_by": "claude",
-      "xy": [
-        128.0,
-        750.0
-      ]
-    },
-    "knee.R": {
-      "checked_at": "2026-10-22T07:31:13Z",
-      "checked_by": "claude",
-      "placed_at": "2026-10-22T07:31:01Z",
-      "placed_by": "claude",
-      "xy": [
-        240.0,
-        750.0
-      ]
-    },
-    "shoulder.L": {
-      "checked_at": "2026-10-22T07:31:13Z",
-      "checked_by": "claude",
-      "placed_at": "2026-10-22T07:31:01Z",
-      "placed_by": "claude",
-      "xy": [
-        80.0,
-        271.0
-      ]
-    },
-    "shoulder.R": {
-      "checked_at": "2026-10-22T07:31:13Z",
-      "checked_by": "claude",
-      "placed_at": "2026-10-22T07:31:01Z",
-      "placed_by": "claude",
-      "xy": [
-        288.0,
-        271.0
-      ]
-    },
     "wrist.L": {
-      "checked_at": "2026-10-22T07:31:13Z",
+      "checked_at": "2026-10-27T13:24:34Z",
       "checked_by": "claude",
-      "placed_at": "2026-10-22T07:31:01Z",
+      "placed_at": "2026-10-27T13:20:00Z",
       "placed_by": "claude",
       "xy": [
         60.0,
-        560.0
+        556.5
       ]
     },
     "wrist.R": {
-      "checked_at": "2026-10-22T07:31:13Z",
+      "checked_at": "2026-10-27T13:24:34Z",
       "checked_by": "claude",
-      "placed_at": "2026-10-22T07:31:01Z",
+      "placed_at": "2026-10-27T13:20:00Z",
       "placed_by": "claude",
       "xy": [
         307.5,
-        560.0
+        556.5
       ]
     }
   },
