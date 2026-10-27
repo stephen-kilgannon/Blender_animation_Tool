@@ -4,6 +4,8 @@ One-sentence summaries of significant commits.
 
 ## 2026-10-27 (reference measurement)
 
+**11770a9** - Annotated lynx's front, side and back references (45/24/15 checked points, regions painted, the unrendered wallet chain left as background where it hangs free), declaring not_visible the crown under hair, the front ground cut off by the frame edge, the left face edge, brow end and ear under the hanging hair lock, the bunched-sleeve elbows, the back shoulders, ears and neck under hair, and hips and ankles without a cue.
+
 **b72a4b2** - Relabelled trevor's hip pouch from bag to belt in all three region maps (the engine draws it as the belt_holster flap) and cleaned the front belt line: the trousers strip on the t-shirt hem and buckle top now follows its ink to shirt or belt, the stray belt dash at the pouch top is gone, and a trousers sliver on the jacket's front-edge facing is jacket.
 
 **26ab3bb** - Re-placed every joint centre in the 14 annotated units at a cue visible in its image (armhole seam, crease group, outline bend, cuff edge, gluteal fold, ankle bone) at the limb's mid-width, measuring each side on its own, and declared not_visible the joints with no cue (most ankles and hips, neil's bunched-sleeve elbows, the silhouette's shoulders, elbows and knees, trevor's front shoulders and knees).
