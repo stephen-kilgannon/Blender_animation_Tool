@@ -4,6 +4,8 @@ One-sentence summaries of significant commits.
 
 ## 2026-10-28 (reference measurement)
 
+**3df9988** - Placed enforcer's elbows at the centre of each sleeve's crease group, and relabelled its left wrist band as jacket, its elbow pads as armour and the folded cloth band between the carrier and duty belt as jacket.
+
 **53a358a** - Relabelled the shadow inside cryptolocker's hood opening (21,844 px) from skin to hood, matching the hood piece's own `opening` part, which also removes the ragged hood/skin threshold fringe.
 
 **9f3c79d** - Added M5 alignment (pipeline/qa/measure/align.py): each annotated unit is fitted onto the render's ink-edge landmarks in head-height units, mirrored by facing without renaming L/R, with ground as a v-only line and residuals above 2% of figure height flagged (11 of 18 alignable units flag today, mostly real proportion differences).
