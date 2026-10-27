@@ -198,22 +198,22 @@
       ]
     },
     "mouth.corner.L": {
-      "checked_at": "2026-10-22T07:38:48Z",
+      "checked_at": "2026-10-22T07:56:54Z",
       "checked_by": "claude",
-      "placed_at": "2026-10-22T07:38:29Z",
+      "placed_at": "2026-10-22T07:56:54Z",
       "placed_by": "claude",
       "xy": [
-        904.0,
+        902.0,
         864.0
       ]
     },
     "mouth.corner.R": {
-      "checked_at": "2026-10-22T07:38:48Z",
+      "checked_at": "2026-10-22T07:56:54Z",
       "checked_by": "claude",
-      "placed_at": "2026-10-22T07:38:29Z",
+      "placed_at": "2026-10-22T07:56:54Z",
       "placed_by": "claude",
       "xy": [
-        870.0,
+        866.0,
         867.5
       ]
     },
