@@ -2,6 +2,12 @@
 
 One-sentence summaries of significant commits.
 
+## 2026-10-27 (reference measurement)
+
+**10fb7c2** - Second sasha review round: moved r3c1 ear.top.R onto the ear sliver and cleared stray jacket islands and skin specks from the expression panels' hair regions; dated CHANGELOG headers now run newest first.
+
+**3c9256b** - Fixed sasha's annotation review findings: edge landmarks (side ground, hem, cuff, heel; both hairlines; r3c3 mouth corners; r3c1 ears) moved onto their ink features, silhouette ground declared not_visible because the heels run out of frame, and regions repainted so background gaps stay 0, collar undersides are shirt, eye sockets and ear slivers are skin, with no straight polygon cuts.
+
 ## 2026-10-21 (reference measurement and quality lift specs)
 
 **4c7c93b** - Added the reference measurement spec (exact, registry-mapped comparison of renders against any character's own reference images, alongside visual review), the Tier C quality lift spec that builds on it, and a handover for the next session.
@@ -9,10 +15,6 @@ One-sentence summaries of significant commits.
 **4f35b29** - Refocused vision.md's roadmap on a character engine (look and feel, poses, motion, interaction, segment output) producing segments stitched downstream, and marked Kitsu and episode tooling out of scope in CLAUDE.md.
 
 **27c3552** - Added the 19-task implementation plan for the reference measurement system, ordered so each component's acceptance test lands before the next uses it and every golden and render stays identical.
-
-## 2026-10-27 (reference measurement)
-
-**3c9256b** - Fixed sasha's annotation review findings: edge landmarks (side ground, hem, cuff, heel; both hairlines; r3c3 mouth corners; r3c1 ears) moved onto their ink features, silhouette ground declared not_visible because the heels run out of frame, and regions repainted so background gaps stay 0, collar undersides are shirt, eye sockets and ear slivers are skin, with no straight polygon cuts.
 
 ## 2026-10-22 (reference measurement)
 
