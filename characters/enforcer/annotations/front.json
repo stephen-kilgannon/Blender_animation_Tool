@@ -13,8 +13,6 @@
     "neck.collar.R",
     "shoulder.L",
     "shoulder.R",
-    "elbow.L",
-    "elbow.R",
     "hip.L",
     "hip.R",
     "knee.L",
@@ -49,6 +47,26 @@
       "xy": [
         530.0,
         546.5
+      ]
+    },
+    "elbow.L": {
+      "checked_at": "2026-10-27T23:49:28Z",
+      "checked_by": "claude",
+      "placed_at": "2026-10-27T23:49:08Z",
+      "placed_by": "claude",
+      "xy": [
+        242.5,
+        410.0
+      ]
+    },
+    "elbow.R": {
+      "checked_at": "2026-10-27T23:49:28Z",
+      "checked_by": "claude",
+      "placed_at": "2026-10-27T23:49:08Z",
+      "placed_by": "claude",
+      "xy": [
+        525.25,
+        410.5
       ]
     },
     "ground": {
