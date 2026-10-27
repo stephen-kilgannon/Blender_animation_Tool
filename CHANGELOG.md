@@ -4,6 +4,8 @@ One-sentence summaries of significant commits.
 
 ## 2026-10-27 (reference measurement)
 
+**e186e4a** - Gave every unlabelled hole fully enclosed by one region that region across steve's and lynx's six region maps (highlight lines and specks in arm, head, chassis, display, jacket, trousers and skin), keeping as background the larger see-through gaps (steve's hub windows and fork yoke, lynx's thumb-finger gaps).
+
 **2cb2ca9** - Filled steve front's unlabelled highlight lines inside the chassis (and one inside the status-light housing as display), and moved the chassis/plinth boundary onto the casing's bottom ink in place of a straight polygon cut, keeping the separate block under the casing as the plinth (wheel).
 
 **b23007d** - Applied the Task 11c review to lynx and steve: steve's front right shoulder moved to the cylinder's end-face centre, crown not_visible in every steve view, the front tyre's right rim placed under the axle cap with the wheel centre at the rims' midpoint, free-hanging wires painted background, the steve side arm/chassis/plinth boundary on the ink, and lynx's fingertips, thumb tips and hair-ink slivers relabelled.
