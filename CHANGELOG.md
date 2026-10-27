@@ -4,6 +4,10 @@ One-sentence summaries of significant commits.
 
 ## 2026-10-27 (reference measurement)
 
+**b3bbd7e** - Annotated neil's front, side and back references (55/27/29 checked points, regions painted including glasses), declaring not_visible only the neck base under the hood opening (front), the back chin and the waistband under the hoodie hem; the crown under his messy hair is an estimated skull top.
+
+**9b5c901** - Repainted trevor's region maps so the outer silhouette ink belongs to its region instead of the background, matching sasha's maps.
+
 **880302b** - Annotated trevor's front, side and back references (55/26/23 checked points, regions painted), declaring not_visible only the ear tops, back ears and neck tops hidden by hair, the back chin and the waistband under the belt; the crown under his voluminous hair is an estimated skull top.
 
 **10fb7c2** - Second sasha review round: moved r3c1 ear.top.R onto the ear sliver and cleared stray jacket islands and skin specks from the expression panels' hair regions; dated CHANGELOG headers now run newest first.
