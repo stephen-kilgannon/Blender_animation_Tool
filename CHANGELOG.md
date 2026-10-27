@@ -4,6 +4,12 @@ One-sentence summaries of significant commits.
 
 ## 2026-10-27 (reference measurement)
 
+**b72a4b2** - Relabelled trevor's hip pouch from bag to belt in all three region maps (the engine draws it as the belt_holster flap) and cleaned the front belt line: the trousers strip on the t-shirt hem and buckle top now follows its ink to shirt or belt, the stray belt dash at the pouch top is gone, and a trousers sliver on the jacket's front-edge facing is jacket.
+
+**26ab3bb** - Re-placed every joint centre in the 14 annotated units at a cue visible in its image (armhole seam, crease group, outline bend, cuff edge, gluteal fold, ankle bone) at the limb's mid-width, measuring each side on its own, and declared not_visible the joints with no cue (most ankles and hips, neil's bunched-sleeve elbows, the silhouette's shoulders, elbows and knees, trevor's front shoulders and knees).
+
+**5ae7a8c** - Took the joint centres out of the humanoid figure alignment set, which is now head.top, chin, ground and neck.collar.L/R (all on visible outlines), with a test that keeps body-joint landmarks out of every alignment set.
+
 **093d823** - Placed head.top (outer ink of the topmost head silhouette point) on all 14 annotated units of sasha, trevor and neil and moved crown to not_visible in every one, since hair hides the skull top in all of them and the earlier crowns were estimates.
 
 **f9bb1d4** - Added the base landmark head.top (max_v over head, hair, hood, helmet, mask, CRT head and antenna parts, so humanoid, faceless and bot all get it) and switched every alignment set from crown to head.top; the unit stays crown/chin, which is exact on the engine render.
