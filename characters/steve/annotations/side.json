@@ -1,0 +1,143 @@
+{
+  "image": "side.jpeg",
+  "not_visible": [
+    "crown",
+    "wheel.top"
+  ],
+  "panel": null,
+  "points": {
+    "antenna.tip.L": {
+      "checked_at": "2026-10-27T14:13:43Z",
+      "checked_by": "claude",
+      "placed_at": "2026-10-27T14:13:33Z",
+      "placed_by": "claude",
+      "xy": [
+        150.5,
+        155.3
+      ]
+    },
+    "antenna.tip.R": {
+      "checked_at": "2026-10-27T14:13:43Z",
+      "checked_by": "claude",
+      "placed_at": "2026-10-27T14:13:33Z",
+      "placed_by": "claude",
+      "xy": [
+        179.0,
+        178.0
+      ]
+    },
+    "elbow.R": {
+      "checked_at": "2026-10-27T14:13:43Z",
+      "checked_by": "claude",
+      "placed_at": "2026-10-27T14:13:33Z",
+      "placed_by": "claude",
+      "xy": [
+        131.0,
+        582.5
+      ]
+    },
+    "ground": {
+      "checked_at": "2026-10-27T14:13:43Z",
+      "checked_by": "claude",
+      "placed_at": "2026-10-27T14:13:33Z",
+      "placed_by": "claude",
+      "xy": [
+        197.0,
+        990.4
+      ]
+    },
+    "head.top": {
+      "checked_at": "2026-10-27T14:13:43Z",
+      "checked_by": "claude",
+      "placed_at": "2026-10-27T14:13:33Z",
+      "placed_by": "claude",
+      "xy": [
+        150.5,
+        155.3
+      ]
+    },
+    "head_box.bottom": {
+      "checked_at": "2026-10-27T14:13:43Z",
+      "checked_by": "claude",
+      "placed_at": "2026-10-27T14:13:33Z",
+      "placed_by": "claude",
+      "xy": [
+        250.0,
+        390.4
+      ]
+    },
+    "head_box.top": {
+      "checked_at": "2026-10-27T14:13:43Z",
+      "checked_by": "claude",
+      "placed_at": "2026-10-27T14:13:33Z",
+      "placed_by": "claude",
+      "xy": [
+        234.0,
+        208.7
+      ]
+    },
+    "shoulder.R": {
+      "checked_at": "2026-10-27T14:13:43Z",
+      "checked_by": "claude",
+      "placed_at": "2026-10-27T14:13:33Z",
+      "placed_by": "claude",
+      "xy": [
+        179.0,
+        456.0
+      ]
+    },
+    "wheel.bottom": {
+      "checked_at": "2026-10-27T14:13:43Z",
+      "checked_by": "claude",
+      "placed_at": "2026-10-27T14:13:33Z",
+      "placed_by": "claude",
+      "xy": [
+        197.0,
+        990.4
+      ]
+    },
+    "wheel.centre": {
+      "checked_at": "2026-10-27T14:13:43Z",
+      "checked_by": "claude",
+      "placed_at": "2026-10-27T14:13:33Z",
+      "placed_by": "claude",
+      "xy": [
+        197.5,
+        881.0
+      ]
+    },
+    "wrist.R": {
+      "checked_at": "2026-10-27T14:13:43Z",
+      "checked_by": "claude",
+      "placed_at": "2026-10-27T14:13:33Z",
+      "placed_by": "claude",
+      "xy": [
+        204.0,
+        686.0
+      ]
+    }
+  },
+  "regions": {
+    "file": "side.regions.png",
+    "labels": {
+      "1": "screen",
+      "2": "head",
+      "3": "antenna",
+      "4": "display",
+      "5": "stickers",
+      "6": "chassis",
+      "7": "arm",
+      "8": "wheel"
+    }
+  },
+  "sha256": "f55f186e5fe817fe3becd535f7555f4692409d04802cd4bd6b19e6cd59c5186e",
+  "size": [
+    384,
+    1024
+  ],
+  "user_reviewed": null,
+  "vocabulary": {
+    "name": "bot",
+    "version": "base@1.0.0/bot@1.0.0"
+  }
+}
