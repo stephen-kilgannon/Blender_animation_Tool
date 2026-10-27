@@ -1,0 +1,276 @@
+{
+  "image": "side.jpeg",
+  "not_visible": [
+    "crown",
+    "elbow.R",
+    "hip.R",
+    "ankle.R",
+    "waistband"
+  ],
+  "panel": null,
+  "points": {
+    "brow.inner.R": {
+      "checked_at": "2026-10-27T13:54:27Z",
+      "checked_by": "claude",
+      "placed_at": "2026-10-27T13:54:18Z",
+      "placed_by": "claude",
+      "xy": [
+        261.0,
+        138.0
+      ]
+    },
+    "brow.outer.R": {
+      "checked_at": "2026-10-27T13:54:27Z",
+      "checked_by": "claude",
+      "placed_at": "2026-10-27T13:54:18Z",
+      "placed_by": "claude",
+      "xy": [
+        237.5,
+        131.0
+      ]
+    },
+    "brow.peak.R": {
+      "checked_at": "2026-10-27T13:54:27Z",
+      "checked_by": "claude",
+      "placed_at": "2026-10-27T13:54:18Z",
+      "placed_by": "claude",
+      "xy": [
+        245.0,
+        129.2
+      ]
+    },
+    "chin": {
+      "checked_at": "2026-10-27T13:54:27Z",
+      "checked_by": "claude",
+      "placed_at": "2026-10-27T13:54:18Z",
+      "placed_by": "claude",
+      "xy": [
+        250.0,
+        207.5
+      ]
+    },
+    "cuff.R": {
+      "checked_at": "2026-10-27T13:54:27Z",
+      "checked_by": "claude",
+      "placed_at": "2026-10-27T13:54:18Z",
+      "placed_by": "claude",
+      "xy": [
+        170.5,
+        497.0
+      ]
+    },
+    "ear.bottom.R": {
+      "checked_at": "2026-10-27T13:54:27Z",
+      "checked_by": "claude",
+      "placed_at": "2026-10-27T13:54:18Z",
+      "placed_by": "claude",
+      "xy": [
+        195.0,
+        168.7
+      ]
+    },
+    "ear.top.R": {
+      "checked_at": "2026-10-27T13:54:27Z",
+      "checked_by": "claude",
+      "placed_at": "2026-10-27T13:54:18Z",
+      "placed_by": "claude",
+      "xy": [
+        187.5,
+        133.0
+      ]
+    },
+    "eye.outer.R": {
+      "checked_at": "2026-10-27T13:54:27Z",
+      "checked_by": "claude",
+      "placed_at": "2026-10-27T13:54:18Z",
+      "placed_by": "claude",
+      "xy": [
+        236.0,
+        141.2
+      ]
+    },
+    "ground": {
+      "checked_at": "2026-10-27T13:54:27Z",
+      "checked_by": "claude",
+      "placed_at": "2026-10-27T13:54:18Z",
+      "placed_by": "claude",
+      "xy": [
+        230.0,
+        1022.7
+      ]
+    },
+    "head.top": {
+      "checked_at": "2026-10-27T13:54:27Z",
+      "checked_by": "claude",
+      "placed_at": "2026-10-27T13:54:18Z",
+      "placed_by": "claude",
+      "xy": [
+        188.0,
+        39.0
+      ]
+    },
+    "heel.R": {
+      "checked_at": "2026-10-27T13:54:27Z",
+      "checked_by": "claude",
+      "placed_at": "2026-10-27T13:54:18Z",
+      "placed_by": "claude",
+      "xy": [
+        142.8,
+        1002.0
+      ]
+    },
+    "hem.leg.R": {
+      "checked_at": "2026-10-27T13:54:27Z",
+      "checked_by": "claude",
+      "placed_at": "2026-10-27T13:54:18Z",
+      "placed_by": "claude",
+      "xy": [
+        172.0,
+        909.0
+      ]
+    },
+    "hem.upper": {
+      "checked_at": "2026-10-27T13:54:27Z",
+      "checked_by": "claude",
+      "placed_at": "2026-10-27T13:54:18Z",
+      "placed_by": "claude",
+      "xy": [
+        246.0,
+        541.3
+      ]
+    },
+    "knee.R": {
+      "checked_at": "2026-10-27T13:54:27Z",
+      "checked_by": "claude",
+      "placed_at": "2026-10-27T13:54:18Z",
+      "placed_by": "claude",
+      "xy": [
+        189.0,
+        755.0
+      ]
+    },
+    "lid.apex.R": {
+      "checked_at": "2026-10-27T13:54:27Z",
+      "checked_by": "claude",
+      "placed_at": "2026-10-27T13:54:18Z",
+      "placed_by": "claude",
+      "xy": [
+        244.0,
+        139.8
+      ]
+    },
+    "lip.lower": {
+      "checked_at": "2026-10-27T13:54:27Z",
+      "checked_by": "claude",
+      "placed_at": "2026-10-27T13:54:18Z",
+      "placed_by": "claude",
+      "xy": [
+        258.8,
+        185.0
+      ]
+    },
+    "lip.upper": {
+      "checked_at": "2026-10-27T13:54:27Z",
+      "checked_by": "claude",
+      "placed_at": "2026-10-27T13:54:18Z",
+      "placed_by": "claude",
+      "xy": [
+        261.9,
+        177.5
+      ]
+    },
+    "mouth.corner.R": {
+      "checked_at": "2026-10-27T13:54:27Z",
+      "checked_by": "claude",
+      "placed_at": "2026-10-27T13:54:18Z",
+      "placed_by": "claude",
+      "xy": [
+        245.0,
+        182.8
+      ]
+    },
+    "nose.bridge": {
+      "checked_at": "2026-10-27T13:54:27Z",
+      "checked_by": "claude",
+      "placed_at": "2026-10-27T13:54:18Z",
+      "placed_by": "claude",
+      "xy": [
+        260.8,
+        143.5
+      ]
+    },
+    "nose.tip": {
+      "checked_at": "2026-10-27T13:54:27Z",
+      "checked_by": "claude",
+      "placed_at": "2026-10-27T13:54:18Z",
+      "placed_by": "claude",
+      "xy": [
+        271.9,
+        163.7
+      ]
+    },
+    "shoulder.R": {
+      "checked_at": "2026-10-27T13:54:27Z",
+      "checked_by": "claude",
+      "placed_at": "2026-10-27T13:54:18Z",
+      "placed_by": "claude",
+      "xy": [
+        172.0,
+        258.5
+      ]
+    },
+    "subnasale": {
+      "checked_at": "2026-10-27T13:54:27Z",
+      "checked_by": "claude",
+      "placed_at": "2026-10-27T13:54:18Z",
+      "placed_by": "claude",
+      "xy": [
+        261.3,
+        171.9
+      ]
+    },
+    "toe.R": {
+      "checked_at": "2026-10-27T13:54:27Z",
+      "checked_by": "claude",
+      "placed_at": "2026-10-27T13:54:18Z",
+      "placed_by": "claude",
+      "xy": [
+        274.3,
+        1007.0
+      ]
+    },
+    "wrist.R": {
+      "checked_at": "2026-10-27T13:54:27Z",
+      "checked_by": "claude",
+      "placed_at": "2026-10-27T13:54:18Z",
+      "placed_by": "claude",
+      "xy": [
+        212.0,
+        558.0
+      ]
+    }
+  },
+  "regions": {
+    "file": "side.regions.png",
+    "labels": {
+      "10": "skin",
+      "11": "shoe",
+      "12": "jacket",
+      "17": "trousers",
+      "6": "eye",
+      "7": "brow",
+      "8": "mouth",
+      "9": "hair"
+    }
+  },
+  "sha256": "daa036a8898ea1aaad2731a0a2875b471ddc4701979d4a18a82db26328b46220",
+  "size": [
+    384,
+    1024
+  ],
+  "user_reviewed": null,
+  "vocabulary": {
+    "name": "humanoid",
+    "version": "base@1.0.0/humanoid@1.0.0"
+  }
+}
