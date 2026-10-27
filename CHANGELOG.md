@@ -4,7 +4,7 @@ One-sentence summaries of significant commits.
 
 ## 2026-10-28 (reference measurement)
 
-**HANDOFF** - Added the post-Task-11 handoff (state, plan deviations, rulings, pending user asks) and committed the annotation conventions as docs/qa/annotation-guide.md so the measurement plan can resume at Task 11d review and Task 12 in a fresh session.
+**a1a2524** - Added the post-Task-11 handoff (state, plan deviations, rulings, pending user asks) and committed the annotation conventions as docs/qa/annotation-guide.md so the measurement plan can resume at Task 11d review and Task 12 in a fresh session.
 
 **1735139** - Annotated cryptolocker's front reference (20 checked points including the four mask extremes; eight regions with the shadow inside the hood opening as skin and the wrist device's glow over the background left at 0), declaring not_visible the crown, chin, ears and neck under hood and mask, hips, ankles and waistband without a cue, and the visor landmarks it does not wear.
 
