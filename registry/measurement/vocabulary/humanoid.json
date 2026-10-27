@@ -5,7 +5,7 @@
   "convention": ".R is +x: screen-right in the front render, the near side in the side and quarter renders, screen-left in a back view. Annotators follow it whatever the character's anatomy.",
   "unit": ["crown", "chin"],
   "alignment_sets": {
-    "figure": ["ground", "head.top", "shoulder.L", "shoulder.R", "hip.L", "hip.R"],
+    "figure": ["ground", "head.top", "chin", "neck.collar.L", "neck.collar.R"],
     "head": ["head.top", "chin", "eye.outer.L", "eye.outer.R"]
   },
   "landmarks": {

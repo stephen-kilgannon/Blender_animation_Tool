@@ -187,6 +187,16 @@ def test_every_alignment_set_and_unit_names_declared_landmarks(name):
             assert landmark in vocab.landmarks, f"{set_name}: {landmark}"
 
 
+@pytest.mark.parametrize("name", VOCAB_NAMES)
+def test_no_alignment_set_holds_a_limb_joint(name):
+    # a joint centre in a reference is read off clothing cues, so it cannot anchor the frame
+    vocab = load_vocabulary(name, REG)
+    for set_name, members in vocab.alignment_sets.items():
+        for landmark in members:
+            lm = vocab.landmarks[landmark]
+            assert not (lm["group"] == "body" and "joint" in lm.get("derive", {})), f"{set_name}: {landmark}"
+
+
 def test_visible_lists_landmarks_in_vocabulary_order():
     vocab = load_vocabulary("humanoid", REG)
     front = vocab.visible("front")
