@@ -4,6 +4,8 @@ One-sentence summaries of significant commits.
 
 ## 2026-10-27 (reference measurement)
 
+**79947c8** - Annotated auditor's front reference (48 checked points, ten regions with the unrendered belt painted as trousers and the eyes behind the lenses as eye), declaring not_visible the crown under hair, the neck sides (the face contour meets the collar directly), hips, knees and ankles without a cue, the waistband under the belt and the tucked shirt hem.
+
 **e186e4a** - Gave every unlabelled hole fully enclosed by one region that region across steve's and lynx's six region maps (highlight lines and specks in arm, head, chassis, display, jacket, trousers and skin), keeping as background the larger see-through gaps (steve's hub windows and fork yoke, lynx's thumb-finger gaps).
 
 **2cb2ca9** - Filled steve front's unlabelled highlight lines inside the chassis (and one inside the status-light housing as display), and moved the chassis/plinth boundary onto the casing's bottom ink in place of a straight polygon cut, keeping the separate block under the casing as the plinth (wheel).
