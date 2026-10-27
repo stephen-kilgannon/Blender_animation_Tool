@@ -4,6 +4,8 @@ One-sentence summaries of significant commits.
 
 ## 2026-10-27 (reference measurement)
 
+**2cb2ca9** - Filled steve front's unlabelled highlight lines inside the chassis (and one inside the status-light housing as display), and moved the chassis/plinth boundary onto the casing's bottom ink in place of a straight polygon cut, keeping the separate block under the casing as the plinth (wheel).
+
 **b23007d** - Applied the Task 11c review to lynx and steve: steve's front right shoulder moved to the cylinder's end-face centre, crown not_visible in every steve view, the front tyre's right rim placed under the axle cap with the wheel centre at the rims' midpoint, free-hanging wires painted background, the steve side arm/chassis/plinth boundary on the ink, and lynx's fingertips, thumb tips and hair-ink slivers relabelled.
 
 **6b5da16** - Annotated steve's front, side and back references with the bot vocabulary (28/11/25 checked points, eight bot regions painted, the cup as arm and the plinth under the chassis as wheel), declaring not_visible the front left shoulder behind the chassis edge, the front tyre's right extreme behind the axle cap, the side tyre top behind the fork and the crown in side and back.
