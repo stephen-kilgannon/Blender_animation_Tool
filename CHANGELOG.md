@@ -2,6 +2,10 @@
 
 One-sentence summaries of significant commits.
 
+## 2026-10-28 (reference measurement)
+
+**7c95e49** - Annotated enforcer's front reference (12 checked points: head top, visor extremes, wrists, cuffs, leg hems and ground; eight regions with the gloves as skin and the thigh holster and handcuffs as belt), declaring not_visible everything the helmet, armour guards, belt and boots hide and the mask landmarks it does not wear.
+
 ## 2026-10-27 (reference measurement)
 
 **f1105be** - Annotated syndicate's front reference (51 checked points, eleven regions with the black neck shadow as skin and the coat lining between the legs as jacket), declaring not_visible the crown under hair, the neck sides (the face contour meets the coat collar directly), the hips under the coat, the ankles under hem and shoes and the waistband under the waistcoat.
