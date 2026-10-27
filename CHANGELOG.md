@@ -4,6 +4,8 @@ One-sentence summaries of significant commits.
 
 ## 2026-10-27 (reference measurement)
 
+**880302b** - Annotated trevor's front, side and back references (55/26/23 checked points, regions painted), declaring not_visible only the ear tops, back ears and neck tops hidden by hair, the back chin and the waistband under the belt; the crown under his voluminous hair is an estimated skull top.
+
 **10fb7c2** - Second sasha review round: moved r3c1 ear.top.R onto the ear sliver and cleared stray jacket islands and skin specks from the expression panels' hair regions; dated CHANGELOG headers now run newest first.
 
 **3c9256b** - Fixed sasha's annotation review findings: edge landmarks (side ground, hem, cuff, heel; both hairlines; r3c3 mouth corners; r3c1 ears) moved onto their ink features, silhouette ground declared not_visible because the heels run out of frame, and regions repainted so background gaps stay 0, collar undersides are shirt, eye sockets and ear slivers are skin, with no straight polygon cuts.
