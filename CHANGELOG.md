@@ -4,6 +4,8 @@ One-sentence summaries of significant commits.
 
 ## 2026-10-28 (reference measurement)
 
+**1735139** - Annotated cryptolocker's front reference (20 checked points including the four mask extremes; eight regions with the shadow inside the hood opening as skin and the wrist device's glow over the background left at 0), declaring not_visible the crown, chin, ears and neck under hood and mask, hips, ankles and waistband without a cue, and the visor landmarks it does not wear.
+
 **7c95e49** - Annotated enforcer's front reference (12 checked points: head top, visor extremes, wrists, cuffs, leg hems and ground; eight regions with the gloves as skin and the thigh holster and handcuffs as belt), declaring not_visible everything the helmet, armour guards, belt and boots hide and the mask landmarks it does not wear.
 
 ## 2026-10-27 (reference measurement)
