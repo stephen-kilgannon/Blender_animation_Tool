@@ -4,6 +4,8 @@ One-sentence summaries of significant commits.
 
 ## 2026-10-27 (reference measurement)
 
+**b23007d** - Applied the Task 11c review to lynx and steve: steve's front right shoulder moved to the cylinder's end-face centre, crown not_visible in every steve view, the front tyre's right rim placed under the axle cap with the wheel centre at the rims' midpoint, free-hanging wires painted background, the steve side arm/chassis/plinth boundary on the ink, and lynx's fingertips, thumb tips and hair-ink slivers relabelled.
+
 **6b5da16** - Annotated steve's front, side and back references with the bot vocabulary (28/11/25 checked points, eight bot regions painted, the cup as arm and the plinth under the chassis as wheel), declaring not_visible the front left shoulder behind the chassis edge, the front tyre's right extreme behind the axle cap, the side tyre top behind the fork and the crown in side and back.
 
 **11770a9** - Annotated lynx's front, side and back references (45/24/15 checked points, regions painted, the unrendered wallet chain left as background where it hangs free), declaring not_visible the crown under hair, the front ground cut off by the frame edge, the left face edge, brow end and ear under the hanging hair lock, the bunched-sleeve elbows, the back shoulders, ears and neck under hair, and hips and ankles without a cue.
