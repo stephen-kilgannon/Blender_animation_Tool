@@ -4,6 +4,10 @@ One-sentence summaries of significant commits.
 
 ## 2026-10-27 (reference measurement)
 
+**093d823** - Placed head.top (outer ink of the topmost head silhouette point) on all 14 annotated units of sasha, trevor and neil and moved crown to not_visible in every one, since hair hides the skull top in all of them and the earlier crowns were estimates.
+
+**f9bb1d4** - Added the base landmark head.top (max_v over head, hair, hood, helmet, mask, CRT head and antenna parts, so humanoid, faceless and bot all get it) and switched every alignment set from crown to head.top; the unit stays crown/chin, which is exact on the engine render.
+
 **b3bbd7e** - Annotated neil's front, side and back references (55/27/29 checked points, regions painted including glasses), declaring not_visible only the neck base under the hood opening (front), the back chin and the waistband under the hoodie hem; the crown under his messy hair is an estimated skull top.
 
 **9b5c901** - Repainted trevor's region maps so the outer silhouette ink belongs to its region instead of the background, matching sasha's maps.
