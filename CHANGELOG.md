@@ -4,6 +4,8 @@ One-sentence summaries of significant commits.
 
 ## 2026-10-28 (reference measurement)
 
+**53a358a** - Relabelled the shadow inside cryptolocker's hood opening (21,844 px) from skin to hood, matching the hood piece's own `opening` part, which also removes the ragged hood/skin threshold fringe.
+
 **9f3c79d** - Added M5 alignment (pipeline/qa/measure/align.py): each annotated unit is fitted onto the render's ink-edge landmarks in head-height units, mirrored by facing without renaming L/R, with ground as a v-only line and residuals above 2% of figure height flagged (11 of 18 alignable units flag today, mostly real proportion differences).
 
 **a1a2524** - Added the post-Task-11 handoff (state, plan deviations, rulings, pending user asks) and committed the annotation conventions as docs/qa/annotation-guide.md so the measurement plan can resume at Task 11d review and Task 12 in a fresh session.
