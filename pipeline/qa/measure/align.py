@@ -18,6 +18,7 @@ from pipeline.qa.measure.vocabulary import source_matches
 
 INCONSISTENT_FRAC = 0.02
 MIN_STABLE = 2
+HEAD_ALIGN = "head"
 FIGURE_TOP = "head.top"
 FIGURE_BOTTOM = "ground"
 # annotators place these on the silhouette's outer ink, where the engine's landmark is
@@ -119,13 +120,18 @@ def _stable(unit, ref: dict, render: dict, vocab, rotate: bool) -> list:
     return stable
 
 
+def _ratio_pair(vocab) -> tuple:
+    # a joint-derived top (the crown) is hidden by hair or headwear in references, so the
+    # head is measured from its outer ink; a drawn top (a bot's casing) is measured as is
+    top, bottom = vocab.unit
+    return (FIGURE_TOP, bottom) if "joint" in vocab.landmarks[top].get("derive", {}) else (top, bottom)
+
+
 def _ratio(vocab, ref: dict, render: dict, scale: float) -> float | None:
-    # crown sits under hair or headwear in references, so the reference's head is measured
-    # from its outer ink when it has no crown
-    for pair in (vocab.unit, (FIGURE_TOP, vocab.unit[1])):
-        if all(n in ref and n in render for n in pair):
-            return scale * math.dist(*(ref[n] for n in pair)) / math.dist(*(render[n] for n in pair))
-    return None
+    pair = _ratio_pair(vocab)
+    if not all(n in ref and n in render for n in pair):
+        return None
+    return scale * math.dist(*(ref[n] for n in pair)) / math.dist(*(render[n] for n in pair))
 
 
 def align_unit(unit, ann: dict, render_points: dict, vocab) -> Alignment:
@@ -137,9 +143,10 @@ def align_unit(unit, ann: dict, render_points: dict, vocab) -> Alignment:
     dst = [complex(*render_points[n]) for n in stable]
     a, t = _fit(stable, src, dst, rotate=not orthographic)
     head_height = math.dist(*(render_points[n] for n in vocab.unit))
-    figure = render_points[FIGURE_TOP][1] - render_points[FIGURE_BOTTOM][1]
+    extent = (head_height if unit.align == HEAD_ALIGN
+              else render_points[FIGURE_TOP][1] - render_points[FIGURE_BOTTOM][1])
     errors = {n: _error(n, a * z + t, w) for n, z, w in zip(stable, src, dst)}
-    residual_frac = max(errors.values()) / figure
+    residual_frac = max(errors.values()) / extent
     return Alignment(
         scale=a.real if orthographic else abs(a),
         rotation=0.0 if orthographic else cmath.phase(a),

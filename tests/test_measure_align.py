@@ -137,6 +137,21 @@ def test_head_height_ratio_compares_head_top_to_chin_on_each_side():
     assert exact.head_height_ratio == pytest.approx(1.0)
 
 
+def test_head_height_ratio_is_head_top_to_chin_even_with_a_crown_checked():
+    big = dict(FRONT, **{"head.top": (0.0, 7.1)})
+    a = align_unit(_unit(), _ann(_to_px(big)), FRONT, HUMANOID)
+    assert a.head_height_ratio == pytest.approx(1.2 / 1.1, rel=0.02)
+
+
+def test_a_bot_head_height_ratio_uses_its_unit_pair():
+    bot = load_vocabulary("bot", REG)
+    render = {"ground": (0.0, 0.0), "head.top": (0.0, 8.0), "head_box.top": (0.0, 7.0),
+              "head_box.bottom": (0.0, 5.5), "chassis.top.L": (-1.0, 5.0), "chassis.top.R": (1.0, 5.0)}
+    antenna_up = dict(render, **{"head.top": (0.0, 9.0)})
+    a = align_unit(_unit(), _ann(_to_px(antenna_up)), render, bot)
+    assert a.head_height_ratio == pytest.approx(1.0)
+
+
 def test_head_height_ratio_is_none_when_the_reference_lacks_its_pair():
     ref = {n: _to_px(FRONT)[n] for n in ("head.top", "ground")}
     a = align_unit(_unit(), _ann(ref, hidden=("chin", "crown")), FRONT, FACELESS)
@@ -149,6 +164,15 @@ def test_head_only_unit_aligns_on_the_head_set():
     a = align_unit(_unit(align="head"), _ann(ref), FRONT, HUMANOID)
     assert set(a.residuals) == set(ref)
     assert a.residual_frac == pytest.approx(0.0, abs=1e-9)
+
+
+def test_a_head_unit_judges_its_residual_against_the_head_not_the_figure():
+    moved = dict(FRONT, **{"eye.outer.R": (FRONT["eye.outer.R"][0] + 0.08, FRONT["eye.outer.R"][1])})
+    ref = {n: _to_px(moved)[n] for n in ("head.top", "chin", "eye.outer.L", "eye.outer.R")}
+    a = align_unit(_unit(align="head"), _ann(ref), FRONT, HUMANOID)
+    assert 0.04 < max(a.residuals.values()) < 0.07
+    assert a.residual_frac == pytest.approx(max(a.residuals.values()))
+    assert a.inconsistent
 
 
 def test_a_unit_aligns_on_the_checked_part_of_its_set():
