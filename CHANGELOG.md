@@ -4,6 +4,8 @@ One-sentence summaries of significant commits.
 
 ## 2026-10-28 (reference measurement)
 
+**fdbdb66** - Moved enforcer's elbows about 7 px toward the body, to the sleeve-only mid-width at the crease-group centre, because the elbow pad is an armour blob anchored at the joint, not part of the limb.
+
 **3df9988** - Placed enforcer's elbows at the centre of each sleeve's crease group, and relabelled its left wrist band as jacket, its elbow pads as armour and the folded cloth band between the carrier and duty belt as jacket.
 
 **53a358a** - Relabelled the shadow inside cryptolocker's hood opening (21,844 px) from skin to hood, matching the hood piece's own `opening` part, which also removes the ragged hood/skin threshold fringe.
