@@ -1,7 +1,7 @@
 # Handoff — Reference Measurement System, before Task 13
 
 Date: 2026-10-28
-Branch: `tier-c-quality` (HEAD `101cf35` plus this doc's commit)
+Branch: `tier-c-quality` (Task 12's last commit `101cf35`, then this doc's commits)
 Plan: [../plans/2026-10-21-reference-measurement.md](../plans/2026-10-21-reference-measurement.md)
 Spec: [2026-10-21-reference-measurement-design.md](2026-10-21-reference-measurement-design.md)
 Previous handoff (still binding — its "Plan deviations" 1–9 carry forward unchanged):
@@ -10,16 +10,10 @@ SDD ledger (gitignored, on disk): `.superpowers/sdd/2026-10-21-reference-measure
 
 ## Resume
 
-1. Invoke `superpowers:subagent-driven-development` on the plan. The ledger marks Tasks 1–11 complete.
-2. **Task 12 is mid-loop.** Fix round 1 landed (`5d44bc8`, `101cf35`), and its scoped re-review was dispatched as this
-   doc was written. If the ledger has no `Task 12: fix round 1/5` line, re-run the re-review:
-   - Package: `.superpowers/sdd/2026-10-21-reference-measurement/review-12-r1.diff` (range `6d0546d..101cf35`, limited
-     to `pipeline/` and `tests/`).
-   - Findings: the head-unit denominator, and the head.top–chin ratio (see the Task 12 ledger lines).
-   - Use `rereview-template.md` on Sonnet.
-   - Clean ⇒ append `Task 12: complete (commits a5c801a..101cf35, review clean)`.
-3. Then Task 13: `task-13-brief.md` is already extracted in the workspace. Carry deviations 1–9 from the previous
-   handoff plus 10–14 below into the dispatch.
+1. Invoke `superpowers:subagent-driven-development` on the plan. The ledger marks Tasks 1–12 complete (Task 12 closed
+   after one fix round, re-review clean).
+2. Start at Task 13: `task-13-brief.md` is already extracted in the workspace. Carry deviations 1–9 from the previous
+   handoff plus 10–14 below into the dispatch. Record BASE = current HEAD before dispatching.
 
 **Review sizing (user preference):** keep every gate, but size each review to its diff. Use Opus for first-pass reviews
 of real code or visual work and for the final branch review. Use Sonnet for scoped re-reviews. Visual re-checks cover
@@ -32,7 +26,7 @@ only the changed areas. Fold extras that come up in the same round into that rou
     - cryptolocker hood opening relabelled from skin to hood;
     - enforcer elbows placed at the sleeve-only mid-width, (249.5, 410) / (518.25, 410.5);
     - enforcer wrist bands, elbow pads and carrier band relabelled.
-- **Task 12 (M5) built:**
+- **Task 12 (M5) complete** (commits `a5c801a..101cf35`):
   - `pipeline/qa/measure/align.py`, `tests/test_measure_align.py` (19 tests). Full suite: 2829 passed, 17 skipped.
   - API: `Alignment`, `render_points(cfg, look, view, vocab, registry_dir)`, `align_unit(unit, ann, render_points, vocab)`,
     `to_head_units`, `ref_to_head_units`.
