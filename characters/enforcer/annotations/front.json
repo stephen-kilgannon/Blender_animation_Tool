@@ -50,22 +50,22 @@
       ]
     },
     "elbow.L": {
-      "checked_at": "2026-10-27T23:49:28Z",
+      "checked_at": "2026-10-27T23:56:09Z",
       "checked_by": "claude",
-      "placed_at": "2026-10-27T23:49:08Z",
+      "placed_at": "2026-10-27T23:56:00Z",
       "placed_by": "claude",
       "xy": [
-        242.5,
+        249.5,
         410.0
       ]
     },
     "elbow.R": {
-      "checked_at": "2026-10-27T23:49:28Z",
+      "checked_at": "2026-10-27T23:56:09Z",
       "checked_by": "claude",
-      "placed_at": "2026-10-27T23:49:08Z",
+      "placed_at": "2026-10-27T23:56:00Z",
       "placed_by": "claude",
       "xy": [
-        525.25,
+        518.25,
         410.5
       ]
     },
