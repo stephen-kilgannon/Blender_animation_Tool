@@ -4,6 +4,8 @@ One-sentence summaries of significant commits.
 
 ## 2026-10-28 (reference measurement)
 
+**5d44bc8** - M5 alignment now flags a head-aligned unit when its residual exceeds 2% of the render's head height (figure-aligned units still use 2% of figure height), and head_height_ratio is always head.top–chin for humanoids (bots keep their head_box pair), so all four of sasha's expression panels now flag.
+
 **fdbdb66** - Moved enforcer's elbows about 7 px toward the body, to the sleeve-only mid-width at the crease-group centre, because the elbow pad is an armour blob anchored at the joint, not part of the limb.
 
 **3df9988** - Placed enforcer's elbows at the centre of each sleeve's crease group, and relabelled its left wrist band as jacket, its elbow pads as armour and the folded cloth band between the carrier and duty belt as jacket.
