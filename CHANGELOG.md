@@ -4,7 +4,9 @@ One-sentence summaries of significant commits.
 
 ## 2026-10-31 (reference measurement)
 
-**02a3d95** - Added the M8 sensitivity map (`sensitivity.py`, `scripts/measure_sensitivity.py`) and a dead-parameter test that fails on any character or archetype key no build reads unless `dead_keys.json` lists it with a reason; the first scan found 241 dead keys (jaw_width, cheekbone_width and forehead_width among them, but chin_width is live), all allow-listed, with every key outside the face proportions waiting on user review.
+**ff0e195** - Fixed the M8 review: the sensitivity signature now covers landmark joints and face anchors, so `offsets/crown/1` is live; integer steps fall back to the float step and rounded outputs are retried as `quantised`; the step rule is in the cache header; the allow-list was regenerated with reasons checked against the code (236 dead key patterns, 311 entries).
+
+**02a3d95** - Added the M8 sensitivity map (`sensitivity.py`, `scripts/measure_sensitivity.py`) and a dead-parameter test that fails on any character or archetype key no build reads unless `dead_keys.json` lists it with a reason; the first scan found 241 distinct dead key patterns (328 allow-list entries; jaw_width, cheekbone_width and forehead_width among them, but chin_width is live), with every key outside the face proportions waiting on user review.
 
 **03591a9** - Fixed the M7 review findings: palette rows are labelled `rgb` and `head_height_ratio` `ratio`, a region annotated on one side only reports a null IoU marked missing instead of 0, predicted views report missing landmarks, and new tests cover back-unit prediction, reconstruction rows and skipped units.
 
