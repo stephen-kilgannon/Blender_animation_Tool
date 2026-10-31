@@ -3,15 +3,16 @@ import concurrent.futures
 import hashlib
 import json
 import os
+import pickle
 import shutil
 import tempfile
 from dataclasses import dataclass, field
 
 from pipeline.character.domain.sprite_framing import EMOTION_VIEW, figure_height
-from pipeline.draw.anatomy import load_anatomy, resolve_anatomy
+from pipeline.draw.anatomy import bodypart_path, load_anatomy, resolve_anatomy
 from pipeline.draw.constants import VIEWS, WEIGHT_CLASSES
 from pipeline.draw.compositor import line_width_for
-from pipeline.draw.engine import build_paths
+from pipeline.draw.engine import bodypart_style, build_paths
 from pipeline.draw.face import EMOTIONS, apply_emotion, face_anchors, feature_scale, resolve_emotion
 from pipeline.draw.palette import build_palette
 from pipeline.draw.projection import project
@@ -55,8 +56,10 @@ def _load(registry_dir: str, rel: str) -> dict:
         return json.load(f)
 
 
+# pickle is exact for floats and several times faster than repr on Path lists; the digests only
+# ever compare within one code version, so its encoding need not be stable across releases
 def _digest(value) -> str:
-    return hashlib.sha256(repr(value).encode("utf-8")).hexdigest()
+    return hashlib.sha256(pickle.dumps(value, protocol=5)).hexdigest()
 
 
 def _line_widths(cfg: dict, registry_dir: str) -> list:
@@ -67,6 +70,17 @@ def _line_widths(cfg: dict, registry_dir: str) -> list:
 def _skeleton(cfg: dict, registry_dir: str):
     anatomy = resolve_anatomy(load_anatomy(cfg["archetype"], registry_dir), cfg.get("anatomy", {}))
     return solve_skeleton({**anatomy, "pose": cfg.get("pose", {})})
+
+
+_VOCABULARIES: dict = {}
+
+
+# the vocabulary is never perturbed (INSTRUMENT), so one load serves every perturbation
+def _vocabulary(cfg: dict, registry_dir: str):
+    key = (os.path.abspath(registry_dir), cfg.get("archetype", "humanoid"), "face" in cfg)
+    if key not in _VOCABULARIES:
+        _VOCABULARIES[key] = vocabulary_for(cfg, registry_dir)
+    return _VOCABULARIES[key]
 
 
 def _derivations(vocab, view: str) -> list:
@@ -80,7 +94,7 @@ def _derivations(vocab, view: str) -> list:
 # build_landmarks reads joints and face anchors straight from the skeleton, beside the paths;
 # hashing those inputs (and figure height, which scales ink edges) covers every landmark
 def _joints(cfg: dict, registry_dir: str) -> dict:
-    skeleton, vocab = _skeleton(cfg, registry_dir), vocabulary_for(cfg, registry_dir)
+    skeleton, vocab = _skeleton(cfg, registry_dir), _vocabulary(cfg, registry_dir)
     out = {"figure_height": figure_height(cfg, registry_dir)}
     for view in VIEWS:
         out[view] = sorted((d["joint"], project(skeleton[d["joint"]].pos, view)[:2])
@@ -94,20 +108,108 @@ def _anchors(cfg: dict, registry_dir: str, emotion: str) -> dict:
     return apply_emotion(face_anchors(skeleton, face), resolved, feature_scale(skeleton, face))
 
 
+def _file_bytes(path: str) -> bytes:
+    with open(path, "rb") as f:
+        return f.read()
+
+
+# everything build_face_paths reads (face.py:401-430): the skeleton, the face and emotion blocks,
+# the head style's skull outline, the humanoid feature list, the feature files, and the primitive
+# defaults of the primitives those files name (emit_part reads only its own, primitives/__init__.py:90)
+def _face_inputs(cfg: dict, registry_dir: str) -> str:
+    humanoid = load_anatomy("humanoid", registry_dir)
+    head = bodypart_style(cfg, "head")
+    features = [_file_bytes(os.path.join(registry_dir, "features", f"{f}.json")) for f in humanoid["features"]]
+    prims = sorted({part["prim"] for doc in features for part in json.loads(doc)["parts"]})
+    defaults = {prim: humanoid["primitive_defaults"].get(prim) for prim in prims}
+    return _digest((repr(_skeleton(cfg, registry_dir)), cfg["face"], cfg["emotions"], head, humanoid["features"],
+                    defaults, _file_bytes(bodypart_path("head", registry_dir, head)), features))
+
+
+def _gate(cfg: dict, path: str):
+    cur = cfg
+    for key in path.split("."):
+        if not isinstance(cur, dict) or key not in cur:
+            return None
+        cur = cur[key]
+    return cur
+
+
+def _gates(node) -> list:
+    if isinstance(node, dict):
+        own = [node["enabled_by"]] if isinstance(node.get("enabled_by"), str) else []
+        return own + [g for value in node.values() for g in _gates(value)]
+    if isinstance(node, list):
+        return [g for value in node for g in _gates(value)]
+    return []
+
+
+# everything the body branch of build_paths reads (engine.py:171-218): the skeleton, the resolved
+# primitive defaults and bodypart list, the looks, hands, hair and head blocks, every number an
+# `enabled_by` gate names (engine.py:51), and the bodypart and wardrobe files
+def _body_inputs(cfg: dict, registry_dir: str, files: list) -> str:
+    anatomy = resolve_anatomy(load_anatomy(cfg["archetype"], registry_dir), cfg.get("anatomy", {}))
+    docs = [_file_bytes(os.path.join(registry_dir, rel)) for rel in files]
+    gates = sorted({g for doc in docs for g in _gates(json.loads(doc))})
+    return _digest((repr(_skeleton(cfg, registry_dir)), anatomy["primitive_defaults"], anatomy["bodyparts"],
+                    cfg.get("looks"), cfg.get("hands"), cfg.get("hair"), cfg.get("head"),
+                    [(g, _gate(cfg, g)) for g in gates], docs))
+
+
+_BODY_DIGESTS: dict = {}
+
+
+def _body_digest(cfg: dict, registry_dir: str, inputs: str, look: str, view: str) -> str:
+    key = (inputs, look, view)
+    if key not in _BODY_DIGESTS:
+        _BODY_DIGESTS[key] = _digest(build_paths(cfg, look, view, registry_dir))
+    return _BODY_DIGESTS[key]
+
+
+_FACE_DIGESTS: dict = {}
+
+
+# the face is a pure function of its inputs, so a perturbation that leaves them unchanged
+# reuses the digest of the face built from the same inputs before
+def _face_digest(cfg: dict, registry_dir: str, first: str, inputs: str, emotion: str, view: str) -> str:
+    key = (inputs, emotion, view)
+    if key not in _FACE_DIGESTS:
+        _FACE_DIGESTS[key] = _digest(build_paths(cfg, first, view, registry_dir, emotion=emotion))
+    return _FACE_DIGESTS[key]
+
+
 # the golden serialisation rounds to 6 dp, which would read a sub-micro change as dead,
 # so the signature hashes every Path field at full precision
-def _parts(cfg: dict, registry_dir: str) -> list:
+def _parts(cfg: dict, registry_dir: str, files: list | None = None) -> list:
     first = next(iter(cfg["looks"]))
     parts = [("palette", lambda: build_palette(cfg["palette"], cfg["style"])),
              ("line_widths", lambda: _line_widths(cfg, registry_dir))]
-    for look in cfg["looks"]:
-        parts += [(f"body/{look}/{view}", lambda look=look, view=view: build_paths(cfg, look, view, registry_dir))
-                  for view in VIEWS]
+    if files is None:
+        for look in cfg["looks"]:
+            parts += [(f"body/{look}/{view}", lambda look=look, view=view: build_paths(cfg, look, view,
+                                                                                       registry_dir))
+                      for view in VIEWS]
+    else:
+        body = []
+
+        def body_part(look, view):
+            if not body:
+                body.append(_body_inputs(cfg, registry_dir, files))
+            return _body_digest(cfg, registry_dir, body[0], look, view)
+
+        parts += [(f"body/{look}/{view}", lambda look=look, view=view: body_part(look, view))
+                  for look in cfg["looks"] for view in VIEWS]
     parts.append(("joints", lambda: _joints(cfg, registry_dir)))
     if "emotions" in cfg:
         parts += [(f"anchors/{e}", lambda e=e: _anchors(cfg, registry_dir, e)) for e in EMOTIONS]
-        parts += [(f"emotion/{e}/{view}", lambda e=e, view=view: build_paths(cfg, first, view, registry_dir,
-                                                                           emotion=e))
+        inputs = []
+
+        def face(e, view):
+            if not inputs:
+                inputs.append(_face_inputs(cfg, registry_dir))
+            return _face_digest(cfg, registry_dir, first, inputs[0], e, view)
+
+        parts += [(f"emotion/{e}/{view}", lambda e=e, view=view: face(e, view))
                   for view in VIEWS for e in EMOTIONS]
     return parts
 
@@ -122,8 +224,9 @@ def _ordered(parts: list, key_path: str) -> list:
     return sorted(parts, key=lambda p: not tokens & set(p[0].split("/")[1:]))
 
 
-def _signature_changed(cfg: dict, registry_dir: str, baseline: dict, key_path: str) -> bool:
-    return any(_digest(build()) != baseline[label] for label, build in _ordered(_parts(cfg, registry_dir), key_path))
+def _signature_changed(cfg: dict, registry_dir: str, baseline: dict, key_path: str, files: list) -> bool:
+    return any(_digest(build()) != baseline[label]
+               for label, build in _ordered(_parts(cfg, registry_dir, files), key_path))
 
 
 def row_id(row: dict) -> str:
@@ -185,11 +288,26 @@ def _validate(copy: _Copy, rel: str) -> None:
         raise ValueError(f"{rel} fails the {name} schema: {error.message}")
 
 
+# the signature reads only these: the character file, its resolved anatomy (engine.py:175,
+# landmarks.py:67, sprite_framing.py:85), the raw humanoid fields face.py:404-412 reads, the part files
+# and the vocabulary, which is never perturbed; a perturbation that leaves them equal cannot change it
+def _build_inputs(cfg: dict, registry_dir: str, files: list) -> str:
+    anatomy = resolve_anatomy(load_anatomy(cfg["archetype"], registry_dir), cfg.get("anatomy", {}))
+    humanoid = load_anatomy("humanoid", registry_dir) if "face" in cfg else {}
+    return _digest((cfg, anatomy, humanoid.get("features"), humanoid.get("primitive_defaults"),
+                    [_file_bytes(os.path.join(registry_dir, rel)) for rel in files]))
+
+
 def _baseline(copy: _Copy, name: str, characters_dir: str, metrics: bool) -> dict:
     base = copy.baselines.setdefault(name, {})
     cfg = _load(copy.registry, f"{CHARACTERS}{name}.json")
     if "parts" not in base:
-        base["parts"] = {label: _digest(build()) for label, build in _parts(cfg, copy.registry)}
+        # only numbers are perturbed, and a number never changes which files a character reaches
+        base["files"] = [rel for rel in reached_files(cfg, name, copy.registry)
+                         if not rel.startswith(("anatomy/", INSTRUMENT))]
+        base["body_files"] = [rel for rel in base["files"] if rel.startswith(("bodyparts/", "wardrobe/"))]
+        base["parts"] = {label: _digest(build()) for label, build in _parts(cfg, copy.registry, base["body_files"])}
+        base["build_inputs"] = _build_inputs(cfg, copy.registry, base["files"])
     if metrics and "values" not in base:
         base["inputs"] = load_inputs(name, characters_dir, copy.registry)
         base["values"] = _values(compute(name, cfg, base["inputs"], copy.registry))
@@ -199,7 +317,8 @@ def _baseline(copy: _Copy, name: str, characters_dir: str, metrics: bool) -> dic
 def _evaluate(copy: _Copy, name: str, key_path: str, base: dict, metrics: bool) -> tuple:
     _validate(copy, key_path.partition(":")[0])
     cfg = _load(copy.registry, f"{CHARACTERS}{name}.json")
-    changed = _signature_changed(cfg, copy.registry, base["parts"], key_path)
+    changed = (_build_inputs(cfg, copy.registry, base["files"]) != base["build_inputs"]
+               and _signature_changed(cfg, copy.registry, base["parts"], key_path, base["body_files"]))
     if not (changed and metrics):
         return changed, {}, {}
     return (changed, *_diff(base["values"], _values(compute(name, cfg, base["inputs"], copy.registry))))
@@ -263,6 +382,14 @@ def _job(args: tuple) -> dict:
     return {"name": name, **perturb(name, key_path, registry_dir, work_dir, characters_dir, metrics)}
 
 
+def _under(path: str, root: str) -> bool:
+    try:
+        return os.path.commonpath([path, root]) == root
+    except ValueError:
+        # paths on different drives share no root
+        return False
+
+
 def perturb_all(jobs: list, registry_dir: str = "registry", workers: int | None = os.cpu_count(),
                 characters_dir: str = "characters", metrics: bool = True, progress=None) -> list:
     work_root = tempfile.mkdtemp(prefix="sensitivity-")
@@ -277,13 +404,13 @@ def perturb_all(jobs: list, registry_dir: str = "registry", workers: int | None 
                     progress(len(out), len(tasks))
         else:
             with concurrent.futures.ProcessPoolExecutor(workers) as pool:
-                for result in pool.map(_job, tasks, chunksize=1 if metrics else 16):
+                for result in pool.map(_job, tasks, chunksize=1 if metrics else 4):
                     out.append(result)
                     if progress:
                         progress(len(out), len(tasks))
     finally:
         root = os.path.abspath(work_root)
-        for key in [k for k in _COPIES if os.path.commonpath([k[1], root]) == root]:
+        for key in [k for k in _COPIES if _under(k[1], root)]:
             del _COPIES[key]
         shutil.rmtree(work_root, ignore_errors=True)
     return out

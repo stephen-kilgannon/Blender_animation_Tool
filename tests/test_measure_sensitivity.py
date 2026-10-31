@@ -180,3 +180,18 @@ def test_perturb_all_drops_its_registry_copies(tmp_path):
     before = set(sensitivity._COPIES)
     sensitivity.perturb_all([("sasha", KEY)], REG, 1, CHARS, metrics=False)
     assert set(sensitivity._COPIES) == before
+
+
+def test_memoised_builds_agree_with_full_builds(tmp_path):
+    reg = _copy_registry(tmp_path)
+    for key in ("characters/sasha.json:/face/eyes/width", "characters/sasha.json:/hands/curl",
+                "characters/sasha.json:/face/brows/arch", "anatomy/humanoid.json:/girths/neck/0"):
+        base = sensitivity._baseline(sensitivity._Copy(reg), "sasha", CHARS, metrics=False)
+        before = sensitivity.build_signature(_cfg("sasha", reg), "sasha", reg)
+        original = reach.get_key(reg, key)
+        reach.set_key(reg, key, original + sensitivity.step_for(original))
+        cfg = _cfg("sasha", reg)
+        full = sensitivity.build_signature(cfg, "sasha", reg) != before
+        memo = sensitivity._signature_changed(cfg, reg, base["parts"], key, base["body_files"])
+        assert memo == full, key
+        reach.set_key(reg, key, original)

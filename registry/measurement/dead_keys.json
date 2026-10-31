@@ -991,42 +991,42 @@
   },
   {
     "key": "characters/auditor.json:/anatomy/widths/arm_w",
-    "reason": "`arm_w` sets only the elbow and wrist x (`skeleton.py:96-98`), and this character's `pose.targets` replace elbow.L/R and wrist.L/R outright (`skeleton.py:137-158`)",
+    "reason": "`arm_w` sets only the elbow and wrist x (`skeleton.py:96-98`, through `arm_hw`), and this character's `pose.targets` replace elbow.L/R and wrist.L/R outright (`skeleton.py:137-158`)",
     "review": "pending user"
   },
   {
     "key": "characters/cryptolocker.json:/anatomy/widths/arm_w",
-    "reason": "`arm_w` sets only the elbow and wrist x (`skeleton.py:96-98`), and this character's `pose.targets` replace elbow.L/R and wrist.L/R outright (`skeleton.py:137-158`)",
+    "reason": "`arm_w` sets only the elbow and wrist x (`skeleton.py:96-98`, through `arm_hw`), and this character's `pose.targets` replace elbow.L/R and wrist.L/R outright (`skeleton.py:137-158`)",
     "review": "pending user"
   },
   {
     "key": "characters/enforcer.json:/anatomy/widths/arm_w",
-    "reason": "`arm_w` sets only the elbow and wrist x (`skeleton.py:96-98`), and this character's `pose.targets` replace elbow.L/R and wrist.L/R outright (`skeleton.py:137-158`)",
+    "reason": "`arm_w` sets only the elbow and wrist x (`skeleton.py:96-98`, through `arm_hw`), and this character's `pose.targets` replace elbow.L/R and wrist.L/R outright (`skeleton.py:137-158`)",
     "review": "pending user"
   },
   {
     "key": "characters/lynx.json:/anatomy/widths/arm_w",
-    "reason": "`arm_w` sets only the elbow and wrist x (`skeleton.py:96-98`), and this character's `pose.targets` replace elbow.L/R and wrist.L/R outright (`skeleton.py:137-158`)",
+    "reason": "`arm_w` sets only the elbow and wrist x (`skeleton.py:96-98`, through `arm_hw`), and this character's `pose.targets` replace elbow.L/R and wrist.L/R outright (`skeleton.py:137-158`)",
     "review": "pending user"
   },
   {
     "key": "characters/neil.json:/anatomy/widths/arm_w",
-    "reason": "`arm_w` sets only the elbow and wrist x (`skeleton.py:96-98`), and this character's `pose.targets` replace elbow.L/R and wrist.L/R outright (`skeleton.py:137-158`)",
+    "reason": "`arm_w` sets only the elbow and wrist x (`skeleton.py:96-98`, through `arm_hw`), and this character's `pose.targets` replace elbow.L/R and wrist.L/R outright (`skeleton.py:137-158`)",
     "review": "pending user"
   },
   {
     "key": "characters/steve.json:/anatomy/widths/arm_w",
-    "reason": "`arm_w` sets only the elbow and wrist x (`skeleton.py:96-98`), and this character's `pose.targets` replace elbow.L/R and wrist.L/R outright (`skeleton.py:137-158`)",
+    "reason": "`arm_w` sets only the elbow and wrist x (`skeleton.py:96-98`, through `arm_hw`), and this character's `pose.targets` replace elbow.L/R and wrist.L/R outright (`skeleton.py:137-158`)",
     "review": "pending user"
   },
   {
     "key": "characters/syndicate.json:/anatomy/widths/arm_w",
-    "reason": "`arm_w` sets only the elbow and wrist x (`skeleton.py:96-98`), and this character's `pose.targets` replace elbow.L/R and wrist.L/R outright (`skeleton.py:137-158`)",
+    "reason": "`arm_w` sets only the elbow and wrist x (`skeleton.py:96-98`, through `arm_hw`), and this character's `pose.targets` replace elbow.L/R and wrist.L/R outright (`skeleton.py:137-158`)",
     "review": "pending user"
   },
   {
     "key": "characters/trevor.json:/anatomy/widths/arm_w",
-    "reason": "`arm_w` sets only the elbow and wrist x (`skeleton.py:96-98`), and this character's `pose.targets` replace elbow.L/R and wrist.L/R outright (`skeleton.py:137-158`)",
+    "reason": "`arm_w` sets only the elbow and wrist x (`skeleton.py:96-98`, through `arm_hw`), and this character's `pose.targets` replace elbow.L/R and wrist.L/R outright (`skeleton.py:137-158`)",
     "review": "pending user"
   },
   {
@@ -1036,82 +1036,82 @@
   },
   {
     "key": "characters/auditor.json:/anatomy/widths/hip_hw",
-    "reason": "`hip_hw` sets only the elbow and wrist x (`skeleton.py:96-98`), and this character's `pose.targets` replace elbow.L/R and wrist.L/R outright (`skeleton.py:137-158`)",
+    "reason": "`hip_hw` sets only the wrist x (`skeleton.py:98`), and this character's `pose.targets` replace wrist.L/R outright (`skeleton.py:137-158`)",
     "review": "pending user"
   },
   {
     "key": "characters/cryptolocker.json:/anatomy/widths/hip_hw",
-    "reason": "`hip_hw` sets only the elbow and wrist x (`skeleton.py:96-98`), and this character's `pose.targets` replace elbow.L/R and wrist.L/R outright (`skeleton.py:137-158`)",
+    "reason": "`hip_hw` sets only the wrist x (`skeleton.py:98`), and this character's `pose.targets` replace wrist.L/R outright (`skeleton.py:137-158`)",
     "review": "pending user"
   },
   {
     "key": "characters/enforcer.json:/anatomy/widths/hip_hw",
-    "reason": "`hip_hw` sets only the elbow and wrist x (`skeleton.py:96-98`), and this character's `pose.targets` replace elbow.L/R and wrist.L/R outright (`skeleton.py:137-158`)",
+    "reason": "`hip_hw` sets only the wrist x (`skeleton.py:98`), and this character's `pose.targets` replace wrist.L/R outright (`skeleton.py:137-158`)",
     "review": "pending user"
   },
   {
     "key": "characters/lynx.json:/anatomy/widths/hip_hw",
-    "reason": "`hip_hw` sets only the elbow and wrist x (`skeleton.py:96-98`), and this character's `pose.targets` replace elbow.L/R and wrist.L/R outright (`skeleton.py:137-158`)",
+    "reason": "`hip_hw` sets only the wrist x (`skeleton.py:98`), and this character's `pose.targets` replace wrist.L/R outright (`skeleton.py:137-158`)",
     "review": "pending user"
   },
   {
     "key": "characters/neil.json:/anatomy/widths/hip_hw",
-    "reason": "`hip_hw` sets only the elbow and wrist x (`skeleton.py:96-98`), and this character's `pose.targets` replace elbow.L/R and wrist.L/R outright (`skeleton.py:137-158`)",
+    "reason": "`hip_hw` sets only the wrist x (`skeleton.py:98`), and this character's `pose.targets` replace wrist.L/R outright (`skeleton.py:137-158`)",
     "review": "pending user"
   },
   {
     "key": "characters/steve.json:/anatomy/widths/hip_hw",
-    "reason": "`hip_hw` sets only the elbow and wrist x (`skeleton.py:96-98`), and this character's `pose.targets` replace elbow.L/R and wrist.L/R outright (`skeleton.py:137-158`)",
+    "reason": "`hip_hw` sets only the wrist x (`skeleton.py:98`), and this character's `pose.targets` replace wrist.L/R outright (`skeleton.py:137-158`)",
     "review": "pending user"
   },
   {
     "key": "characters/syndicate.json:/anatomy/widths/hip_hw",
-    "reason": "`hip_hw` sets only the elbow and wrist x (`skeleton.py:96-98`), and this character's `pose.targets` replace elbow.L/R and wrist.L/R outright (`skeleton.py:137-158`)",
+    "reason": "`hip_hw` sets only the wrist x (`skeleton.py:98`), and this character's `pose.targets` replace wrist.L/R outright (`skeleton.py:137-158`)",
     "review": "pending user"
   },
   {
     "key": "characters/trevor.json:/anatomy/widths/hip_hw",
-    "reason": "`hip_hw` sets only the elbow and wrist x (`skeleton.py:96-98`), and this character's `pose.targets` replace elbow.L/R and wrist.L/R outright (`skeleton.py:137-158`)",
+    "reason": "`hip_hw` sets only the wrist x (`skeleton.py:98`), and this character's `pose.targets` replace wrist.L/R outright (`skeleton.py:137-158`)",
     "review": "pending user"
   },
   {
     "key": "characters/auditor.json:/anatomy/widths/jacket_waist_hw",
-    "reason": "`jacket_waist_hw` sets only the elbow and wrist x (`skeleton.py:96-98`), and this character's `pose.targets` replace elbow.L/R and wrist.L/R outright (`skeleton.py:137-158`)",
+    "reason": "`jacket_waist_hw` sets only the elbow x (`skeleton.py:97`), and this character's `pose.targets` replace elbow.L/R outright (`skeleton.py:137-158`)",
     "review": "pending user"
   },
   {
     "key": "characters/cryptolocker.json:/anatomy/widths/jacket_waist_hw",
-    "reason": "`jacket_waist_hw` sets only the elbow and wrist x (`skeleton.py:96-98`), and this character's `pose.targets` replace elbow.L/R and wrist.L/R outright (`skeleton.py:137-158`)",
+    "reason": "`jacket_waist_hw` sets only the elbow x (`skeleton.py:97`), and this character's `pose.targets` replace elbow.L/R outright (`skeleton.py:137-158`)",
     "review": "pending user"
   },
   {
     "key": "characters/enforcer.json:/anatomy/widths/jacket_waist_hw",
-    "reason": "`jacket_waist_hw` sets only the elbow and wrist x (`skeleton.py:96-98`), and this character's `pose.targets` replace elbow.L/R and wrist.L/R outright (`skeleton.py:137-158`)",
+    "reason": "`jacket_waist_hw` sets only the elbow x (`skeleton.py:97`), and this character's `pose.targets` replace elbow.L/R outright (`skeleton.py:137-158`)",
     "review": "pending user"
   },
   {
     "key": "characters/lynx.json:/anatomy/widths/jacket_waist_hw",
-    "reason": "`jacket_waist_hw` sets only the elbow and wrist x (`skeleton.py:96-98`), and this character's `pose.targets` replace elbow.L/R and wrist.L/R outright (`skeleton.py:137-158`)",
+    "reason": "`jacket_waist_hw` sets only the elbow x (`skeleton.py:97`), and this character's `pose.targets` replace elbow.L/R outright (`skeleton.py:137-158`)",
     "review": "pending user"
   },
   {
     "key": "characters/neil.json:/anatomy/widths/jacket_waist_hw",
-    "reason": "`jacket_waist_hw` sets only the elbow and wrist x (`skeleton.py:96-98`), and this character's `pose.targets` replace elbow.L/R and wrist.L/R outright (`skeleton.py:137-158`)",
+    "reason": "`jacket_waist_hw` sets only the elbow x (`skeleton.py:97`), and this character's `pose.targets` replace elbow.L/R outright (`skeleton.py:137-158`)",
     "review": "pending user"
   },
   {
     "key": "characters/steve.json:/anatomy/widths/jacket_waist_hw",
-    "reason": "`jacket_waist_hw` sets only the elbow and wrist x (`skeleton.py:96-98`), and this character's `pose.targets` replace elbow.L/R and wrist.L/R outright (`skeleton.py:137-158`)",
+    "reason": "`jacket_waist_hw` sets only the elbow x (`skeleton.py:97`), and this character's `pose.targets` replace elbow.L/R outright (`skeleton.py:137-158`)",
     "review": "pending user"
   },
   {
     "key": "characters/syndicate.json:/anatomy/widths/jacket_waist_hw",
-    "reason": "`jacket_waist_hw` sets only the elbow and wrist x (`skeleton.py:96-98`), and this character's `pose.targets` replace elbow.L/R and wrist.L/R outright (`skeleton.py:137-158`)",
+    "reason": "`jacket_waist_hw` sets only the elbow x (`skeleton.py:97`), and this character's `pose.targets` replace elbow.L/R outright (`skeleton.py:137-158`)",
     "review": "pending user"
   },
   {
     "key": "characters/trevor.json:/anatomy/widths/jacket_waist_hw",
-    "reason": "`jacket_waist_hw` sets only the elbow and wrist x (`skeleton.py:96-98`), and this character's `pose.targets` replace elbow.L/R and wrist.L/R outright (`skeleton.py:137-158`)",
+    "reason": "`jacket_waist_hw` sets only the elbow x (`skeleton.py:97`), and this character's `pose.targets` replace elbow.L/R outright (`skeleton.py:137-158`)",
     "review": "pending user"
   },
   {
