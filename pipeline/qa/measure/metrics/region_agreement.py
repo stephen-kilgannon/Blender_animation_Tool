@@ -68,8 +68,11 @@ def compare(ref: np.ndarray, render: np.ndarray, pixel: float) -> dict:
     return out
 
 
-def _region_rows(uid: str, view: str, emotion, region: str, out: dict, side: str | None) -> list:
-    rows = [row(SPEC, uid, view, emotion, region, "iou", out["iou"], "iou")]
+def region_rows(uid: str, view: str, emotion, region: str, out: dict, side: str | None) -> list:
+    if side is not None:
+        rows = [row(SPEC, uid, view, emotion, region, "iou", None, "iou", missing=side)]
+    else:
+        rows = [row(SPEC, uid, view, emotion, region, "iou", out["iou"], "iou")]
     for quantity in SHAPE:
         if quantity not in out:
             rows.append(row(SPEC, uid, view, emotion, region, quantity, None, "head", missing=side))
@@ -93,6 +96,6 @@ def compute(ctx) -> list:
         for label in sorted((set(np.unique(ref)) | set(np.unique(render))) - {0}):
             a, b = ref == label, render == label
             side = "reference" if not a.any() else "render" if not b.any() else None
-            rows += _region_rows(uid, nearest_view(unit.view), unit.emotion, names[int(label) - 1],
+            rows += region_rows(uid, nearest_view(unit.view), unit.emotion, names[int(label) - 1],
                                  compare(a, b, pixel), side)
     return rows

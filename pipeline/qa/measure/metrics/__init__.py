@@ -78,10 +78,10 @@ def unit_landmark_rows(spec, ctx, uid: str, unit) -> list:
         rows.append(delta_row(spec, uid, view, unit.emotion, name, ctx.vocab.landmarks[name]["group"],
                               reference, render, **extra))
     ratio = ctx.aligned[uid].head_height_ratio
-    if ratio is None:
-        side = missing_side(_ratio_pair(ctx.vocab), reference, render) or "reference"
-        rows.append(row(spec, uid, view, unit.emotion, HEAD_HEIGHT_RATIO, "head", None, "head",
+    side = missing_side(_ratio_pair(ctx.vocab), reference, render)
+    if ratio is not None:
+        rows.append(row(spec, uid, view, unit.emotion, HEAD_HEIGHT_RATIO, "head", ratio, "ratio", **flags))
+    elif side is not None:
+        rows.append(row(spec, uid, view, unit.emotion, HEAD_HEIGHT_RATIO, "head", None, "ratio",
                         missing=side, **flags))
-    else:
-        rows.append(row(spec, uid, view, unit.emotion, HEAD_HEIGHT_RATIO, "head", ratio, "head", **flags))
     return rows

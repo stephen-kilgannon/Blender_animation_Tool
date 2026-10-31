@@ -11,6 +11,7 @@ from pipeline.qa.measure.annotation import file_sha256
 from pipeline.qa.measure.metrics import expression_fit, face_ratios, landmark_error, palette_roles
 from pipeline.qa.measure.metrics import region_agreement
 from pipeline.qa.measure.plugins import MeasureContext, load_metrics
+from pipeline.qa.measure.reconstruct import predict
 from pipeline.qa.measure.vocabulary import vocabulary_for
 from pipeline.qa.reference_metrics import masked_colour_distances
 
@@ -79,7 +80,7 @@ def test_landmark_error_is_zero_when_reference_equals_render(sasha_front):
     for r in measured:
         assert r["value"] == pytest.approx(0.0, abs=1e-6), r["key"]
         assert r["units"] == "head" and r["metric"] == "landmark_error" and r["version"] == "1.0.0"
-    assert rows["head_height_ratio"]["value"] == pytest.approx(1.0)
+    assert rows["head_height_ratio"]["value"] == pytest.approx(1.0) and rows["head_height_ratio"]["units"] == "ratio"
     assert rows["nose.tip"]["group"] == "face" and rows["shoulder.L"]["group"] == "body"
 
 
@@ -146,6 +147,18 @@ def test_region_iou_and_boundary_distance_on_known_masks():
     assert region_agreement.compare(ref, np.zeros_like(ref), pixel=0.5) == {"iou": 0.0}
 
 
+def test_a_region_on_one_side_only_reports_its_iou_missing_not_zero():
+    ref = np.zeros((40, 40), dtype=bool)
+    ref[10:30, 10:30] = True
+    rows = region_agreement.region_rows("u", "front", None, "hair",
+                                        region_agreement.compare(ref, np.zeros_like(ref), pixel=0.5), "render")
+    assert {r["group"] for r in rows} == {"iou", *region_agreement.SHAPE}
+    for r in rows:
+        assert r["value"] is None and r["missing"] == "render", r["group"]
+    both = region_agreement.region_rows("u", "front", None, "hair", region_agreement.compare(ref, ref, 0.5), None)
+    assert both[0]["group"] == "iou" and both[0]["value"] == pytest.approx(1.0) and "missing" not in both[0]
+
+
 def test_palette_uses_annotated_regions():
     image = np.zeros((30, 30, 3), dtype=np.uint8)
     image[:] = (200, 10, 10)
@@ -168,7 +181,7 @@ def test_palette_uses_annotated_regions():
                                   "images": {"ref.png": image}})
     rows = _rows(palette_roles.compute(ctx))
     assert set(rows) == {"suit"}
-    assert rows["suit"]["value"] == pytest.approx(0.0) and rows["suit"]["units"] == "deltaE"
+    assert rows["suit"]["value"] == pytest.approx(0.0) and rows["suit"]["units"] == "rgb"
     assert rows["suit"]["group"] == region
 
 
@@ -229,3 +242,38 @@ def test_result_header_records_versions_and_hashes(faceless_run):
         assert header["reference_hashes"][image["file"]] == file_sha256(str(folder / image["file"]))
     for ann in (folder / "annotations").glob("*.json"):
         assert header["reference_hashes"][f"annotations/{ann.name}"] == file_sha256(str(ann))
+
+
+def test_a_back_unit_aligns_against_the_predicted_back_of_the_render(sasha_front):
+    cfg, vocab, _ = sasha_front
+    prior = measure._Renders(cfg, vocab, REG).prior("office")
+    back = predict(measure._as_reconstruction(prior), "back")
+    ctx, skipped = _assemble("sasha", _manifest("sasha", view="back"), {"ref.png": _ann(_px(back))})
+    assert skipped == []
+    rows = [r for r in landmark_error.compute(ctx) if r["unit"] == "ref.png"]
+    measured = [r for r in rows if r["value"] is not None and r["key"] != "head_height_ratio"]
+    assert len(measured) > 5
+    assert all(r["predicted"] is True and r["view"] == "back" for r in rows)
+    assert max(r["value"] for r in measured) == pytest.approx(0.0, abs=1e-6)
+
+
+def test_views_no_reference_covers_get_predicted_rows_with_weights(sasha_front):
+    _, _, world = sasha_front
+    ctx, _ = _assemble("sasha", _manifest("sasha"), {"ref.png": _ann(_px(world))})
+    assert set(ctx.reconstruction["office"]["predicted"]) == {"side", "quarter"}
+    rows = [r for r in landmark_error.compute(ctx) if r["unit"] == "reconstruction:office"]
+    assert {r["view"] for r in rows} == {"side", "quarter"}
+    measured = [r for r in rows if r["value"] is not None]
+    assert measured and all(r["predicted"] is True and 0.0 < r["weight"] <= 1.0 for r in measured)
+    del ctx.reconstruction["office"]["result"].targets["chin"]
+    chin = [r for r in landmark_error.compute(ctx) if r["unit"] == "reconstruction:office" and r["key"] == "chin"]
+    assert chin and all(r["value"] is None and r["missing"] == "reference" for r in chin)
+
+
+def test_a_unit_that_cannot_be_aligned_is_skipped_with_its_reason(sasha_front):
+    _, _, world = sasha_front
+    only_top = {"head.top": _px(world)["head.top"]}
+    ctx, skipped = _assemble("sasha", _manifest("sasha"), {"ref.png": _ann(only_top)})
+    assert [s["unit"] for s in skipped] == ["ref.png"]
+    assert "alignment set" in skipped[0]["reason"] and "chin" in skipped[0]["reason"]
+    assert "ref.png" not in ctx.aligned and not landmark_error.compute(ctx)

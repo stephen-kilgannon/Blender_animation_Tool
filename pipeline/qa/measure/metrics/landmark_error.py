@@ -14,10 +14,11 @@ def _predicted_rows(ctx) -> list:
         result = entry["result"]
         for view, render in sorted(entry["predicted"].items()):
             predicted = predict(result, view)
-            for name in sorted(set(predicted) & set(render)):
+            for name in sorted(render):
+                weight = {"weight": result.weights[name]} if name in result.weights else {}
                 rows.append(delta_row(SPEC, RECONSTRUCTION_UNIT.format(look=look), view, None, name,
                                       ctx.vocab.landmarks[name]["group"], predicted, render,
-                                      predicted=True, weight=result.weights[name]))
+                                      predicted=True, **weight))
     return rows
 
 

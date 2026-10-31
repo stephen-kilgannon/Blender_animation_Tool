@@ -11,8 +11,10 @@ from pipeline.qa.measure.plugins import MetricSpec
 from pipeline.qa.measure.raster import drawn_paths, paint_samples, render_frame
 from pipeline.qa.reference_metrics import masked_colour_distances
 
-SPEC = MetricSpec("palette_roles", "1.0.0", frozenset({"regions", "palette"}), "deltaE")
+SPEC = MetricSpec("palette_roles", "1.0.0", frozenset({"regions", "palette"}), "rgb")
 REGION_SEP = "+"
+# the region is annotated but nothing of it survives the erosion that drops its ink lines
+TOO_SMALL = "too_small"
 
 
 def base_role(role: str) -> str:
@@ -60,7 +62,7 @@ def compute(ctx) -> list:
         for role in sorted(masks):
             group = REGION_SEP.join(roles[role])
             if role in distances:
-                rows.append(row(SPEC, uid, view, unit.emotion, role, group, distances[role], "deltaE"))
+                rows.append(row(SPEC, uid, view, unit.emotion, role, group, distances[role], "rgb"))
             else:
-                rows.append(row(SPEC, uid, view, unit.emotion, role, group, None, "deltaE", missing="reference"))
+                rows.append(row(SPEC, uid, view, unit.emotion, role, group, None, "rgb", missing=TOO_SMALL))
     return rows
