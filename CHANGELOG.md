@@ -4,6 +4,8 @@ One-sentence summaries of significant commits.
 
 ## 2026-10-31 (reference measurement)
 
+**02a3d95** - Added the M8 sensitivity map (`sensitivity.py`, `scripts/measure_sensitivity.py`) and a dead-parameter test that fails on any character or archetype key no build reads unless `dead_keys.json` lists it with a reason; the first scan found 241 dead keys (jaw_width, cheekbone_width and forehead_width among them, but chin_width is live), all allow-listed, with every key outside the face proportions waiting on user review.
+
 **03591a9** - Fixed the M7 review findings: palette rows are labelled `rgb` and `head_height_ratio` `ratio`, a region annotated on one side only reports a null IoU marked missing instead of 0, predicted views report missing landmarks, and new tests cover back-unit prediction, reconstruction rows and skipped units.
 
 **3561fa0** - Added the M7 metrics (landmark error with M6 predictions, face ratios mapped to registry keys, region agreement, palette on annotated regions, expression fit) and the `measure` stage (`measure.run`, `scripts/measure_run.py`), which writes a reproducible, header-stamped result for all nine characters.
