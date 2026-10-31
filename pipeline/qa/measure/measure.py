@@ -215,10 +215,12 @@ def _load_cfg(name: str, registry_dir: str) -> dict:
         return json.load(f)
 
 
-def run(name: str, characters_dir: str = "characters", registry_dir: str = "registry",
-        out_root: str = "renders/measure") -> dict:
-    cfg = _load_cfg(name, registry_dir)
-    manifest, annotations, ref_labels, images, hashes, skipped = _load_inputs(name, characters_dir, registry_dir)
+def load_inputs(name: str, characters_dir: str = "characters", registry_dir: str = "registry") -> tuple:
+    return _load_inputs(name, characters_dir, registry_dir)
+
+
+def compute(name: str, cfg: dict, inputs: tuple, registry_dir: str = "registry") -> dict:
+    manifest, annotations, ref_labels, images, hashes, skipped = inputs
     ctx, unaligned = assemble(name, cfg, manifest, annotations, ref_labels, images, registry_dir)
     metrics = load_metrics(registry_dir)
     have = satisfied(ctx)
@@ -230,11 +232,17 @@ def run(name: str, characters_dir: str = "characters", registry_dir: str = "regi
             continue
         rows += module.compute(ctx)
     plugins = {m.SPEC.name: m.SPEC.version for m in metrics}
-    doc = {
+    return {
         "header": header(STAGE, cfg, name, registry_dir, hashes, plugins),
         "rows": sorted(rows, key=row_key),
         "skipped": sorted(skipped + unaligned, key=lambda s: s["unit"]),
         "skipped_metrics": sorted(unmet, key=lambda s: s["metric"]),
     }
+
+
+def run(name: str, characters_dir: str = "characters", registry_dir: str = "registry",
+        out_root: str = "renders/measure") -> dict:
+    cfg = _load_cfg(name, registry_dir)
+    doc = compute(name, cfg, _load_inputs(name, characters_dir, registry_dir), registry_dir)
     write_result(STAGE, name, doc, out_root, registry_dir)
     return doc

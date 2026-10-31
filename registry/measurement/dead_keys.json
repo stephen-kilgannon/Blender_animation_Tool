@@ -1,0 +1,1639 @@
+[
+  {
+    "key": "anatomy/bot.json:/girths/ankle/0",
+    "reason": "a fallback no character reaches: every bot. character () overrides it in its own anatomy block",
+    "review": "pending user"
+  },
+  {
+    "key": "anatomy/bot.json:/girths/ankle/1",
+    "reason": "a fallback no character reaches: every bot. character () overrides it in its own anatomy block",
+    "review": "pending user"
+  },
+  {
+    "key": "anatomy/bot.json:/girths/armpit/0",
+    "reason": "a fallback no character reaches: every bot. character () overrides it in its own anatomy block",
+    "review": "pending user"
+  },
+  {
+    "key": "anatomy/bot.json:/girths/armpit/1",
+    "reason": "a fallback no character reaches: every bot. character () overrides it in its own anatomy block",
+    "review": "pending user"
+  },
+  {
+    "key": "anatomy/bot.json:/girths/chest/0",
+    "reason": "a fallback no character reaches: every bot. character () overrides it in its own anatomy block",
+    "review": "pending user"
+  },
+  {
+    "key": "anatomy/bot.json:/girths/chest/1",
+    "reason": "a fallback no character reaches: every bot. character () overrides it in its own anatomy block",
+    "review": "pending user"
+  },
+  {
+    "key": "anatomy/bot.json:/girths/chin/0",
+    "reason": "a fallback no character reaches: every bot. character () overrides it in its own anatomy block",
+    "review": "pending user"
+  },
+  {
+    "key": "anatomy/bot.json:/girths/chin/1",
+    "reason": "a fallback no character reaches: every bot. character () overrides it in its own anatomy block",
+    "review": "pending user"
+  },
+  {
+    "key": "anatomy/bot.json:/girths/crown/0",
+    "reason": "a fallback no character reaches: every bot. character () overrides it in its own anatomy block",
+    "review": "pending user"
+  },
+  {
+    "key": "anatomy/bot.json:/girths/crown/1",
+    "reason": "a fallback no character reaches: every bot. character () overrides it in its own anatomy block",
+    "review": "pending user"
+  },
+  {
+    "key": "anatomy/bot.json:/girths/elbow/0",
+    "reason": "a fallback no character reaches: every bot. character () overrides it in its own anatomy block",
+    "review": "pending user"
+  },
+  {
+    "key": "anatomy/bot.json:/girths/elbow/1",
+    "reason": "a fallback no character reaches: every bot. character () overrides it in its own anatomy block",
+    "review": "pending user"
+  },
+  {
+    "key": "anatomy/bot.json:/girths/hand/0",
+    "reason": "a fallback no character reaches: every bot. character () overrides it in its own anatomy block",
+    "review": "pending user"
+  },
+  {
+    "key": "anatomy/bot.json:/girths/hand/1",
+    "reason": "a fallback no character reaches: every bot. character () overrides it in its own anatomy block",
+    "review": "pending user"
+  },
+  {
+    "key": "anatomy/bot.json:/girths/head/0",
+    "reason": "a fallback no character reaches: every bot. character () overrides it in its own anatomy block",
+    "review": "pending user"
+  },
+  {
+    "key": "anatomy/bot.json:/girths/head/1",
+    "reason": "a fallback no character reaches: every bot. character () overrides it in its own anatomy block",
+    "review": "pending user"
+  },
+  {
+    "key": "anatomy/bot.json:/girths/hip/0",
+    "reason": "a fallback no character reaches: every bot. character () overrides it in its own anatomy block",
+    "review": "pending user"
+  },
+  {
+    "key": "anatomy/bot.json:/girths/hip/1",
+    "reason": "a fallback no character reaches: every bot. character () overrides it in its own anatomy block",
+    "review": "pending user"
+  },
+  {
+    "key": "anatomy/bot.json:/girths/knee/0",
+    "reason": "a fallback no character reaches: every bot. character () overrides it in its own anatomy block",
+    "review": "pending user"
+  },
+  {
+    "key": "anatomy/bot.json:/girths/knee/1",
+    "reason": "a fallback no character reaches: every bot. character () overrides it in its own anatomy block",
+    "review": "pending user"
+  },
+  {
+    "key": "anatomy/bot.json:/girths/neck/0",
+    "reason": "a fallback no character reaches: every bot. character () overrides it in its own anatomy block",
+    "review": "pending user"
+  },
+  {
+    "key": "anatomy/bot.json:/girths/neck/1",
+    "reason": "a fallback no character reaches: every bot. character () overrides it in its own anatomy block",
+    "review": "pending user"
+  },
+  {
+    "key": "anatomy/bot.json:/girths/shoulder/0",
+    "reason": "a fallback no character reaches: every bot. character () overrides it in its own anatomy block",
+    "review": "pending user"
+  },
+  {
+    "key": "anatomy/bot.json:/girths/shoulder/1",
+    "reason": "a fallback no character reaches: every bot. character () overrides it in its own anatomy block",
+    "review": "pending user"
+  },
+  {
+    "key": "anatomy/bot.json:/girths/toe/0",
+    "reason": "a fallback no character reaches: every bot. character () overrides it in its own anatomy block",
+    "review": "pending user"
+  },
+  {
+    "key": "anatomy/bot.json:/girths/toe/1",
+    "reason": "a fallback no character reaches: every bot. character () overrides it in its own anatomy block",
+    "review": "pending user"
+  },
+  {
+    "key": "anatomy/bot.json:/girths/waist/0",
+    "reason": "a fallback no character reaches: every bot. character () overrides it in its own anatomy block",
+    "review": "pending user"
+  },
+  {
+    "key": "anatomy/bot.json:/girths/waist/1",
+    "reason": "a fallback no character reaches: every bot. character () overrides it in its own anatomy block",
+    "review": "pending user"
+  },
+  {
+    "key": "anatomy/bot.json:/girths/wrist/0",
+    "reason": "a fallback no character reaches: every bot. character () overrides it in its own anatomy block",
+    "review": "pending user"
+  },
+  {
+    "key": "anatomy/bot.json:/girths/wrist/1",
+    "reason": "a fallback no character reaches: every bot. character () overrides it in its own anatomy block",
+    "review": "pending user"
+  },
+  {
+    "key": "anatomy/bot.json:/head_count",
+    "reason": "a fallback no character reaches: every bot. character () overrides it in its own anatomy block",
+    "review": "pending user"
+  },
+  {
+    "key": "anatomy/bot.json:/head_h",
+    "reason": "a fallback no character reaches: every bot. character () overrides it in its own anatomy block",
+    "review": "pending user"
+  },
+  {
+    "key": "anatomy/bot.json:/primitive_defaults/band/width",
+    "reason": "a fallback no character reaches: every bot. character () overrides it in its own anatomy block",
+    "review": "pending user"
+  },
+  {
+    "key": "anatomy/bot.json:/primitive_defaults/band/wrap",
+    "reason": "a fallback no character reaches: every bot. character () overrides it in its own anatomy block",
+    "review": "pending user"
+  },
+  {
+    "key": "anatomy/bot.json:/primitive_defaults/blob/subdivisions",
+    "reason": "a fallback no character reaches: every bot. character () overrides it in its own anatomy block",
+    "review": "pending user"
+  },
+  {
+    "key": "anatomy/bot.json:/primitive_defaults/notch/gorge_z",
+    "reason": "a fallback no character reaches: every bot. character () overrides it in its own anatomy block",
+    "review": "pending user"
+  },
+  {
+    "key": "anatomy/bot.json:/primitive_defaults/notch/inset",
+    "reason": "a fallback no character reaches: every bot. character () overrides it in its own anatomy block",
+    "review": "pending user"
+  },
+  {
+    "key": "anatomy/bot.json:/primitive_defaults/notch/length",
+    "reason": "a fallback no character reaches: every bot. character () overrides it in its own anatomy block",
+    "review": "pending user"
+  },
+  {
+    "key": "anatomy/bot.json:/primitive_defaults/notch/peak",
+    "reason": "a fallback no character reaches: every bot. character () overrides it in its own anatomy block",
+    "review": "pending user"
+  },
+  {
+    "key": "anatomy/bot.json:/primitive_defaults/notch/roll",
+    "reason": "a fallback no character reaches: every bot. character () overrides it in its own anatomy block",
+    "review": "pending user"
+  },
+  {
+    "key": "anatomy/bot.json:/primitive_defaults/notch/subdivisions",
+    "reason": "a fallback no character reaches: every bot. character () overrides it in its own anatomy block",
+    "review": "pending user"
+  },
+  {
+    "key": "anatomy/bot.json:/primitive_defaults/notch/width",
+    "reason": "a fallback no character reaches: every bot. character () overrides it in its own anatomy block",
+    "review": "pending user"
+  },
+  {
+    "key": "anatomy/bot.json:/primitive_defaults/panel/collar_rise",
+    "reason": "a fallback no character reaches: every bot. character () overrides it in its own anatomy block",
+    "review": "pending user"
+  },
+  {
+    "key": "anatomy/bot.json:/primitive_defaults/panel/hem_at",
+    "reason": "a fallback no character reaches: every bot. character () overrides it in its own anatomy block",
+    "review": "pending user"
+  },
+  {
+    "key": "anatomy/bot.json:/primitive_defaults/panel/hem_flare",
+    "reason": "a fallback no character reaches: every bot. character () overrides it in its own anatomy block",
+    "review": "pending user"
+  },
+  {
+    "key": "anatomy/bot.json:/primitive_defaults/panel/open_front",
+    "reason": "a fallback no character reaches: every bot. character () overrides it in its own anatomy block",
+    "review": "pending user"
+  },
+  {
+    "key": "anatomy/bot.json:/primitive_defaults/panel/shade",
+    "reason": "a fallback no character reaches: every bot. character () overrides it in its own anatomy block",
+    "review": "pending user"
+  },
+  {
+    "key": "anatomy/bot.json:/primitive_defaults/panel/shoulder_slope",
+    "reason": "a fallback no character reaches: every bot. character () overrides it in its own anatomy block",
+    "review": "pending user"
+  },
+  {
+    "key": "anatomy/bot.json:/primitive_defaults/panel/subdivisions",
+    "reason": "a fallback no character reaches: every bot. character () overrides it in its own anatomy block",
+    "review": "pending user"
+  },
+  {
+    "key": "anatomy/bot.json:/primitive_defaults/panel/waist_suppression",
+    "reason": "a fallback no character reaches: every bot. character () overrides it in its own anatomy block",
+    "review": "pending user"
+  },
+  {
+    "key": "anatomy/bot.json:/primitive_defaults/patch/h",
+    "reason": "a fallback no character reaches: every bot. character () overrides it in its own anatomy block",
+    "review": "pending user"
+  },
+  {
+    "key": "anatomy/bot.json:/primitive_defaults/patch/w",
+    "reason": "a fallback no character reaches: every bot. character () overrides it in its own anatomy block",
+    "review": "pending user"
+  },
+  {
+    "key": "anatomy/bot.json:/primitive_defaults/seam/offset",
+    "reason": "a fallback no character reaches: every bot. character () overrides it in its own anatomy block",
+    "review": "pending user"
+  },
+  {
+    "key": "anatomy/bot.json:/primitive_defaults/seam/segments",
+    "reason": "a fallback no character reaches: every bot. character () overrides it in its own anatomy block",
+    "review": "pending user"
+  },
+  {
+    "key": "anatomy/bot.json:/primitive_defaults/sleeve/break_at",
+    "reason": "a fallback no character reaches: every bot. character () overrides it in its own anatomy block",
+    "review": "pending user"
+  },
+  {
+    "key": "anatomy/bot.json:/primitive_defaults/sleeve/cuff",
+    "reason": "a fallback no character reaches: every bot. character () overrides it in its own anatomy block",
+    "review": "pending user"
+  },
+  {
+    "key": "anatomy/bot.json:/primitive_defaults/sleeve/shoulder_seam",
+    "reason": "a fallback no character reaches: every bot. character () overrides it in its own anatomy block",
+    "review": "pending user"
+  },
+  {
+    "key": "anatomy/bot.json:/primitive_defaults/sleeve/taper",
+    "reason": "a fallback no character reaches: every bot. character () overrides it in its own anatomy block",
+    "review": "pending user"
+  },
+  {
+    "key": "anatomy/bot.json:/primitive_defaults/tube/segments",
+    "reason": "a fallback no character reaches: every bot. character () overrides it in its own anatomy block",
+    "review": "pending user"
+  },
+  {
+    "key": "anatomy/bot.json:/segments/armpit_drop_frac",
+    "reason": "a fallback no character reaches: every bot. character () overrides it in its own anatomy block",
+    "review": "pending user"
+  },
+  {
+    "key": "anatomy/bot.json:/segments/hip_to_crotch_frac",
+    "reason": "a fallback no character reaches: every bot. character () overrides it in its own anatomy block",
+    "review": "pending user"
+  },
+  {
+    "key": "anatomy/bot.json:/segments/neck_frac",
+    "reason": "a fallback no character reaches: every bot. character () overrides it in its own anatomy block",
+    "review": "pending user"
+  },
+  {
+    "key": "anatomy/bot.json:/segments/shin_frac",
+    "reason": "a fallback no character reaches: every bot. character () overrides it in its own anatomy block",
+    "review": "pending user"
+  },
+  {
+    "key": "anatomy/bot.json:/segments/shoe_frac",
+    "reason": "a fallback no character reaches: every bot. character () overrides it in its own anatomy block",
+    "review": "pending user"
+  },
+  {
+    "key": "anatomy/bot.json:/segments/shoulder_drop_frac",
+    "reason": "a fallback no character reaches: every bot. character () overrides it in its own anatomy block",
+    "review": "pending user"
+  },
+  {
+    "key": "anatomy/bot.json:/segments/thigh_frac",
+    "reason": "a fallback no character reaches: every bot. character () overrides it in its own anatomy block",
+    "review": "pending user"
+  },
+  {
+    "key": "anatomy/bot.json:/segments/torso_h_frac",
+    "reason": "a fallback no character reaches: every bot. character () overrides it in its own anatomy block",
+    "review": "pending user"
+  },
+  {
+    "key": "anatomy/bot.json:/segments/torso_to_waist_frac",
+    "reason": "a fallback no character reaches: every bot. character () overrides it in its own anatomy block",
+    "review": "pending user"
+  },
+  {
+    "key": "anatomy/bot.json:/segments/waist_to_hip_frac",
+    "reason": "a fallback no character reaches: every bot. character () overrides it in its own anatomy block",
+    "review": "pending user"
+  },
+  {
+    "key": "anatomy/bot.json:/style/base_radius_frac",
+    "reason": "read by no code: the draw engine takes style from the character's own `style` block (`palette.build_palette`, `compositor.line_width_for`); `resolve_anatomy` carries this archetype style but nothing reads it",
+    "review": "pending user"
+  },
+  {
+    "key": "anatomy/bot.json:/style/highlight_shift",
+    "reason": "read by no code: the draw engine takes style from the character's own `style` block (`palette.build_palette`, `compositor.line_width_for`); `resolve_anatomy` carries this archetype style but nothing reads it",
+    "review": "pending user"
+  },
+  {
+    "key": "anatomy/bot.json:/style/shadow_shift",
+    "reason": "read by no code: the draw engine takes style from the character's own `style` block (`palette.build_palette`, `compositor.line_width_for`); `resolve_anatomy` carries this archetype style but nothing reads it",
+    "review": "pending user"
+  },
+  {
+    "key": "anatomy/bot.json:/style/weights/contour",
+    "reason": "read by no code: the draw engine takes style from the character's own `style` block (`palette.build_palette`, `compositor.line_width_for`); `resolve_anatomy` carries this archetype style but nothing reads it",
+    "review": "pending user"
+  },
+  {
+    "key": "anatomy/bot.json:/style/weights/detail",
+    "reason": "read by no code: the draw engine takes style from the character's own `style` block (`palette.build_palette`, `compositor.line_width_for`); `resolve_anatomy` carries this archetype style but nothing reads it",
+    "review": "pending user"
+  },
+  {
+    "key": "anatomy/bot.json:/style/weights/edge",
+    "reason": "read by no code: the draw engine takes style from the character's own `style` block (`palette.build_palette`, `compositor.line_width_for`); `resolve_anatomy` carries this archetype style but nothing reads it",
+    "review": "pending user"
+  },
+  {
+    "key": "anatomy/bot.json:/style/weights/silhouette",
+    "reason": "read by no code: the draw engine takes style from the character's own `style` block (`palette.build_palette`, `compositor.line_width_for`); `resolve_anatomy` carries this archetype style but nothing reads it",
+    "review": "pending user"
+  },
+  {
+    "key": "anatomy/bot.json:/widths/ankle_x",
+    "reason": "a fallback no character reaches: every bot. character () overrides it in its own anatomy block",
+    "review": "pending user"
+  },
+  {
+    "key": "anatomy/bot.json:/widths/arm_w",
+    "reason": "a fallback no character reaches: every bot. character () overrides it in its own anatomy block",
+    "review": "pending user"
+  },
+  {
+    "key": "anatomy/bot.json:/widths/crotch_x",
+    "reason": "a fallback no character reaches: every bot. character () overrides it in its own anatomy block",
+    "review": "pending user"
+  },
+  {
+    "key": "anatomy/bot.json:/widths/face_width",
+    "reason": "a fallback no character reaches: every bot. character () overrides it in its own anatomy block",
+    "review": "pending user"
+  },
+  {
+    "key": "anatomy/bot.json:/widths/hip_hw",
+    "reason": "a fallback no character reaches: every bot. character () overrides it in its own anatomy block",
+    "review": "pending user"
+  },
+  {
+    "key": "anatomy/bot.json:/widths/jacket_waist_hw",
+    "reason": "a fallback no character reaches: every bot. character () overrides it in its own anatomy block",
+    "review": "pending user"
+  },
+  {
+    "key": "anatomy/bot.json:/widths/jaw_taper",
+    "reason": "a fallback no character reaches: every bot. character () overrides it in its own anatomy block",
+    "review": "pending user"
+  },
+  {
+    "key": "anatomy/bot.json:/widths/knee_x",
+    "reason": "a fallback no character reaches: every bot. character () overrides it in its own anatomy block",
+    "review": "pending user"
+  },
+  {
+    "key": "anatomy/bot.json:/widths/leg_w",
+    "reason": "a fallback no character reaches: every bot. character () overrides it in its own anatomy block",
+    "review": "pending user"
+  },
+  {
+    "key": "anatomy/bot.json:/widths/neck_hw",
+    "reason": "a fallback no character reaches: every bot. character () overrides it in its own anatomy block",
+    "review": "pending user"
+  },
+  {
+    "key": "anatomy/bot.json:/widths/torso_hw_s",
+    "reason": "a fallback no character reaches: every bot. character () overrides it in its own anatomy block",
+    "review": "pending user"
+  },
+  {
+    "key": "anatomy/humanoid.json:/girths/ankle/0",
+    "reason": "a fallback no character reaches: every humanoid. character () overrides it in its own anatomy block",
+    "review": "pending user"
+  },
+  {
+    "key": "anatomy/humanoid.json:/girths/ankle/1",
+    "reason": "a fallback no character reaches: every humanoid. character () overrides it in its own anatomy block",
+    "review": "pending user"
+  },
+  {
+    "key": "anatomy/humanoid.json:/girths/armpit/0",
+    "reason": "a fallback no character reaches: every humanoid. character () overrides it in its own anatomy block",
+    "review": "pending user"
+  },
+  {
+    "key": "anatomy/humanoid.json:/girths/armpit/1",
+    "reason": "a fallback no character reaches: every humanoid. character () overrides it in its own anatomy block",
+    "review": "pending user"
+  },
+  {
+    "key": "anatomy/humanoid.json:/girths/chest/0",
+    "reason": "a fallback no character reaches: every humanoid. character () overrides it in its own anatomy block",
+    "review": "pending user"
+  },
+  {
+    "key": "anatomy/humanoid.json:/girths/chest/1",
+    "reason": "a fallback no character reaches: every humanoid. character () overrides it in its own anatomy block",
+    "review": "pending user"
+  },
+  {
+    "key": "anatomy/humanoid.json:/girths/chin/0",
+    "reason": "a fallback no character reaches: every humanoid. character () overrides it in its own anatomy block",
+    "review": "pending user"
+  },
+  {
+    "key": "anatomy/humanoid.json:/girths/chin/1",
+    "reason": "a fallback no character reaches: every humanoid. character () overrides it in its own anatomy block",
+    "review": "pending user"
+  },
+  {
+    "key": "anatomy/humanoid.json:/girths/crown/0",
+    "reason": "a fallback no character reaches: every humanoid. character () overrides it in its own anatomy block",
+    "review": "pending user"
+  },
+  {
+    "key": "anatomy/humanoid.json:/girths/crown/1",
+    "reason": "a fallback no character reaches: every humanoid. character () overrides it in its own anatomy block",
+    "review": "pending user"
+  },
+  {
+    "key": "anatomy/humanoid.json:/girths/elbow/0",
+    "reason": "a fallback no character reaches: every humanoid. character () overrides it in its own anatomy block",
+    "review": "pending user"
+  },
+  {
+    "key": "anatomy/humanoid.json:/girths/elbow/1",
+    "reason": "a fallback no character reaches: every humanoid. character () overrides it in its own anatomy block",
+    "review": "pending user"
+  },
+  {
+    "key": "anatomy/humanoid.json:/girths/hand/0",
+    "reason": "a fallback no character reaches: every humanoid. character () overrides it in its own anatomy block",
+    "review": "pending user"
+  },
+  {
+    "key": "anatomy/humanoid.json:/girths/hand/1",
+    "reason": "a fallback no character reaches: every humanoid. character () overrides it in its own anatomy block",
+    "review": "pending user"
+  },
+  {
+    "key": "anatomy/humanoid.json:/girths/head/0",
+    "reason": "a fallback no character reaches: every humanoid. character () overrides it in its own anatomy block",
+    "review": "pending user"
+  },
+  {
+    "key": "anatomy/humanoid.json:/girths/head/1",
+    "reason": "a fallback no character reaches: every humanoid. character () overrides it in its own anatomy block",
+    "review": "pending user"
+  },
+  {
+    "key": "anatomy/humanoid.json:/girths/hip/0",
+    "reason": "a fallback no character reaches: every humanoid. character () overrides it in its own anatomy block",
+    "review": "pending user"
+  },
+  {
+    "key": "anatomy/humanoid.json:/girths/hip/1",
+    "reason": "a fallback no character reaches: every humanoid. character () overrides it in its own anatomy block",
+    "review": "pending user"
+  },
+  {
+    "key": "anatomy/humanoid.json:/girths/knee/0",
+    "reason": "a fallback no character reaches: every humanoid. character () overrides it in its own anatomy block",
+    "review": "pending user"
+  },
+  {
+    "key": "anatomy/humanoid.json:/girths/knee/1",
+    "reason": "a fallback no character reaches: every humanoid. character () overrides it in its own anatomy block",
+    "review": "pending user"
+  },
+  {
+    "key": "anatomy/humanoid.json:/girths/neck/0",
+    "reason": "a fallback no character reaches: every humanoid. character () overrides it in its own anatomy block",
+    "review": "pending user"
+  },
+  {
+    "key": "anatomy/humanoid.json:/girths/neck/1",
+    "reason": "a fallback no character reaches: every humanoid. character () overrides it in its own anatomy block",
+    "review": "pending user"
+  },
+  {
+    "key": "anatomy/humanoid.json:/girths/shoulder/0",
+    "reason": "a fallback no character reaches: every humanoid. character () overrides it in its own anatomy block",
+    "review": "pending user"
+  },
+  {
+    "key": "anatomy/humanoid.json:/girths/shoulder/1",
+    "reason": "a fallback no character reaches: every humanoid. character () overrides it in its own anatomy block",
+    "review": "pending user"
+  },
+  {
+    "key": "anatomy/humanoid.json:/girths/toe/0",
+    "reason": "a fallback no character reaches: every humanoid. character () overrides it in its own anatomy block",
+    "review": "pending user"
+  },
+  {
+    "key": "anatomy/humanoid.json:/girths/toe/1",
+    "reason": "a fallback no character reaches: every humanoid. character () overrides it in its own anatomy block",
+    "review": "pending user"
+  },
+  {
+    "key": "anatomy/humanoid.json:/girths/waist/0",
+    "reason": "a fallback no character reaches: every humanoid. character () overrides it in its own anatomy block",
+    "review": "pending user"
+  },
+  {
+    "key": "anatomy/humanoid.json:/girths/waist/1",
+    "reason": "a fallback no character reaches: every humanoid. character () overrides it in its own anatomy block",
+    "review": "pending user"
+  },
+  {
+    "key": "anatomy/humanoid.json:/girths/wrist/0",
+    "reason": "a fallback no character reaches: every humanoid. character () overrides it in its own anatomy block",
+    "review": "pending user"
+  },
+  {
+    "key": "anatomy/humanoid.json:/girths/wrist/1",
+    "reason": "a fallback no character reaches: every humanoid. character () overrides it in its own anatomy block",
+    "review": "pending user"
+  },
+  {
+    "key": "anatomy/humanoid.json:/head_count",
+    "reason": "a fallback no character reaches: every humanoid. character () overrides it in its own anatomy block",
+    "review": "pending user"
+  },
+  {
+    "key": "anatomy/humanoid.json:/head_h",
+    "reason": "a fallback no character reaches: every humanoid. character () overrides it in its own anatomy block",
+    "review": "pending user"
+  },
+  {
+    "key": "anatomy/humanoid.json:/primitive_defaults/band/width",
+    "reason": "a fallback no character reaches: every humanoid. character () overrides it in its own anatomy block",
+    "review": "pending user"
+  },
+  {
+    "key": "anatomy/humanoid.json:/primitive_defaults/band/wrap",
+    "reason": "a fallback no character reaches: every humanoid. character () overrides it in its own anatomy block",
+    "review": "pending user"
+  },
+  {
+    "key": "anatomy/humanoid.json:/primitive_defaults/blob/subdivisions",
+    "reason": "a fallback no character reaches: every humanoid. character () overrides it in its own anatomy block",
+    "review": "pending user"
+  },
+  {
+    "key": "anatomy/humanoid.json:/primitive_defaults/face_blob/subdivisions",
+    "reason": "a fallback no character reaches: every humanoid. character () overrides it in its own anatomy block",
+    "review": "pending user"
+  },
+  {
+    "key": "anatomy/humanoid.json:/primitive_defaults/face_seam/segments",
+    "reason": "a fallback no character reaches: every humanoid. character () overrides it in its own anatomy block",
+    "review": "pending user"
+  },
+  {
+    "key": "anatomy/humanoid.json:/primitive_defaults/notch/gorge_z",
+    "reason": "a fallback no character reaches: every humanoid. character () overrides it in its own anatomy block",
+    "review": "pending user"
+  },
+  {
+    "key": "anatomy/humanoid.json:/primitive_defaults/notch/inset",
+    "reason": "a fallback no character reaches: every humanoid. character () overrides it in its own anatomy block",
+    "review": "pending user"
+  },
+  {
+    "key": "anatomy/humanoid.json:/primitive_defaults/notch/length",
+    "reason": "a fallback no character reaches: every humanoid. character () overrides it in its own anatomy block",
+    "review": "pending user"
+  },
+  {
+    "key": "anatomy/humanoid.json:/primitive_defaults/notch/peak",
+    "reason": "a fallback no character reaches: every humanoid. character () overrides it in its own anatomy block",
+    "review": "pending user"
+  },
+  {
+    "key": "anatomy/humanoid.json:/primitive_defaults/notch/roll",
+    "reason": "a fallback no character reaches: every humanoid. character () overrides it in its own anatomy block",
+    "review": "pending user"
+  },
+  {
+    "key": "anatomy/humanoid.json:/primitive_defaults/notch/width",
+    "reason": "a fallback no character reaches: every humanoid. character () overrides it in its own anatomy block",
+    "review": "pending user"
+  },
+  {
+    "key": "anatomy/humanoid.json:/primitive_defaults/panel/hem_flare",
+    "reason": "a fallback no character reaches: every humanoid. character () overrides it in its own anatomy block",
+    "review": "pending user"
+  },
+  {
+    "key": "anatomy/humanoid.json:/primitive_defaults/panel/open_front",
+    "reason": "a fallback no character reaches: every humanoid. character () overrides it in its own anatomy block",
+    "review": "pending user"
+  },
+  {
+    "key": "anatomy/humanoid.json:/primitive_defaults/panel/shoulder_slope",
+    "reason": "a fallback no character reaches: every humanoid. character () overrides it in its own anatomy block",
+    "review": "pending user"
+  },
+  {
+    "key": "anatomy/humanoid.json:/primitive_defaults/panel/waist_suppression",
+    "reason": "a fallback no character reaches: every humanoid. character () overrides it in its own anatomy block",
+    "review": "pending user"
+  },
+  {
+    "key": "anatomy/humanoid.json:/primitive_defaults/patch/h",
+    "reason": "a fallback no character reaches: every humanoid. character () overrides it in its own anatomy block",
+    "review": "pending user"
+  },
+  {
+    "key": "anatomy/humanoid.json:/primitive_defaults/patch/w",
+    "reason": "a fallback no character reaches: every humanoid. character () overrides it in its own anatomy block",
+    "review": "pending user"
+  },
+  {
+    "key": "anatomy/humanoid.json:/primitive_defaults/seam/offset",
+    "reason": "a fallback no character reaches: every humanoid. character () overrides it in its own anatomy block",
+    "review": "pending user"
+  },
+  {
+    "key": "anatomy/humanoid.json:/primitive_defaults/sleeve/break_at",
+    "reason": "a fallback no character reaches: every humanoid. character () overrides it in its own anatomy block",
+    "review": "pending user"
+  },
+  {
+    "key": "anatomy/humanoid.json:/primitive_defaults/sleeve/cuff",
+    "reason": "a fallback no character reaches: every humanoid. character () overrides it in its own anatomy block",
+    "review": "pending user"
+  },
+  {
+    "key": "anatomy/humanoid.json:/primitive_defaults/sleeve/shoulder_seam",
+    "reason": "a fallback no character reaches: every humanoid. character () overrides it in its own anatomy block",
+    "review": "pending user"
+  },
+  {
+    "key": "anatomy/humanoid.json:/primitive_defaults/sleeve/taper",
+    "reason": "a fallback no character reaches: every humanoid. character () overrides it in its own anatomy block",
+    "review": "pending user"
+  },
+  {
+    "key": "anatomy/humanoid.json:/primitive_defaults/tube/segments",
+    "reason": "a fallback no character reaches: every humanoid. character () overrides it in its own anatomy block",
+    "review": "pending user"
+  },
+  {
+    "key": "anatomy/humanoid.json:/segments/shoe_frac",
+    "reason": "a fallback no character reaches: every humanoid. character () overrides it in its own anatomy block",
+    "review": "pending user"
+  },
+  {
+    "key": "anatomy/humanoid.json:/segments/torso_h_frac",
+    "reason": "a fallback no character reaches: every humanoid. character () overrides it in its own anatomy block",
+    "review": "pending user"
+  },
+  {
+    "key": "anatomy/humanoid.json:/style/base_radius_frac",
+    "reason": "read by no code: the draw engine takes style from the character's own `style` block (`palette.build_palette`, `compositor.line_width_for`); `resolve_anatomy` carries this archetype style but nothing reads it",
+    "review": "pending user"
+  },
+  {
+    "key": "anatomy/humanoid.json:/style/highlight_shift",
+    "reason": "read by no code: the draw engine takes style from the character's own `style` block (`palette.build_palette`, `compositor.line_width_for`); `resolve_anatomy` carries this archetype style but nothing reads it",
+    "review": "pending user"
+  },
+  {
+    "key": "anatomy/humanoid.json:/style/shadow_shift",
+    "reason": "read by no code: the draw engine takes style from the character's own `style` block (`palette.build_palette`, `compositor.line_width_for`); `resolve_anatomy` carries this archetype style but nothing reads it",
+    "review": "pending user"
+  },
+  {
+    "key": "anatomy/humanoid.json:/style/weights/contour",
+    "reason": "read by no code: the draw engine takes style from the character's own `style` block (`palette.build_palette`, `compositor.line_width_for`); `resolve_anatomy` carries this archetype style but nothing reads it",
+    "review": "pending user"
+  },
+  {
+    "key": "anatomy/humanoid.json:/style/weights/detail",
+    "reason": "read by no code: the draw engine takes style from the character's own `style` block (`palette.build_palette`, `compositor.line_width_for`); `resolve_anatomy` carries this archetype style but nothing reads it",
+    "review": "pending user"
+  },
+  {
+    "key": "anatomy/humanoid.json:/style/weights/edge",
+    "reason": "read by no code: the draw engine takes style from the character's own `style` block (`palette.build_palette`, `compositor.line_width_for`); `resolve_anatomy` carries this archetype style but nothing reads it",
+    "review": "pending user"
+  },
+  {
+    "key": "anatomy/humanoid.json:/style/weights/silhouette",
+    "reason": "read by no code: the draw engine takes style from the character's own `style` block (`palette.build_palette`, `compositor.line_width_for`); `resolve_anatomy` carries this archetype style but nothing reads it",
+    "review": "pending user"
+  },
+  {
+    "key": "anatomy/humanoid.json:/widths/ankle_x",
+    "reason": "a fallback no character reaches: every humanoid. character () overrides it in its own anatomy block",
+    "review": "pending user"
+  },
+  {
+    "key": "anatomy/humanoid.json:/widths/arm_w",
+    "reason": "a fallback no character reaches: every humanoid. character () overrides it in its own anatomy block",
+    "review": "pending user"
+  },
+  {
+    "key": "anatomy/humanoid.json:/widths/crotch_x",
+    "reason": "a fallback no character reaches: every humanoid. character () overrides it in its own anatomy block",
+    "review": "pending user"
+  },
+  {
+    "key": "anatomy/humanoid.json:/widths/face_width",
+    "reason": "a fallback no character reaches: every humanoid. character () overrides it in its own anatomy block",
+    "review": "pending user"
+  },
+  {
+    "key": "anatomy/humanoid.json:/widths/hip_hw",
+    "reason": "a fallback no character reaches: every humanoid. character () overrides it in its own anatomy block",
+    "review": "pending user"
+  },
+  {
+    "key": "anatomy/humanoid.json:/widths/jacket_waist_hw",
+    "reason": "a fallback no character reaches: every humanoid. character () overrides it in its own anatomy block",
+    "review": "pending user"
+  },
+  {
+    "key": "anatomy/humanoid.json:/widths/jaw_taper",
+    "reason": "a fallback no character reaches: every humanoid. character () overrides it in its own anatomy block",
+    "review": "pending user"
+  },
+  {
+    "key": "anatomy/humanoid.json:/widths/knee_x",
+    "reason": "a fallback no character reaches: every humanoid. character () overrides it in its own anatomy block",
+    "review": "pending user"
+  },
+  {
+    "key": "anatomy/humanoid.json:/widths/leg_w",
+    "reason": "a fallback no character reaches: every humanoid. character () overrides it in its own anatomy block",
+    "review": "pending user"
+  },
+  {
+    "key": "anatomy/humanoid.json:/widths/neck_hw",
+    "reason": "a fallback no character reaches: every humanoid. character () overrides it in its own anatomy block",
+    "review": "pending user"
+  },
+  {
+    "key": "anatomy/humanoid.json:/widths/torso_hw_s",
+    "reason": "a fallback no character reaches: every humanoid. character () overrides it in its own anatomy block",
+    "review": "pending user"
+  },
+  {
+    "key": "characters/{character}.json:/accessories/0/default_scale",
+    "reason": "read by no code: Phase 6 deleted the legacy props/FX path and the draw engine draws no accessories or FX block",
+    "review": "pending user"
+  },
+  {
+    "key": "characters/{character}.json:/accessories/0/default_size",
+    "reason": "read by no code: Phase 6 deleted the legacy props/FX path and the draw engine draws no accessories or FX block",
+    "review": "pending user"
+  },
+  {
+    "key": "characters/{character}.json:/accessories/0/size",
+    "reason": "read by no code: Phase 6 deleted the legacy props/FX path and the draw engine draws no accessories or FX block",
+    "review": "pending user"
+  },
+  {
+    "key": "characters/{character}.json:/accessories/0/z_offset",
+    "reason": "read by no code: Phase 6 deleted the legacy props/FX path and the draw engine draws no accessories or FX block",
+    "review": "pending user"
+  },
+  {
+    "key": "characters/{character}.json:/accessories/1/default_scale",
+    "reason": "read by no code: Phase 6 deleted the legacy props/FX path and the draw engine draws no accessories or FX block",
+    "review": "pending user"
+  },
+  {
+    "key": "characters/{character}.json:/accessories/2/default_scale",
+    "reason": "read by no code: Phase 6 deleted the legacy props/FX path and the draw engine draws no accessories or FX block",
+    "review": "pending user"
+  },
+  {
+    "key": "characters/{character}.json:/accessories/3/default_scale",
+    "reason": "read by no code: Phase 6 deleted the legacy props/FX path and the draw engine draws no accessories or FX block",
+    "review": "pending user"
+  },
+  {
+    "key": "characters/steve.json:/anatomy/girths/ankle/0",
+    "reason": "the skeleton stores it, but no part this character draws reads that joint dimension or position component, so every build output is unchanged",
+    "review": "pending user"
+  },
+  {
+    "key": "characters/steve.json:/anatomy/girths/ankle/1",
+    "reason": "the skeleton stores it, but no part this character draws reads that joint dimension or position component, so every build output is unchanged",
+    "review": "pending user"
+  },
+  {
+    "key": "characters/steve.json:/anatomy/girths/armpit/0",
+    "reason": "the skeleton stores it, but no part this character draws reads that joint dimension or position component, so every build output is unchanged",
+    "review": "pending user"
+  },
+  {
+    "key": "characters/steve.json:/anatomy/girths/armpit/1",
+    "reason": "the skeleton stores it, but no part this character draws reads that joint dimension or position component, so every build output is unchanged",
+    "review": "pending user"
+  },
+  {
+    "key": "characters/auditor.json:/anatomy/girths/crown/0",
+    "reason": "no part this character draws reads the crown joint's girth (the skull and hair are sized from the head girth and head height)",
+    "review": "pending user"
+  },
+  {
+    "key": "characters/cryptolocker.json:/anatomy/girths/crown/0",
+    "reason": "no part this character draws reads the crown joint's girth (the skull and hair are sized from the head girth and head height)",
+    "review": "pending user"
+  },
+  {
+    "key": "characters/enforcer.json:/anatomy/girths/crown/0",
+    "reason": "no part this character draws reads the crown joint's girth (the skull and hair are sized from the head girth and head height)",
+    "review": "pending user"
+  },
+  {
+    "key": "characters/lynx.json:/anatomy/girths/crown/0",
+    "reason": "no part this character draws reads the crown joint's girth (the skull and hair are sized from the head girth and head height)",
+    "review": "pending user"
+  },
+  {
+    "key": "characters/neil.json:/anatomy/girths/crown/0",
+    "reason": "no part this character draws reads the crown joint's girth (the skull and hair are sized from the head girth and head height)",
+    "review": "pending user"
+  },
+  {
+    "key": "characters/sasha.json:/anatomy/girths/crown/0",
+    "reason": "no part this character draws reads the crown joint's girth (the skull and hair are sized from the head girth and head height)",
+    "review": "pending user"
+  },
+  {
+    "key": "characters/syndicate.json:/anatomy/girths/crown/0",
+    "reason": "no part this character draws reads the crown joint's girth (the skull and hair are sized from the head girth and head height)",
+    "review": "pending user"
+  },
+  {
+    "key": "characters/trevor.json:/anatomy/girths/crown/0",
+    "reason": "no part this character draws reads the crown joint's girth (the skull and hair are sized from the head girth and head height)",
+    "review": "pending user"
+  },
+  {
+    "key": "characters/auditor.json:/anatomy/girths/crown/1",
+    "reason": "no part this character draws reads the crown joint's girth (the skull and hair are sized from the head girth and head height)",
+    "review": "pending user"
+  },
+  {
+    "key": "characters/cryptolocker.json:/anatomy/girths/crown/1",
+    "reason": "no part this character draws reads the crown joint's girth (the skull and hair are sized from the head girth and head height)",
+    "review": "pending user"
+  },
+  {
+    "key": "characters/enforcer.json:/anatomy/girths/crown/1",
+    "reason": "no part this character draws reads the crown joint's girth (the skull and hair are sized from the head girth and head height)",
+    "review": "pending user"
+  },
+  {
+    "key": "characters/lynx.json:/anatomy/girths/crown/1",
+    "reason": "no part this character draws reads the crown joint's girth (the skull and hair are sized from the head girth and head height)",
+    "review": "pending user"
+  },
+  {
+    "key": "characters/neil.json:/anatomy/girths/crown/1",
+    "reason": "no part this character draws reads the crown joint's girth (the skull and hair are sized from the head girth and head height)",
+    "review": "pending user"
+  },
+  {
+    "key": "characters/sasha.json:/anatomy/girths/crown/1",
+    "reason": "no part this character draws reads the crown joint's girth (the skull and hair are sized from the head girth and head height)",
+    "review": "pending user"
+  },
+  {
+    "key": "characters/syndicate.json:/anatomy/girths/crown/1",
+    "reason": "no part this character draws reads the crown joint's girth (the skull and hair are sized from the head girth and head height)",
+    "review": "pending user"
+  },
+  {
+    "key": "characters/trevor.json:/anatomy/girths/crown/1",
+    "reason": "no part this character draws reads the crown joint's girth (the skull and hair are sized from the head girth and head height)",
+    "review": "pending user"
+  },
+  {
+    "key": "characters/{character}.json:/anatomy/girths/hand/0",
+    "reason": "no part reads the hand girth: hands are parametric (`pipeline/draw/hands.py`, `hands` block) and take no girth from the skeleton",
+    "review": "pending user"
+  },
+  {
+    "key": "characters/{character}.json:/anatomy/girths/hand/1",
+    "reason": "no part reads the hand girth: hands are parametric (`pipeline/draw/hands.py`, `hands` block) and take no girth from the skeleton",
+    "review": "pending user"
+  },
+  {
+    "key": "characters/cryptolocker.json:/anatomy/girths/head/0",
+    "reason": "the skeleton stores it, but no part this character draws reads that joint dimension or position component, so every build output is unchanged",
+    "review": "pending user"
+  },
+  {
+    "key": "characters/cryptolocker.json:/anatomy/girths/head/1",
+    "reason": "the skeleton stores it, but no part this character draws reads that joint dimension or position component, so every build output is unchanged",
+    "review": "pending user"
+  },
+  {
+    "key": "characters/steve.json:/anatomy/girths/toe/0",
+    "reason": "the skeleton stores it, but no part this character draws reads that joint dimension or position component, so every build output is unchanged",
+    "review": "pending user"
+  },
+  {
+    "key": "characters/steve.json:/anatomy/girths/toe/1",
+    "reason": "the skeleton stores it, but no part this character draws reads that joint dimension or position component, so every build output is unchanged",
+    "review": "pending user"
+  },
+  {
+    "key": "characters/sasha.json:/anatomy/offsets/armpit/0",
+    "reason": "the skeleton stores it, but no part this character draws reads that joint dimension or position component, so every build output is unchanged",
+    "review": "pending user"
+  },
+  {
+    "key": "characters/trevor.json:/anatomy/offsets/armpit/0",
+    "reason": "the skeleton stores it, but no part this character draws reads that joint dimension or position component, so every build output is unchanged",
+    "review": "pending user"
+  },
+  {
+    "key": "characters/auditor.json:/anatomy/offsets/crown/1",
+    "reason": "the skeleton stores it, but no part this character draws reads that joint dimension or position component, so every build output is unchanged",
+    "review": "pending user"
+  },
+  {
+    "key": "characters/cryptolocker.json:/anatomy/offsets/crown/1",
+    "reason": "the skeleton stores it, but no part this character draws reads that joint dimension or position component, so every build output is unchanged",
+    "review": "pending user"
+  },
+  {
+    "key": "characters/enforcer.json:/anatomy/offsets/crown/1",
+    "reason": "the skeleton stores it, but no part this character draws reads that joint dimension or position component, so every build output is unchanged",
+    "review": "pending user"
+  },
+  {
+    "key": "characters/lynx.json:/anatomy/offsets/crown/1",
+    "reason": "the skeleton stores it, but no part this character draws reads that joint dimension or position component, so every build output is unchanged",
+    "review": "pending user"
+  },
+  {
+    "key": "characters/syndicate.json:/anatomy/offsets/crown/1",
+    "reason": "the skeleton stores it, but no part this character draws reads that joint dimension or position component, so every build output is unchanged",
+    "review": "pending user"
+  },
+  {
+    "key": "characters/{character}.json:/anatomy/segments/shoe_frac",
+    "reason": "the skeleton stores it, but no part this character draws reads that joint dimension or position component, so every build output is unchanged",
+    "review": "pending user"
+  },
+  {
+    "key": "characters/{character}.json:/anatomy/segments/torso_h_frac",
+    "reason": "the skeleton stores it, but no part this character draws reads that joint dimension or position component, so every build output is unchanged",
+    "review": "pending user"
+  },
+  {
+    "key": "characters/auditor.json:/anatomy/widths/arm_w",
+    "reason": "sets only the elbow/wrist x in `skeleton.solve_skeleton`, and this character's `pose.targets` replace elbow, wrist and hand positions, so the value never reaches a build",
+    "review": "pending user"
+  },
+  {
+    "key": "characters/cryptolocker.json:/anatomy/widths/arm_w",
+    "reason": "sets only the elbow/wrist x in `skeleton.solve_skeleton`, and this character's `pose.targets` replace elbow, wrist and hand positions, so the value never reaches a build",
+    "review": "pending user"
+  },
+  {
+    "key": "characters/enforcer.json:/anatomy/widths/arm_w",
+    "reason": "sets only the elbow/wrist x in `skeleton.solve_skeleton`, and this character's `pose.targets` replace elbow, wrist and hand positions, so the value never reaches a build",
+    "review": "pending user"
+  },
+  {
+    "key": "characters/lynx.json:/anatomy/widths/arm_w",
+    "reason": "sets only the elbow/wrist x in `skeleton.solve_skeleton`, and this character's `pose.targets` replace elbow, wrist and hand positions, so the value never reaches a build",
+    "review": "pending user"
+  },
+  {
+    "key": "characters/neil.json:/anatomy/widths/arm_w",
+    "reason": "sets only the elbow/wrist x in `skeleton.solve_skeleton`, and this character's `pose.targets` replace elbow, wrist and hand positions, so the value never reaches a build",
+    "review": "pending user"
+  },
+  {
+    "key": "characters/steve.json:/anatomy/widths/arm_w",
+    "reason": "sets only the elbow/wrist x in `skeleton.solve_skeleton`, and this character's `pose.targets` replace elbow, wrist and hand positions, so the value never reaches a build",
+    "review": "pending user"
+  },
+  {
+    "key": "characters/syndicate.json:/anatomy/widths/arm_w",
+    "reason": "sets only the elbow/wrist x in `skeleton.solve_skeleton`, and this character's `pose.targets` replace elbow, wrist and hand positions, so the value never reaches a build",
+    "review": "pending user"
+  },
+  {
+    "key": "characters/trevor.json:/anatomy/widths/arm_w",
+    "reason": "sets only the elbow/wrist x in `skeleton.solve_skeleton`, and this character's `pose.targets` replace elbow, wrist and hand positions, so the value never reaches a build",
+    "review": "pending user"
+  },
+  {
+    "key": "characters/{character}.json:/anatomy/widths/face_width",
+    "reason": "read by no code: `skeleton.solve_skeleton` reads only torso_hw_s, arm_w, jacket_waist_hw, hip_hw, crotch_x, knee_x and ankle_x from widths; girths carry every other width",
+    "review": "pending user"
+  },
+  {
+    "key": "characters/auditor.json:/anatomy/widths/hip_hw",
+    "reason": "sets only the elbow/wrist x in `skeleton.solve_skeleton`, and this character's `pose.targets` replace elbow, wrist and hand positions, so the value never reaches a build",
+    "review": "pending user"
+  },
+  {
+    "key": "characters/cryptolocker.json:/anatomy/widths/hip_hw",
+    "reason": "sets only the elbow/wrist x in `skeleton.solve_skeleton`, and this character's `pose.targets` replace elbow, wrist and hand positions, so the value never reaches a build",
+    "review": "pending user"
+  },
+  {
+    "key": "characters/enforcer.json:/anatomy/widths/hip_hw",
+    "reason": "sets only the elbow/wrist x in `skeleton.solve_skeleton`, and this character's `pose.targets` replace elbow, wrist and hand positions, so the value never reaches a build",
+    "review": "pending user"
+  },
+  {
+    "key": "characters/lynx.json:/anatomy/widths/hip_hw",
+    "reason": "sets only the elbow/wrist x in `skeleton.solve_skeleton`, and this character's `pose.targets` replace elbow, wrist and hand positions, so the value never reaches a build",
+    "review": "pending user"
+  },
+  {
+    "key": "characters/neil.json:/anatomy/widths/hip_hw",
+    "reason": "sets only the elbow/wrist x in `skeleton.solve_skeleton`, and this character's `pose.targets` replace elbow, wrist and hand positions, so the value never reaches a build",
+    "review": "pending user"
+  },
+  {
+    "key": "characters/steve.json:/anatomy/widths/hip_hw",
+    "reason": "sets only the elbow/wrist x in `skeleton.solve_skeleton`, and this character's `pose.targets` replace elbow, wrist and hand positions, so the value never reaches a build",
+    "review": "pending user"
+  },
+  {
+    "key": "characters/syndicate.json:/anatomy/widths/hip_hw",
+    "reason": "sets only the elbow/wrist x in `skeleton.solve_skeleton`, and this character's `pose.targets` replace elbow, wrist and hand positions, so the value never reaches a build",
+    "review": "pending user"
+  },
+  {
+    "key": "characters/trevor.json:/anatomy/widths/hip_hw",
+    "reason": "sets only the elbow/wrist x in `skeleton.solve_skeleton`, and this character's `pose.targets` replace elbow, wrist and hand positions, so the value never reaches a build",
+    "review": "pending user"
+  },
+  {
+    "key": "characters/auditor.json:/anatomy/widths/jacket_waist_hw",
+    "reason": "sets only the elbow/wrist x in `skeleton.solve_skeleton`, and this character's `pose.targets` replace elbow, wrist and hand positions, so the value never reaches a build",
+    "review": "pending user"
+  },
+  {
+    "key": "characters/cryptolocker.json:/anatomy/widths/jacket_waist_hw",
+    "reason": "sets only the elbow/wrist x in `skeleton.solve_skeleton`, and this character's `pose.targets` replace elbow, wrist and hand positions, so the value never reaches a build",
+    "review": "pending user"
+  },
+  {
+    "key": "characters/enforcer.json:/anatomy/widths/jacket_waist_hw",
+    "reason": "sets only the elbow/wrist x in `skeleton.solve_skeleton`, and this character's `pose.targets` replace elbow, wrist and hand positions, so the value never reaches a build",
+    "review": "pending user"
+  },
+  {
+    "key": "characters/lynx.json:/anatomy/widths/jacket_waist_hw",
+    "reason": "sets only the elbow/wrist x in `skeleton.solve_skeleton`, and this character's `pose.targets` replace elbow, wrist and hand positions, so the value never reaches a build",
+    "review": "pending user"
+  },
+  {
+    "key": "characters/neil.json:/anatomy/widths/jacket_waist_hw",
+    "reason": "sets only the elbow/wrist x in `skeleton.solve_skeleton`, and this character's `pose.targets` replace elbow, wrist and hand positions, so the value never reaches a build",
+    "review": "pending user"
+  },
+  {
+    "key": "characters/steve.json:/anatomy/widths/jacket_waist_hw",
+    "reason": "sets only the elbow/wrist x in `skeleton.solve_skeleton`, and this character's `pose.targets` replace elbow, wrist and hand positions, so the value never reaches a build",
+    "review": "pending user"
+  },
+  {
+    "key": "characters/syndicate.json:/anatomy/widths/jacket_waist_hw",
+    "reason": "sets only the elbow/wrist x in `skeleton.solve_skeleton`, and this character's `pose.targets` replace elbow, wrist and hand positions, so the value never reaches a build",
+    "review": "pending user"
+  },
+  {
+    "key": "characters/trevor.json:/anatomy/widths/jacket_waist_hw",
+    "reason": "sets only the elbow/wrist x in `skeleton.solve_skeleton`, and this character's `pose.targets` replace elbow, wrist and hand positions, so the value never reaches a build",
+    "review": "pending user"
+  },
+  {
+    "key": "characters/{character}.json:/anatomy/widths/jaw_taper",
+    "reason": "read by no code: `skeleton.solve_skeleton` reads only torso_hw_s, arm_w, jacket_waist_hw, hip_hw, crotch_x, knee_x and ankle_x from widths; girths carry every other width",
+    "review": "pending user"
+  },
+  {
+    "key": "characters/{character}.json:/anatomy/widths/leg_w",
+    "reason": "read by no code: `skeleton.solve_skeleton` reads only torso_hw_s, arm_w, jacket_waist_hw, hip_hw, crotch_x, knee_x and ankle_x from widths; girths carry every other width",
+    "review": "pending user"
+  },
+  {
+    "key": "characters/{character}.json:/anatomy/widths/neck_hw",
+    "reason": "read by no code: `skeleton.solve_skeleton` reads only torso_hw_s, arm_w, jacket_waist_hw, hip_hw, crotch_x, knee_x and ankle_x from widths; girths carry every other width",
+    "review": "pending user"
+  },
+  {
+    "key": "characters/{character}.json:/face/brows/arch",
+    "reason": "read by no code: the face reads only eyes.width/spacing/iris_frac/pupil_frac/catchlight, brows.length, ears.height/protrusion, nose.tip_width, mouth.width/shape from the face block (`pipeline/draw/face.py`, `registry/features/*.json` scale_from); same-named emotion transforms act on the emotion, not this resting value",
+    "review": "pending user"
+  },
+  {
+    "key": "characters/{character}.json:/face/brows/inner_drop",
+    "reason": "read by no code: the face reads only eyes.width/spacing/iris_frac/pupil_frac/catchlight, brows.length, ears.height/protrusion, nose.tip_width, mouth.width/shape from the face block (`pipeline/draw/face.py`, `registry/features/*.json` scale_from); same-named emotion transforms act on the emotion, not this resting value",
+    "review": "pending user"
+  },
+  {
+    "key": "characters/{character}.json:/face/brows/lift",
+    "reason": "read by no code: the face reads only eyes.width/spacing/iris_frac/pupil_frac/catchlight, brows.length, ears.height/protrusion, nose.tip_width, mouth.width/shape from the face block (`pipeline/draw/face.py`, `registry/features/*.json` scale_from); same-named emotion transforms act on the emotion, not this resting value",
+    "review": "pending user"
+  },
+  {
+    "key": "characters/{character}.json:/face/brows/thickness",
+    "reason": "read by no code: the face reads only eyes.width/spacing/iris_frac/pupil_frac/catchlight, brows.length, ears.height/protrusion, nose.tip_width, mouth.width/shape from the face block (`pipeline/draw/face.py`, `registry/features/*.json` scale_from); same-named emotion transforms act on the emotion, not this resting value",
+    "review": "pending user"
+  },
+  {
+    "key": "characters/{character}.json:/face/detail/nasolabial",
+    "reason": "read by no code: the face reads only eyes.width/spacing/iris_frac/pupil_frac/catchlight, brows.length, ears.height/protrusion, nose.tip_width, mouth.width/shape from the face block (`pipeline/draw/face.py`, `registry/features/*.json` scale_from); same-named emotion transforms act on the emotion, not this resting value",
+    "review": "pending user"
+  },
+  {
+    "key": "characters/auditor.json:/face/detail/stubble",
+    "reason": "only its sign is read: it gates `bodyparts/head/angular.json#stubble` via `enabled_by`; a step that keeps it positive changes nothing",
+    "review": "pending user"
+  },
+  {
+    "key": "characters/lynx.json:/face/detail/stubble",
+    "reason": "only its sign is read: it gates `bodyparts/head/angular.json#stubble` via `enabled_by`; a step that keeps it positive changes nothing",
+    "review": "pending user"
+  },
+  {
+    "key": "characters/neil.json:/face/detail/stubble",
+    "reason": "only its sign is read: it gates `bodyparts/head/angular.json#stubble` via `enabled_by`; a step that keeps it positive changes nothing",
+    "review": "pending user"
+  },
+  {
+    "key": "characters/sasha.json:/face/detail/stubble",
+    "reason": "only its sign is read: it gates `bodyparts/head/angular.json#stubble` via `enabled_by`; a step that keeps it positive changes nothing",
+    "review": "pending user"
+  },
+  {
+    "key": "characters/trevor.json:/face/detail/stubble",
+    "reason": "only its sign is read: it gates `bodyparts/head/angular.json#stubble` via `enabled_by`; a step that keeps it positive changes nothing",
+    "review": "pending user"
+  },
+  {
+    "key": "characters/{character}.json:/face/detail/under_eye",
+    "reason": "read by no code: the face reads only eyes.width/spacing/iris_frac/pupil_frac/catchlight, brows.length, ears.height/protrusion, nose.tip_width, mouth.width/shape from the face block (`pipeline/draw/face.py`, `registry/features/*.json` scale_from); same-named emotion transforms act on the emotion, not this resting value",
+    "review": "pending user"
+  },
+  {
+    "key": "characters/{character}.json:/face/ears/width",
+    "reason": "read by no code: the face reads only eyes.width/spacing/iris_frac/pupil_frac/catchlight, brows.length, ears.height/protrusion, nose.tip_width, mouth.width/shape from the face block (`pipeline/draw/face.py`, `registry/features/*.json` scale_from); same-named emotion transforms act on the emotion, not this resting value",
+    "review": "pending user"
+  },
+  {
+    "key": "characters/{character}.json:/face/eyes/crease",
+    "reason": "read by no code: the face reads only eyes.width/spacing/iris_frac/pupil_frac/catchlight, brows.length, ears.height/protrusion, nose.tip_width, mouth.width/shape from the face block (`pipeline/draw/face.py`, `registry/features/*.json` scale_from); same-named emotion transforms act on the emotion, not this resting value",
+    "review": "pending user"
+  },
+  {
+    "key": "characters/{character}.json:/face/eyes/height",
+    "reason": "read by no code: the face reads only eyes.width/spacing/iris_frac/pupil_frac/catchlight, brows.length, ears.height/protrusion, nose.tip_width, mouth.width/shape from the face block (`pipeline/draw/face.py`, `registry/features/*.json` scale_from); same-named emotion transforms act on the emotion, not this resting value",
+    "review": "pending user"
+  },
+  {
+    "key": "characters/{character}.json:/face/eyes/lash_weight",
+    "reason": "read by no code: the face reads only eyes.width/spacing/iris_frac/pupil_frac/catchlight, brows.length, ears.height/protrusion, nose.tip_width, mouth.width/shape from the face block (`pipeline/draw/face.py`, `registry/features/*.json` scale_from); same-named emotion transforms act on the emotion, not this resting value",
+    "review": "pending user"
+  },
+  {
+    "key": "characters/{character}.json:/face/eyes/lid_cover",
+    "reason": "read only as a fallback (`face._shape_eye` uses `face.eyes.lid_cover` when the emotion transform has no lid_cover), and every emotion of this character sets lid_cover, so the resting value never reaches a build",
+    "review": "pending user"
+  },
+  {
+    "key": "characters/{character}.json:/face/eyes/tilt",
+    "reason": "read by no code: the face reads only eyes.width/spacing/iris_frac/pupil_frac/catchlight, brows.length, ears.height/protrusion, nose.tip_width, mouth.width/shape from the face block (`pipeline/draw/face.py`, `registry/features/*.json` scale_from); same-named emotion transforms act on the emotion, not this resting value",
+    "review": "pending user"
+  },
+  {
+    "key": "characters/{character}.json:/face/mouth/corner_turn",
+    "reason": "read by no code: the face reads only eyes.width/spacing/iris_frac/pupil_frac/catchlight, brows.length, ears.height/protrusion, nose.tip_width, mouth.width/shape from the face block (`pipeline/draw/face.py`, `registry/features/*.json` scale_from); same-named emotion transforms act on the emotion, not this resting value",
+    "review": "pending user"
+  },
+  {
+    "key": "characters/{character}.json:/face/mouth/lower_fullness",
+    "reason": "read by no code: the face reads only eyes.width/spacing/iris_frac/pupil_frac/catchlight, brows.length, ears.height/protrusion, nose.tip_width, mouth.width/shape from the face block (`pipeline/draw/face.py`, `registry/features/*.json` scale_from); same-named emotion transforms act on the emotion, not this resting value",
+    "review": "pending user"
+  },
+  {
+    "key": "characters/{character}.json:/face/mouth/philtrum",
+    "reason": "read by no code: the face reads only eyes.width/spacing/iris_frac/pupil_frac/catchlight, brows.length, ears.height/protrusion, nose.tip_width, mouth.width/shape from the face block (`pipeline/draw/face.py`, `registry/features/*.json` scale_from); same-named emotion transforms act on the emotion, not this resting value",
+    "review": "pending user"
+  },
+  {
+    "key": "characters/{character}.json:/face/mouth/upper_fullness",
+    "reason": "read by no code: the face reads only eyes.width/spacing/iris_frac/pupil_frac/catchlight, brows.length, ears.height/protrusion, nose.tip_width, mouth.width/shape from the face block (`pipeline/draw/face.py`, `registry/features/*.json` scale_from); same-named emotion transforms act on the emotion, not this resting value",
+    "review": "pending user"
+  },
+  {
+    "key": "characters/{character}.json:/face/nose/bridge_width",
+    "reason": "read by no code: the face reads only eyes.width/spacing/iris_frac/pupil_frac/catchlight, brows.length, ears.height/protrusion, nose.tip_width, mouth.width/shape from the face block (`pipeline/draw/face.py`, `registry/features/*.json` scale_from); same-named emotion transforms act on the emotion, not this resting value",
+    "review": "pending user"
+  },
+  {
+    "key": "characters/{character}.json:/face/nose/length",
+    "reason": "read by no code: the face reads only eyes.width/spacing/iris_frac/pupil_frac/catchlight, brows.length, ears.height/protrusion, nose.tip_width, mouth.width/shape from the face block (`pipeline/draw/face.py`, `registry/features/*.json` scale_from); same-named emotion transforms act on the emotion, not this resting value",
+    "review": "pending user"
+  },
+  {
+    "key": "characters/{character}.json:/face/nose/nostril_flare",
+    "reason": "read by no code: the face reads only eyes.width/spacing/iris_frac/pupil_frac/catchlight, brows.length, ears.height/protrusion, nose.tip_width, mouth.width/shape from the face block (`pipeline/draw/face.py`, `registry/features/*.json` scale_from); same-named emotion transforms act on the emotion, not this resting value",
+    "review": "pending user"
+  },
+  {
+    "key": "characters/{character}.json:/face/proportions/cheekbone_line",
+    "reason": "read by no code: `pipeline/draw/face.py` lists it in `_REQUIRED_PROPORTIONS` but places no anchor on it (the other *_line proportions are read by `_anchor`)",
+    "review": "pending user"
+  },
+  {
+    "key": "characters/{character}.json:/face/proportions/cheekbone_width",
+    "reason": "read by no code (`pipeline/draw/face.py` lists them only in `_REQUIRED_PROPORTIONS`); wiring or deleting them is quality-lift work"
+  },
+  {
+    "key": "characters/{character}.json:/face/proportions/forehead_width",
+    "reason": "read by no code (`pipeline/draw/face.py` lists them only in `_REQUIRED_PROPORTIONS`); wiring or deleting them is quality-lift work"
+  },
+  {
+    "key": "characters/{character}.json:/face/proportions/jaw_width",
+    "reason": "read by no code (`pipeline/draw/face.py` lists them only in `_REQUIRED_PROPORTIONS`); wiring or deleting them is quality-lift work"
+  },
+  {
+    "key": "characters/{character}.json:/fx/0/default_size",
+    "reason": "read by no code: Phase 6 deleted the legacy props/FX path and the draw engine draws no accessories or FX block",
+    "review": "pending user"
+  },
+  {
+    "key": "characters/{character}.json:/fx/0/intensity",
+    "reason": "read by no code: Phase 6 deleted the legacy props/FX path and the draw engine draws no accessories or FX block",
+    "review": "pending user"
+  },
+  {
+    "key": "characters/{character}.json:/fx/1/default_size",
+    "reason": "read by no code: Phase 6 deleted the legacy props/FX path and the draw engine draws no accessories or FX block",
+    "review": "pending user"
+  },
+  {
+    "key": "characters/{character}.json:/gen/signature_fx/0/default_size",
+    "reason": "read by no code: Phase 6 deleted the legacy props/FX path and the draw engine draws no accessories or FX block",
+    "review": "pending user"
+  },
+  {
+    "key": "characters/{character}.json:/hair/parts/strand/count",
+    "reason": "read by no code: no hair bodypart file has a `strand` part, so `hair.parts.strand` is never resolved",
+    "review": "pending user"
+  },
+  {
+    "key": "characters/{character}.json:/pose/arm_spread_l",
+    "reason": "read by no code: `skeleton.solve_skeleton` reads only `pose.targets`; these legacy pose scalars predate the draw engine",
+    "review": "pending user"
+  },
+  {
+    "key": "characters/{character}.json:/pose/arm_spread_r",
+    "reason": "read by no code: `skeleton.solve_skeleton` reads only `pose.targets`; these legacy pose scalars predate the draw engine",
+    "review": "pending user"
+  },
+  {
+    "key": "characters/{character}.json:/pose/elbow_bend_l",
+    "reason": "read by no code: `skeleton.solve_skeleton` reads only `pose.targets`; these legacy pose scalars predate the draw engine",
+    "review": "pending user"
+  },
+  {
+    "key": "characters/{character}.json:/pose/elbow_bend_r",
+    "reason": "read by no code: `skeleton.solve_skeleton` reads only `pose.targets`; these legacy pose scalars predate the draw engine",
+    "review": "pending user"
+  },
+  {
+    "key": "characters/{character}.json:/pose/head_tilt",
+    "reason": "read by no code: `skeleton.solve_skeleton` reads only `pose.targets`; these legacy pose scalars predate the draw engine",
+    "review": "pending user"
+  },
+  {
+    "key": "characters/{character}.json:/pose/hip_tilt",
+    "reason": "read by no code: `skeleton.solve_skeleton` reads only `pose.targets`; these legacy pose scalars predate the draw engine",
+    "review": "pending user"
+  },
+  {
+    "key": "characters/{character}.json:/pose/shoulder_lean",
+    "reason": "read by no code: `skeleton.solve_skeleton` reads only `pose.targets`; these legacy pose scalars predate the draw engine",
+    "review": "pending user"
+  },
+  {
+    "key": "characters/{character}.json:/pose/spine_curve",
+    "reason": "read by no code: `skeleton.solve_skeleton` reads only `pose.targets`; these legacy pose scalars predate the draw engine",
+    "review": "pending user"
+  },
+  {
+    "key": "characters/auditor.json:/pose/targets/hand.L/du",
+    "reason": "`skeleton.solve_skeleton` moves the hand joint, but no part this character draws reads the hand joint's position (hands are shaped from the wrist in `pipeline/draw/hands.py`)",
+    "review": "pending user"
+  },
+  {
+    "key": "characters/cryptolocker.json:/pose/targets/hand.L/du",
+    "reason": "`skeleton.solve_skeleton` moves the hand joint, but no part this character draws reads the hand joint's position (hands are shaped from the wrist in `pipeline/draw/hands.py`)",
+    "review": "pending user"
+  },
+  {
+    "key": "characters/enforcer.json:/pose/targets/hand.L/du",
+    "reason": "`skeleton.solve_skeleton` moves the hand joint, but no part this character draws reads the hand joint's position (hands are shaped from the wrist in `pipeline/draw/hands.py`)",
+    "review": "pending user"
+  },
+  {
+    "key": "characters/lynx.json:/pose/targets/hand.L/du",
+    "reason": "`skeleton.solve_skeleton` moves the hand joint, but no part this character draws reads the hand joint's position (hands are shaped from the wrist in `pipeline/draw/hands.py`)",
+    "review": "pending user"
+  },
+  {
+    "key": "characters/neil.json:/pose/targets/hand.L/du",
+    "reason": "`skeleton.solve_skeleton` moves the hand joint, but no part this character draws reads the hand joint's position (hands are shaped from the wrist in `pipeline/draw/hands.py`)",
+    "review": "pending user"
+  },
+  {
+    "key": "characters/syndicate.json:/pose/targets/hand.L/du",
+    "reason": "`skeleton.solve_skeleton` moves the hand joint, but no part this character draws reads the hand joint's position (hands are shaped from the wrist in `pipeline/draw/hands.py`)",
+    "review": "pending user"
+  },
+  {
+    "key": "characters/trevor.json:/pose/targets/hand.L/du",
+    "reason": "`skeleton.solve_skeleton` moves the hand joint, but no part this character draws reads the hand joint's position (hands are shaped from the wrist in `pipeline/draw/hands.py`)",
+    "review": "pending user"
+  },
+  {
+    "key": "characters/auditor.json:/pose/targets/hand.L/dv",
+    "reason": "`skeleton.solve_skeleton` moves the hand joint, but no part this character draws reads the hand joint's position (hands are shaped from the wrist in `pipeline/draw/hands.py`)",
+    "review": "pending user"
+  },
+  {
+    "key": "characters/cryptolocker.json:/pose/targets/hand.L/dv",
+    "reason": "`skeleton.solve_skeleton` moves the hand joint, but no part this character draws reads the hand joint's position (hands are shaped from the wrist in `pipeline/draw/hands.py`)",
+    "review": "pending user"
+  },
+  {
+    "key": "characters/enforcer.json:/pose/targets/hand.L/dv",
+    "reason": "`skeleton.solve_skeleton` moves the hand joint, but no part this character draws reads the hand joint's position (hands are shaped from the wrist in `pipeline/draw/hands.py`)",
+    "review": "pending user"
+  },
+  {
+    "key": "characters/lynx.json:/pose/targets/hand.L/dv",
+    "reason": "`skeleton.solve_skeleton` moves the hand joint, but no part this character draws reads the hand joint's position (hands are shaped from the wrist in `pipeline/draw/hands.py`)",
+    "review": "pending user"
+  },
+  {
+    "key": "characters/neil.json:/pose/targets/hand.L/dv",
+    "reason": "`skeleton.solve_skeleton` moves the hand joint, but no part this character draws reads the hand joint's position (hands are shaped from the wrist in `pipeline/draw/hands.py`)",
+    "review": "pending user"
+  },
+  {
+    "key": "characters/syndicate.json:/pose/targets/hand.L/dv",
+    "reason": "`skeleton.solve_skeleton` moves the hand joint, but no part this character draws reads the hand joint's position (hands are shaped from the wrist in `pipeline/draw/hands.py`)",
+    "review": "pending user"
+  },
+  {
+    "key": "characters/trevor.json:/pose/targets/hand.L/dv",
+    "reason": "`skeleton.solve_skeleton` moves the hand joint, but no part this character draws reads the hand joint's position (hands are shaped from the wrist in `pipeline/draw/hands.py`)",
+    "review": "pending user"
+  },
+  {
+    "key": "characters/auditor.json:/pose/targets/hand.L/dy",
+    "reason": "`skeleton.solve_skeleton` moves the hand joint, but no part this character draws reads the hand joint's position (hands are shaped from the wrist in `pipeline/draw/hands.py`)",
+    "review": "pending user"
+  },
+  {
+    "key": "characters/cryptolocker.json:/pose/targets/hand.L/dy",
+    "reason": "`skeleton.solve_skeleton` moves the hand joint, but no part this character draws reads the hand joint's position (hands are shaped from the wrist in `pipeline/draw/hands.py`)",
+    "review": "pending user"
+  },
+  {
+    "key": "characters/enforcer.json:/pose/targets/hand.L/dy",
+    "reason": "`skeleton.solve_skeleton` moves the hand joint, but no part this character draws reads the hand joint's position (hands are shaped from the wrist in `pipeline/draw/hands.py`)",
+    "review": "pending user"
+  },
+  {
+    "key": "characters/lynx.json:/pose/targets/hand.L/dy",
+    "reason": "`skeleton.solve_skeleton` moves the hand joint, but no part this character draws reads the hand joint's position (hands are shaped from the wrist in `pipeline/draw/hands.py`)",
+    "review": "pending user"
+  },
+  {
+    "key": "characters/neil.json:/pose/targets/hand.L/dy",
+    "reason": "`skeleton.solve_skeleton` moves the hand joint, but no part this character draws reads the hand joint's position (hands are shaped from the wrist in `pipeline/draw/hands.py`)",
+    "review": "pending user"
+  },
+  {
+    "key": "characters/syndicate.json:/pose/targets/hand.L/dy",
+    "reason": "`skeleton.solve_skeleton` moves the hand joint, but no part this character draws reads the hand joint's position (hands are shaped from the wrist in `pipeline/draw/hands.py`)",
+    "review": "pending user"
+  },
+  {
+    "key": "characters/trevor.json:/pose/targets/hand.L/dy",
+    "reason": "`skeleton.solve_skeleton` moves the hand joint, but no part this character draws reads the hand joint's position (hands are shaped from the wrist in `pipeline/draw/hands.py`)",
+    "review": "pending user"
+  },
+  {
+    "key": "characters/auditor.json:/pose/targets/hand.R/du",
+    "reason": "`skeleton.solve_skeleton` moves the hand joint, but no part this character draws reads the hand joint's position (hands are shaped from the wrist in `pipeline/draw/hands.py`)",
+    "review": "pending user"
+  },
+  {
+    "key": "characters/cryptolocker.json:/pose/targets/hand.R/du",
+    "reason": "`skeleton.solve_skeleton` moves the hand joint, but no part this character draws reads the hand joint's position (hands are shaped from the wrist in `pipeline/draw/hands.py`)",
+    "review": "pending user"
+  },
+  {
+    "key": "characters/enforcer.json:/pose/targets/hand.R/du",
+    "reason": "`skeleton.solve_skeleton` moves the hand joint, but no part this character draws reads the hand joint's position (hands are shaped from the wrist in `pipeline/draw/hands.py`)",
+    "review": "pending user"
+  },
+  {
+    "key": "characters/lynx.json:/pose/targets/hand.R/du",
+    "reason": "`skeleton.solve_skeleton` moves the hand joint, but no part this character draws reads the hand joint's position (hands are shaped from the wrist in `pipeline/draw/hands.py`)",
+    "review": "pending user"
+  },
+  {
+    "key": "characters/neil.json:/pose/targets/hand.R/du",
+    "reason": "`skeleton.solve_skeleton` moves the hand joint, but no part this character draws reads the hand joint's position (hands are shaped from the wrist in `pipeline/draw/hands.py`)",
+    "review": "pending user"
+  },
+  {
+    "key": "characters/syndicate.json:/pose/targets/hand.R/du",
+    "reason": "`skeleton.solve_skeleton` moves the hand joint, but no part this character draws reads the hand joint's position (hands are shaped from the wrist in `pipeline/draw/hands.py`)",
+    "review": "pending user"
+  },
+  {
+    "key": "characters/trevor.json:/pose/targets/hand.R/du",
+    "reason": "`skeleton.solve_skeleton` moves the hand joint, but no part this character draws reads the hand joint's position (hands are shaped from the wrist in `pipeline/draw/hands.py`)",
+    "review": "pending user"
+  },
+  {
+    "key": "characters/auditor.json:/pose/targets/hand.R/dv",
+    "reason": "`skeleton.solve_skeleton` moves the hand joint, but no part this character draws reads the hand joint's position (hands are shaped from the wrist in `pipeline/draw/hands.py`)",
+    "review": "pending user"
+  },
+  {
+    "key": "characters/cryptolocker.json:/pose/targets/hand.R/dv",
+    "reason": "`skeleton.solve_skeleton` moves the hand joint, but no part this character draws reads the hand joint's position (hands are shaped from the wrist in `pipeline/draw/hands.py`)",
+    "review": "pending user"
+  },
+  {
+    "key": "characters/enforcer.json:/pose/targets/hand.R/dv",
+    "reason": "`skeleton.solve_skeleton` moves the hand joint, but no part this character draws reads the hand joint's position (hands are shaped from the wrist in `pipeline/draw/hands.py`)",
+    "review": "pending user"
+  },
+  {
+    "key": "characters/lynx.json:/pose/targets/hand.R/dv",
+    "reason": "`skeleton.solve_skeleton` moves the hand joint, but no part this character draws reads the hand joint's position (hands are shaped from the wrist in `pipeline/draw/hands.py`)",
+    "review": "pending user"
+  },
+  {
+    "key": "characters/neil.json:/pose/targets/hand.R/dv",
+    "reason": "`skeleton.solve_skeleton` moves the hand joint, but no part this character draws reads the hand joint's position (hands are shaped from the wrist in `pipeline/draw/hands.py`)",
+    "review": "pending user"
+  },
+  {
+    "key": "characters/syndicate.json:/pose/targets/hand.R/dv",
+    "reason": "`skeleton.solve_skeleton` moves the hand joint, but no part this character draws reads the hand joint's position (hands are shaped from the wrist in `pipeline/draw/hands.py`)",
+    "review": "pending user"
+  },
+  {
+    "key": "characters/trevor.json:/pose/targets/hand.R/dv",
+    "reason": "`skeleton.solve_skeleton` moves the hand joint, but no part this character draws reads the hand joint's position (hands are shaped from the wrist in `pipeline/draw/hands.py`)",
+    "review": "pending user"
+  },
+  {
+    "key": "characters/auditor.json:/pose/targets/hand.R/dy",
+    "reason": "`skeleton.solve_skeleton` moves the hand joint, but no part this character draws reads the hand joint's position (hands are shaped from the wrist in `pipeline/draw/hands.py`)",
+    "review": "pending user"
+  },
+  {
+    "key": "characters/cryptolocker.json:/pose/targets/hand.R/dy",
+    "reason": "`skeleton.solve_skeleton` moves the hand joint, but no part this character draws reads the hand joint's position (hands are shaped from the wrist in `pipeline/draw/hands.py`)",
+    "review": "pending user"
+  },
+  {
+    "key": "characters/enforcer.json:/pose/targets/hand.R/dy",
+    "reason": "`skeleton.solve_skeleton` moves the hand joint, but no part this character draws reads the hand joint's position (hands are shaped from the wrist in `pipeline/draw/hands.py`)",
+    "review": "pending user"
+  },
+  {
+    "key": "characters/lynx.json:/pose/targets/hand.R/dy",
+    "reason": "`skeleton.solve_skeleton` moves the hand joint, but no part this character draws reads the hand joint's position (hands are shaped from the wrist in `pipeline/draw/hands.py`)",
+    "review": "pending user"
+  },
+  {
+    "key": "characters/neil.json:/pose/targets/hand.R/dy",
+    "reason": "`skeleton.solve_skeleton` moves the hand joint, but no part this character draws reads the hand joint's position (hands are shaped from the wrist in `pipeline/draw/hands.py`)",
+    "review": "pending user"
+  },
+  {
+    "key": "characters/syndicate.json:/pose/targets/hand.R/dy",
+    "reason": "`skeleton.solve_skeleton` moves the hand joint, but no part this character draws reads the hand joint's position (hands are shaped from the wrist in `pipeline/draw/hands.py`)",
+    "review": "pending user"
+  },
+  {
+    "key": "characters/trevor.json:/pose/targets/hand.R/dy",
+    "reason": "`skeleton.solve_skeleton` moves the hand joint, but no part this character draws reads the hand joint's position (hands are shaped from the wrist in `pipeline/draw/hands.py`)",
+    "review": "pending user"
+  },
+  {
+    "key": "characters/{character}.json:/pose/weight_shift",
+    "reason": "read by no code: `skeleton.solve_skeleton` reads only `pose.targets`; these legacy pose scalars predate the draw engine",
+    "review": "pending user"
+  },
+  {
+    "key": "characters/{character}.json:/skin/shadow_intensity",
+    "reason": "read by no code: the palette's `skin` role and `style.shadow_shift` set the skin shadow; this legacy key predates the draw engine",
+    "review": "pending user"
+  },
+  {
+    "key": "characters/steve.json:/style/weights/contour",
+    "reason": "read by `compositor.line_width_for`, but the width rounds to a whole number and a 5% step leaves every line width this character draws unchanged; the key is live only at a larger step",
+    "review": "pending user"
+  },
+  {
+    "key": "characters/auditor.json:/style/weights/detail",
+    "reason": "read by `compositor.line_width_for`, but the width rounds to a whole number and a 5% step leaves every line width this character draws unchanged; the key is live only at a larger step",
+    "review": "pending user"
+  },
+  {
+    "key": "characters/enforcer.json:/style/weights/detail",
+    "reason": "read by `compositor.line_width_for`, but the width rounds to a whole number and a 5% step leaves every line width this character draws unchanged; the key is live only at a larger step",
+    "review": "pending user"
+  },
+  {
+    "key": "characters/lynx.json:/style/weights/detail",
+    "reason": "read by `compositor.line_width_for`, but the width rounds to a whole number and a 5% step leaves every line width this character draws unchanged; the key is live only at a larger step",
+    "review": "pending user"
+  },
+  {
+    "key": "characters/neil.json:/style/weights/detail",
+    "reason": "read by `compositor.line_width_for`, but the width rounds to a whole number and a 5% step leaves every line width this character draws unchanged; the key is live only at a larger step",
+    "review": "pending user"
+  },
+  {
+    "key": "characters/sasha.json:/style/weights/detail",
+    "reason": "read by `compositor.line_width_for`, but the width rounds to a whole number and a 5% step leaves every line width this character draws unchanged; the key is live only at a larger step",
+    "review": "pending user"
+  },
+  {
+    "key": "characters/syndicate.json:/style/weights/detail",
+    "reason": "read by `compositor.line_width_for`, but the width rounds to a whole number and a 5% step leaves every line width this character draws unchanged; the key is live only at a larger step",
+    "review": "pending user"
+  },
+  {
+    "key": "characters/auditor.json:/style/weights/edge",
+    "reason": "read by `compositor.line_width_for`, but the width rounds to a whole number and a 5% step leaves every line width this character draws unchanged; the key is live only at a larger step",
+    "review": "pending user"
+  },
+  {
+    "key": "characters/lynx.json:/style/weights/edge",
+    "reason": "read by `compositor.line_width_for`, but the width rounds to a whole number and a 5% step leaves every line width this character draws unchanged; the key is live only at a larger step",
+    "review": "pending user"
+  },
+  {
+    "key": "characters/neil.json:/style/weights/edge",
+    "reason": "read by `compositor.line_width_for`, but the width rounds to a whole number and a 5% step leaves every line width this character draws unchanged; the key is live only at a larger step",
+    "review": "pending user"
+  },
+  {
+    "key": "characters/steve.json:/style/weights/edge",
+    "reason": "read by `compositor.line_width_for`, but the width rounds to a whole number and a 5% step leaves every line width this character draws unchanged; the key is live only at a larger step",
+    "review": "pending user"
+  }
+]
