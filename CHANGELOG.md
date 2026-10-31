@@ -2,6 +2,10 @@
 
 One-sentence summaries of significant commits.
 
+## 2026-10-31 (reference measurement)
+
+**acaea4e** - Added the M6 multi-view reconstruction (`reconstruct`, `predict`, `prior_from_views`): per-landmark least squares over every orthographic view's azimuth, depth taken from the prior and named in `prior_axes` when the views leave it open, RMS consistency in head heights and the weight derived from it.
+
 ## 2026-10-28 (reference measurement)
 
 **2927b0c** - Wrote the Task 13 handoff: Tasks 11 and 12 are closed, it adds plan deviations 10–14 (the alignment residual flag, ground fitted as a line, head-unit residuals, how back references align against the 3D prior), and it keeps the review-sizing preference.
