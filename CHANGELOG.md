@@ -4,6 +4,8 @@ One-sentence summaries of significant commits.
 
 ## 2026-10-31 (reference measurement)
 
+**b12c5a0** - Added the M9 fitter (`pipeline/qa/measure/fit.py`, `scripts/measure_fit.py`): bounded least squares over an allow-list on a fixed residual layout across every view and emotion, with proposals rejected unless the raster IoU gates and the draw invariants pass on the proposal copy; only 3 of 44 candidate keys are proven fittable so far, because identifiability ran 112 of 249 jobs before host memory pressure stopped it.
+
 **f3d147a** - Cut the dead-parameter test from about 280 s to 91 s without dropping any key or the quantised retry: unchanged build inputs short-circuit to dead, and body and face builds are memoised on their own inputs. Also corrected the jacket_waist_hw and hip_hw reasons and guarded the copy cleanup against cross-drive paths.
 
 **ff0e195** - Fixed the M8 review: the sensitivity signature now covers landmark joints and face anchors, so `offsets/crown/1` is live; integer steps fall back to the float step and rounded outputs are retried as `quantised`; the step rule is in the cache header; the allow-list was regenerated with reasons checked against the code (236 dead key patterns, 311 entries).
