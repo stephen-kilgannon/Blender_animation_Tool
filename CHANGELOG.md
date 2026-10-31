@@ -4,6 +4,8 @@ One-sentence summaries of significant commits.
 
 ## 2026-10-31 (reference measurement)
 
+**03591a9** - Fixed the M7 review findings: palette rows are labelled `rgb` and `head_height_ratio` `ratio`, a region annotated on one side only reports a null IoU marked missing instead of 0, predicted views report missing landmarks, and new tests cover back-unit prediction, reconstruction rows and skipped units.
+
 **3561fa0** - Added the M7 metrics (landmark error with M6 predictions, face ratios mapped to registry keys, region agreement, palette on annotated regions, expression fit) and the `measure` stage (`measure.run`, `scripts/measure_run.py`), which writes a reproducible, header-stamped result for all nine characters.
 
 **acaea4e** - Added the M6 multi-view reconstruction (`reconstruct`, `predict`, `prior_from_views`): per-landmark least squares over every orthographic view's azimuth, depth taken from the prior and named in `prior_axes` when the views leave it open, RMS consistency in head heights and the weight derived from it.
