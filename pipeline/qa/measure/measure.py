@@ -130,7 +130,7 @@ def _render_labels(cfg: dict, units: list, aligned: dict, ref_labels: dict, voca
 
 
 def assemble(name: str, cfg: dict, manifest: dict, annotations: dict, ref_labels: dict, images: dict,
-             registry_dir: str = "registry") -> tuple:
+             registry_dir: str = "registry", palette_roles: bool = True) -> tuple:
     vocab = vocabulary_for(cfg, registry_dir)
     units = [u for u in measurement_units(manifest) if unit_id(u) in annotations]
     renders = _Renders(cfg, vocab, registry_dir)
@@ -147,7 +147,7 @@ def assemble(name: str, cfg: dict, manifest: dict, annotations: dict, ref_labels
         render_landmarks[uid] = to_head_units(world, alignment)
     looks = sorted({u.look for u in units if unit_id(u) in ref_labels})
     palette = {"colours": build_palette(cfg["palette"], cfg["style"]),
-               "roles": {look: role_regions(cfg, look, vocab, registry_dir) for look in looks},
+               "roles": {look: role_regions(cfg, look, vocab, registry_dir) for look in looks} if palette_roles else {},
                "images": dict(images)}
     ctx = MeasureContext(
         name=name, cfg=cfg, vocab=vocab, manifest=manifest, annotations=dict(annotations), aligned=aligned,
@@ -215,10 +215,13 @@ def _load_cfg(name: str, registry_dir: str) -> dict:
         return json.load(f)
 
 
-def compute(name: str, cfg: dict, inputs: tuple, registry_dir: str = "registry") -> dict:
+# metric_names runs a subset; the palette's role rasters are drawn only when a chosen metric needs them
+def compute(name: str, cfg: dict, inputs: tuple, registry_dir: str = "registry",
+            metric_names: frozenset | None = None) -> dict:
     manifest, annotations, ref_labels, images, hashes, skipped = inputs
-    ctx, unaligned = assemble(name, cfg, manifest, annotations, ref_labels, images, registry_dir)
-    metrics = load_metrics(registry_dir)
+    metrics = [m for m in load_metrics(registry_dir) if metric_names is None or m.SPEC.name in metric_names]
+    palette_roles = any("palette" in m.SPEC.needs for m in metrics)
+    ctx, unaligned = assemble(name, cfg, manifest, annotations, ref_labels, images, registry_dir, palette_roles)
     have = satisfied(ctx)
     rows, unmet = [], []
     for module in metrics:

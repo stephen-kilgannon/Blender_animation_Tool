@@ -15,7 +15,8 @@
       "kind": "turnaround",
       "look": "default",
       "projection": "orthographic",
-      "align": "figure"
+      "align": "figure",
+      "posed": ["elbow.L", "elbow.R", "wrist.L", "wrist.R", "cuff.L", "cuff.R"]
     },
     {
       "file": "side.jpeg",

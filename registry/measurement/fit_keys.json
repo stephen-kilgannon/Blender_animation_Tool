@@ -1,0 +1,45 @@
+[
+  {
+    "key": "characters/{character}.json:/anatomy/girths/ankle/0",
+    "min": 0.041,
+    "max": 0.615,
+    "characters": [
+      "auditor",
+      "cryptolocker",
+      "enforcer",
+      "lynx",
+      "neil",
+      "sasha",
+      "syndicate",
+      "trevor"
+    ]
+  },
+  {
+    "key": "characters/{character}.json:/anatomy/girths/ankle/1",
+    "min": 0.045,
+    "max": 0.99,
+    "characters": [
+      "lynx",
+      "neil",
+      "sasha",
+      "syndicate",
+      "trevor"
+    ]
+  },
+  {
+    "key": "characters/{character}.json:/anatomy/girths/hip/0",
+    "min": 0.1515,
+    "max": 0.8445,
+    "characters": [
+      "auditor",
+      "cryptolocker",
+      "enforcer",
+      "lynx",
+      "neil",
+      "sasha",
+      "steve",
+      "syndicate",
+      "trevor"
+    ]
+  }
+]

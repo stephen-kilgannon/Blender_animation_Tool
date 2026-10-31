@@ -21,6 +21,10 @@ def test_the_module_is_gone(module):
         importlib.import_module(module)
 
 
+# the fitter's gate sets the tests' registry override (tests/draw_helpers.py), which shares the old name
+ENV_OVERRIDE_USERS = {("pipeline/qa/measure/fit.py", "DRAW_REGISTRY")}
+
+
 def test_no_python_file_mentions_the_legacy_costume_path():
     offenders = []
     for path in ROOT.joinpath("pipeline").rglob("*.py"):
@@ -29,7 +33,7 @@ def test_no_python_file_mentions_the_legacy_costume_path():
         text = path.read_text(encoding="utf-8")
         for name in ("costume_pieces", "bot_pieces", "draw_registry",
                      "DRAW_REGISTRY", "draw_look", "CostumePiece"):
-            if name in text:
+            if name in text and (path.relative_to(ROOT).as_posix(), name) not in ENV_OVERRIDE_USERS:
                 offenders.append(f"{path.relative_to(ROOT)}: {name}")
     assert not offenders, offenders
 

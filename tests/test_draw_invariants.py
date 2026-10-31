@@ -1,4 +1,5 @@
 import json
+import os
 import pathlib
 
 import pytest
@@ -12,9 +13,10 @@ from pipeline.draw.engine import build_paths
 from pipeline.draw.palette import build_palette
 from pipeline.draw.skeleton import solve_skeleton
 
+from tests.draw_helpers import REG
+
 ROOT = pathlib.Path(__file__).parent.parent
-REG = str(ROOT / "registry")
-CHARACTERS = ROOT / "registry" / "characters"
+CHARACTERS = pathlib.Path(REG) / "characters"
 
 EMOTION_FRAMES = {
     "Neutral": 1, "Angry": 2, "Stressed": 3,
@@ -144,7 +146,7 @@ def test_every_layer_hint_and_weight_combination_maps_into_the_stack():
 
 def test_no_registry_file_contains_a_raw_line_width():
     for directory in ("wardrobe", "bodyparts", "characters", "anatomy"):
-        for path in (ROOT / "registry" / directory).glob("*.json"):
+        for path in (pathlib.Path(REG) / directory).glob("*.json"):
             raw = path.read_text(encoding="utf-8")
             assert "line_width" not in raw, path
             assert '"base_radius"' not in raw, path
@@ -165,7 +167,7 @@ def test_the_registry_validates_at_every_commit():
 def _sleeve_parts():
     import glob, json, os
     out = []
-    for path in sorted(glob.glob(os.path.join("registry", "wardrobe", "*.json"))):
+    for path in sorted(glob.glob(os.path.join(REG, "wardrobe", "*.json"))):
         with open(path, encoding="utf-8") as f:
             piece = json.load(f)
         out += [(piece["piece"], p) for p in piece["parts"] if p["prim"] == "sleeve"]
@@ -182,7 +184,7 @@ def test_the_skin_upper_arm_stays_inside_every_sleeve(piece, part, view):
     from tests.draw_helpers import prim_defaults, projected_bounds, sasha_skeleton
 
     s = sasha_skeleton()
-    with open("registry/bodyparts/arm.json", encoding="utf-8") as f:
+    with open(os.path.join(REG, "bodyparts", "arm.json"), encoding="utf-8") as f:
         upper = next(p for p in json.load(f)["parts"] if p.get("id") == "upper")
     skin_part = {**upper, "from": "shoulder.L", "to": "elbow.L"}
     skin = tube_emit(s, view, build_params(TubeParams, skin_part, prim_defaults("tube")))[0]
@@ -197,7 +199,7 @@ def test_the_skin_upper_arm_stays_inside_every_sleeve(piece, part, view):
 
 def _piece_parts(piece_name):
     import json
-    with open(f"registry/wardrobe/{piece_name}.json", encoding="utf-8") as f:
+    with open(os.path.join(REG, "wardrobe", f"{piece_name}.json"), encoding="utf-8") as f:
         return json.load(f)["parts"]
 
 

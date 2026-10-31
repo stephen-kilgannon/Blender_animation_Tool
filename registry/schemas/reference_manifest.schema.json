@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "reference_manifest",
-  "description": "What each reference image in a character folder shows, declared by whoever adds the image after viewing it. 'file' is a bare file name in the character's own folder. 'facing' is the screen direction the character's nose (a bot's face) points; it is declared for side, quarter and free-angle views only. An image with 'panels' declares view, facing and align per panel instead. A panel 'box' is [x0, y0, x1, y1] in image pixels, x1 and y1 exclusive. 'look' must name one of the character's looks and 'emotion' one of the engine's emotions; the loader checks both.",
+  "description": "What each reference image in a character folder shows, declared by whoever adds the image after viewing it. 'file' is a bare file name in the character's own folder. 'facing' is the screen direction the character's nose (a bot's face) points; it is declared for side, quarter and free-angle views only. An image with 'panels' declares view, facing and align per panel instead. A panel 'box' is [x0, y0, x1, y1] in image pixels, x1 and y1 exclusive. 'look' must name one of the character's looks and 'emotion' one of the engine's emotions; the loader checks both. 'posed' names the landmarks whose place in this image comes from a pose the engine does not draw (hands on hips, say); the fitter leaves them out of its objective, so the pose cannot drive shape keys.",
   "type": "object",
   "required": ["character", "images"],
   "additionalProperties": false,
@@ -23,6 +23,7 @@
     },
     "facing": {"enum": ["left", "right"]},
     "align": {"enum": ["figure", "head"]},
+    "posed": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"type": "string", "minLength": 1}},
     "kind": {"enum": ["turnaround", "closeup", "expression_sheet", "pose"]},
     "projection": {"enum": ["orthographic", "perspective", "posed"]},
     "faces_needed": {
@@ -46,7 +47,8 @@
         "view": {"$ref": "#/$defs/view"},
         "facing": {"$ref": "#/$defs/facing"},
         "emotion": {"type": "string", "minLength": 1},
-        "align": {"$ref": "#/$defs/align"}
+        "align": {"$ref": "#/$defs/align"},
+        "posed": {"$ref": "#/$defs/posed"}
       },
       "allOf": [{"$ref": "#/$defs/faces_needed"}]
     },
@@ -62,6 +64,7 @@
         "projection": {"$ref": "#/$defs/projection"},
         "facing": {"$ref": "#/$defs/facing"},
         "align": {"$ref": "#/$defs/align"},
+        "posed": {"$ref": "#/$defs/posed"},
         "panels": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/panel"}}
       },
       "allOf": [
