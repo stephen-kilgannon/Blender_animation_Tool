@@ -5,7 +5,7 @@ import pathlib
 
 import pytest
 
-from pipeline.qa.measure import sensitivity
+from pipeline.qa.measure import reach, sensitivity
 
 ROOT = pathlib.Path(__file__).parent.parent
 REG = str(ROOT / "registry")
@@ -22,8 +22,9 @@ def _own(name):
     return f"characters/{name}.json"
 
 
-def _archetype(name):
-    return f"anatomy/{_cfg(name).get('archetype', 'humanoid')}.json"
+@functools.lru_cache(maxsize=None)
+def _anatomy(name):
+    return tuple(rel for rel in reach.reached_files(_cfg(name), name, REG) if rel.startswith("anatomy/"))
 
 
 def _template(key, name):
@@ -32,9 +33,9 @@ def _template(key, name):
 
 @functools.lru_cache(maxsize=None)
 def _scan():
-    jobs = [(name, key) for name in ALL for rel in (_own(name), _archetype(name))
+    jobs = [(name, key) for name in ALL for rel in (_own(name), *_anatomy(name))
             for key in sensitivity.key_paths(REG, rel)]
-    # a key no valid step can perturb is reported by measure_sensitivity.py, not judged here
+    # a key no valid step can perturb, or one live only at a larger step (quantised), is not dead
     results = sensitivity.perturb_all(jobs, REG, os.cpu_count(), metrics=False)
     dead = {name: set() for name in ALL}
     archetype_live = set()
@@ -60,7 +61,7 @@ def _has(name, entry_key):
         rel = _own(name)
     elif rel.startswith("characters/") and rel != _own(name):
         return False
-    elif rel.startswith("anatomy/") and rel != _archetype(name):
+    elif rel.startswith("anatomy/") and rel not in _anatomy(name):
         return False
     return f"{rel}:{pointer}" in sensitivity.key_paths(REG, rel)
 

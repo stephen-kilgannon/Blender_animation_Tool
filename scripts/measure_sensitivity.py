@@ -24,6 +24,7 @@ def summary(name: str, doc: dict, seconds: float) -> str:
              + f"; metric-insensitive {len(insensitive)}"]
     lines += [f"  dead {e['key']}" for e in doc["keys"] if e["status"] == "dead"]
     lines += [f"  invalid_step {e['key']}" for e in doc["keys"] if e["status"] == "invalid_step"]
+    lines += [f"  quantised {e['key']}" for e in doc["keys"] if e["status"] == "quantised"]
     lines += [f"  metric-insensitive {key}" for key in insensitive]
     return "\n".join(lines)
 

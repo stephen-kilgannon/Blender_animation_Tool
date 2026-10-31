@@ -8,19 +8,24 @@ import tempfile
 from dataclasses import dataclass, field
 
 from pipeline.character.domain.sprite_framing import EMOTION_VIEW, figure_height
+from pipeline.draw.anatomy import load_anatomy, resolve_anatomy
 from pipeline.draw.constants import VIEWS, WEIGHT_CLASSES
 from pipeline.draw.compositor import line_width_for
 from pipeline.draw.engine import build_paths
-from pipeline.draw.face import EMOTIONS
-from pipeline.draw.landmarks import RESTING_EMOTION
+from pipeline.draw.face import EMOTIONS, apply_emotion, face_anchors, feature_scale, resolve_emotion
 from pipeline.draw.palette import build_palette
+from pipeline.draw.projection import project
 from pipeline.draw.schema import load_schema
+from pipeline.draw.skeleton import solve_skeleton
 from pipeline.qa.measure.measure import compute, load_inputs
 from pipeline.qa.measure.plugins import load_metrics
 from pipeline.qa.measure.reach import get_key, numeric_keys, reached_files, set_key
 from pipeline.qa.measure.stages import header, read_result, write_result
+from pipeline.qa.measure.vocabulary import vocabulary_for
 
 STAGE = "sensitivity"
+# bump when step_for, the fallbacks or the quantised retry change, so a cached map is not reused
+STEP_RULE = "2"
 CHARACTERS = "characters/"
 # the vocabulary is the measuring instrument, not a character parameter the fitter can tune
 INSTRUMENT = "measurement/"
@@ -31,7 +36,18 @@ _SCHEMAS = {"characters": "character", "anatomy": "anatomy", "wardrobe": "wardro
 def step_for(value: float | int) -> float:
     if isinstance(value, int):
         return 1
+    return _float_step(value)
+
+
+def _float_step(value: float) -> float:
     return max(abs(value) * 0.05, 0.01)
+
+
+# a rounded output (a line width) can hide a live key at the normal step
+def _quantised_step(step: float | int, value: float | int) -> float | int:
+    if isinstance(step, int):
+        return max(2, round(abs(value) * 0.5))
+    return max(abs(value) * 0.5, 0.05)
 
 
 def _load(registry_dir: str, rel: str) -> dict:
@@ -48,6 +64,36 @@ def _line_widths(cfg: dict, registry_dir: str) -> list:
     return [line_width_for(weight, cfg["style"], height) for weight in WEIGHT_CLASSES]
 
 
+def _skeleton(cfg: dict, registry_dir: str):
+    anatomy = resolve_anatomy(load_anatomy(cfg["archetype"], registry_dir), cfg.get("anatomy", {}))
+    return solve_skeleton({**anatomy, "pose": cfg.get("pose", {})})
+
+
+def _derivations(vocab, view: str) -> list:
+    out = []
+    for entry in vocab.landmarks.values():
+        if view in entry["views"]:
+            out.append(entry["derive_by_view"].get(view) if "derive_by_view" in entry else entry.get("derive"))
+    return [d for d in out if d]
+
+
+# build_landmarks reads joints and face anchors straight from the skeleton, beside the paths;
+# hashing those inputs (and figure height, which scales ink edges) covers every landmark
+def _joints(cfg: dict, registry_dir: str) -> dict:
+    skeleton, vocab = _skeleton(cfg, registry_dir), vocabulary_for(cfg, registry_dir)
+    out = {"figure_height": figure_height(cfg, registry_dir)}
+    for view in VIEWS:
+        out[view] = sorted((d["joint"], project(skeleton[d["joint"]].pos, view)[:2])
+                           for d in _derivations(vocab, view) if "joint" in d)
+    return out
+
+
+def _anchors(cfg: dict, registry_dir: str, emotion: str) -> dict:
+    skeleton, face = _skeleton(cfg, registry_dir), cfg["face"]
+    resolved = resolve_emotion(face, cfg["emotions"], emotion)
+    return apply_emotion(face_anchors(skeleton, face), resolved, feature_scale(skeleton, face))
+
+
 # the golden serialisation rounds to 6 dp, which would read a sub-micro change as dead,
 # so the signature hashes every Path field at full precision
 def _parts(cfg: dict, registry_dir: str) -> list:
@@ -57,12 +103,12 @@ def _parts(cfg: dict, registry_dir: str) -> list:
     for look in cfg["looks"]:
         parts += [(f"body/{look}/{view}", lambda look=look, view=view: build_paths(cfg, look, view, registry_dir))
                   for view in VIEWS]
+    parts.append(("joints", lambda: _joints(cfg, registry_dir)))
     if "emotions" in cfg:
-        parts += [(f"face/{view}", lambda view=view: build_paths(cfg, first, view, registry_dir,
-                                                                 emotion=RESTING_EMOTION))
-                  for view in VIEWS]
-        parts += [(f"emotion/{e}", lambda e=e: build_paths(cfg, first, EMOTION_VIEW, registry_dir, emotion=e))
-                  for e in EMOTIONS]
+        parts += [(f"anchors/{e}", lambda e=e: _anchors(cfg, registry_dir, e)) for e in EMOTIONS]
+        parts += [(f"emotion/{e}/{view}", lambda e=e, view=view: build_paths(cfg, first, view, registry_dir,
+                                                                           emotion=e))
+                  for view in VIEWS for e in EMOTIONS]
     return parts
 
 
@@ -159,6 +205,20 @@ def _evaluate(copy: _Copy, name: str, key_path: str, base: dict, metrics: bool) 
     return (changed, *_diff(base["values"], _values(compute(name, cfg, base["inputs"], copy.registry))))
 
 
+def _attempt(copy: _Copy, name: str, key_path: str, base: dict, metrics: bool, path: str,
+             original: bytes, value, steps: list, errors: list):
+    for signed in steps:
+        try:
+            set_key(copy.registry, key_path, value + signed)
+            return signed, _evaluate(copy, name, key_path, base, metrics)
+        except Exception as err:
+            errors.append(f"{signed:+g}: {type(err).__name__}: {err}")
+        finally:
+            with open(path, "wb") as f:
+                f.write(original)
+    return None
+
+
 def perturb(name: str, key_path: str, registry_dir: str, work_dir: str,
             characters_dir: str = "characters", metrics: bool = True) -> dict:
     copy = _copy(registry_dir, work_dir)
@@ -168,21 +228,25 @@ def perturb(name: str, key_path: str, registry_dir: str, work_dir: str,
         original = f.read()
     value = get_key(copy.registry, key_path)
     step = step_for(value)
+    steps = [step, -step]
+    if isinstance(value, int):
+        # an integer 0 in a float field cannot take a whole step inside a narrow range
+        steps += [_float_step(value), -_float_step(value)]
     errors = []
-    for signed in (step, -step):
-        try:
-            set_key(copy.registry, key_path, value + signed)
-            changed, deltas, states = _evaluate(copy, name, key_path, base, metrics)
-        except Exception as err:
-            errors.append(f"{signed:+g}: {type(err).__name__}: {err}")
-            continue
-        finally:
-            with open(path, "wb") as f:
-                f.write(original)
-        return {"key": key_path, "step": signed, "status": "ok" if changed else "dead",
-                "signature_changed": changed, "deltas": deltas, "state_changes": states}
-    return {"key": key_path, "step": step, "status": "invalid_step", "signature_changed": False,
-            "deltas": {}, "state_changes": {}, "errors": errors}
+    found = _attempt(copy, name, key_path, base, metrics, path, original, value, steps, errors)
+    if found is None:
+        return {"key": key_path, "step": step, "status": "invalid_step", "signature_changed": False,
+                "deltas": {}, "state_changes": {}, "errors": errors}
+    signed, (changed, deltas, states) = found
+    status = "ok" if changed else "dead"
+    if not changed:
+        big = _quantised_step(signed, value)
+        retry = _attempt(copy, name, key_path, base, metrics, path, original, value, [big, -big], [])
+        if retry is not None and retry[1][0]:
+            signed, (changed, deltas, states) = retry
+            status = "quantised"
+    return {"key": key_path, "step": signed, "status": status,
+            "signature_changed": changed, "deltas": deltas, "state_changes": states}
 
 
 def parameter_files(cfg: dict, name: str, registry_dir: str = "registry") -> list:
@@ -218,7 +282,9 @@ def perturb_all(jobs: list, registry_dir: str = "registry", workers: int | None 
                     if progress:
                         progress(len(out), len(tasks))
     finally:
-        _COPIES.pop((os.path.abspath(registry_dir), os.path.abspath(work_root)), None)
+        root = os.path.abspath(work_root)
+        for key in [k for k in _COPIES if os.path.commonpath([k[1], root]) == root]:
+            del _COPIES[key]
         shutil.rmtree(work_root, ignore_errors=True)
     return out
 
@@ -226,6 +292,7 @@ def perturb_all(jobs: list, registry_dir: str = "registry", workers: int | None 
 def _header(cfg: dict, name: str, registry_dir: str, characters_dir: str) -> dict:
     hashes = load_inputs(name, characters_dir, registry_dir)[4]
     plugins = {m.SPEC.name: m.SPEC.version for m in load_metrics(registry_dir)}
+    plugins[f"{STAGE}.step_rule"] = STEP_RULE
     return header(STAGE, cfg, name, registry_dir, hashes, plugins)
 
 

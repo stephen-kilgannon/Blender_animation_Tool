@@ -142,3 +142,41 @@ def test_a_real_perturbation_records_metric_deltas(tmp_path):
     assert result["status"] == "ok"
     assert result["deltas"]
     assert all(isinstance(v, float) for v in result["deltas"].values())
+
+
+CROWN_Y = "characters/auditor.json:/anatomy/offsets/crown/1"
+
+
+def test_a_key_that_moves_only_a_landmark_joint_changes_the_signature(tmp_path):
+    reg = _copy_registry(tmp_path)
+    before = sensitivity.build_signature(_cfg("auditor", reg), "auditor", reg)
+    reach.set_key(reg, CROWN_Y, reach.get_key(reg, CROWN_Y) + 0.05)
+    assert sensitivity.build_signature(_cfg("auditor", reg), "auditor", reg) != before
+    result = sensitivity.perturb("auditor", CROWN_Y, REG, str(tmp_path / "work"), CHARS, metrics=False)
+    assert result["status"] == "ok"
+
+
+def test_an_integer_zero_in_a_narrow_float_field_falls_back_to_the_float_step(tmp_path):
+    key = "characters/auditor.json:/anatomy/offsets/crown/0"
+    assert reach.get_key(REG, key) == 0 and isinstance(reach.get_key(REG, key), int)
+    result = sensitivity.perturb("auditor", key, REG, str(tmp_path), CHARS, metrics=False)
+    assert result["status"] != "invalid_step"
+    assert result["step"] == 0.01
+
+
+def test_a_rounded_output_is_retried_at_a_larger_step(tmp_path):
+    key = "characters/sasha.json:/style/weights/detail"
+    result = sensitivity.perturb("sasha", key, REG, str(tmp_path), CHARS, metrics=False)
+    assert result["status"] == "quantised" and result["signature_changed"]
+    assert abs(result["step"]) == max(abs(reach.get_key(REG, key)) * 0.5, 0.05)
+
+
+def test_the_step_rule_is_in_the_cache_header():
+    header = sensitivity._header(_cfg("cryptolocker"), "cryptolocker", REG, CHARS)
+    assert header["plugins"]["sensitivity.step_rule"] == sensitivity.STEP_RULE
+
+
+def test_perturb_all_drops_its_registry_copies(tmp_path):
+    before = set(sensitivity._COPIES)
+    sensitivity.perturb_all([("sasha", KEY)], REG, 1, CHARS, metrics=False)
+    assert set(sensitivity._COPIES) == before
