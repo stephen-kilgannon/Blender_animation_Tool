@@ -4,7 +4,7 @@ import json
 import os
 from dataclasses import dataclass
 
-NEEDS = frozenset({"landmarks", "regions", "palette", "expressions"})
+NEEDS = frozenset({"landmarks", "face", "regions", "palette", "expressions"})
 
 
 @dataclass(frozen=True)

@@ -118,7 +118,8 @@ def test_metric_spec_rejects_an_unknown_need():
 
 
 def test_the_shipped_lists_load():
-    assert plugins.load_metrics(REG) == []
+    assert [m.SPEC.name for m in plugins.load_metrics(REG)] == [
+        "landmark_error", "face_ratios", "region_agreement", "palette_roles", "expression_fit"]
     assert set(plugins.load_aids(REG)) == {"edge_snap", "region_fill", "mirror"}
 
 

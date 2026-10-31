@@ -1,1 +1,7 @@
-[]
+[
+  "pipeline.qa.measure.metrics.landmark_error",
+  "pipeline.qa.measure.metrics.face_ratios",
+  "pipeline.qa.measure.metrics.region_agreement",
+  "pipeline.qa.measure.metrics.palette_roles",
+  "pipeline.qa.measure.metrics.expression_fit"
+]

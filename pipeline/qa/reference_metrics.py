@@ -243,21 +243,32 @@ def _crop_resized(path: str, reference: bool, size=(256, 512)):
     return np.asarray(img).astype(np.int16), np.asarray(keep) > 127
 
 
-def role_colour_distances(render_png: str, reference_jpeg: str, palette: dict, tol: int = 24) -> dict:
+def _hex_rgb(hex_str: str):
+    import numpy as np
+    return np.array([int(hex_str[i:i + 2], 16) for i in (1, 3, 5)])
+
+
+def masked_colour_distances(image, masks: dict, palette: dict, statistic=None, min_pixels: float = 1) -> dict:
     import numpy as np
     from scipy import ndimage
+    statistic = np.mean if statistic is None else statistic
+    out = {}
+    for name, mask in masks.items():
+        # erosion drops anti-aliased edges and the outline strokes around each region
+        region = ndimage.binary_erosion(mask, iterations=2)
+        if region.sum() < min_pixels:
+            continue
+        out[name] = float(np.linalg.norm(statistic(image[region].astype(float), axis=0) - _hex_rgb(palette[name])))
+    return out
+
+
+def role_colour_distances(render_png: str, reference_jpeg: str, palette: dict, tol: int = 24) -> dict:
+    import numpy as np
     ren, ren_mask = _crop_resized(render_png, False)
     ref, ref_mask = _crop_resized(reference_jpeg, True)
     names = list(palette)
-    rgb = {n: np.array([int(palette[n][i:i + 2], 16) for i in (1, 3, 5)]) for n in names}
+    rgb = {n: _hex_rgb(palette[n]) for n in names}
     dist = np.stack([np.abs(ren - rgb[n]).max(axis=2) for n in names])
     nearest, close = dist.argmin(axis=0), dist.min(axis=0) <= tol
-    figure = ren_mask.sum()
-    out = {}
-    for i, name in enumerate(names):
-        # erosion drops anti-aliased edges and the outline strokes around each region
-        region = ndimage.binary_erosion((nearest == i) & close & ren_mask & ref_mask, iterations=2)
-        if region.sum() < figure * ROLE_MIN_FRACTION:
-            continue
-        out[name] = float(np.linalg.norm(np.median(ref[region], axis=0) - rgb[name]))
-    return out
+    masks = {name: (nearest == i) & close & ren_mask & ref_mask for i, name in enumerate(names)}
+    return masked_colour_distances(ref, masks, palette, np.median, ren_mask.sum() * ROLE_MIN_FRACTION)
