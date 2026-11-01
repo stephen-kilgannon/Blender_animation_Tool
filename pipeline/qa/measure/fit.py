@@ -36,7 +36,6 @@ DEAD_KEYS = "measurement/dead_keys.json"
 TEMPLATE = "characters/{character}.json"
 FAMILIES = ("/anatomy/widths/", "/anatomy/girths/", "/face/proportions/", "/face/eyes/", "/face/brows/")
 LAMBDA = 0.1
-MISSING_PENALTY = 1.0
 LANDMARK_METRICS = frozenset({"landmark_error", "expression_fit"})
 REGION_METRIC = "region_agreement"
 REGION_GROUPS = frozenset({"iou", "boundary.p95"})
@@ -44,6 +43,8 @@ OBJECTIVE_METRICS = LANDMARK_METRICS | {REGION_METRIC}
 COMPONENTS = ("dx", "dy")
 # expected noise per residual group: head units for landmarks and boundary p95, a fraction for 1 - IoU
 SIGMA = {"landmark": 0.02, "boundary.p95": 0.02, "iou": 0.02}
+# a vanished row costs what a region with no overlap costs, so losing a landmark is never cheaper than drawing it badly
+MISSING_PENALTY = 1.0 / SIGMA["iou"]
 BAND = 0.5
 PERTURBATION = 0.10
 RECOVERY = 0.02
@@ -101,6 +102,9 @@ def load_fit_keys(registry_dir: str = "registry") -> list:
     with open(os.path.join(registry_dir, FIT_KEYS), encoding="utf-8") as f:
         doc = json.load(f)
     validate("fit_keys", doc, FIT_KEYS, registry_dir)
+    empty = [e["key"] for e in doc if e["min"] >= e["max"]]
+    if empty:
+        raise ValueError(f"{FIT_KEYS}: min must be below max for {empty}")
     return doc
 
 
@@ -393,12 +397,20 @@ def propose(name: str, registry_dir: str = "registry", keys: list | None = None,
     deltas["solver"] = message
     current = [float(get_key(registry_dir, k)) for k in ctx.keys]
     diff = {k: (a, float(b)) for k, a, b in zip(ctx.keys, current, x) if a != b}
-    at_bound = [k for k, v, lo, hi in zip(ctx.keys, x, ctx.lower, ctx.upper)
-                if min(v - lo, hi - v) <= STALL * (hi - lo)]
-    objective_ = deltas["objective"]
-    gain = -objective_["delta"] / objective_["before"] if objective_["before"] else 0.0
+    gain, accepted = _acceptance(gates, deltas["objective"])
     deltas["objective"]["relative_gain"] = gain
-    return Proposal(diff, deltas, gates, all(gates.values()) and gain >= MIN_GAIN, at_bound)
+    return Proposal(diff, deltas, gates, accepted, _at_bound(ctx.keys, x, ctx.lower, ctx.upper))
+
+
+def _acceptance(gates: dict, objective_: dict) -> tuple:
+    before = objective_["before"]
+    gain = (before - objective_["after"]) / before if before else 0.0
+    return gain, all(gates.values()) and gain >= MIN_GAIN
+
+
+# trf stops on xtol, so a key pressed against a bound can finish up to that fraction of its range short
+def _at_bound(keys: list, x: np.ndarray, lower: np.ndarray, upper: np.ndarray) -> list:
+    return [k for k, v, lo, hi in zip(keys, x, lower, upper) if min(v - lo, hi - v) <= TOLERANCES["xtol"] * (hi - lo)]
 
 
 # 10% of a small value can fall inside a tolerance set on the range, which would pass before the
@@ -408,8 +420,14 @@ def _starts(original: float, lower: float, upper: float, tolerance: float) -> li
     return [min(original + delta, upper), max(original - delta, lower)]
 
 
-# a direction clipped back inside the tolerance proves nothing either way, so it is left out; the
-# rest must all recover, and a key with no testable direction is untestable, not recovered
+# a start the bounds clip closer than MIN_OFFSET tolerances proves too little; the relative slack
+# absorbs the rounding of original + delta - original
+def _testable(start: float, original: float, tolerance: float) -> bool:
+    return abs(start - original) >= MIN_OFFSET * tolerance * (1.0 - 1e-9)
+
+
+# an untestable direction is left out; the rest must all recover, and a key with no testable
+# direction is untestable, not recovered
 def _verdict(directions: list) -> tuple:
     tested = [d for d in directions if not d.get("untestable")]
     return bool(tested) and all(d["recovered"] for d in tested), not tested
@@ -430,9 +448,9 @@ def identifiability(name: str, key: str, registry_dir: str = "registry", charact
         target = evaluate(name, [resolved], [original], registry_dir, os.path.join(work.root, "target"),
                           characters_dir, posed_for(name, registry_dir, characters_dir))
         for start in _starts(original, entry["min"], entry["max"], tolerance):
-            if abs(start - original) <= tolerance:
+            if not _testable(start, original, tolerance):
                 directions.append({"start": start, "recovered": False, "untestable": True,
-                                   "solver": "the bound leaves no start outside the tolerance"})
+                                   "solver": f"the bound leaves no start {MIN_OFFSET} tolerances away"})
                 continue
             ctx = context(name, [entry], registry_dir, characters_dir, work.root, x0=[start], target=target, lam=0.0)
             x, message = solve(ctx)

@@ -96,7 +96,8 @@ def test_a_row_missing_at_a_later_x_keeps_the_residual_length():
     assert fit.residual_rows(by_id, layout).tolist() == pytest.approx([7.5, 10.0, 10.0, 5.0, 12.5])
     later = {fit.row_id(r): r for r in at_x0[1:]}
     later[fit.row_id(at_x0[1])] = {**at_x0[1], "value": None, "missing": "render"}
-    assert fit.residual_rows(later, layout).tolist() == pytest.approx([1.0, 1.0, 1.0, 5.0, 12.5])
+    # a row that vanishes costs what a region with no overlap at all costs, never less than drawing it badly
+    assert fit.residual_rows(later, layout).tolist() == pytest.approx([50.0, 50.0, 50.0, 5.0, 12.5])
 
 
 def test_posed_landmarks_leave_the_objective_with_their_predictions():
@@ -147,6 +148,96 @@ def test_the_step_stays_inside_both_bounds():
     assert fit._step(0.99, 0.0, 1.0) == pytest.approx(-0.0495)
     assert -0.02 <= fit._step(0.2, 0.19, 0.21) <= 0.01
     assert 0.19 <= 0.2 + fit._step(0.2, 0.19, 0.21) <= 0.21
+
+
+def _solver_stubs(monkeypatch, fit_x, status, grad):
+    from types import SimpleNamespace
+    calls = []
+    monkeypatch.setattr(fit.optimize, "least_squares", lambda *a, **k: SimpleNamespace(
+        x=np.array(fit_x), status=status, message="trf", grad=np.array(grad)))
+    monkeypatch.setattr(fit.optimize, "minimize", lambda *a, **k: calls.append(1) or SimpleNamespace(
+        x=np.array([0.3]), message="powell"))
+    return calls
+
+
+def _ctx():
+    return fit.FitContext("x", ["k"], np.array([0.5]), np.array([0.0]), np.array([1.0]), [], "", "", "", {})
+
+
+def test_a_fit_that_does_not_converge_falls_back_to_powell(monkeypatch):
+    calls = _solver_stubs(monkeypatch, [0.4], 0, [1.0])
+    x, message = fit.solve(_ctx())
+    assert calls and "did not converge" in message and x.tolist() == [0.3]
+
+
+def test_a_fit_that_never_leaves_its_start_falls_back_to_powell(monkeypatch):
+    calls = _solver_stubs(monkeypatch, [0.5], 1, [1.0])
+    x, message = fit.solve(_ctx())
+    assert calls and "stalled at its start" in message
+
+
+def test_a_fit_that_moves_and_converges_keeps_its_result(monkeypatch):
+    calls = _solver_stubs(monkeypatch, [0.4], 1, [1.0])
+    x, message = fit.solve(_ctx())
+    assert not calls and x.tolist() == [0.4]
+
+
+def test_the_regulariser_pulls_toward_the_anchor_not_the_start():
+    ctx = _ctx()
+    ctx.anchor, ctx.lam = np.array([0.2]), 0.1
+    assert fit._residual({}, np.array([0.5]), ctx).tolist() == pytest.approx([0.1 * 0.3])
+
+
+def test_identifiability_fits_on_the_data_alone(monkeypatch):
+    _allow(monkeypatch, _entry(NECK, 0.1, 0.5, "sasha"))
+    lams = []
+    monkeypatch.setattr(fit, "evaluate", lambda *a, **k: {})
+    monkeypatch.setattr(fit, "posed_for", lambda *a, **k: {})
+    monkeypatch.setattr(fit, "context", lambda *a, **k: lams.append(k["lam"]) or fit.FitContext(
+        "x", ["k"], np.array(k["x0"]), np.array([0.1]), np.array([0.5]), [], "", "", "", {}))
+    original = get_key(REG, fit.resolve(NECK, "sasha"))
+    monkeypatch.setattr(fit, "solve", lambda ctx: (np.array([original]), "stub"))
+    result = fit.identifiability("sasha", NECK, REG, CHARS)
+    assert lams and set(lams) == {0.0} and result["recovered"]
+
+
+def test_acceptance_needs_the_gates_and_a_five_percent_gain():
+    passing = {"front_iou": True, "invariants": True}
+    assert fit._acceptance(passing, {"before": 1.0, "after": 0.94}) == (pytest.approx(0.06), True)
+    assert fit._acceptance(passing, {"before": 1.0, "after": 0.96})[1] is False
+    assert fit._acceptance({**passing, "invariants": False}, {"before": 1.0, "after": 0.5})[1] is False
+    assert fit._acceptance(passing, {"before": 0.0, "after": 0.0}) == (0.0, False)
+
+
+def test_a_key_the_solver_stops_short_of_its_bound_is_still_at_bound():
+    lower, upper = np.array([0.0, 0.0]), np.array([1.0, 1.0])
+    # trf stops on xtol 1e-3, so a clamped key can finish a fraction of that short of the bound
+    assert fit._at_bound(["a", "b"], np.array([0.9995, 0.5]), lower, upper) == ["a"]
+
+
+def test_a_start_clipped_closer_than_the_minimum_offset_is_untestable():
+    assert fit._testable(0.5 + 2.5 * 0.01, 0.5, 0.01)
+    assert not fit._testable(0.5 + 1.2 * 0.01, 0.5, 0.01)
+
+
+def test_an_allow_list_range_must_be_positive(tmp_path):
+    (tmp_path / "measurement").mkdir()
+    (tmp_path / "schemas").mkdir()
+    for name in ("fit_keys.schema.json",):
+        (tmp_path / "schemas" / name).write_bytes((ROOT / "registry" / "schemas" / name).read_bytes())
+    (tmp_path / "measurement" / "fit_keys.json").write_text(json.dumps([_entry(NECK, 0.5, 0.5, "sasha")]),
+                                                             encoding="utf-8")
+    with pytest.raises(ValueError, match="min"):
+        fit.load_fit_keys(str(tmp_path))
+
+
+def test_posed_on_a_panelled_image_is_rejected():
+    from pipeline.qa.measure.manifest import load_manifest, validate_manifest
+    doc = load_manifest("sasha", CHARS, REG)
+    image = next(i for i in doc["images"] if "panels" in i)
+    image["posed"] = ["chin"]
+    with pytest.raises(ValueError, match="panel"):
+        validate_manifest(doc, "sasha", REG)
 
 
 def test_an_unknown_posed_landmark_fails_at_manifest_load():

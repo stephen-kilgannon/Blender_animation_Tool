@@ -76,7 +76,8 @@ def run_identifiability(registry_dir: str, characters_dir: str, out_root: str, w
     start = time.time()
 
     def report(result, done, total):
-        state = "error" if "error" in result else ("recovered" if result["recovered"] else "FAILED")
+        state = ("error" if "error" in result else "recovered" if result["recovered"]
+                 else "untestable" if result.get("untestable") else "FAILED")
         print(f"  {done}/{total} {time.time() - start:.0f} s {result['character']} {result['key']}: {state} "
               f"{json.dumps(result, sort_keys=True)}", flush=True)
 
@@ -89,9 +90,12 @@ def run_identifiability(registry_dir: str, characters_dir: str, out_root: str, w
     with open(os.path.join(out_root, "identifiability.json"), "w", encoding="utf-8") as f:
         json.dump({"seconds": time.time() - start, "results": results}, f, indent=2, sort_keys=True)
         f.write("\n")
-    counts = collections.Counter((r["character"], bool(r["recovered"])) for r in results)
+    counts = collections.Counter(
+        (r["character"], "recovered" if r["recovered"] else "untestable" if r.get("untestable") else "failed")
+        for r in results)
     for name in sorted({r["character"] for r in results}):
-        print(f"{name}: recovered {counts[(name, True)]}, failed {counts[(name, False)]}")
+        print(f"{name}: recovered {counts[(name, 'recovered')]}, failed {counts[(name, 'failed')]}, "
+              f"untestable {counts[(name, 'untestable')]}")
     print(f"wall clock {time.time() - start:.0f} s")
     return results
 

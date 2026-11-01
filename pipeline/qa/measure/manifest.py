@@ -45,7 +45,11 @@ def _registry_cfg(name: str, registry_dir: str) -> dict:
 
 
 def _check_posed(label: str, doc: dict, cfg: dict, registry_dir: str) -> None:
-    posed = [(unit, name) for unit in measurement_units(doc) for name in unit.posed]
+    misplaced = [image["file"] for image in doc["images"] if "panels" in image and image.get("posed")]
+    if misplaced:
+        raise ValueError(f"{label}: {misplaced} declare posed landmarks on a panelled image; "
+                         f"declare them on each panel")
+    posed =[(unit, name) for unit in measurement_units(doc) for name in unit.posed]
     if not posed:
         return
     known = vocabulary_for(cfg, registry_dir).landmarks
