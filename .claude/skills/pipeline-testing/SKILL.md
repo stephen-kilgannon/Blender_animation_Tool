@@ -26,31 +26,29 @@ Expected baseline: **621 tests passing**. Run before and after every change.
 
 Blender's `bpy` module is not importable outside Blender. Pipeline code crosses this boundary. Tests handle it two ways:
 
-**1. Pure Python functions — test directly:**
+**1. Pure Python functions — test directly** (everything in `pipeline/draw/` is pure):
 ```python
-from pipeline.gp_utils import hex_to_rgba, darken, bezier_oval
+from pipeline.draw.curves import catmull_rom_closed
+from pipeline.gp.domain.stroke_envelope import envelope
 
-def test_bezier_oval_point_count():
-    pts = bezier_oval(0, 0, 1, 1, n=200)
-    assert len(pts) == 200
+def test_closed_curve_has_subdivided_points():
+    pts = catmull_rom_closed([(0, 0, 0), (1, 0, 0), (1, 0, 1), (0, 0, 1)], subdivisions=12)
+    assert len(pts) >= 48
 
-def test_darken():
-    result = darken((1.0, 0.5, 0.2, 1.0), 0.55)
-    assert result == (0.55, 0.275, 0.11, 1.0)
+def test_cyclic_strokes_never_taper():
+    assert envelope(5, 10, cyclic=True, taper=0.35) == 1.0
 ```
 
-**2. bpy-dependent functions — patch `bpy`:**
+**2. bpy-dependent functions — patch `bpy` where the module imports it:**
 ```python
 from unittest.mock import patch, MagicMock
 
+from pipeline.gp.infrastructure.gp_utils import make_gp_material
+
 def test_make_gp_material_sets_flags():
-    mock_bpy = MagicMock()
-    mock_mat = MagicMock()
-    mock_bpy.data.materials.new.return_value = mock_mat
-    with patch("pipeline.gp_utils.bpy", mock_bpy):
-        from pipeline.gp_utils import make_gp_material
-        make_gp_material("GP.Skin", fill_color=(1,0,0,1), show_stroke=False, show_fill=True)
-    mock_mat.grease_pencil.show_fill = True  # assert via mock calls
+    with patch("pipeline.gp.infrastructure.gp_utils.bpy"):
+        mat = make_gp_material("GP.Skin", fill_color=(1, 0, 0, 1), show_stroke=False, show_fill=True)
+    assert mat.grease_pencil.show_fill is True
 ```
 
 ## Conftest Fixtures

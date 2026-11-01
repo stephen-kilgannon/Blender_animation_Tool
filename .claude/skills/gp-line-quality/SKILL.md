@@ -1,79 +1,58 @@
 ---
 name: gp-line-quality
-description: Use when stroke taper, line weight, point density, shadow compositing, or rim highlight technique needs fixing — covers the four weight classes, directional taper, cyclic rules, and shadow/highlight patterns for GP v3 Grease Pencil characters.
+description: Use when line weight, taper, outline colour or shadow/highlight overlays look wrong — covers the four weight classes, how width is derived from figure height, directional taper for open strokes only, and how shade overlays are drawn.
 ---
 
 # GP Line Quality
 
-## The One Rule That Matters Most
+## Never write a raw width
 
-**Never write a raw width.** Every width comes from a weight class, and closed strokes never
-taper. Open strokes thin toward their end; a symmetric bell that pinches both tips (and the
-seam of a closed loop) was spec bug 6 and is gone.
-
-## Weight Classes — Never Write a Raw Number
-
-Line width is resolved centrally in `pipeline/draw/compositor.py`. No draw code and no
-registry file writes a numeric width; `registry/schemas/wardrobe.schema.json` rejects
-`line_width` and `base_radius` outright.
+Every width comes from a **weight class**. No registry file and no draw code writes a number;
+the schemas reject `line_width`, `base_radius` and `taper`
+(`tests/test_draw_invariants.py::test_no_registry_file_contains_a_raw_line_width`).
 
 ```
 line_width = round(figure_height × style.base_radius_frac × style.weights[class] × 1000)
 ```
+(`pipeline/draw/compositor.py`, `line_width_for`.) Because the base is a fraction of figure
+height, the same values hold at any `head_count` and resolution.
 
-| Class | Relative weight | Taper (open) | Taper (closed) | Used for |
-|---|---|---|---|---|
-| `silhouette` | 1.00 | 0.0 | 0.0 | Outer contour of the whole figure |
-| `contour` | 0.62 | 0.0 | 0.0 | Garment and body-part outer edges |
-| `edge` | 0.40 | 0.15 | 0.0 | Lapel, collar, cuff, pocket-flap boundaries |
-| `detail` | 0.24 | 0.35 | 0.0 | Seams, creases, buttons, stitching, folds |
+| Class | Default weight | Taper (open stroke) | Used for |
+|---|---|---|---|
+| `silhouette` | 1.00 | 0.0 | outer contour: heads, the figure |
+| `contour` | 0.62 | 0.0 | garment and body-part edges |
+| `edge` | 0.40 | 0.15 | lapels, collars, cuffs, lid lines |
+| `detail` | 0.24 | 0.35 | seams, creases, face detail |
 
-Because the base is a fraction of *figure height*, the same registry values hold at any
-`head_count` and any render resolution. For a six-head figure at
-`base_radius_frac = 0.0035`: 21 / 13 / 8 / 5.
+Tuning knobs, per character (`style` block; defaults in `anatomy/humanoid.json`):
+`base_radius_frac` (sasha 0.0035) scales every line; `weights.<class>` rebalances them.
+Corp characters may run heavier ink (syndicate). Choose a part's class in its registry
+file (`weight`), never a width.
 
-**Closed strokes never taper.** A symmetric envelope pinches a cyclic loop shut at its
-seam; `taper_for(weight, closed=True)` returns 0.0 unconditionally, and
-`add_curve_stroke` ignores `taper` when `cyclic` is true.
+## Taper
 
-Base fills carry their own outline in the palette's `line` / `line.warm` colour at the
-path's weight-class width (see `gp-material-setup`).
+`taper_for(weight, closed)` returns the class taper for open strokes and **0.0 for closed
+strokes, always**. The envelope (`pipeline/gp/domain/stroke_envelope.py`) is directional: a
+short lead-in from half width, then a monotonic thin-out toward the end, floor 0.05. A
+symmetric bell that pinches both ends (and a closed loop's seam) was a past bug; do not bring
+it back. `tests/test_draw_invariants.py::test_no_cyclic_stroke_carries_a_taper` guards it.
 
-## Shadow Compositing
+## Outlines and overlays
 
-Shadow = semi-transparent dark material on REGULAR blend layer.
+- A base fill (`skin`, `hair`, `suit`, `shirt`, ...) outlines **itself** on the same stroke in
+  `line` or `line.warm` (`OUTLINE_ROLE`, `pipeline/draw/materials.py`), so a later fill
+  occludes an earlier part's outline. There is no separate outline pass.
+- Shadow and highlight overlays are their own parts with `.shadow` / `.hi` roles (or a
+  part's `shade*` params), drawn on `body_shadow` (opacity 0.4) or `garment_shadow`
+  (opacity 1.0, occlusion hides the covered ones). Colours derive from the palette by
+  `style.shadow_shift` / `highlight_shift` unless the palette names them.
+- For the clean-cartoon target, keep shading to flat shapes; no painterly gradients.
 
-- `fill_color = (0.05, 0.05, 0.1, 0.25–0.4)` — alpha range, not a fixed value
-- `show_fill=True, show_stroke=False`
-- Layer blend mode: REGULAR
-- **Never MULTIPLY** — no production file uses MULTIPLY anywhere
+## Common mistakes
 
-This darkens the covered region without blend mode complexity. The dark fill on REGULAR visually multiplies because it overlays semi-transparently.
-
-## Rim Highlight Technique
-
-Separate `fx` layer, bright `GP.*.Light` material, open non-cyclic strokes tracing the lit edge of each body part silhouette.
-
-- `cyclic=False` (open stroke — traces the lit edge, not a closed shape)
-- `taper=0.7` (tapers at tips but not to zero — highlights fade, not cut off)
-- `base_radius=0.003`
-- Material: `GP.Skin.Light` / `GP.Suit.Light` etc. (`lighten(base, 1.35)` clamped)
-- Light direction: upper-left (10 o'clock) — right edges of body parts are in shadow
-
-## Fill Stroke Behaviour
-
-Fill strokes on the `color` layer are **invisible** — they exist only as closed shapes for the material fill to render into:
-- `taper=0.0` (uniform, very thin)
-- `cyclic=True` (closed shape)
-- `base_radius=0.005–0.01` (thin but non-zero for renderer)
-- `stroke.fill_color = (0,0,0,0)` — always transparent per-stroke; material fill_color provides color
-
-## Common Mistakes
-
-| Mistake | Symptom | Fix |
-|---|---|---|
-| `taper=0.0` on outline layer | All lines same weight, plastic look | Set `taper=1.0` on `line` layer strokes |
-| `cyclic=False` on fill shapes | Fill doesn't close, gaps appear | Set `cyclic=True` for all `color` layer strokes |
-| Shadow on MULTIPLY layer | Dark areas too dark, artifacts | Change layer blend_mode to REGULAR |
-| `stroke.fill_color` set per-stroke | Colors override material, look wrong | Set `stroke.fill_color=(0,0,0,0)` everywhere |
-| `base_radius` too large on fill | Thick colored edges visible under fill | Keep fill strokes at 0.005–0.01 |
+| Symptom | Fix |
+|---|---|
+| All lines look the same weight | rebalance `style.weights`, or move the part to the right class |
+| Lines too thin/thick everywhere | `style.base_radius_frac` |
+| A closed shape pinched at one point | something set taper on a cyclic stroke — a failing invariant test, fix the code path |
+| An outline drawn over a garment | the part is on the wrong layer or role; check `layer_hint` and `mat` |

@@ -39,7 +39,7 @@ is Python.
 |---|---|---|
 | `archetype` | yes | `humanoid` or `bot`; selects `registry/anatomy/<archetype>.json` |
 | `faction` | — | `crew` or `corp` |
-| `anatomy` | yes | `head_count`, `head_h`, `widths`, `girths` required; `segments`, `offsets`, `build` optional. Overrides the archetype file key by key |
+| `anatomy` | yes | `head_count`, `head_h`, `widths`, `girths` required; `segments`, `offsets`, `build` optional. Overrides the archetype file key by key. `build` is read by nothing |
 | `palette` | yes | role → hex. The **one colour source**: requires `skin`, `hair`, `suit`, `shirt`, `accent`, `glow`, `line`, `line.warm`, `iris`, `lip`; `trousers` and the `.shadow` / `.hi` variants are optional (derived by `style` when absent) |
 | `style` | yes | `base_radius_frac`, `weights` (silhouette / contour / edge / detail), `shadow_shift`, `highlight_shift` |
 | `looks` | yes | look name → `{"pieces": [...]}`; each piece names a `registry/wardrobe/<piece>.json`. A look carries **no** `colors` block |
@@ -47,10 +47,15 @@ is Python.
 | `hair` | — | `style` (or `none`), `parts`, `volume` |
 | `head` | — | `style`: a head shape |
 | `hands` | — | `finger_spread`, `curl`, `thumb`, optional per-side overrides |
-| `pose` | — | posture scalars plus optional `targets` for the skeleton solver |
-| `skin` | — | `tone`, `shadow_intensity` |
+| `pose` | — | `targets` for the skeleton solver; the legacy posture scalars beside it are read by nothing |
+| `skin` | — | `tone`, `shadow_intensity` (both read by nothing; skin colour is `palette.skin`) |
 | `gen` | bots only, required | bot identity: `bot_class`, `display_type`, `locomotion`, `antenna_style`, `detail_stickers`, `signature_fx`, each an enum in the schema. A humanoid may not carry it |
 | `accessories`, `fx` | — | arrays; validated as arrays only and **not drawn by anything today** |
+
+**Accepted is not live.** The schema accepts many keys no code reads (most `face.*` sizes,
+`anatomy.build`, the legacy pose scalars, `accessories`, `fx`). The list, with the reason for
+each, is `registry/measurement/dead_keys.json`; `face-construction` tabulates the live face
+keys. Check it before tuning a value, and invoke `draw-engine-guardrails` before any edit.
 
 There is no `engine` flag and no top-level `colors` block: both were deleted in Phase 6 and a file
 carrying either fails validation.
@@ -80,5 +85,5 @@ look-agnostic). By convention the variant prefix matches the reference art in `c
 
 ## The nine
 
-Current values live in the files; `docs/next_session_prompt.md` and the overview tracker carry the
-table of head counts and IoU per character. Per-character build logs are `docs/qa/migration-<name>.md`.
+Current values live in the files; CLAUDE.md "Phase Status" carries the IoU per character.
+Per-character build logs are `docs/qa/migration-<name>.md`.

@@ -1,135 +1,67 @@
 ---
 name: gp-material-setup
-description: Use when Grease Pencil fills are black, missing, or wrong colors — covers the GP v3 show_stroke/show_fill flag gotcha, the role material table, 11-layer canonical stack, frame numbering, and FX shader thresholds.
+description: Use when Grease Pencil fills are black, missing, or the wrong colour, or a stroke lands on the wrong layer — covers the GP v3 show_stroke/show_fill gotcha, role materials built from the palette, the fixed 11-layer stack, frame numbering, and the glow effect.
 ---
 
 # GP Material Setup
 
-## Critical Gotcha — The Flag That Breaks Everything
+## The GP v3 gotcha
 
-`mat.grease_pencil.show_stroke` and `show_fill` **default to `False`** in GP v3.
+`mat.grease_pencil.show_stroke` and `show_fill` default to `False`; unset, nothing renders.
+`make_gp_material` / `reuse_or_make_gp_material` (`pipeline/gp/infrastructure/gp_utils.py`)
+set both explicitly. Never set `mat.use_nodes = False`. `stroke.fill_color` stays
+`(0,0,0,0)`: the material's fill colour is authoritative.
 
-If not set explicitly, nothing renders. This is the single highest-impact fix.
+## Role materials
 
-**Correct `make_gp_material()` call** (already in `pipeline/gp/infrastructure/gp_utils.py`):
-```python
-make_gp_material(name, fill_color=None, stroke_color=(0,0,0,1),
-                 show_stroke=True, show_fill=True)
-```
+One material per **role**, built by `DrawAdapter.build_materials` (`pipeline/draw/adapter.py`)
+from the character's `palette` — the one colour source (looks carry no colours). Roles are
+`pipeline/draw/constants.py::ROLES`: `skin`, `hair`, `suit`, `shirt`, `trousers`, `accent`,
+`glow`, `iris`, `lip`, `line`, `line.warm`, and `.shadow` / `.hi` variants. Missing variants
+derive from `style.shadow_shift` / `highlight_shift` (`pipeline/draw/palette.py`).
 
-Both flags must be passed explicitly. Never rely on defaults.
-
-**Also never set `mat.use_nodes = False`** — this breaks color rendering. Remove from any existing code.
-
-## stroke.fill_color Rule
-
-`stroke.fill_color` must be `(0,0,0,0)` on ALL strokes. Material `fill_color` is authoritative. The old `propagate_fill_colors()` workaround is removed — it set per-stroke fill which overrides material and causes color drift.
-
-## Role Material Table
-
-Every character gets one material per **role**, built by
-`DrawAdapter.build_materials` from the character's `palette` block — the one colour source.
-`.shadow` and `.hi` are derived by `style.shadow_shift` / `style.highlight_shift`
-(`pipeline/draw/palette.py`) unless the palette names them explicitly.
-
-| Material | show_fill | show_stroke | stroke colour |
-|---|---|---|---|
-| `GP.Skin`, `GP.Hair` | True | True | `palette["line.warm"]` |
-| `GP.Suit`, `GP.Shirt`, `GP.Accent` | True | True | `palette["line"]` |
-| `GP.*.Shadow`, `GP.*.Hi`, `GP.Glow` | True | False | — (overlays carry no line) |
-| `GP.Line`, `GP.Line.Warm` | False | True | its own hex |
-
-A base fill outlines itself on the **same stroke** (`OUTLINE_ROLE` in
-`pipeline/draw/adapter.py`), so a later fill occludes an earlier part's outline; a separate
-outline layer would draw the body's outline over the garments. Line width comes from the
-path's weight class, never a number in code (see `gp-line-quality`).
-
-A role that does not resolve raises `KeyError`; there is no slot-0 fallback. Material names
-are reused by name (`reuse_or_make_gp_material`) because materials are file-global and the
-template already holds legacy `GP.*` datablocks — `materials.new` on a taken name returns
-`GP.Skin.001`.
-
-Legacy characters (no `engine` flag) still use the template's own material set until
-Phase 5 migrates them.
-
-## 11 Canonical Layers (bottom → top)
-
-A stroke's layer is a function of its **role and depth**, not which body part it belongs to.
-Defined in `pipeline/draw/constants.py` as `LAYER_STACK`; created by
-`DrawAdapter.build_layers`. Identical for all nine characters and both archetypes — this is
-the interface rigging, animation and scene assembly bind against. All REGULAR blend mode.
-
-```python
-LAYER_STACK = (
-    "back_hair",        # hair behind the head
-    "body_base",        # skin and chassis fills
-    "body_shadow",      # semi-transparent dark overlays on the body (opacity 0.4)
-    "garment_base",     # garment fills
-    "garment_shadow",   # garment shadow overlays (opacity 0.4)
-    "garment_detail",   # seams, creases, buttons, stitching
-    "face_base",        # the face silhouette
-    "face_features",    # eyes, brows, nose, mouth
-    "front_hair",       # hair in front of the face
-    "line",             # strokes whose role is line or line.warm
-    "fx",               # rim highlights and glow
-)
-```
-
-No layer is named after a body part. `torso`, `color`, `arm_l` and the rest are gone: a
-garment stroke has nowhere to land except a `garment_*` layer, which is what makes the
-old "everything draws into torso" bug inexpressible.
-
-For bots, `body_*` reads as chassis. The stack does not change.
-
-## Frame Numbering
-
-- Front: frame 1 | Side: frame 10 | Quarter: frame 20, plus 30 per look in the order the
-  character's `looks` block lists them (`pipeline/character/domain/look_frames.py`). No code
-  names a look.
-- Emotions: Neutral 1 → Defeated 6, per `EMOTION_FRAME_MAP`. Every character has all six
-  at the same numbers — asserted by `tests/test_draw_invariants.py`.
-- Every layer in the stack carries a frame at each view number.
-
-## Shader Effects
-
-Added after assembly in `assemble_characters.py` via `_add_gp_effects(gp_obj, faction, accent_rgba)`:
-
-```python
-# Glow — triggers on cyan/magenta accents only
-glow = gp_obj.shader_effects.new("Glow", type='FX_GLOW')
-glow.mode = 'LUMINANCE'
-glow.threshold = 0.34   # cyan linear ≈ 0.8, magenta ≈ 0.7 → trigger
-                        # skin/suit linear 0.04–0.4 → do not trigger
-glow.size = (40, 0)
-glow.samples = 16
-glow.opacity = 0.6
-
-# Rim — subtle warm edge light
-rim = gp_obj.shader_effects.new("Rim", type='FX_RIM')
-rim.mode = 'ADD'
-rim.rim_color = (0.15, 0.12, 0.10)
-rim.offset = (5, 7)
-```
-
-## Thickness Modifier
-
-Added after assembly via `_add_thickness_modifier(gp_obj)`:
-
-```python
-gp_obj.modifiers.new("Thickness", type='GREASE_PENCIL_THICKNESS')
-```
-
-Base stroke radii stay small (0.001–0.005 world-space). The modifier provides a global scale handle. Do not change individual stroke radii to fix visual size — adjust the modifier instead.
-
-## Common Mistakes
-
-| Mistake | Symptom | Fix |
+| Kind | fill | stroke |
 |---|---|---|
-| Missing `show_fill=True` | Fills black or invisible | Pass `show_fill=True` to `make_gp_material()` |
-| Missing `show_stroke=True` | Outlines missing | Pass `show_stroke=True` to `make_gp_material()` |
-| `mat.use_nodes = False` | Wrong colors (override pipeline) | Remove this line entirely |
-| `stroke.fill_color` set | Color drift, wrong material colors | Set `stroke.fill_color=(0,0,0,0)` everywhere |
-| MULTIPLY blend mode | Over-dark artifacts | Change to REGULAR |
-| `propagate_fill_colors()` call | Per-stroke fill overrides material | Remove function and all calls |
-| Strokes sharing a `fill_id` | Overlapping fills cancel (even-odd), parts render as bare outlines | Each stroke gets its own id — `add_curve_stroke` does this |
-| `world.use_nodes = False` | Ignored in 5.1; renders sit on the default `#3F3F3F` world | Paint the world's Background node — `set_flat_background` |
+| base fills (`skin`, `hair`, `suit`, `shirt`, ...) | yes | yes, in `OUTLINE_ROLE` colour (`line` / `line.warm`) |
+| overlays (`*.shadow`, `*.hi`, `glow`) | yes | own colour, so open seams draw at their weight |
+| `line`, `line.warm` | no | own colour |
+
+A role that does not resolve raises `KeyError`; there is no fallback slot. Materials are
+reused by name, since `materials.new` on a taken name returns `GP.Skin.001`.
+
+## 11 canonical layers (bottom → top)
+
+`LAYER_STACK` in `pipeline/draw/constants.py`, created by `DrawAdapter.build_layers`,
+identical for all nine characters (tested). A stroke's layer is a function of its
+`layer_hint`, weight and role (`compositor.layer_for`), never of the body part.
+
+```
+back_hair, body_base, body_shadow (0.4), garment_base, garment_shadow (1.0),
+garment_detail, face_base, face_features, front_hair, line, fx
+```
+
+For bots, `body_*` is the chassis. No layer is named after a body part (tested).
+
+## Frames
+
+- Views per look: front 1, side 10, quarter 20, plus 30 × the look's index in the `looks`
+  block (`pipeline/character/domain/look_frames.py`).
+- Emotions: Neutral 1 … Defeated 6 (`EMOTION_FRAME_MAP`, `pipeline/draw/constants.py`).
+  Frame 1 is both the front view and Neutral; frames 2–6 key every layer with the first
+  look's front body plus that emotion's face.
+
+## Effects and world
+
+`_add_gp_effects` (`assemble_characters.py`) adds one subtle glow: `FX_GLOW`, threshold 0.9,
+size (4, 4). There is no rim effect and no thickness modifier. The world is a flat grey via
+`set_flat_background`; the view transform is `Standard` (AgX crushes flat fills).
+
+## Common mistakes
+
+| Symptom | Fix |
+|---|---|
+| Fills black or invisible | `show_fill` not set — use the gp_utils material helpers |
+| Colour wrong | the character's `palette` (or a missing `.shadow` derived oddly: name it in the palette) |
+| Parts render as bare outlines where they overlap | strokes sharing a `fill_id` cancel (even-odd); `add_curve_stroke` gives each its own |
+| Render background wrong | paint the world's Background node (`set_flat_background`); `world.use_nodes = False` is ignored in 5.1 |
+| Stroke on the wrong layer | its `layer_hint` / role in the registry part |

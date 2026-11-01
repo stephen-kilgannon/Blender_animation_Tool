@@ -1,118 +1,91 @@
 ---
 name: gp-character-build
-description: Use when starting any character build, quality iteration, or visual fix for the DevSecOps animated series — this is the entry point that routes to all specialist skills. Always invoke this first for character work.
+description: Use when starting any character build, quality iteration, or visual fix for the DevSecOps animated series — the entry point that routes to the specialist skills. Always invoke this first for character work.
 ---
 
 # GP Character Build
 
-## Overview
+The orchestrator for character work. Every character is registry data drawn by
+`pipeline/draw/`; this skill is the loop around it.
 
-The orchestrator. Always start here for character work. This skill tells you what to do at each step and which specialist skill to invoke when quality fails. You do not need to remember the other skills — this one routes you.
+**Before any edit, invoke `draw-engine-guardrails`** (change ladder, anti-goals, gates).
 
-## Step 0 — Understand the Target
+## Step 0 — Read the target
 
-Before building anything:
+`characters/<name>/` holds the only target: `front`, `side`, `back` (`.jpeg` / `.png`) and
+`expressions.jpeg` (sasha). auditor, syndicate, enforcer and cryptolocker have a front only.
+Look at them yourself; never ask the user to describe them. `character_spec.md` gives
+personality; the images win on looks. The style target is a clean 2D cartoon of the
+reference, not the painterly look.
 
-1. Read `characters/<name>/character_spec.md`
-   - Note: head_count, build type, costume variant, face preset, hair style, color palette
-2. View all reference JPEGs: `characters/<name>/front.jpeg`, `side.jpeg`, `back.jpeg`, `silhouette.jpeg`
-3. View `expressions.jpeg` if present
-4. Watch any `.mp4` animation reference — note movement personality and posture rhythm
-
-**The goal is to match the visual identity in those files.** Every iteration decision is made by comparing rendered output against them.
-
-## Step 1 — Fast Rebuild
+## Step 1 — Rebuild and render
 
 ```powershell
 $b = "C:\Program Files\Blender Foundation\Blender 5.1\blender.exe"
 $root = (Get-Location).Path
 $pre = @("--factory-startup", "--background", "--python-expr", "import sys; sys.path.insert(0, r'$root')")
-& $b @pre --python pipeline/character/infrastructure/assemble_characters.py -- registry/characters characters --character <name>
-```
-
-Run from repo root. Replace `<name>` with character name (e.g. `trevor`, `sasha`).
-
-## Step 2 — Render Evidence Set
-
-```powershell
-$b = "C:\Program Files\Blender Foundation\Blender 5.1\blender.exe"
-$root = (Get-Location).Path
-$pre = @("--factory-startup", "--background", "--python-expr", "import sys; sys.path.insert(0, r'$root')")
+& $b @pre --python pipeline/character/infrastructure/assemble_characters.py -- registry/characters characters --registry-dir registry --character <name>
 & $b @pre --python pipeline/render/infrastructure/render_batch.py -- --character <name>
 ```
 
-Produces 12 images in `renders/<name>/`:
-- `turnaround_office_front.png`, `turnaround_office_side.png`, `turnaround_office_quarter.png`
-- `silhouette_office_front.png`, `silhouette_office_side.png`, `silhouette_office_quarter.png`
-- `emotion_neutral.png`, `emotion_angry.png`, `emotion_stressed.png`, `emotion_happy.png`, `emotion_focused.png`, `emotion_defeated.png`
+All nine: `.venv\Scripts\python.exe pipeline/build_all.py` (background it; ≤ 3 workers on this
+machine). Blender exits 0 even after a traceback: read the log, check the files.
+
+Output in `renders/<name>/` — 12 images for the primary look (`<look>` is `office` for sasha,
+`default` for everyone else; sasha's `field` look also renders):
+`turnaround_<look>_{front,side,quarter}.png`, `silhouette_<look>_{front,side,quarter}.png`,
+`emotion_{neutral,angry,stressed,happy,focused,defeated}.png`.
+
+To keep a "before" set, run `render_batch.py` from another folder: it writes `renders/`
+relative to the working directory.
+
+## Step 2 — Evidence
+
+```powershell
+.venv\Scripts\python.exe scripts/contact_sheet.py <name>     # renders/contact/<name>.png
+.venv\Scripts\python.exe scripts/measure_report.py <name>    # renders/measure/<name>/report.png
+.venv\Scripts\python.exe -m pytest tests/test_draw_invariants.py tests/test_reference_metrics.py tests/test_character_migration.py -q
+```
+
+Tier A/B must pass before any visual judgement.
 
 ## Step 3 — Score
 
-Invoke **`gp-visual-score`** on all 12 images. Record score per category:
-- Silhouette avg: ___
-- Turnaround avg: ___
-- Emotion avg: ___
-- Technical avg: ___
+Invoke **`gp-visual-score`**. Your own read is for steering only; a category passes only
+when the independent scorer says so. Bar: silhouette / turnaround / emotion ≥ 7.0,
+technical ≥ 8.0.
 
-Pass thresholds: silhouette/turnaround/emotion ≥ 7.0, technical ≥ 8.0.
+## Step 4 — Route the failure
 
-## Step 4 — Route Failures
+Fix technical first (it hides everything else), then head and face, then body shape.
 
-If any category fails, use the routing table below. Multiple failures → fix technical first (it blocks visual assessment), then proportions, then line quality.
-
-| Failure | Route |
+| Symptom | Go to |
 |---|---|
-| Technical: fills missing/black | Invoke **`gp-material-setup`** — check show_fill flags and propagate_fill_colors removal |
-| Technical: polygon edges visible | Invoke **`gp-stroke-geometry`** — point counts too low |
-| Technical: lines uniform thickness | Invoke **`gp-line-quality`** — taper=0 on line layer |
-| Technical: colors wrong | Invoke **`gp-material-setup`** — check use_nodes and material table |
-| Silhouette: boxy/unreadable | Invoke **`gp-character-design`** — increase `head_count` +0.25–0.5 in registry |
-| Silhouette: not distinctive | Invoke **`gp-character-design`** — switch `build` in registry |
-| Turnaround: proportions wrong | Invoke **`gp-character-design`** — adjust `head_count` ±0.25 |
-| Turnaround: equipment missing | Invoke **`character-registry`** — check `accessories` array |
-| Emotions: expressions unclear | Remove face-covering accessories; check emotion frame numbers (1–6) |
-| Need live inspection | Invoke **`blender-mcp-iteration`** — inspect GP layers and materials in running Blender |
+| Face or head wrong (blob head, dot nose, band of features, wrong jaw) | **`face-construction`** |
+| Expression unclear, emotions alike | **`gp-character-design`** (emotions section) |
+| Silhouette or proportions off | **`gp-character-design`** (body shape section) |
+| Garment shape, missing equipment | the look's `registry/wardrobe/<piece>.json` (rung 2) |
+| Key or block semantics, adding a field | **`character-registry`** |
+| Line weight, taper, density, polygon edges | **`gp-line-quality`**, **`gp-stroke-geometry`** |
+| Fills black/missing, wrong colour, layer stack | **`gp-material-setup`** |
+| Inspect the live `.blend` | **`blender-mcp-iteration`** |
+| Test failure | **`pipeline-testing`** |
 
-## Step 5 — Update Registry and Loop
+## Step 5 — Gate and loop
 
-After applying a fix, update `registry/characters/<name>.json` if parameters changed, then return to Step 1.
+After each change: rebuild + render **every character it touches** (shared parts: see the
+users table in `draw-engine-guardrails`), contact sheets, full suite, IoU gates. A
+shared-part change also needs a blind before/after pair. Regenerate goldens only after the
+render review, in the same commit. Then back to Step 2.
 
-Iteration pattern:
-```
-Step 1 (build) → Step 2 (render) → Step 3 (score) → Step 4 (route) → Step 5 (update) → repeat
-```
+## Step 6 — Finish
 
-Typical convergence: 2–4 iterations for a parameter-only fix; 4–8 for a geometry bug fix.
+1. Open the `.blend` in the Blender GUI (or via MCP) and confirm it loads clean.
+2. Commit on the feature branch; add the CHANGELOG line with the short hash.
+3. Record scored checkpoints in `docs/qa/tier-c-lift-result.md`.
 
-## Step 6 — Final Verification
+## New character
 
-When all categories pass thresholds:
-
-1. Open the `.blend` file in Blender GUI:
-   ```powershell
-   & "C:\Program Files\Blender Foundation\Blender 5.1\blender.exe" characters/<name>/<name>.blend
-   ```
-2. Confirm character loads without errors
-3. Visual quality matches render analysis
-4. No unexpected issues in 3D view
-
-5. Commit:
-   ```powershell
-   git add registry/ pipeline/
-   git commit -m "fix: <name> character quality — <what changed>"
-   ```
-
-6. Update `CHANGELOG.md` with one-sentence summary (mandatory per project convention).
-
-## Phase 3 Note
-
-The current 5-layer architecture is correct for Phase 2 static renders. Cutout animation (Phase 3) requires one GP layer per animatable body part (head, body, armL, armR, earL, earR, eyeL, eyeR, pupilL, pupilR, eyelidL, eyelidR, mouth, nose), each parented to an armature bone. Do not apply this structure during Phase 2 character work — it is a separate architecture pass with its own spec.
-
-## New Character Checklist
-
-When building a character for the first time:
-- [ ] Add `registry/characters/<name>.json` (invoke **`character-registry`**; the schema is `registry/schemas/character.schema.json`)
-- [ ] Confirm `face.preset` matches character's head shape (invoke **`gp-character-design`** for preset table)
-- [ ] Confirm `hair` style key is one of: `bob`, `tousled`, `undercut`, `visor`, `none`, `styled`
-- [ ] Confirm every piece each look names has a `registry/wardrobe/<piece>.json`
-- [ ] Run full build + render + score loop from Step 1
+`registry/characters/<name>.json` validated by `registry/schemas/character.schema.json`
+(invoke `character-registry`); `scripts/migrate_character.py` scaffolds one from reference
+measurements. Every piece a look names needs a wardrobe file. Then Steps 1–6.

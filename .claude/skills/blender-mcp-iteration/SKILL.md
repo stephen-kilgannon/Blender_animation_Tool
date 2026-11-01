@@ -58,7 +58,7 @@ for obj in bpy.data.objects:
 
 Before any material or modifier work:
 ```python
-obj = bpy.data.objects['CharacterName']
+obj = bpy.data.objects['HUM.GP']  # 'BOT.GP' for steve
 bpy.context.view_layer.objects.active = obj
 bpy.ops.object.mode_set(mode='OBJECT')
 ```
@@ -70,7 +70,7 @@ Wrong mode silently does nothing. Always set explicitly.
 After editing a pipeline module, reload it in the live session:
 ```python
 import importlib
-import bl_ext.user_default.scifi_pipeline.pipeline.gp_utils as gp_utils
+import bl_ext.user_default.scifi_pipeline.pipeline.gp.infrastructure.gp_utils as gp_utils
 importlib.reload(gp_utils)
 ```
 

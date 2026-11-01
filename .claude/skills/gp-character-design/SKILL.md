@@ -1,122 +1,94 @@
 ---
 name: gp-character-design
-description: Use when designing or tuning character proportions, silhouette, build type, face preset, expression grids, hair styles, or posture personality — consult before adjusting head_count or build in the registry, and when emotion scores fail.
+description: Use when tuning a character's body shape, silhouette, proportions, posture or emotions — which registry keys really move the skeleton and girths, silhouette targets per character, and how emotions are built and tuned. Face and head shape live in face-construction.
 ---
 
 # GP Character Design
 
-## Overview
+Invoke `draw-engine-guardrails` before editing. Face and head shape: `face-construction`.
+The reference images in `characters/<name>/` are the target; numbers here are mechanics,
+not targets.
 
-Design principles for the 9-character DevSecOps roster. All values are production-calibrated against character reference JPEGs and the approved character specs.
+## Body shape: the keys that move it
 
-## Head Count System
+`solve_skeleton` (`pipeline/draw/skeleton.py`) builds the joints; primitives hang girths on
+them. Character `anatomy` overrides `registry/anatomy/<archetype>.json` key by key.
 
-Humanoids range 6.2–7.2 heads (head height = 1 unit):
-
-| Range | Read | Characters |
-|---|---|---|
-| 7.0+ | Tall, confident | Trevor (7.0) |
-| 6.7–6.8 | Proportional, professional | Sasha (6.8), Lynx (6.7), Enforcer (6.8) |
-| 6.5–6.6 | Grounded, relatable | Neil (6.5), Auditor (6.6), Syndicate (6.7) |
-
-Steve and Cryptolocker are non-humanoid — separate generators, not head count.
-
-## Build Archetypes
-
-- `lean`: narrow shoulders, elongated limbs, visual tension (Lynx)
-- `athletic`: squared shoulders, defined waist, practical confidence (Trevor, Enforcer)
-- `stocky`: wide torso, shorter limbs, imposing mass (Cryptolocker)
-
-## Silhouette Rules
-
-- Readable at thumbnail size — no fine detail, only shape
-- Each crew member instantly distinguishable from all others
-- Each corp archetype readable as their role
-
-Target silhouettes:
-- **Sasha**: sharp blazer + upright = inverted triangle anchored at waist
-- **Trevor**: wide motorcycle jacket + hip pouch = T-shape with low anchor
-- **Lynx**: slim hoodie + wallet chain = precise vertical with single accent
-- **Neil**: oversized hoodie + forward-lean = cautious C-curve
-- **Steve**: CRT head + server torso + single wheel = unique tri-stack
-
-## Color Palette
-
-- Crew accent: `#00FFFF` (cyan) — glow-eligible in linear RGB ≈ 0.8
-- Corp accent: `#FF00FF` (magenta) — glow-eligible in linear RGB ≈ 0.7
-- Skin, suit, hair colors in muted support range (linear 0.04–0.4) — do not glow
-- All fills flat — no gradients except sky backgrounds
-- Shadow = `darken(base, 0.55)`; highlight = `lighten(base, 1.35)` clamped at 1.0
-
-## Face Preset Table
-
-`face.preset` in `registry/characters/<name>.json` drives head shape proportions:
-
-| Preset | head_rx/rz | eye_x_offset | jaw_taper | brow_arch | Characters |
-|---|---|---|---|---|---|
-| `oval_sharp` | 0.80/1.00 | ±0.22 | 0.68 | 1.1 | Sasha |
-| `square_jaw` | 0.90/1.00 | ±0.24 | 0.85 | 0.9 | Trevor |
-| `round_soft` | 0.88/0.95 | ±0.20 | 0.75 | 0.8 | Neil |
-| `angular_lean` | 0.75/1.00 | ±0.21 | 0.62 | 1.2 | Lynx |
-| `narrow_aged` | 0.72/1.00 | ±0.19 | 0.70 | 0.7 | Auditor, Syndicate |
-| `blank_visor` | 0.88/1.00 | — | 1.00 | — | Enforcer (no face features) |
-
-## Expressions
-
-An emotion is data: a transform set over nine face anchors in the character's `emotions`
-block, applied by `pipeline/draw/face.py`. It never emits geometry, so every failure is a
-parameter failure. Frames 1 to 6: Neutral, Angry, Stressed, Happy, Focused, Defeated. Brow
-drives 60% of the read; mouth 40%.
-
-Sasha's tuned values, as a model (`brow.L` shown; `brow.R` mirrors it):
-
-| Emotion | Brow | Eye | Mouth shape, `corner_turn` |
-|---|---|---|---|
-| Neutral | `inner_dz` -0.03, `outer_dz` 0.01 | `lid_cover` 0.42 | `parted`, 0.0 |
-| Angry | `inner_dz` -0.14, `outer_dz` 0.06, `rot` -0.08 | `squint` 0.36 | `grimace`, -0.14 |
-| Stressed | `inner_dz` 0.18, `outer_dz` 0.02 | `lid_cover` 0.02 (wide) | `open_o`, -0.10 |
-| Happy | `inner_dz` 0.10, `outer_dz` 0.12 | `squint` 0.68 | `smile`, 0.45 |
-| Focused | `inner_dz` -0.12, `rot` -0.03 | `lid_cover` 0.50 | `closed`, -0.05 |
-| Defeated | `inner_dz` 0.06, `outer_dz` -0.10 | `lid_cover` 0.48 | `frown`, -0.25 |
-
-| Emotion score failure | Where to fix it |
+| Key | What it moves |
 |---|---|
-| All six read the same | `emotions.<name>`: widen the spread of `inner_dz`, `outer_dz` and `lid_cover` between emotions |
-| One emotion reads as another | that emotion's `rot`, `corner_turn` and `shape` |
-| Expression does not match the character spec | `face.brows`, `face.eyes`: the resting face, not the emotion |
-| Eyes look dead | `face.eyes.catchlight` up; confirm the catchlight blob draws above the iris in `registry/features/eye.json` |
-| Brows too heavy or too long | `face.brows.thickness` / `.length`: fractions of eye width, never a stroke width |
-| Mouth shapes indistinct | `registry/features/mouth.json`, `shapes.<name>` control points |
-| Feature sits wrong on the head | `face.proportions.*_line`, not the emotion |
-| Asymmetry that should be symmetric | the emotion lists one side and the mirror rule is not firing |
+| `anatomy.head_count` | figure height in head units (`crown_z`); higher = longer body, relatively smaller head. Each humanoid's is distinct (test-enforced) |
+| `anatomy.head_h` | head height unit |
+| `anatomy.segments.*_frac` | joint heights as fractions of body height: `neck`, `armpit_drop`, `shoulder_drop`, `torso_to_waist`, `waist_to_hip`, `hip_to_crotch`, `thigh`, `shin` |
+| `anatomy.widths` | joint x: `torso_hw_s` (shoulder), `arm_w`, `jacket_waist_hw` (elbow x), `hip_hw` (wrist x), `crotch_x`, `knee_x`, `ankle_x` |
+| `anatomy.girths.<joint>` | `[width, depth]` half-extents at a joint; depth only shows in side and quarter |
+| `anatomy.offsets.<joint>` | `[dx, dy, dz]` posture (e.g. sasha's chest back, knees forward) |
+| `pose.targets.<joint>` | replaces a solved joint outright (arms of most characters) |
+| wardrobe `params` in a look | per-look garment shape: `hem_at`, `hem_flare`, `waist_suppression`, `scale`, ... (schema per piece) |
 
-**Never** fix an expression by editing Python. `tests/test_draw_emotions.py` fails if a mouth
-shape name or an emotion constant appears in `pipeline/draw/face.py`.
+Dead — do nothing: `anatomy.build`, `widths.face_width` / `neck_hw` / `leg_w` / `jaw_taper`,
+`segments.torso_h_frac` / `shoe_frac`, the legacy `pose` scalars (`weight_shift`,
+`head_tilt`, `arm_spread_*`, ...), and `arm_w` / `jacket_waist_hw` / `hip_hw` wherever
+`pose.targets` replaces the elbow and wrist. Full list with reasons:
+`registry/measurement/dead_keys.json`.
 
-Generate a missing block rather than authoring one from scratch:
+Measure, don't guess: `scripts/measure_report.py <name>` reports per-unit error and which
+keys move it; `scripts/measure_character.py` measures a reference's widths. The IoU gates
+(front ≥ 0.85, side ≥ 0.84) must hold after every body change.
 
-```powershell
-.venv\Scripts\python.exe scripts/gen_emotions.py --character <name>
-```
+## Silhouette targets
 
-## Hair Styles
+Each must read at thumbnail size and differ from the other eight. From the references:
 
-All styles emit: `color` layer main fill `GP.Hair` ~150 pts + highlight `GP.Hair.Hi` ~48 pts (upper-left of mass); `face` layer internal strokes `GP.Detail` 3–5 × ~24 pts, `taper=0.8`.
+- **sasha** — sharp blazer, upright: inverted triangle anchored at the waist; blunt bob.
+- **trevor** — wide leather jacket, relaxed lean back: broad T with a low anchor; shaggy hair.
+- **neil** — oversized hoodie, shoulders hunched forward: soft C-curve; glasses, messy hair.
+- **lynx** — slim hoodie, weight forward: precise vertical; undercut with long fringe.
+- **auditor** — long narrow older figure in shirt and tie; receding hair, wire glasses.
+- **syndicate** — overcoat and waistcoat, square shoulders; swept pompadour.
+- **enforcer** — armoured, plate carrier, tall rounded helmet with visor.
+- **cryptolocker** — hood up, Fawkes mask, sling bag; heavy-set street silhouette.
+- **steve** — CRT head on a box torso on one wheel, claw arms, antennas.
 
-| Style | Characters | Front silhouette | Internal strokes |
-|---|---|---|---|
-| `bob` | Sasha | Chin-length oval, slightly wider than head | 3 direction strokes, slight taper |
-| `tousled` | Trevor, Neil | Jagged catmull_rom, 6 outward spikes | 5 wild internal strokes |
-| `undercut` | Lynx | Short flat crown, faded sides | 2 crown strokes |
-| `visor` | Enforcer | No hair strokes | — |
-| `none` | Auditor | 2 fringe strokes at temples only | — |
-| `styled` | Syndicate | Swept back, elongated rearward | 3 smooth direction strokes |
+## Emotions
 
-## Personality Through Posture
+An emotion is data: a transform set over the face anchors in the character's `emotions`
+block, applied by `pipeline/draw/face.py`. It moves anchors and reshapes blobs; it never
+adds geometry. All six are required: Neutral, Angry, Stressed, Happy, Focused, Defeated
+(frames 1–6). Brows carry most of the read, then the mouth, then the lids.
 
-Register in turnaround poses and animation references:
-- **Sasha**: straight spine, weight balanced — occupies space with authority
-- **Trevor**: slight backward lean, relaxed arms — "I've seen worse"
-- **Lynx**: weight forward, arms close — coiled precision
-- **Neil**: shoulders slightly hunched, weight forward — perpetual low-grade alertness
-- **Steve**: perfectly rigid, no organic lean — mechanical by design
+| Key | Acts on | Effect |
+|---|---|---|
+| `du`, `dv` | any anchor | shift, scaled by face size |
+| `rot`, `scale` | any feature | rotate / scale about its anchor |
+| `inner_dz`, `outer_dz` | brow | tilt the brow (inner vs outer end) |
+| `lid_cover`, `squint` | eye | close upper / raise lower lid (`squint` < 0 widens) |
+| `shape` | mouth | a named shape from `registry/features/mouth.json`: `neutral`, `parted`, `closed`, `smile`, `frown`, `grimace`, `open_o` |
+| `corner_turn` | mouth | lift (+) or drop (−) both corners |
+| `openness` | mouth | scale the lip's vertical extent |
+| `mirror` | any | copy another feature's transform, negating `du` and `rot` |
+
+An unlisted paired feature mirrors its twin (`brow.R` from `brow.L`). Unknown features or
+keys raise. Defaults: `registry/faces/default.json`. Sasha's `expressions.jpeg` is her
+emotion target; for the others, emotions must read and stay in character.
+
+| Failure | Fix |
+|---|---|
+| All six read the same | widen the spread of `inner_dz` / `outer_dz` / `lid_cover` / `corner_turn` between emotions |
+| One reads as another | that emotion's `rot`, `shape`, `corner_turn` |
+| Mouth shapes indistinct | `mouth.json` `shapes.<name>` control points (rung 2: all six faced characters) |
+| One-sided smirk needed | not expressible today (`corner_turn` lifts both corners) — rung 3 work in W1 |
+| Feature sits wrong on the head | `face.proportions.*_line` (`face-construction`), not the emotion |
+| No pose change per emotion | not expressible today — W4 |
+| Faceless / steve emotions blank | not expressible today — W4 |
+
+Never fix an expression in Python: `tests/test_draw_emotions.py` fails if a mouth shape name
+or an emotion constant appears in `face.py`. Generate a starting block with
+`.venv\Scripts\python.exe scripts/gen_emotions.py --character <name>`.
+
+## Hair
+
+Hair is a part list on `back_hair` / `front_hair`, chosen by `hair.style`
+(`registry/bodyparts/hair/<style>.json`: `receding`, `undercut`, `messy`, `tousled`; no style
+→ `hair.json`; `none` → no hair) and sized by `hair.parts.<part>` values through each
+part's `scale_from` / `side_from`. `hair.parts.strand.count` is dead (no style has a strand
+part).
