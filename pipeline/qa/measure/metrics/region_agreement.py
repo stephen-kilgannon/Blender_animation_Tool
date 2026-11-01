@@ -32,7 +32,7 @@ def resample(ref_labels: np.ndarray, alignment, cam) -> np.ndarray:
     x = np.floor(-z.real if alignment.mirrored else z.real).astype(np.int64)
     y = np.floor(-z.imag).astype(np.int64)
     inside = (x >= 0) & (x < ref_labels.shape[1]) & (y >= 0) & (y < ref_labels.shape[0])
-    out = np.zeros((height, width), dtype=ref_labels.dtype)
+    out = np.zeros((height, width) + ref_labels.shape[2:], dtype=ref_labels.dtype)
     out[inside] = ref_labels[y[inside], x[inside]]
     return out
 

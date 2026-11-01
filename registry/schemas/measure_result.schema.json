@@ -27,6 +27,52 @@
     "measure": {"$ref": "#/$defs/stage"},
     "sensitivity": {"$ref": "#/$defs/stage"},
     "fit": {"$ref": "#/$defs/stage"},
-    "report": {"$ref": "#/$defs/stage"}
+    "report": {
+      "type": "object",
+      "description": "M10. 'errors' are the largest objective rows on the fitter's scale, each with the keys the sensitivity map says move it (null when no current map exists) and whether its metric is gate-eligible at its version. 'units' places each measured unit's strip in report.png. 'consistency' is the per-landmark reconstruction RMS per look.",
+      "required": ["header", "errors", "units", "consistency", "sensitivity", "skipped"],
+      "properties": {
+        "header": {"$ref": "#/$defs/header"},
+        "sensitivity": {"enum": ["present", "missing"]},
+        "skipped": {"type": "array"},
+        "consistency": {"type": "object", "additionalProperties": {"type": "object", "additionalProperties": {"type": "number"}}},
+        "errors": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["metric", "version", "unit", "view", "emotion", "key", "group", "value", "score", "validated", "keys"],
+            "properties": {
+              "score": {"type": "number", "minimum": 0},
+              "validated": {"type": "boolean"},
+              "keys": {
+                "type": ["array", "null"],
+                "items": {"type": "object", "required": ["key", "per_step"],
+                          "properties": {"key": {"type": "string"}, "per_step": {"type": "number"}}}
+              }
+            }
+          }
+        },
+        "units": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["unit", "view", "emotion", "box", "render", "alignment"],
+            "properties": {
+              "box": {"type": "array", "items": {"type": "integer", "minimum": 0}, "minItems": 4, "maxItems": 4},
+              "render": {"enum": ["blender", "raster", "none"]},
+              "alignment": {
+                "type": "object",
+                "required": ["residual_frac", "inconsistent", "residuals"],
+                "properties": {
+                  "residual_frac": {"type": "number"},
+                  "inconsistent": {"type": "boolean"},
+                  "residuals": {"type": "object", "additionalProperties": {"type": "number"}}
+                }
+              }
+            }
+          }
+        }
+      }
+    }
   }
 }

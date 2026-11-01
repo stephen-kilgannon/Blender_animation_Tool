@@ -218,6 +218,11 @@ def _load_cfg(name: str, registry_dir: str) -> dict:
 # metric_names runs a subset; the palette's role rasters are drawn only when a chosen metric needs them
 def compute(name: str, cfg: dict, inputs: tuple, registry_dir: str = "registry",
             metric_names: frozenset | None = None) -> dict:
+    return compute_with_context(name, cfg, inputs, registry_dir, metric_names)[0]
+
+
+def compute_with_context(name: str, cfg: dict, inputs: tuple, registry_dir: str = "registry",
+                         metric_names: frozenset | None = None) -> tuple:
     manifest, annotations, ref_labels, images, hashes, skipped = inputs
     metrics = [m for m in load_metrics(registry_dir) if metric_names is None or m.SPEC.name in metric_names]
     palette_roles = any("palette" in m.SPEC.needs for m in metrics)
@@ -236,7 +241,7 @@ def compute(name: str, cfg: dict, inputs: tuple, registry_dir: str = "registry",
         "rows": sorted(rows, key=row_key),
         "skipped": sorted(skipped + unaligned, key=lambda s: s["unit"]),
         "skipped_metrics": sorted(unmet, key=lambda s: s["metric"]),
-    }
+    }, ctx
 
 
 def run(name: str, characters_dir: str = "characters", registry_dir: str = "registry",

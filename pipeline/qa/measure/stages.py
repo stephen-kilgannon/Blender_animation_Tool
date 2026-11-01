@@ -32,13 +32,17 @@ def _path(stage: str, name: str, out_root: str) -> str:
     return os.path.join(out_root, name, f"{stage}.json")
 
 
-def write_result(stage: str, name: str, doc: dict, out_root: str = "renders/measure",
-                 registry_dir: str = "registry") -> str:
+def validate_result(stage: str, doc: dict, label: str, registry_dir: str = "registry") -> None:
     _check_stage(stage)
-    path = _path(stage, name, out_root)
     schema = load_schema("measure_result", registry_dir)
     stage_schema = {"$schema": schema["$schema"], "$defs": schema["$defs"], "$ref": f"#/$defs/{stage}"}
-    validate_against(stage_schema, "measure_result", doc, path)
+    validate_against(stage_schema, "measure_result", doc, label)
+
+
+def write_result(stage: str, name: str, doc: dict, out_root: str = "renders/measure",
+                 registry_dir: str = "registry") -> str:
+    path = _path(stage, name, out_root)
+    validate_result(stage, doc, path, registry_dir)
     os.makedirs(os.path.dirname(path), exist_ok=True)
     with open(path, "w", encoding="utf-8") as f:
         json.dump(doc, f, indent=2, sort_keys=True)

@@ -934,6 +934,10 @@ def test_eligibility_needs_thirty_pairs_and_eighty_percent(): ...
   plus fresh subagents shown only the reference image and the two candidates. Run `measure_validate.py` and write
   `metric_validation.json`.
 - [ ] **Step 7: Commit** the validation file and code; CHANGELOG with which metrics became gate-eligible.
+- [ ] **Step 8: Re-run identifiability.** Task 16's allow-list holds only for the objective it was proven on. Once
+  this task settles which metrics stay in the objective (and their weights), re-run
+  `scripts/measure_fit.py --identifiability --entries renders/measure/fit_candidates.json --workers 3` and prune
+  `fit_keys.json` again before any Tier C tuning uses the fitter. Repeat whenever the objective changes.
 
 ---
 
