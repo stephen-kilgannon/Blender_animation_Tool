@@ -89,7 +89,7 @@ or an emotion constant appears in `face.py`. Generate a starting block with
 ## Hair
 
 Hair is a part list on `back_hair` / `front_hair`, chosen by `hair.style`
-(`registry/bodyparts/hair/<style>.json`: `receding`, `undercut`, `messy`, `tousled`; no style
+(`registry/bodyparts/hair/<style>.json`: `receding`, `undercut`, `messy`, `tousled`, `slick`; no style
 → `hair.json`; `none` → no hair) and sized by `hair.parts.<part>` values through each
 part's `scale_from` / `side_from`. `hair.parts.strand.count` is dead (no style has a strand
 part).

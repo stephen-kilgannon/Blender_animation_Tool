@@ -48,7 +48,7 @@
         0.325
       ],
       "head": [
-        0.247,
+        0.27,
         0.483
       ],
       "chin": [
@@ -150,14 +150,14 @@
       "mouth_line": 0.15,
       "ear_line": 0.44,
       "cheekbone_line": 0.37,
-      "jaw_width": 0.72,
-      "chin_width": 0.36,
+      "jaw_width": 0.85,
+      "chin_width": 0.46,
       "forehead_width": 0.9,
       "cheekbone_width": 0.935
     },
     "eyes": {
-      "spacing": 0.588,
-      "width": 0.652,
+      "spacing": 0.538,
+      "width": 0.596,
       "height": 0.12,
       "tilt": 0.02,
       "lid_cover": 0.26,
@@ -177,18 +177,18 @@
     "nose": {
       "length": 0.24,
       "bridge_width": 0.1,
-      "tip_width": 0.214,
+      "tip_width": 0.196,
       "nostril_flare": 0.4
     },
     "mouth": {
-      "width": 1.133,
+      "width": 1.036,
       "upper_fullness": 0.03,
       "lower_fullness": 0.045,
       "corner_turn": 0.08,
       "philtrum": 0.05
     },
     "ears": {
-      "height": 0.401,
+      "height": 0.85,
       "width": 0.12,
       "protrusion": -0.09
     },
@@ -251,10 +251,10 @@
     "style": "angular"
   },
   "hair": {
-    "style": "tousled",
+    "style": "slick",
     "parts": {
       "mass": {
-        "width": 0.85
+        "width": 1.0
       }
     },
     "volume": 1.0

@@ -84,7 +84,7 @@ A golden that changes for a character you did not intend to touch is a bug in yo
 | `bodyparts/head.json` (default) | humanoids with no `head.style`: sasha, cryptolocker, enforcer (under mask/helmet) |
 | `bodyparts/head/<style>.json` | `head.style`: `long` auditor, `sharp` lynx, `narrow` neil, `angular` trevor + syndicate |
 | `bodyparts/hair.json` (default) | humanoids with no `hair.style`: sasha |
-| `bodyparts/hair/<style>.json` | `receding` auditor, `undercut` lynx, `messy` neil, `tousled` trevor + syndicate; `none` draws no hair |
+| `bodyparts/hair/<style>.json` | `receding` auditor, `undercut` lynx, `messy` neil, `tousled` trevor, `slick` syndicate; `none` draws no hair |
 | `bodyparts/neck, torso, arm, hand, leg, foot` | all eight humanoids |
 | `bodyparts/chassis, claw, wheel`, `anatomy/bot.json` | steve |
 | `anatomy/humanoid.json` | all eight humanoids |

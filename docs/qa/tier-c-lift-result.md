@@ -71,3 +71,52 @@ suits sasha's bob but is the next tuning item for the others (`hair.parts.*`, `b
 **Biggest remaining gaps (scorer).** Hair: trevor, neil and syndicate share one curly mop that matches
 none of them; auditor's hair hangs like a bob over his ears; sasha has no fringe; lynx has no spiky top.
 Jaw: trevor's should be broad and square, syndicate's chin too narrow. Eyes: no lid line.
+
+## W1 hair checkpoint (2026-11-01)
+
+**Change.** Hair redrawn against the narrowed skulls (rung 2), plus rung-1 face values where the gates showed
+the head silhouette was too narrow:
+
+- `hair/messy` (neil): a short messy mop whose sides stop above the ears, about 1.45× the face width as in the
+  reference; `mass.width` 0.96 → 1.0.
+- `hair/receding` (auditor): a thin cap close to the skull with an M-shaped hairline high on the forehead; the
+  ears are clear.
+- `hair/slick` (new, syndicate): a tidy pompadour with tight sides, in place of the shared `tousled` mop.
+- Ears from the front annotations, for the three characters whose ears are visible in the reference. Drawn ears
+  were about 0.1 head heights tall against 0.23–0.26 in the reference. `ears.height`: neil 0.448 → 1.045,
+  auditor 0.381 → 1.005, syndicate 0.401 → 0.85. Syndicate's ears were trimmed from the landmark value of 1.2
+  because the top of his ear is behind his hair.
+- syndicate's face: head girth 0.247 → 0.27, `jaw_width` 0.72 → 0.85, `chin_width` 0.36 → 0.46. The
+  girth-relative feature keys (eye spacing and width, nose tip, mouth) were scaled by 0.247/0.27 to keep their
+  drawn size. His cheekbone landmarks give a half-width of 0.262 against 0.231 drawn, and the scorer had called
+  his chin too narrow.
+
+**Why the face values moved too.** The narrower hair exposed a gap the old oversized hair had been hiding:
+measured against the shoulders, the reference head silhouette is wider than the render at every row. The
+front proportion gate (`shoulder_over_head`) failed for neil, lynx and syndicate until the hair matched the
+reference's width and syndicate's face and ears were widened. Taller hair also lowers front IoU, because the
+height normalisation shrinks the whole figure. Neil's profile keeps its original hair depth: trimming it
+failed the side proportion gate.
+
+**Blind pair** (sheets in `renders/_hair_blind/`; reference head, then front crop and neutral face per version,
+order randomised):
+
+| Character | Vote | Scorer's reason | Biggest remaining gap |
+|---|---|---|---|
+| trevor | before | after's narrower mop hangs like a helmet; before is a wide shaggy mass | spiky side-swept locks, not round curls; face too long, no square jaw or stubble |
+| neil | **after** | tall spiky outline with the ears showing | a messy fringe should fall to the brows; face too long |
+| lynx | before | before's lock falls past the jaw like the reference | layered spiky volume on top; ragged lock; chin taper |
+| auditor | **after** | short hair close to the head, ears visible | no receding temples read; glasses too heavy; no age lines |
+| syndicate | **after** | slicked groomed hair; before reads as a different character | face long and soft; no square jaw or pointed hairline |
+
+After won 3 of 5. The change was kept only for the three characters it won: `tousled` (now trevor only) and
+`undercut` (lynx) are unchanged from master. The scorer put A first on all five sheets, but its reasons match
+the images, so the votes stand.
+
+**Gates.** Front IoU: neil 0.8821, auditor 0.8854, syndicate 0.8566. trevor (0.8838) and lynx (0.9064) are
+unchanged. Front `shoulder_over_head` error (tolerance 12%): neil +3.2%, auditor −4.6%, syndicate +8.9%. Tier
+A/B: 330 passed, 17 skipped. Goldens moved for auditor, neil and syndicate only.
+
+**Next for hair.** trevor needs his hair wide and shaggy with side-swept locks over the ears, not narrower.
+lynx needs a longer ragged lock and a layered, spiky top. Several faces read as too long, which is a face-line
+item for W1 step 2.

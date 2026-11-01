@@ -104,7 +104,7 @@
     "brows": {"thickness": 0.07, "length": 0.92, "arch": 0.04, "inner_drop": 0.0, "lift": 0.02},
     "nose": {"length": 0.22, "bridge_width": 0.09, "tip_width": 0.256, "nostril_flare": 0.45},
     "mouth": {"width": 0.733, "upper_fullness": 0.04, "lower_fullness": 0.06, "corner_turn": -0.04, "philtrum": 0.05},
-    "ears": {"height": 0.448, "width": 0.12, "protrusion": -0.103},
+    "ears": {"height": 1.045, "width": 0.12, "protrusion": -0.103},
     "detail": {"nasolabial": 0.0, "under_eye": 0.3, "stubble": 0.0, "highlight_color": "#D8BC9C"}
   },
   "pose": {
@@ -119,7 +119,7 @@
   },
   "hands": {"finger_spread": 0.22, "curl": 0.2, "thumb": 0.4},
   "head": {"style": "narrow"},
-  "hair": {"style": "messy", "parts": {"mass": {"width": 0.96}}, "volume": 1.0},
+  "hair": {"style": "messy", "parts": {"mass": {"width": 1.0}}, "volume": 1.0},
   "accessories": [
     {
       "mode": "library",
