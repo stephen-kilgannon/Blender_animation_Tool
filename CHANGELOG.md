@@ -2,6 +2,10 @@
 
 One-sentence summaries of significant commits.
 
+## 2026-11-02 (tier C quality lift)
+
+**d5825df** - W1 hair: neil and auditor hair redrawn to fit the narrowed skulls, a new `slick` pompadour for syndicate, landmark-sized ears for all three and a wider syndicate jaw; kept only where it won the blind pair (3 of 5: trevor and lynx hair unchanged), with all gates passing.
+
 ## 2026-11-01 (tier C quality lift)
 
 **42fde07** - Fixed the W1.1 review: the head girth is the single face-width source, the warp honours a blob's scale, faceless heads keep a frozen depth band, ears get a tight bound, and the fitting outline is tested equal to the drawn skull in every view (goldens unchanged).
