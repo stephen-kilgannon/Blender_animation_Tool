@@ -4,6 +4,8 @@ One-sentence summaries of significant commits.
 
 ## 2026-11-01 (reference measurement)
 
+**5341804** - Added M10 reports (`scripts/measure_report.py`): per unit a reference, render and difference panel with landmark arrows, then the 15 largest errors on the fitter's scale with the keys that move them and an unvalidated tag until M11; checking sasha by eye showed small-feature IoU saturating at zero on full-figure units and a feet skin/shoe mismatch outranking the visibly worse hair shape.
+
 **0988a96** - Fixed the M9 review findings: a key now counts as identifiable only when it is recovered from both a +10% and a -10% start, residual groups are scaled by their expected noise, a stalled trf falls back to Powell, proposals need a 5% objective gain, and `fit_keys.json` is schema-validated.
 
 ## 2026-10-31 (reference measurement)
