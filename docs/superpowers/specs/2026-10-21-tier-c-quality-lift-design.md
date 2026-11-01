@@ -19,6 +19,11 @@ character the easy way, so later quality work cannot quietly turn the engine bac
 
 ## Target (the visual truth)
 
+**Style (user decision, 2026-11-01):** clean 2D-show cartoon versions of the references: flat colour and outlines that
+clearly read as each character. The painterly qualities of the reference art (soft skin shading, hair strands,
+texture) are not a target. A change is judged on whether the character is recognisable from its reference, not on
+whether it looks painted.
+
 **Each character's own images in `characters/<name>/` are the target, and the only one.** That is `front`, `side` and
 `back` (`.jpeg` or `.png`), plus `expressions.jpeg` where present (sasha). Face, hair, proportions, wardrobe, colour
 and expression are all judged against them. `characters/poster.png` is not a target.
