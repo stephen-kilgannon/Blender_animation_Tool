@@ -60,6 +60,8 @@ polygon edges; no stray strokes, gaps, or parts poking through others; correct c
 
 ## Routing
 
+Every fix below is an edit: invoke `draw-engine-guardrails` before making it.
+
 | Category | Symptom | Route to |
 |---|---|---|
 | Technical | fills black / missing, wrong colour | `gp-material-setup` |
@@ -74,7 +76,7 @@ polygon edges; no stray strokes, gaps, or parts poking through others; correct c
 | Emotion | resting face wrong | `face-construction` |
 
 Dead keys do nothing (`registry/measurement/dead_keys.json`): `anatomy.build`, `accessories`,
-`fx`, the legacy `pose` scalars, and most `face.*` sizes beyond those listed in
+`fx`, the legacy `pose` scalars, `pose.targets.hand.*`, `skin.*`, and most `face.*` sizes beyond those listed in
 `face-construction`. Never route a failure to one of them.
 
 ## Recording

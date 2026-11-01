@@ -15,18 +15,16 @@ Always use the project venv. System Python lacks `fake-bpy-module`.
 
 # Single file
 .venv\Scripts\python.exe -m pytest tests/test_foo.py -v
-
-# From a worktree
-..\..\venv\Scripts\python.exe -m pytest tests/ -v
 ```
 
-Expected baseline: **621 tests passing**. Run before and after every change.
+Baseline at `6c29019`: 2925 passed, 17 skipped (about 16 minutes; background it). Run before and
+after every change. Work in the main checkout on a branch, never a worktree.
 
 ## The bpy Boundary
 
 Blender's `bpy` module is not importable outside Blender. Pipeline code crosses this boundary. Tests handle it two ways:
 
-**1. Pure Python functions — test directly** (everything in `pipeline/draw/` is pure):
+**1. Pure Python functions — test directly** (everything in `pipeline/draw/` except `adapter.py` is pure):
 ```python
 from pipeline.draw.curves import catmull_rom_closed
 from pipeline.gp.domain.stroke_envelope import envelope

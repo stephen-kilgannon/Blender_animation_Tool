@@ -5,6 +5,8 @@ description: Use when Grease Pencil fills are black, missing, or the wrong colou
 
 # GP Material Setup
 
+Invoke `draw-engine-guardrails` before editing a palette, the materials code or the layer stack.
+
 ## The GP v3 gotcha
 
 `mat.grease_pencil.show_stroke` and `show_fill` default to `False`; unset, nothing renders.

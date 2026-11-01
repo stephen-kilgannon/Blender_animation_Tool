@@ -27,8 +27,8 @@ A new primitive is ladder rung 4 — the only sanctioned Python growth.
 Every closed path must meet the lowest floor (`tests/test_draw_invariants.py`). Coarse
 curves: raise `subdivisions` (blob, panel, notch) or `segments` (tube, band, seam, patch) on
 the part, or the default in `anatomy.<archetype>.primitive_defaults` (shared by every
-character of that archetype). Face defaults: `face_blob.subdivisions` 20,
-`face_seam.segments` 28.
+character of that archetype). Face features use the plain `blob` and `seam` defaults;
+`face_blob` and `face_seam` in `primitive_defaults` are read by nothing.
 
 ## Authoring control points
 

@@ -63,7 +63,8 @@ Live (read by code or by a feature's `scale_from`):
 `nose.length`, `bridge_width`, `nostril_flare`; `mouth.upper_fullness`, `lower_fullness`,
 `corner_turn` (the resting one; the emotion key is live), `philtrum`; `ears.width`;
 `detail.nasolabial`, `under_eye`; `detail.stubble` beyond its sign. Also
-`anatomy.widths.face_width`, `jaw_taper`, `neck_hw`. The authority is
+`anatomy.widths.face_width`, `jaw_taper`, `neck_hw`; `primitive_defaults.face_blob` /
+`face_seam` (features use the plain `blob` / `seam` defaults). The authority is
 `registry/measurement/dead_keys.json`; re-check it, since W1 wires some of these. Wiring a dead
 key is rung 3 (schema already has it; add the reading code, generic and tested).
 

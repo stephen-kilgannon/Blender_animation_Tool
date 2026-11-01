@@ -5,6 +5,8 @@ description: Use when line weight, taper, outline colour or shadow/highlight ove
 
 # GP Line Quality
 
+Invoke `draw-engine-guardrails` before editing a registry file or the compositor.
+
 ## Never write a raw width
 
 Every width comes from a **weight class**. No registry file and no draw code writes a number;
@@ -24,7 +26,8 @@ height, the same values hold at any `head_count` and resolution.
 | `edge` | 0.40 | 0.15 | lapels, collars, cuffs, lid lines |
 | `detail` | 0.24 | 0.35 | seams, creases, face detail |
 
-Tuning knobs, per character (`style` block; defaults in `anatomy/humanoid.json`):
+Tuning knobs, per character, in each character's `style` block (every character sets its own, so
+the copy in `anatomy/humanoid.json` is unused):
 `base_radius_frac` (sasha 0.0035) scales every line; `weights.<class>` rebalances them.
 Corp characters may run heavier ink (syndicate). Choose a part's class in its registry
 file (`weight`), never a width.

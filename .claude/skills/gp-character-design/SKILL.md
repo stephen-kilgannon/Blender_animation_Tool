@@ -27,7 +27,8 @@ them. Character `anatomy` overrides `registry/anatomy/<archetype>.json` key by k
 
 Dead — do nothing: `anatomy.build`, `widths.face_width` / `neck_hw` / `leg_w` / `jaw_taper`,
 `segments.torso_h_frac` / `shoe_frac`, the legacy `pose` scalars (`weight_shift`,
-`head_tilt`, `arm_spread_*`, ...), and `arm_w` / `jacket_waist_hw` / `hip_hw` wherever
+`head_tilt`, `arm_spread_*`, ...), `pose.targets.hand.L/R` (hands anchor at the wrist),
+`skin.tone` / `shadow_intensity`, and `arm_w` / `jacket_waist_hw` / `hip_hw` wherever
 `pose.targets` replaces the elbow and wrist. Full list with reasons:
 `registry/measurement/dead_keys.json`.
 

@@ -82,7 +82,8 @@ render review, in the same commit. Then back to Step 2.
 
 1. Open the `.blend` in the Blender GUI (or via MCP) and confirm it loads clean.
 2. Commit on the feature branch; add the CHANGELOG line with the short hash.
-3. Record scored checkpoints in `docs/qa/tier-c-lift-result.md`.
+3. Record scored checkpoints in `docs/qa/tier-c-lift-result.md` (create it at the first
+   checkpoint).
 
 ## New character
 
