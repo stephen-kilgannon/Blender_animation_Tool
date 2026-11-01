@@ -143,8 +143,9 @@ def _block_text(block: dict, path: str, block_name: str, owner: str) -> str:
     return cur
 
 
-# hair is authored in the skull blob's frame (dv +-0.5 is the head height), so its
-# unit is the head itself, never the projected half-width the face features use
+# hair is authored in the head's unit (dv +-0.5 is the head height), never the projected
+# half-width the face features use; it does not take the skull's width bands, so a faced
+# head's hair is sized by its own hair.parts values
 def _resolve_hair_part(part: dict, hair: dict) -> dict:
     spec = dict(part)
     owner = f"hair part {spec.get('id', spec['prim'])!r}"
@@ -161,9 +162,11 @@ def _resolve_hair_part(part: dict, hair: dict) -> dict:
     return spec
 
 
-def _skull_front(doc: dict) -> list:
-    pts = doc["parts"][0]["pts"]
-    return pts["front"] if isinstance(pts, dict) else pts
+def _skull_factors(doc: dict, targets: list | None) -> tuple:
+    skull = doc["parts"][0]
+    pts = skull["pts"]
+    front = pts["front"] if isinstance(pts, dict) else pts
+    return skull_factors(front, targets, float(skull.get("scale", 1.0)))
 
 
 def _shaped_head_part(part: dict, factors: tuple) -> dict:
@@ -209,7 +212,7 @@ def build_paths(cfg: dict, look_name: str, view: str,
         emitted = {}
         file = f"bodyparts/{name}.json" if style is None else f"bodyparts/{name}/{style}.json"
         doc = load_bodypart(name, registry_dir, style)
-        factors = skull_factors(_skull_front(doc), targets) if name == "head" else ()
+        factors = _skull_factors(doc, targets) if name == "head" else ()
         for index, part in _bodypart_parts(doc):
             part = _gated(part, cfg)
             if part is None:

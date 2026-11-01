@@ -17,7 +17,8 @@ def head_targets(face: dict | None, anatomy: dict) -> list | None:
     prop = face["proportions"]
     sources = {"head_bands": anatomy["head_bands"], "proportions": prop}
     head_h = float(anatomy["head_h"])
-    half = 0.5 * float(anatomy["widths"]["face_width"])
+    # the head girth's width is the face's half-width: one source for the outline, anchors and ears
+    half = float(anatomy["girths"]["head"][0])
     targets = [((float(sources[block][line]) - 0.5) * head_h, float(prop[key]) * half)
                for key, block, line in _BANDS]
     return sorted(targets)
@@ -33,19 +34,21 @@ def outline_reach(outline: list, dv: float, sign: float) -> float | None:
     return max(reach) if reach else None
 
 
-def skull_factors(front: list, targets: list | None) -> tuple:
+# targets are in head units; the outline's points are multiplied by the part's scale when drawn
+def skull_factors(front: list, targets: list | None, scale: float = 1.0) -> tuple:
     if not targets:
         return ()
     factors = []
     # a band at an outline's tip has almost no width to scale, so the factor would explode
     floor = _DEGENERATE_REACH * max(abs(u) for u, _ in front)
     for dv, half in targets:
+        dv = dv / scale
         sides = [r for r in (outline_reach(front, dv, 1.0), outline_reach(front, dv, -1.0))
                  if r and r > floor]
         # a style whose outline stops short of a band leaves that band to its neighbours
         if not sides:
             continue
-        factors.append((dv, half / (sum(sides) / len(sides))))
+        factors.append((dv, half / (scale * sum(sides) / len(sides))))
     return tuple(factors)
 
 

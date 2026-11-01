@@ -1030,6 +1030,11 @@
     "review": "pending user"
   },
   {
+    "key": "characters/{character}.json:/anatomy/widths/face_width",
+    "reason": "read by no code: of the widths `solve_skeleton` reads only torso_hw_s, arm_w, jacket_waist_hw, hip_hw, crotch_x, knee_x, ankle_x (`skeleton.py:94-118`)",
+    "review": "pending user"
+  },
+  {
     "key": "characters/auditor.json:/anatomy/widths/hip_hw",
     "reason": "`hip_hw` sets only the wrist x (`skeleton.py:98`), and this character's `pose.targets` replace wrist.L/R outright (`skeleton.py:137-158`)",
     "review": "pending user"
@@ -1527,21 +1532,6 @@
   {
     "key": "characters/{character}.json:/skin/shadow_intensity",
     "reason": "read by no code: no module under `pipeline/` reads `skin.shadow_intensity`; skin shadow comes from the palette and `style.shadow_shift` (`palette.py:24-45`)",
-    "review": "pending user"
-  },
-  {
-    "key": "characters/cryptolocker.json:/anatomy/widths/face_width",
-    "reason": "read only by the head-shape warp (`head_shape.py:head_targets`), which runs only for a character with a `face` block; this character has none",
-    "review": "pending user"
-  },
-  {
-    "key": "characters/enforcer.json:/anatomy/widths/face_width",
-    "reason": "read only by the head-shape warp (`head_shape.py:head_targets`), which runs only for a character with a `face` block; this character has none",
-    "review": "pending user"
-  },
-  {
-    "key": "characters/steve.json:/anatomy/widths/face_width",
-    "reason": "read only by the head-shape warp (`head_shape.py:head_targets`), which runs only for a character with a `face` block; this character has none",
     "review": "pending user"
   }
 ]

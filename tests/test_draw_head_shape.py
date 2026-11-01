@@ -13,10 +13,13 @@ REG = str(ROOT / "registry")
 BANDS = {"chin_line": 0.05, "jaw_line": 0.2, "forehead_line": 0.8}
 PROP = {"cheekbone_line": 0.4, "chin_width": 0.4, "jaw_width": 0.6, "cheekbone_width": 1.0,
         "forehead_width": 0.8}
-ANATOMY = {"head_h": 1.0, "widths": {"face_width": 0.8}, "head_bands": BANDS}
+ANATOMY = {"head_h": 1.0, "girths": {"head": [0.4, 0.5]}, "head_bands": BANDS}
 # a hexagon-ish outline with a control point at every band height
 FRONT = [[0.0, 0.5], [0.3, 0.3], [0.4, -0.1], [0.3, -0.3], [0.1, -0.45], [0.0, -0.5],
          [-0.1, -0.45], [-0.3, -0.3], [-0.4, -0.1], [-0.3, 0.3]]
+
+
+FACED = ["sasha", "trevor", "neil", "lynx", "auditor", "syndicate"]
 
 
 def _flat(rows):
@@ -27,7 +30,7 @@ def _cfg(name):
     return json.loads((ROOT / "registry" / "characters" / f"{name}.json").read_text(encoding="utf-8"))
 
 
-def test_targets_are_key_times_half_face_width_at_each_band_height_bottom_up():
+def test_targets_are_key_times_the_head_half_width_at_each_band_height_bottom_up():
     targets = head_targets({"proportions": PROP}, ANATOMY)
     assert _flat(targets) == pytest.approx(_flat([(-0.45, 0.16), (-0.3, 0.24), (-0.1, 0.4), (0.3, 0.32)]))
 
@@ -96,10 +99,10 @@ def test_jaw_width_reshapes_the_drawn_head_in_front_and_quarter_but_not_side(nam
     assert _head_path(wider, "side").points == _head_path(cfg, "side").points
 
 
-def test_face_width_widens_the_head():
+def test_the_head_girth_width_widens_the_head():
     cfg = _cfg("sasha")
     wider = copy.deepcopy(cfg)
-    wider["anatomy"]["widths"]["face_width"] *= 1.2
+    wider["anatomy"]["girths"]["head"][0] *= 1.2
     assert _width(_head_path(wider, "front")) > _width(_head_path(cfg, "front"))
 
 
@@ -114,18 +117,47 @@ def test_every_head_shape_key_changes_the_front_head(key):
 def test_a_faceless_head_is_not_reshaped():
     cfg = _cfg("cryptolocker")
     moved = copy.deepcopy(cfg)
-    moved["anatomy"]["widths"]["face_width"] = 0.5
+    moved["anatomy"]["girths"]["head"][0] = 0.2
     assert _head_path(moved, "front").points == _head_path(cfg, "front").points
 
 
-def test_profile_features_fit_inside_the_reshaped_outline():
-    cfg = _cfg("sasha")
-    narrow = copy.deepcopy(cfg)
-    narrow["face"]["proportions"]["jaw_width"] *= 0.6
-    look = next(iter(cfg["looks"]))
-    before = build_paths(cfg, look, "quarter", REG, emotion="Neutral")
-    after = build_paths(narrow, look, "quarter", REG, emotion="Neutral")
-    assert [p.points for p in before] != [p.points for p in after]
+def test_the_fitting_outline_is_the_drawn_skull_in_every_view():
+    from pipeline.draw.anatomy import load_anatomy, resolve_anatomy
+    from pipeline.draw.face import _skull_outline
+    for name in FACED:
+        cfg = _cfg(name)
+        anatomy = resolve_anatomy(load_anatomy("humanoid", REG), cfg["anatomy"])
+        targets = head_targets(cfg["face"], anatomy)
+        style = (cfg.get("head") or {}).get("style")
+        doc = json.loads((ROOT / "registry" / "bodyparts" /
+                          ("head.json" if style is None else f"head/{style}.json")).read_text(encoding="utf-8"))
+        skull = doc["parts"][0]
+        warped = warp_views(skull["pts"], skull_factors(skull["pts"]["front"], targets))
+        for view in ("front", "side", "quarter"):
+            assert _flat(_skull_outline(REG, view, style, targets)) == pytest.approx(_flat(warped[view])), (name, view)
+
+
+def test_a_scaled_skull_still_lands_each_band_on_its_target():
+    scale = 0.8
+    # band heights on the outline's control points once drawn at this scale
+    targets = [(-0.3 * scale, 0.2), (-0.1 * scale, 0.3), (0.3 * scale, 0.25)]
+    warped = warp_views({"front": FRONT}, skull_factors(FRONT, targets, scale))["front"]
+    drawn = [[u * scale, v * scale] for u, v in warped]
+    for dv, half in targets:
+        assert outline_reach(drawn, dv, 1.0) == pytest.approx(half), dv
+
+
+@pytest.mark.parametrize("name", ["sasha", "trevor", "neil", "lynx", "auditor", "syndicate"])
+def test_every_shipping_face_warps_by_a_sane_factor(name):
+    from pipeline.draw.anatomy import load_anatomy, resolve_anatomy
+    cfg = _cfg(name)
+    anatomy = resolve_anatomy(load_anatomy("humanoid", REG), cfg["anatomy"])
+    style = (cfg.get("head") or {}).get("style")
+    doc = json.loads((ROOT / "registry" / "bodyparts" /
+                      ("head.json" if style is None else f"head/{style}.json")).read_text(encoding="utf-8"))
+    factors = skull_factors(doc["parts"][0]["pts"]["front"], head_targets(cfg["face"], anatomy))
+    assert len(factors) == 4
+    assert all(0.4 < f < 2.0 for _, f in factors), factors
 
 
 def test_a_band_outside_the_outline_is_skipped():

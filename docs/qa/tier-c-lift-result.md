@@ -59,6 +59,15 @@ compare against faced heads on that band, since a faced head's width is now its 
 the same `band()` rule from the new values. The identifiability results predate this change; re-run them
 (measurement handoff, Task 18 step 8) before trusting the fitter on face keys.
 
+**Code review fixes.** The head girth's width is now the one source of the face half-width (outline,
+anchors, ears); `anatomy.widths.face_width` is read by nothing again and back in `dead_keys.json`. The warp
+honours a head blob's `scale`. Faceless heads keep the pre-change head depth band (1.101–1.412) instead of
+dropping the check; ears are bounded by their computed reach. Goldens unchanged by these fixes.
+
+**Hair is not in the skull's width frame.** The skull narrowed about 35% and the hair did not: front hair
+mass is now about 1.7× the head width (sasha 0.95 vs 0.57, neil 0.92 vs 0.51, trevor 0.90 vs 0.51). That
+suits sasha's bob but is the next tuning item for the others (`hair.parts.*`, `bodyparts/hair/<style>.json`).
+
 **Biggest remaining gaps (scorer).** Hair: trevor, neil and syndicate share one curly mop that matches
 none of them; auditor's hair hangs like a bob over his ears; sasha has no fringe; lynx has no spiky top.
 Jaw: trevor's should be broad and square, syndicate's chin too narrow. Eyes: no lid line.

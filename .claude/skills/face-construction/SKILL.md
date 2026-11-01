@@ -47,10 +47,9 @@ Live (read by code or by a feature's `scale_from`):
 | Key | Effect |
 |---|---|
 | `proportions.eye_line`, `brow_line`, `nose_line`, `mouth_line`, `ear_line` | anchor heights, fraction of head height from the chin |
-| `anatomy.widths.face_width` | the face's full width in head heights: the unit the four width keys below multiply |
-| `proportions.chin_width`, `jaw_width`, `cheekbone_width`, `forehead_width` | skull outline half-width at the chin, jaw, cheekbone and forehead bands = key × `face_width`/2 (`pipeline/draw/head_shape.py`); `chin_width` also sizes the chin shadow |
+| `anatomy.girths.head` | `[w, d]`: `w` is the face's half-width in head heights: the unit the four width keys below multiply, the feature scale (eye spacing, sizes) and the ear reach; `d` is the head's depth |
+| `proportions.chin_width`, `jaw_width`, `cheekbone_width`, `forehead_width` | skull outline half-width at the chin, jaw, cheekbone and forehead bands = key × `girths.head[0]` (`pipeline/draw/head_shape.py`); `chin_width` also sizes the chin shadow |
 | `proportions.cheekbone_line` | cheekbone band height; the other three come from `anatomy.head_bands` (chin 0.04, jaw 0.20, forehead 0.78) |
-| `anatomy.girths.head` | `[w, d]`: `w` is the feature scale (eye spacing, sizes) and ear placement; keep it equal to `face_width`/2 |
 | `eyes.spacing` | eye/brow anchor x, fraction of head half-width |
 | `eyes.width` | eye size; base of brow, iris, pupil, catchlight |
 | `eyes.iris_frac`, `pupil_frac`, `catchlight` | sizes relative to eye width |
@@ -65,7 +64,7 @@ Live (read by code or by a feature's `scale_from`):
 `nose.length`, `bridge_width`, `nostril_flare`; `mouth.upper_fullness`, `lower_fullness`,
 `corner_turn` (the resting one; the emotion key is live), `philtrum`; `ears.width`;
 `detail.nasolabial`, `under_eye`; `detail.stubble` beyond its sign. Also
-`anatomy.widths.jaw_taper`, `neck_hw`; `primitive_defaults.face_blob` /
+`anatomy.widths.face_width`, `jaw_taper`, `neck_hw`; `primitive_defaults.face_blob` /
 `face_seam` (features use the plain `blob` / `seam` defaults). The authority is
 `registry/measurement/dead_keys.json`; re-check it, since W1 wires more of these. Wiring a dead
 key is rung 3 (schema already has it; add the reading code, generic and tested).
@@ -95,7 +94,7 @@ never ask the user to describe it. Note, in this order:
 Fix the biggest shape first; small features cannot compensate for a wrong head (the fitter
 proved this: it slid the mouth onto the chin to fit a round skull).
 
-1. **Head outline** — `face_width` and `girths.head` (kept equal to half of it), then
+1. **Head outline** — `girths.head[0]` (the face half-width), then
    `jaw_width` / `chin_width` / `cheekbone_width` / `forehead_width` (rung 1), then the head
    style's points (rung 2). The width bands reshape front and quarter; the profile comes from
    the style's `side` points only. Measure the face edge from `characters/<name>/annotations/front.json`

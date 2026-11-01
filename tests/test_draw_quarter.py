@@ -187,11 +187,15 @@ GIRTH_ROUNDING_TOLERANCE = 0.005
 
 
 # a faced head's width is its face width (head_shape.py), narrower than a helmet or mask head,
-# so only faced characters are held to the measured head band
+# so faceless heads are held to the measured heads' band from before that change (018bd1f:
+# sasha 1.101, trevor 1.205, neil 1.25, lynx 1.412)
+FACELESS_HEAD_BAND = (1.101, 1.412)
+
+
 def _ratios_outside_the_measured_bands(cfg):
     bands = _measured_depth_bands(cfg["archetype"])
     if "face" not in cfg:
-        bands.pop("head", None)
+        bands["head"] = FACELESS_HEAD_BAND
     return {j: (round(r, 4), round(bands[j][0], 4), round(bands[j][1], 4))
             for j, r in _depth_ratios(cfg).items()
             if j in bands and not (bands[j][0] - GIRTH_ROUNDING_TOLERANCE <= r

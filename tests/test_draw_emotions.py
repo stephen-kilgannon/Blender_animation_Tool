@@ -113,8 +113,10 @@ def test_no_face_path_extends_beyond_the_head_width():
     for name, cfg in _draw_characters():
         s = _skeleton(cfg)
         limit = s["head"].girth.w * 1.15
-        # ears sit outside the face edge, as the references draw them, so they get their own size on top
-        ear_limit = s["head"].girth.w * (1.15 + cfg["face"]["ears"]["height"])
+        # ears sit outside the face edge, as the references draw them: bound them by the anchor
+        # reach (face.py ear()) plus the shell's outward extent (features/ear.json u -0.28)
+        ears = cfg["face"]["ears"]
+        ear_limit = s["head"].girth.w * ((1.0 - ears["protrusion"]) + 0.28 * ears["height"]) + 1e-3
         for emotion in EMOTIONS:
             for path in _paths(cfg, emotion):
                 bound = ear_limit if "features/ear.json" in (path.source or "") else limit

@@ -123,10 +123,10 @@ def _skull_outline(registry_dir: str, view: str, style: str | None = None,
         skull = json.load(f)["parts"][0]
     pts = skull["pts"]
     front = pts["front"] if isinstance(pts, dict) else pts
-    pts = warp_views(pts, skull_factors(front, targets))
+    s = float(skull.get("scale", 1.0))
+    pts = warp_views(pts, skull_factors(front, targets, s))
     if isinstance(pts, dict):
         pts = pts.get(view) or pts["front"]
-    s = float(skull.get("scale", 1.0))
     return [(float(du) * s, float(dv) * s) for du, dv in pts]
 
 
