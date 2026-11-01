@@ -4,6 +4,12 @@ One-sentence summaries of significant commits.
 
 ## 2026-11-01 (reference measurement)
 
+**3f92d0c** - Identifiability starts at least 2.5 tolerances from the original, so small keys (ankle girths) are testable instead of passing before the fit runs.
+
+**fb38877** - Fixed the M9 re-review: a vanished row now costs what zero overlap costs, at_bound uses trf's xtol, clipped starts closer than 2.5 tolerances are untestable, and posed-on-panelled-image and empty allow-list ranges are rejected at load.
+
+**fe0f1eb** - Closed Task 16: `fit_keys.json` now holds all 44 keys on the 211 of 249 character pairs proven identifiable (was 3 keys); every face key fits on every faced character except lynx's brow line, and the 38 failing pairs are mostly body widths on armoured or bot silhouettes.
+
 **5341804** - Added M10 reports (`scripts/measure_report.py`): per unit a reference, render and difference panel with landmark arrows, then the 15 largest errors on the fitter's scale with the keys that move them and an unvalidated tag until M11; checking sasha by eye showed small-feature IoU saturating at zero on full-figure units and a feet skin/shoe mismatch outranking the visibly worse hair shape.
 
 **0988a96** - Fixed the M9 review findings: a key now counts as identifiable only when it is recovered from both a +10% and a -10% start, residual groups are scaled by their expected noise, a stalled trf falls back to Powell, proposals need a 5% objective gain, and `fit_keys.json` is schema-validated.
