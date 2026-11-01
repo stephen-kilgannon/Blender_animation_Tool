@@ -4,6 +4,8 @@ One-sentence summaries of significant commits.
 
 ## 2026-11-02 (tier C quality lift)
 
+**883d7f8** - Fixed the W1 hair review: quarter views gain back-of-head hair, auditor's crown marks sit inside his cap, slick loses a duplicate point and side crowns match the front (goldens for the three kept characters only).
+
 **d5825df** - W1 hair: neil and auditor hair redrawn to fit the narrowed skulls, a new `slick` pompadour for syndicate, landmark-sized ears for all three and a wider syndicate jaw; kept only where it won the blind pair (3 of 5: trevor and lynx hair unchanged), with all gates passing.
 
 ## 2026-11-01 (tier C quality lift)
