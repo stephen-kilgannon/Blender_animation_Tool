@@ -2,6 +2,12 @@
 
 One-sentence summaries of significant commits.
 
+## 2026-11-01 (tier C quality lift)
+
+**6c29019** - W0: added the `draw-engine-guardrails` and `face-construction` skills, rewrote six character skills so none routes to deleted scripts or dead keys, and added `scripts/contact_sheet.py` (reference, turnaround, silhouette and emotion rows per character in `renders/contact/`).
+
+**484a837** - Fixed the W0 review: the `face_blob`/`face_seam` defaults are documented as dead, every editing skill now invokes the guardrails first, and `pipeline-testing` drops its stale 621-test baseline and worktree command.
+
 ## 2026-11-01 (reference measurement)
 
 **3f92d0c** - Identifiability starts at least 2.5 tolerances from the original, so small keys (ankle girths) are testable instead of passing before the fit runs.
