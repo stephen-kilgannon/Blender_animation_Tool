@@ -81,7 +81,8 @@ the head silhouette was too narrow:
   reference; `mass.width` 0.96 → 1.0.
 - `hair/receding` (auditor): a thin cap close to the skull with an M-shaped hairline high on the forehead; the
   ears are clear.
-- `hair/slick` (new, syndicate): a tidy pompadour with tight sides, in place of the shared `tousled` mop.
+- `hair/slick` (new, syndicate): a tidy pompadour with tight sides, in place of the shared `tousled` mop;
+  `mass.width` 0.85 → 1.0. With the wider head girth below, his hair is about 1.29× wider than with `tousled`.
 - Ears from the front annotations, for the three characters whose ears are visible in the reference. Drawn ears
   were about 0.1 head heights tall against 0.23–0.26 in the reference. `ears.height`: neil 0.448 → 1.045,
   auditor 0.381 → 1.005, syndicate 0.401 → 0.85. Syndicate's ears were trimmed from the landmark value of 1.2
@@ -116,6 +117,12 @@ the images, so the votes stand.
 **Gates.** Front IoU: neil 0.8821, auditor 0.8854, syndicate 0.8566. trevor (0.8838) and lynx (0.9064) are
 unchanged. Front `shoulder_over_head` error (tolerance 12%): neil +3.2%, auditor −4.6%, syndicate +8.9%. Tier
 A/B: 330 passed, 17 skipped. Goldens moved for auditor, neil and syndicate only.
+
+**Review fixes.** The quarter views were front outlines with no hair behind the ear, so each style's
+quarter now carries a nape. Auditor's crown shadow and highlight sit back inside the lowered cap. Slick drops a
+duplicate closing point, and the side-view crowns of slick and receding now match the front within 0.01. With
+full-size ears, the far ear in the quarter view (drawn at the face's near edge) is now noticeable; that ear
+placement predates this change.
 
 **Next for hair.** trevor needs his hair wide and shaggy with side-swept locks over the ears, not narrower.
 lynx needs a longer ragged lock and a layered, spiky top. Several faces read as too long, which is a face-line
