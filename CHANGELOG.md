@@ -4,6 +4,8 @@ One-sentence summaries of significant commits.
 
 ## 2026-11-01 (tier C quality lift)
 
+**42fde07** - Fixed the W1.1 review: the head girth is the single face-width source, the warp honours a blob's scale, faceless heads keep a frozen depth band, ears get a tight bound, and the fitting outline is tested equal to the drawn skull in every view (goldens unchanged).
+
 **82e7b42** - W1.1: the jaw/chin/cheekbone/forehead width keys and `face_width` now shape the skull outline (`head_shape.py`), and the six faced characters were recalibrated from their reference annotations (visible faces 0.46-0.53 head heights wide, renders were 0.70-0.86), winning the blind pair 4 of 6 with all IoU gates passing.
 
 **6c29019** - W0: added the `draw-engine-guardrails` and `face-construction` skills, rewrote six character skills so none routes to deleted scripts or dead keys, and added `scripts/contact_sheet.py` (reference, turnaround, silhouette and emotion rows per character in `renders/contact/`).
