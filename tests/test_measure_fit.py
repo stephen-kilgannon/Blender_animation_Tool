@@ -37,9 +37,10 @@ def _registry_hash():
 def test_fit_recovers_a_perturbed_key_from_synthetic_targets(monkeypatch):
     _allow(monkeypatch, _entry(NECK, 0.1, 0.5, "sasha"))
     result = fit.identifiability("sasha", NECK, REG, CHARS)
-    assert result["start"] == pytest.approx(result["original"] * 1.1)
+    starts = [d["start"] for d in result["directions"]]
+    assert starts == pytest.approx([result["original"] * 1.1, result["original"] * 0.9])
     assert not result["trivial"]
-    assert result["recovered"], result
+    assert all(d["recovered"] for d in result["directions"]) and result["recovered"], result
 
 
 def test_fit_uses_every_view_and_emotion(tmp_path):
@@ -70,10 +71,10 @@ def test_a_row_missing_at_a_later_x_keeps_the_residual_length():
     by_id = {fit.row_id(r): r for r in at_x0}
     layout = fit.layout_of(by_id)
     assert [n for _, n in layout] == [2, 1, 1, 1]
-    assert fit.residual_rows(by_id, layout).tolist() == pytest.approx([0.15, 0.2, 0.2, 0.1, 0.25])
+    assert fit.residual_rows(by_id, layout).tolist() == pytest.approx([7.5, 10.0, 10.0, 5.0, 12.5])
     later = {fit.row_id(r): r for r in at_x0[1:]}
     later[fit.row_id(at_x0[1])] = {**at_x0[1], "value": None, "missing": "render"}
-    assert fit.residual_rows(later, layout).tolist() == pytest.approx([1.0, 1.0, 1.0, 0.1, 0.25])
+    assert fit.residual_rows(later, layout).tolist() == pytest.approx([1.0, 1.0, 1.0, 5.0, 12.5])
 
 
 def test_posed_landmarks_leave_the_objective_with_their_predictions():
@@ -95,6 +96,43 @@ def test_a_proposal_that_breaks_a_gate_is_rejected(monkeypatch):
     assert proposal.diff == {fit.resolve(NECK, "sasha"): (original, 2.9)}
     assert proposal.gates["front_iou"] is False
     assert proposal.accepted is False
+    assert proposal.at_bound == [fit.resolve(NECK, "sasha")]
+
+
+def test_a_proposal_with_a_negligible_gain_is_not_accepted(monkeypatch):
+    key = "characters/{character}.json:/anatomy/girths/hip/0"
+    value = get_key(REG, fit.resolve(key, "steve"))
+    _allow(monkeypatch, _entry(key, value * 0.5, value * 1.5, "steve"))
+    monkeypatch.setattr(fit, "solve", lambda ctx: (ctx.x0, "held"))
+    monkeypatch.setattr(fit, "check_gates", lambda *a, **k: {"front_iou": True, "invariants": True})
+    proposal = fit.propose("steve", REG, workers=1, characters_dir=CHARS)
+    assert proposal.metric_deltas["objective"]["relative_gain"] == 0.0
+    assert proposal.accepted is False and proposal.at_bound == []
+
+
+def test_a_stalled_fit_falls_back_to_powell(monkeypatch):
+    ctx = fit.FitContext("x", ["k"], np.array([0.5]), np.array([0.0]), np.array([1.0]), [], "", "", "", {})
+    # a staircase with its lowest step at 0.2: flat at the start, so trf sees no gradient
+    monkeypatch.setattr(fit, "objective", lambda x, ctx: np.array([np.floor(abs(x[0] - 0.2) * 20.0)]))
+    monkeypatch.setattr(fit, "jacobian", lambda x, ctx: np.zeros((1, 1)))
+    x, message = fit.solve(ctx)
+    assert "Powell" in message
+    assert abs(x[0] - 0.2) < 0.05
+
+
+def test_the_step_stays_inside_both_bounds():
+    assert fit._step(0.5, 0.0, 1.0) == pytest.approx(0.025)
+    assert fit._step(0.99, 0.0, 1.0) == pytest.approx(-0.0495)
+    assert -0.02 <= fit._step(0.2, 0.19, 0.21) <= 0.01
+    assert 0.19 <= 0.2 + fit._step(0.2, 0.19, 0.21) <= 0.21
+
+
+def test_an_unknown_posed_landmark_fails_at_manifest_load():
+    from pipeline.qa.measure.manifest import load_manifest, validate_manifest
+    doc = load_manifest("trevor", CHARS, REG)
+    doc["images"][1]["posed"] = ["elbow.X"]
+    with pytest.raises(ValueError, match="elbow.X"):
+        validate_manifest(doc, "trevor", REG)
 
 
 def test_fit_never_writes_the_registry(monkeypatch, tmp_path):
@@ -121,6 +159,11 @@ def test_non_identifiable_keys_are_reported(monkeypatch):
 
 def test_the_allow_list_names_live_own_keys_inside_their_bounds():
     entries = fit.load_fit_keys(REG)
+    from pipeline.qa.measure.schema import validate
+    validate("fit_keys", entries, "fit_keys.json", REG)
+    with pytest.raises(Exception):
+        validate("fit_keys", [{"key": "anatomy/humanoid.json:/girths/neck/0", "min": 0, "max": 1,
+                               "characters": ["sasha"]}], "bad", REG)
     dead = {e["key"] for e in json.loads((ROOT / "registry" / "measurement" / "dead_keys.json").read_text())}
     assert entries
     for e in entries:

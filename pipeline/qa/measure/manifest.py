@@ -7,6 +7,7 @@ from dataclasses import dataclass
 from pipeline.draw.constants import EMOTIONS
 from pipeline.draw.projection import VIEW_AZIMUTH
 from pipeline.qa.measure.schema import validate
+from pipeline.qa.measure.vocabulary import vocabulary_for
 
 MANIFEST_FILE = "references.json"
 # the engine's side and quarter renders point the nose toward -u; pinned against geometry in the tests
@@ -26,6 +27,7 @@ class Unit:
     facing: str | None
     align: str
     box: tuple | None
+    posed: tuple = ()
 
 
 def nearest_view(view) -> str:
@@ -37,9 +39,20 @@ def nearest_view(view) -> str:
     return min(AZIMUTH, key=lambda name: abs(math.radians(folded) - AZIMUTH[name]))
 
 
-def _registry_looks(name: str, registry_dir: str) -> list:
+def _registry_cfg(name: str, registry_dir: str) -> dict:
     with open(os.path.join(registry_dir, "characters", f"{name}.json"), encoding="utf-8") as f:
-        return list(json.load(f)["looks"])
+        return json.load(f)
+
+
+def _check_posed(label: str, doc: dict, cfg: dict, registry_dir: str) -> None:
+    posed = [(unit, name) for unit in measurement_units(doc) for name in unit.posed]
+    if not posed:
+        return
+    known = vocabulary_for(cfg, registry_dir).landmarks
+    unknown = sorted({f"{unit.image}#{unit.panel}: {name}" if unit.panel else f"{unit.image}: {name}"
+                      for unit, name in posed if name not in known})
+    if unknown:
+        raise ValueError(f"{label} declares posed landmarks the vocabulary lacks: {unknown}")
 
 
 def validate_manifest(doc: dict, name: str, registry_dir: str = "registry") -> None:
@@ -47,7 +60,8 @@ def validate_manifest(doc: dict, name: str, registry_dir: str = "registry") -> N
     validate("reference_manifest", doc, label, registry_dir)
     if doc["character"] != name:
         raise ValueError(f"{label} declares character {doc['character']!r}, not {name!r}")
-    looks = _registry_looks(name, registry_dir)
+    cfg = _registry_cfg(name, registry_dir)
+    looks = list(cfg["looks"])
     files = [image["file"] for image in doc["images"]]
     if len(set(files)) != len(files):
         raise ValueError(f"{label} lists a file twice: {files}")
@@ -64,6 +78,7 @@ def validate_manifest(doc: dict, name: str, registry_dir: str = "registry") -> N
             if "emotion" in panel and panel["emotion"] not in EMOTIONS:
                 raise ValueError(f"{label}: {image['file']} panel {panel['id']} emotion "
                                  f"{panel['emotion']!r} is not one of {list(EMOTIONS)}")
+    _check_posed(label, doc, cfg, registry_dir)
 
 
 def load_manifest(name: str, characters_dir: str = "characters", registry_dir: str = "registry") -> dict:
@@ -85,10 +100,10 @@ def measurement_units(manifest: dict) -> list:
                       projection=image["projection"])
         if "panels" not in image:
             units.append(Unit(panel=None, view=image["view"], emotion=None, facing=image.get("facing"),
-                              align=image["align"], box=None, **shared))
+                              align=image["align"], box=None, posed=tuple(image.get("posed", ())), **shared))
             continue
         for panel in image["panels"]:
             units.append(Unit(panel=panel["id"], view=panel["view"], emotion=panel.get("emotion"),
                               facing=panel.get("facing"), align=panel["align"], box=tuple(panel["box"]),
-                              **shared))
+                              posed=tuple(panel.get("posed", ())), **shared))
     return units

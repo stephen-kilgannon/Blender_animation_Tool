@@ -61,7 +61,9 @@ def run_proposal(name: str, keys, registry_dir: str, characters_dir: str, out_ro
 
 
 def proposal_summary(name: str, doc: dict) -> str:
-    lines = [f"{name}: accepted {doc['accepted']}; gates " + ", ".join(f"{k} {v}" for k, v in doc["gates"].items())]
+    lines = [f"{name}: accepted {doc['accepted']}; gates " + ", ".join(f"{k} {v}" for k, v in doc["gates"].items())
+             + f"; objective gain {doc['metric_deltas']['objective']['relative_gain']:.1%}"]
+    lines += [f"  at bound: {key}" for key in doc["at_bound"]]
     lines += [f"  {key}: {before:.4f} -> {after:.4f}" for key, (before, after) in doc["diff"].items()]
     lines += [f"  {group}: {d['before']:.4f} -> {d['after']:.4f}"
               for group, d in doc["metric_deltas"].items() if isinstance(d, dict)]
@@ -69,7 +71,8 @@ def proposal_summary(name: str, doc: dict) -> str:
     return "\n".join(lines)
 
 
-def run_identifiability(registry_dir: str, characters_dir: str, out_root: str, workers: int) -> list:
+def run_identifiability(registry_dir: str, characters_dir: str, out_root: str, workers: int,
+                        entries_file: str | None = None) -> list:
     start = time.time()
 
     def report(result, done, total):
@@ -77,7 +80,11 @@ def run_identifiability(registry_dir: str, characters_dir: str, out_root: str, w
         print(f"  {done}/{total} {time.time() - start:.0f} s {result['character']} {result['key']}: {state} "
               f"{json.dumps(result, sort_keys=True)}", flush=True)
 
-    results = fit.identifiability_all(registry_dir, characters_dir, workers, report)
+    entries = None
+    if entries_file:
+        with open(entries_file, encoding="utf-8") as f:
+            entries = json.load(f)["entries"]
+    results = fit.identifiability_all(registry_dir, characters_dir, workers, report, entries)
     os.makedirs(out_root, exist_ok=True)
     with open(os.path.join(out_root, "identifiability.json"), "w", encoding="utf-8") as f:
         json.dump({"seconds": time.time() - start, "results": results}, f, indent=2, sort_keys=True)
@@ -109,6 +116,8 @@ def main(argv=None) -> None:
                      help="fit every allow-listed key back from a 10%% perturbation on every character it reaches")
     who.add_argument("--candidates", action="store_true",
                      help="list the keys M8 shows moving a landmark or region row, with their bounds")
+    parser.add_argument("--entries", help="with --identifiability: a fit_candidates.json to test instead of "
+                                          "the allow-list")
     parser.add_argument("--keys", help="comma-separated allow-listed keys to fit (default: all for the character)")
     parser.add_argument("--characters-dir", default="characters")
     parser.add_argument("--registry-dir", default="registry")
@@ -116,7 +125,7 @@ def main(argv=None) -> None:
     parser.add_argument("--workers", type=int, default=os.cpu_count())
     args = parser.parse_args(argv)
     if args.identifiability:
-        run_identifiability(args.registry_dir, args.characters_dir, args.out_root, args.workers)
+        run_identifiability(args.registry_dir, args.characters_dir, args.out_root, args.workers, args.entries)
     elif args.candidates:
         run_candidates(args.registry_dir, args.characters_dir, args.out_root, args.workers)
     else:

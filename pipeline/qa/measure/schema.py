@@ -4,7 +4,7 @@ import os
 
 from pipeline.draw.schema import validate_against
 
-SCHEMA_NAMES = ("vocabulary", "reference_manifest", "annotation", "measure_result")
+SCHEMA_NAMES = ("vocabulary", "reference_manifest", "annotation", "measure_result", "fit_keys")
 
 
 def load_schema(name: str, registry_dir: str = "registry") -> dict:

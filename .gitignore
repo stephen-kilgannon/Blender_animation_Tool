@@ -22,3 +22,4 @@ manuals/
 pytest_output.txt
 test_output.log
 test_output.txt
+/handoff.md

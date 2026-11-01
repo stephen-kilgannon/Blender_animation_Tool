@@ -8,18 +8,20 @@ import subprocess
 import sys
 import tempfile
 import time
+from collections import OrderedDict
 from dataclasses import dataclass, field
 
 import numpy as np
 from scipy import optimize
 
 from pipeline.draw.schema import load_schema
-from pipeline.qa.measure.manifest import MANIFEST_FILE, load_manifest
+from pipeline.qa.measure.manifest import MANIFEST_FILE, load_manifest, measurement_units
 from pipeline.qa.measure.measure import compute, load_inputs
-from pipeline.qa.measure.metrics import HEAD_HEIGHT_RATIO
+from pipeline.qa.measure.metrics import HEAD_HEIGHT_RATIO, unit_id
 from pipeline.qa.measure.metrics.landmark_error import RECONSTRUCTION_UNIT
 from pipeline.qa.measure.raster import rasterise
 from pipeline.qa.measure.reach import get_key, numeric_keys, set_key
+from pipeline.qa.measure.schema import validate
 from pipeline.qa.measure.sensitivity import (
     _COPIES, CHARACTERS, _copy, _load, _under, _validate, perturb_all, row_id, step_for,
 )
@@ -40,11 +42,17 @@ REGION_METRIC = "region_agreement"
 REGION_GROUPS = frozenset({"iou", "boundary.p95"})
 OBJECTIVE_METRICS = LANDMARK_METRICS | {REGION_METRIC}
 COMPONENTS = ("dx", "dy")
+# expected noise per residual group: head units for landmarks and boundary p95, a fraction for 1 - IoU
+SIGMA = {"landmark": 0.02, "boundary.p95": 0.02, "iou": 0.02}
 BAND = 0.5
 PERTURBATION = 0.10
 RECOVERY = 0.02
 MAX_NFEV = 30
 POWELL_MAXFEV = 200
+POWELL_TOLERANCES = {"xtol": 1e-3, "ftol": 1e-4}
+STALL = 1e-6
+MIN_GAIN = 0.05
+CACHE_SIZE = 4
 TOLERANCES = {"ftol": 1e-4, "xtol": 1e-3, "gtol": 1e-6}
 GATES = {"front": ("front_iou", 0.85), "side": ("side_iou", 0.84)}
 INVARIANTS = "tests/test_draw_invariants.py"
@@ -57,6 +65,7 @@ class Proposal:
     metric_deltas: dict
     gates: dict
     accepted: bool
+    at_bound: list = field(default_factory=list)
     overlays: list = field(default_factory=list)
 
 
@@ -74,7 +83,9 @@ class FitContext:
     posed: dict
     target: dict | None = None
     pool: object = None
-    cache: dict = field(default_factory=dict)
+    lam: float = LAMBDA
+    anchor: np.ndarray | None = None
+    cache: OrderedDict = field(default_factory=OrderedDict)
 
     @property
     def span(self) -> np.ndarray:
@@ -87,11 +98,14 @@ def resolve(template: str, name: str) -> str:
 
 def load_fit_keys(registry_dir: str = "registry") -> list:
     with open(os.path.join(registry_dir, FIT_KEYS), encoding="utf-8") as f:
-        return json.load(f)
+        doc = json.load(f)
+    validate("fit_keys", doc, FIT_KEYS, registry_dir)
+    return doc
 
 
-def entries_for(name: str, registry_dir: str = "registry", keys: list | None = None) -> list:
-    listed = [e for e in load_fit_keys(registry_dir) if name in e["characters"]]
+def entries_for(name: str, registry_dir: str = "registry", keys: list | None = None,
+                entries: list | None = None) -> list:
+    listed = [e for e in (load_fit_keys(registry_dir) if entries is None else entries) if name in e["characters"]]
     if keys is None:
         return listed
     by_key = {e["key"]: e for e in listed}
@@ -104,18 +118,12 @@ def entries_for(name: str, registry_dir: str = "registry", keys: list | None = N
 
 # landmarks a reference shows in a pose the engine does not draw; their reconstructed targets
 # carry the pose too, so the look's predicted rows drop them as well
-def posed_landmarks(manifest: dict, vocab) -> dict:
+def posed_landmarks(manifest: dict) -> dict:
     out: dict = {}
-    for image in manifest["images"]:
-        for unit in image.get("panels", [image]):
-            names = unit.get("posed", [])
-            unknown = sorted(set(names) - set(vocab.landmarks))
-            if unknown:
-                raise ValueError(f"{image['file']} declares posed landmarks {unknown} the vocabulary lacks")
-            if names:
-                uid = image["file"] if unit is image else f"{image['file']}#{unit['id']}"
-                out.setdefault(uid, set()).update(names)
-                out.setdefault(RECONSTRUCTION_UNIT.format(look=image["look"]), set()).update(names)
+    for unit in measurement_units(manifest):
+        if unit.posed:
+            out.setdefault(unit_id(unit), set()).update(unit.posed)
+            out.setdefault(RECONSTRUCTION_UNIT.format(look=unit.look), set()).update(unit.posed)
     return out
 
 
@@ -129,11 +137,11 @@ def components(row: dict) -> tuple | None:
     if row["value"] is None:
         return None
     if row["metric"] in LANDMARK_METRICS:
-        weight = row.get("weight", 1.0)
+        weight = row.get("weight", 1.0) / SIGMA["landmark"]
         return tuple(weight * row[c] for c in COMPONENTS if c in row)
     if row["group"] == "iou":
-        return (1.0 - row["value"],)
-    return (row["value"],)
+        return ((1.0 - row["value"]) / SIGMA["iou"],)
+    return (row["value"] / SIGMA[row["group"]],)
 
 
 _INPUTS: dict = {}
@@ -190,38 +198,51 @@ def residual_rows(rows: dict, layout: list, target: dict | None = None) -> np.nd
     return np.array(out, dtype=float)
 
 
+# least_squares asks for f and then J at the same x, so a few recent points are all that is reused
 def _rows_at(ctx: FitContext, x: np.ndarray) -> dict:
     key = x.tobytes()
-    if key not in ctx.cache:
+    if key in ctx.cache:
+        ctx.cache.move_to_end(key)
+    else:
         ctx.cache[key] = evaluate(ctx.name, ctx.keys, x, ctx.registry_dir, os.path.join(ctx.work_root, "main"),
                                   ctx.characters_dir, ctx.posed)
+        while len(ctx.cache) > CACHE_SIZE:
+            ctx.cache.popitem(last=False)
     return ctx.cache[key]
+
+
+def _residual(rows: dict, x: np.ndarray, ctx: FitContext) -> np.ndarray:
+    anchor = ctx.x0 if ctx.anchor is None else ctx.anchor
+    data = residual_rows(rows, ctx.layout, ctx.target)
+    return np.concatenate([data, ctx.lam * (x - anchor) / ctx.span])
 
 
 def objective(x, ctx: FitContext) -> np.ndarray:
     x = np.asarray(x, dtype=float)
-    data = residual_rows(_rows_at(ctx, x), ctx.layout, ctx.target)
-    return np.concatenate([data, LAMBDA * (x - ctx.x0) / ctx.span])
+    return _residual(_rows_at(ctx, x), x, ctx)
 
 
-def _step(value: float, upper: float) -> float:
+def _step(value: float, lower: float, upper: float) -> float:
     h = step_for(float(value))
-    return -h if value + h > upper else h
+    if value + h <= upper:
+        return h
+    if value - h >= lower:
+        return -h
+    return upper - value if upper - value >= value - lower else lower - value
 
 
 # a finite difference at the current x with the M8 step rule, not the M8 map, which holds at x0 only
 def jacobian(x, ctx: FitContext) -> np.ndarray:
     x = np.asarray(x, dtype=float)
     f0 = objective(x, ctx)
-    steps = [_step(x[i], ctx.upper[i]) for i in range(len(x))]
+    steps = [_step(x[i], ctx.lower[i], ctx.upper[i]) for i in range(len(x))]
     points = [x + np.eye(len(x))[i] * steps[i] for i in range(len(x))]
     jobs = [(ctx.name, ctx.keys, p, ctx.registry_dir, ctx.work_root, ctx.characters_dir, ctx.posed)
             for p in points]
     results = ctx.pool.map(_job, jobs) if ctx.pool is not None else map(_job, jobs)
     columns = []
     for p, h, rows in zip(points, steps, results):
-        ctx.cache[p.tobytes()] = rows
-        columns.append((objective(p, ctx) - f0) / h)
+        columns.append((_residual(rows, p, ctx) - f0) / h)
     return np.stack(columns, axis=1)
 
 
@@ -229,22 +250,21 @@ def _bounds(entries: list) -> tuple:
     return (np.array([e["min"] for e in entries], dtype=float), np.array([e["max"] for e in entries], dtype=float))
 
 
+# the regulariser pulls toward the registry's current values, whatever start the fit is given
 def context(name: str, entries: list, registry_dir: str, characters_dir: str, work_root: str,
-            x0=None, target: dict | None = None, pool=None) -> FitContext:
+            x0=None, target: dict | None = None, pool=None, lam: float = LAMBDA) -> FitContext:
     keys = [resolve(e["key"], name) for e in entries]
     lower, upper = _bounds(entries)
-    if x0 is None:
-        x0 = np.array([get_key(registry_dir, k) for k in keys], dtype=float)
-    x0 = np.clip(np.asarray(x0, dtype=float), lower, upper)
+    current = np.array([get_key(registry_dir, k) for k in keys], dtype=float)
+    x0 = np.clip(np.asarray(current if x0 is None else x0, dtype=float), lower, upper)
     ctx = FitContext(name, keys, x0, lower, upper, [], os.path.abspath(registry_dir), characters_dir, work_root,
-                     posed_for(name, registry_dir, characters_dir), target, pool)
+                     posed_for(name, registry_dir, characters_dir), target, pool, lam, current)
     ctx.layout = layout_of(_rows_at(ctx, x0), target)
     return ctx
 
 
 def posed_for(name: str, registry_dir: str, characters_dir: str) -> dict:
-    cfg = _load(registry_dir, f"{CHARACTERS}{name}.json")
-    return posed_landmarks(load_manifest(name, characters_dir, registry_dir), vocabulary_for(cfg, registry_dir))
+    return posed_landmarks(load_manifest(name, characters_dir, registry_dir))
 
 
 def _cost(x, ctx: FitContext) -> float:
@@ -252,14 +272,18 @@ def _cost(x, ctx: FitContext) -> float:
     return 0.5 * float(r @ r)
 
 
+# a quantised objective can stop trf where it started with a converged status, so a fit that never
+# left its start, or saw no gradient, also goes to the derivative-free search
 def solve(ctx: FitContext) -> tuple:
     fit = optimize.least_squares(objective, ctx.x0, jac=jacobian, bounds=(ctx.lower, ctx.upper), method="trf",
                                  x_scale=ctx.span, max_nfev=MAX_NFEV, args=(ctx,), **TOLERANCES)
-    if fit.status > 0:
+    stalled = bool(np.all(np.abs(fit.x - ctx.x0) <= STALL * ctx.span)) or not np.any(fit.grad)
+    if fit.status > 0 and not stalled:
         return fit.x, f"least_squares: {fit.message}"
+    reason = "stalled at its start" if fit.status > 0 else "did not converge"
     fallback = optimize.minimize(_cost, fit.x, args=(ctx,), method="Powell", bounds=list(zip(ctx.lower, ctx.upper)),
-                                 options={"maxfev": POWELL_MAXFEV})
-    return fallback.x, f"least_squares did not converge ({fit.message}); Powell: {fallback.message}"
+                                 options={"maxfev": POWELL_MAXFEV, **POWELL_TOLERANCES})
+    return fallback.x, f"least_squares {reason} ({fit.message}); Powell: {fallback.message}"
 
 
 def _gate_references(name: str, characters_dir: str) -> dict:
@@ -313,8 +337,9 @@ def _means(rows: dict, layout: list) -> dict:
 
 
 def metric_deltas(ctx: FitContext, x: np.ndarray, before_ious: dict, after_ious: dict) -> dict:
-    before, after = _means(_rows_at(ctx, ctx.x0), ctx.layout), _means(_rows_at(ctx, x), ctx.layout)
-    out = {"objective": {"before": _cost(ctx.x0, ctx), "after": _cost(x, ctx)}}
+    start = ctx.x0 if ctx.anchor is None else ctx.anchor
+    before, after = _means(_rows_at(ctx, start), ctx.layout), _means(_rows_at(ctx, x), ctx.layout)
+    out = {"objective": {"before": _cost(start, ctx), "after": _cost(x, ctx)}}
     out["objective"]["delta"] = out["objective"]["after"] - out["objective"]["before"]
     for group in sorted(before.keys() & after.keys()):
         out[group] = {"before": before[group], "after": after[group], "delta": after[group] - before[group]}
@@ -367,49 +392,63 @@ def propose(name: str, registry_dir: str = "registry", keys: list | None = None,
     deltas["solver"] = message
     current = [float(get_key(registry_dir, k)) for k in ctx.keys]
     diff = {k: (a, float(b)) for k, a, b in zip(ctx.keys, current, x) if a != b}
-    return Proposal(diff, deltas, gates, all(gates.values()))
+    at_bound = [k for k, v, lo, hi in zip(ctx.keys, x, ctx.lower, ctx.upper)
+                if min(v - lo, hi - v) <= STALL * (hi - lo)]
+    objective_ = deltas["objective"]
+    gain = -objective_["delta"] / objective_["before"] if objective_["before"] else 0.0
+    deltas["objective"]["relative_gain"] = gain
+    return Proposal(diff, deltas, gates, all(gates.values()) and gain >= MIN_GAIN, at_bound)
 
 
-def _start(original: float, lower: float, upper: float) -> float:
+def _starts(original: float, lower: float, upper: float) -> list:
     delta = PERTURBATION * (abs(original) if original else upper - lower)
-    up = original + delta
-    return up if up <= upper else original - delta
+    return [original + delta, original - delta]
 
 
-# synthetic targets: the unperturbed render's own rows stand in for the reference, so the
-# residual is zero exactly at the original value
-def identifiability(name: str, key: str, registry_dir: str = "registry", characters_dir: str = "characters") -> dict:
-    entry = entries_for(name, registry_dir, [key])[0]
+# synthetic targets: the unperturbed render's own rows stand in for the reference, so the data
+# residual is zero exactly at the original value; the fit runs on the data alone (lambda 0). A key
+# is recovered only from both a +10% and a -10% start, and a start already inside the tolerance
+# proves nothing
+def identifiability(name: str, key: str, registry_dir: str = "registry", characters_dir: str = "characters",
+                    entries: list | None = None) -> dict:
+    entry = entries_for(name, registry_dir, [key], entries)[0]
     resolved = resolve(entry["key"], name)
     original = float(get_key(registry_dir, resolved))
     span = entry["max"] - entry["min"]
-    start = _start(original, entry["min"], entry["max"])
+    tolerance = RECOVERY * span
     began = time.time()
+    directions = []
     with _Work(1) as work:
         target = evaluate(name, [resolved], [original], registry_dir, os.path.join(work.root, "target"),
                           characters_dir, posed_for(name, registry_dir, characters_dir))
-        ctx = context(name, [entry], registry_dir, characters_dir, work.root, x0=[start], target=target)
-        x, message = solve(ctx)
-    fit = float(x[0])
-    tolerance = RECOVERY * span
-    return {"character": name, "key": entry["key"], "original": original, "start": start, "fit": fit,
-            "range": span, "tolerance": tolerance, "recovered": abs(fit - original) <= tolerance,
-            "trivial": abs(start - original) <= tolerance, "rows": len(ctx.layout), "solver": message,
+        for start in _starts(original, entry["min"], entry["max"]):
+            if not entry["min"] <= start <= entry["max"]:
+                directions.append({"start": start, "recovered": False, "trivial": False,
+                                   "solver": "start outside the bounds"})
+                continue
+            ctx = context(name, [entry], registry_dir, characters_dir, work.root, x0=[start], target=target, lam=0.0)
+            x, message = solve(ctx)
+            directions.append({"start": start, "fit": float(x[0]), "recovered": abs(float(x[0]) - original) <= tolerance,
+                               "trivial": abs(start - original) <= tolerance, "rows": len(ctx.layout),
+                               "solver": message})
+    return {"character": name, "key": entry["key"], "original": original, "range": span, "tolerance": tolerance,
+            "directions": directions, "trivial": any(d["trivial"] for d in directions),
+            "recovered": all(d["recovered"] and not d["trivial"] for d in directions),
             "seconds": time.time() - began}
 
 
 def _identify(args: tuple) -> dict:
-    name, key, registry_dir, characters_dir = args
+    name, key, registry_dir, characters_dir, entries = args
     try:
-        return identifiability(name, key, registry_dir, characters_dir)
+        return identifiability(name, key, registry_dir, characters_dir, entries)
     except Exception as err:
         return {"character": name, "key": key, "recovered": False, "error": f"{type(err).__name__}: {err}"}
 
 
 def identifiability_all(registry_dir: str = "registry", characters_dir: str = "characters",
-                        workers: int | None = os.cpu_count(), progress=None) -> list:
-    jobs = [(name, e["key"], registry_dir, characters_dir)
-            for e in load_fit_keys(registry_dir) for name in e["characters"]]
+                        workers: int | None = os.cpu_count(), progress=None, entries: list | None = None) -> list:
+    entries = load_fit_keys(registry_dir) if entries is None else entries
+    jobs = [(name, e["key"], registry_dir, characters_dir, entries) for e in entries for name in e["characters"]]
     out = []
     with concurrent.futures.ProcessPoolExecutor(workers) as pool:
         for result in pool.map(_identify, jobs):

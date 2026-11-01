@@ -13,7 +13,7 @@ REG = os.environ.get("DRAW_REGISTRY", str(ROOT / "registry"))
 
 
 def sasha_anatomy():
-    cfg = json.loads((ROOT / "registry" / "characters" / "sasha.json").read_text())
+    cfg = json.loads((pathlib.Path(REG) / "characters" / "sasha.json").read_text())
     return resolve_anatomy(load_anatomy("humanoid", REG), cfg["anatomy"])
 
 
@@ -65,5 +65,5 @@ def assert_emits_in_every_view(emit_fn, skeleton, params, prim_name):
 
 def sasha_cfg():
     return json.loads(
-        (ROOT / "registry" / "characters" / "sasha.json").read_text(encoding="utf-8")
+        (pathlib.Path(REG) / "characters" / "sasha.json").read_text(encoding="utf-8")
     )
