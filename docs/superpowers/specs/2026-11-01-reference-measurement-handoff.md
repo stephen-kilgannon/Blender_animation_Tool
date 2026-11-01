@@ -53,7 +53,18 @@ code or visual work and for the final branch review; Sonnet for scoped re-review
 - **Plan change:** Task 18 gained Step 8 — re-run identifiability once M11 settles the objective, and whenever it
   changes, before any Tier C tuning uses the fitter.
 
-## Decision needed: trivial starts
+## Ruled 2026-11-01: trivial starts (user approved; implemented after this handoff was first written)
+
+Implemented test-first: `fit._starts(original, lower, upper, tolerance)` uses
+`max(10% of |value|, MIN_OFFSET = 2.5 tolerances)` clipped to the bounds. A direction left inside the tolerance is
+`untestable` and skipped; `fit._verdict` needs every testable direction to recover and at least one testable
+direction. Results carry `untestable` in place of `trivial`. The spec, plan and `fit_keys` schema text are updated.
+
+**Re-run needed** for every (character, key) whose 10% of |value| is below 2.5 × 2% of its range: its starts
+changed, so the run in progress (started before the change) used the old ones. All other results stand. Build a
+filtered `--entries` file of those pairs and run it with 3 workers after the main run ends.
+
+The original analysis, kept for the record:
 
 The ruling "a trivial pass is unproven and the key is removed" rules out every small-valued key with a wide range,
 whatever the fitter can actually do. On ankle girths, ±10% of 0.10 is 0.01, inside the 2%-of-range tolerance of 0.0115,

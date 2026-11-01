@@ -195,7 +195,10 @@ over an explicit allow-list of keys.
   proposed point; a proposal that breaks one is rejected.
 - **Output:** a proposed JSON diff with before/after overlays and metric deltas. It never writes the registry.
 - **Identifiability acceptance:** for each allow-listed key, perturbing a character's current value by ±10% and
-  fitting from the perturbed state must recover the original within 2% of the key's range. Keys that fail are not
+  fitting from the perturbed state must recover the original within 2% of the key's range. The perturbation is at
+  least 2.5 times that tolerance (10% of a small value can already lie inside it), clipped to the bounds; a direction
+  the bounds leave inside the tolerance is untestable and left out, and the others must all recover (ruled
+  2026-11-01). Keys that fail are not
   fittable and are reported, not silently fitted.
 
 ### M10 — Reports

@@ -844,7 +844,8 @@ def test_every_allow_list_entry_has_a_reason(): ...
   - `check_gates(name, proposal_registry_dir) -> dict[str, bool]` — raster front IoU ≥ 0.85 and side ≥ 0.84 against
     the reference masks, and `pytest tests/test_draw_invariants.py` in a subprocess with
     `DRAW_REGISTRY=proposal_registry_dir`. Any False → `accepted = False`.
-  - `identifiability(name, key) -> dict` — perturb current value ±10%, set synthetic targets to the unperturbed
+  - `identifiability(name, key) -> dict` — perturb current value ±10% (at least 2.5 tolerances, clipped to the
+    bounds; see the spec), set synthetic targets to the unperturbed
     render's own landmarks and regions, fit that key alone, `recovered = abs(fit - original) <= 0.02 * range`.
   - `scripts/measure_fit.py <name> [--keys k1,k2]` writes `renders/measure/<name>/proposal.json` and overlays;
     never writes `registry/`.

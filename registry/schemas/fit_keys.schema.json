@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "fit_keys",
-  "description": "The M9 fitter's allow-list. 'key' is a key path in a character's own file, written with the {character} placeholder. 'min' and 'max' bound the fit. 'characters' names the characters on which the key is live and was proven identifiable from both a +10% and a -10% start; propose fits a key only for the characters listed.",
+  "description": "The M9 fitter's allow-list. 'key' is a key path in a character's own file, written with the {character} placeholder. 'min' and 'max' bound the fit. 'characters' names the characters on which the key is live and was proven identifiable from every testable start (±10%, at least 2.5 tolerances, clipped to the bounds); propose fits a key only for the characters listed.",
   "type": "array",
   "items": {
     "type": "object",

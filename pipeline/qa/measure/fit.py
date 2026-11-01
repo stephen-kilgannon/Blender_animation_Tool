@@ -47,6 +47,7 @@ SIGMA = {"landmark": 0.02, "boundary.p95": 0.02, "iou": 0.02}
 BAND = 0.5
 PERTURBATION = 0.10
 RECOVERY = 0.02
+MIN_OFFSET = 2.5
 MAX_NFEV = 30
 POWELL_MAXFEV = 200
 POWELL_TOLERANCES = {"xtol": 1e-3, "ftol": 1e-4}
@@ -400,15 +401,22 @@ def propose(name: str, registry_dir: str = "registry", keys: list | None = None,
     return Proposal(diff, deltas, gates, all(gates.values()) and gain >= MIN_GAIN, at_bound)
 
 
-def _starts(original: float, lower: float, upper: float) -> list:
-    delta = PERTURBATION * (abs(original) if original else upper - lower)
-    return [original + delta, original - delta]
+# 10% of a small value can fall inside a tolerance set on the range, which would pass before the
+# fit runs, so a start is always at least MIN_OFFSET tolerances away, then clipped to the bounds
+def _starts(original: float, lower: float, upper: float, tolerance: float) -> list:
+    delta = max(PERTURBATION * (abs(original) if original else upper - lower), MIN_OFFSET * tolerance)
+    return [min(original + delta, upper), max(original - delta, lower)]
+
+
+# a direction clipped back inside the tolerance proves nothing either way, so it is left out; the
+# rest must all recover, and a key with no testable direction is untestable, not recovered
+def _verdict(directions: list) -> tuple:
+    tested = [d for d in directions if not d.get("untestable")]
+    return bool(tested) and all(d["recovered"] for d in tested), not tested
 
 
 # synthetic targets: the unperturbed render's own rows stand in for the reference, so the data
-# residual is zero exactly at the original value; the fit runs on the data alone (lambda 0). A key
-# is recovered only from both a +10% and a -10% start, and a start already inside the tolerance
-# proves nothing
+# residual is zero exactly at the original value; the fit runs on the data alone (lambda 0)
 def identifiability(name: str, key: str, registry_dir: str = "registry", characters_dir: str = "characters",
                     entries: list | None = None) -> dict:
     entry = entries_for(name, registry_dir, [key], entries)[0]
@@ -421,19 +429,18 @@ def identifiability(name: str, key: str, registry_dir: str = "registry", charact
     with _Work(1) as work:
         target = evaluate(name, [resolved], [original], registry_dir, os.path.join(work.root, "target"),
                           characters_dir, posed_for(name, registry_dir, characters_dir))
-        for start in _starts(original, entry["min"], entry["max"]):
-            if not entry["min"] <= start <= entry["max"]:
-                directions.append({"start": start, "recovered": False, "trivial": False,
-                                   "solver": "start outside the bounds"})
+        for start in _starts(original, entry["min"], entry["max"], tolerance):
+            if abs(start - original) <= tolerance:
+                directions.append({"start": start, "recovered": False, "untestable": True,
+                                   "solver": "the bound leaves no start outside the tolerance"})
                 continue
             ctx = context(name, [entry], registry_dir, characters_dir, work.root, x0=[start], target=target, lam=0.0)
             x, message = solve(ctx)
             directions.append({"start": start, "fit": float(x[0]), "recovered": abs(float(x[0]) - original) <= tolerance,
-                               "trivial": abs(start - original) <= tolerance, "rows": len(ctx.layout),
-                               "solver": message})
+                               "untestable": False, "rows": len(ctx.layout), "solver": message})
+    recovered, untestable = _verdict(directions)
     return {"character": name, "key": entry["key"], "original": original, "range": span, "tolerance": tolerance,
-            "directions": directions, "trivial": any(d["trivial"] for d in directions),
-            "recovered": all(d["recovered"] and not d["trivial"] for d in directions),
+            "directions": directions, "recovered": recovered, "untestable": untestable,
             "seconds": time.time() - began}
 
 

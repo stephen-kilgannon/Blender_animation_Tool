@@ -38,9 +38,31 @@ def test_fit_recovers_a_perturbed_key_from_synthetic_targets(monkeypatch):
     _allow(monkeypatch, _entry(NECK, 0.1, 0.5, "sasha"))
     result = fit.identifiability("sasha", NECK, REG, CHARS)
     starts = [d["start"] for d in result["directions"]]
-    assert starts == pytest.approx([result["original"] * 1.1, result["original"] * 0.9])
-    assert not result["trivial"]
+    assert starts == pytest.approx(fit._starts(result["original"], 0.1, 0.5, result["tolerance"]))
+    assert not result["untestable"]
     assert all(d["recovered"] for d in result["directions"]) and result["recovered"], result
+
+
+def test_a_large_key_starts_ten_percent_away():
+    assert fit._starts(0.8, 0.1, 1.25, 0.023) == pytest.approx([0.88, 0.72])
+
+
+def test_a_small_key_starts_clear_of_its_tolerance():
+    # 10% of 0.1 is inside the 2%-of-range tolerance, so the start moves to 2.5 tolerances
+    assert fit._starts(0.1, 0.0, 0.574, 0.01148) == pytest.approx([0.1287, 0.0713])
+
+
+def test_a_start_is_clipped_to_the_bounds():
+    assert fit._starts(0.49, 0.1, 0.5, 0.008) == pytest.approx([0.5, 0.441])
+
+
+def test_the_verdict_needs_every_testable_direction_and_at_least_one():
+    ok, bad, skip = {"recovered": True}, {"recovered": False}, {"untestable": True, "recovered": False}
+    assert fit._verdict([ok, ok]) == (True, False)
+    assert fit._verdict([ok, bad]) == (False, False)
+    assert fit._verdict([skip, ok]) == (True, False)
+    assert fit._verdict([skip, bad]) == (False, False)
+    assert fit._verdict([skip, skip]) == (False, True)
 
 
 def test_fit_uses_every_view_and_emotion(tmp_path):
@@ -153,7 +175,7 @@ def test_non_identifiable_keys_are_reported(monkeypatch):
     _allow(monkeypatch, _entry(CATCHLIGHT, 0.1, 0.4, "sasha"))
     result = fit.identifiability("sasha", CATCHLIGHT, REG, CHARS)
     assert result["key"] == CATCHLIGHT and result["character"] == "sasha"
-    assert not result["trivial"]
+    assert not result["untestable"]
     assert result["recovered"] is False
 
 
