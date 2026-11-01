@@ -1,8 +1,230 @@
 [
   {
+    "characters": [
+      "auditor",
+      "cryptolocker",
+      "enforcer",
+      "neil",
+      "sasha",
+      "trevor"
+    ],
     "key": "characters/{character}.json:/anatomy/girths/ankle/0",
-    "min": 0.041,
     "max": 0.615,
+    "min": 0.041
+  },
+  {
+    "characters": [
+      "lynx",
+      "neil",
+      "sasha",
+      "syndicate",
+      "trevor"
+    ],
+    "key": "characters/{character}.json:/anatomy/girths/ankle/1",
+    "max": 0.99,
+    "min": 0.045
+  },
+  {
+    "characters": [
+      "auditor",
+      "neil",
+      "sasha",
+      "trevor"
+    ],
+    "key": "characters/{character}.json:/anatomy/girths/armpit/0",
+    "max": 1.2000000000000002,
+    "min": 0.05
+  },
+  {
+    "characters": [
+      "lynx",
+      "neil",
+      "sasha",
+      "trevor"
+    ],
+    "key": "characters/{character}.json:/anatomy/girths/armpit/1",
+    "max": 0.8999999999999999,
+    "min": 0.05
+  },
+  {
+    "characters": [
+      "sasha",
+      "syndicate",
+      "trevor"
+    ],
+    "key": "characters/{character}.json:/anatomy/girths/chest/0",
+    "max": 1.5105,
+    "min": 0.26
+  },
+  {
+    "characters": [
+      "steve"
+    ],
+    "key": "characters/{character}.json:/anatomy/girths/chest/1",
+    "max": 1.0815,
+    "min": 0.225
+  },
+  {
+    "characters": [
+      "auditor",
+      "enforcer",
+      "lynx",
+      "neil",
+      "sasha",
+      "steve",
+      "trevor"
+    ],
+    "key": "characters/{character}.json:/anatomy/girths/chin/0",
+    "max": 0.8579999999999999,
+    "min": 0.1
+  },
+  {
+    "characters": [
+      "sasha",
+      "steve",
+      "trevor"
+    ],
+    "key": "characters/{character}.json:/anatomy/girths/chin/1",
+    "max": 0.8999999999999999,
+    "min": 0.057
+  },
+  {
+    "characters": [
+      "steve"
+    ],
+    "key": "characters/{character}.json:/anatomy/girths/crown/0",
+    "max": 0.8579999999999999,
+    "min": 0.13
+  },
+  {
+    "characters": [
+      "steve"
+    ],
+    "key": "characters/{character}.json:/anatomy/girths/crown/1",
+    "max": 0.8999999999999999,
+    "min": 0.1625
+  },
+  {
+    "characters": [
+      "auditor",
+      "cryptolocker",
+      "enforcer",
+      "lynx",
+      "steve",
+      "syndicate",
+      "trevor"
+    ],
+    "key": "characters/{character}.json:/anatomy/girths/elbow/0",
+    "max": 0.5085000000000001,
+    "min": 0.0425
+  },
+  {
+    "characters": [
+      "lynx",
+      "neil",
+      "sasha",
+      "steve"
+    ],
+    "key": "characters/{character}.json:/anatomy/girths/elbow/1",
+    "max": 0.41400000000000003,
+    "min": 0.0425
+  },
+  {
+    "characters": [
+      "auditor",
+      "lynx",
+      "neil",
+      "sasha",
+      "steve",
+      "syndicate",
+      "trevor"
+    ],
+    "key": "characters/{character}.json:/anatomy/girths/head/0",
+    "max": 0.8579999999999999,
+    "min": 0.15
+  },
+  {
+    "characters": [
+      "auditor",
+      "lynx",
+      "neil",
+      "sasha",
+      "syndicate",
+      "trevor"
+    ],
+    "key": "characters/{character}.json:/anatomy/girths/head/1",
+    "max": 0.8999999999999999,
+    "min": 0.1815
+  },
+  {
+    "characters": [
+      "enforcer",
+      "lynx",
+      "neil",
+      "sasha",
+      "steve",
+      "syndicate",
+      "trevor"
+    ],
+    "key": "characters/{character}.json:/anatomy/girths/hip/0",
+    "max": 0.8444999999999999,
+    "min": 0.1515
+  },
+  {
+    "characters": [
+      "cryptolocker",
+      "lynx",
+      "neil",
+      "sasha",
+      "steve",
+      "syndicate",
+      "trevor"
+    ],
+    "key": "characters/{character}.json:/anatomy/girths/hip/1",
+    "max": 0.8699999999999999,
+    "min": 0.1165
+  },
+  {
+    "characters": [
+      "neil",
+      "steve"
+    ],
+    "key": "characters/{character}.json:/anatomy/girths/knee/0",
+    "max": 0.3015,
+    "min": 0.049
+  },
+  {
+    "characters": [
+      "steve"
+    ],
+    "key": "characters/{character}.json:/anatomy/girths/knee/1",
+    "max": 0.381,
+    "min": 0.058
+  },
+  {
+    "characters": [
+      "auditor",
+      "lynx",
+      "neil",
+      "sasha",
+      "steve",
+      "syndicate"
+    ],
+    "key": "characters/{character}.json:/anatomy/girths/neck/0",
+    "max": 0.8444999999999999,
+    "min": 0.08
+  },
+  {
+    "characters": [
+      "lynx",
+      "steve",
+      "trevor"
+    ],
+    "key": "characters/{character}.json:/anatomy/girths/neck/1",
+    "max": 0.8699999999999999,
+    "min": 0.08
+  },
+  {
     "characters": [
       "auditor",
       "cryptolocker",
@@ -10,26 +232,65 @@
       "lynx",
       "neil",
       "sasha",
-      "syndicate",
       "trevor"
-    ]
+    ],
+    "key": "characters/{character}.json:/anatomy/girths/shoulder/0",
+    "max": 1.5,
+    "min": 0.04
   },
   {
-    "key": "characters/{character}.json:/anatomy/girths/ankle/1",
-    "min": 0.045,
-    "max": 0.99,
     "characters": [
+      "lynx",
+      "sasha",
+      "steve"
+    ],
+    "key": "characters/{character}.json:/anatomy/girths/shoulder/1",
+    "max": 0.8999999999999999,
+    "min": 0.04
+  },
+  {
+    "characters": [
+      "sasha",
+      "syndicate"
+    ],
+    "key": "characters/{character}.json:/anatomy/girths/toe/0",
+    "max": 0.615,
+    "min": 0.04
+  },
+  {
+    "characters": [
+      "lynx"
+    ],
+    "key": "characters/{character}.json:/anatomy/girths/toe/1",
+    "max": 0.99,
+    "min": 0.05
+  },
+  {
+    "characters": [
+      "auditor",
+      "cryptolocker",
+      "enforcer",
+      "neil",
+      "sasha",
+      "trevor"
+    ],
+    "key": "characters/{character}.json:/anatomy/girths/waist/0",
+    "max": 1.4625,
+    "min": 0.228
+  },
+  {
+    "characters": [
+      "cryptolocker",
       "lynx",
       "neil",
       "sasha",
-      "syndicate",
       "trevor"
-    ]
+    ],
+    "key": "characters/{character}.json:/anatomy/girths/waist/1",
+    "max": 1.0815,
+    "min": 0.199
   },
   {
-    "key": "characters/{character}.json:/anatomy/girths/hip/0",
-    "min": 0.1515,
-    "max": 0.8445,
     "characters": [
       "auditor",
       "cryptolocker",
@@ -40,6 +301,221 @@
       "steve",
       "syndicate",
       "trevor"
-    ]
+    ],
+    "key": "characters/{character}.json:/anatomy/girths/wrist/0",
+    "max": 0.41400000000000003,
+    "min": 0.0375
+  },
+  {
+    "characters": [
+      "auditor",
+      "cryptolocker",
+      "enforcer",
+      "lynx",
+      "neil",
+      "sasha",
+      "steve",
+      "syndicate",
+      "trevor"
+    ],
+    "key": "characters/{character}.json:/anatomy/girths/wrist/1",
+    "max": 0.3525,
+    "min": 0.0375
+  },
+  {
+    "characters": [
+      "auditor",
+      "cryptolocker",
+      "enforcer",
+      "lynx",
+      "neil",
+      "sasha",
+      "steve",
+      "syndicate"
+    ],
+    "key": "characters/{character}.json:/anatomy/widths/ankle_x",
+    "max": 1.275,
+    "min": -0.425
+  },
+  {
+    "characters": [
+      "sasha"
+    ],
+    "key": "characters/{character}.json:/anatomy/widths/arm_w",
+    "max": 0.6900000000000001,
+    "min": 0.085
+  },
+  {
+    "characters": [
+      "auditor",
+      "cryptolocker",
+      "enforcer",
+      "lynx",
+      "sasha",
+      "steve",
+      "syndicate",
+      "trevor"
+    ],
+    "key": "characters/{character}.json:/anatomy/widths/crotch_x",
+    "max": 0.684,
+    "min": -0.228
+  },
+  {
+    "characters": [
+      "sasha"
+    ],
+    "key": "characters/{character}.json:/anatomy/widths/hip_hw",
+    "max": 1.3515000000000001,
+    "min": 0.303
+  },
+  {
+    "characters": [
+      "sasha"
+    ],
+    "key": "characters/{character}.json:/anatomy/widths/jacket_waist_hw",
+    "max": 1.5105,
+    "min": 0.228
+  },
+  {
+    "characters": [
+      "cryptolocker",
+      "sasha",
+      "syndicate",
+      "trevor"
+    ],
+    "key": "characters/{character}.json:/anatomy/widths/knee_x",
+    "max": 1.08,
+    "min": -0.36
+  },
+  {
+    "characters": [
+      "auditor",
+      "cryptolocker",
+      "lynx",
+      "neil",
+      "sasha",
+      "steve",
+      "syndicate",
+      "trevor"
+    ],
+    "key": "characters/{character}.json:/anatomy/widths/torso_hw_s",
+    "max": 1.5,
+    "min": 0.29
+  },
+  {
+    "characters": [
+      "auditor",
+      "lynx",
+      "neil",
+      "sasha",
+      "syndicate",
+      "trevor"
+    ],
+    "key": "characters/{character}.json:/face/brows/length",
+    "max": 1.5,
+    "min": 0.46
+  },
+  {
+    "characters": [
+      "auditor",
+      "lynx",
+      "neil",
+      "sasha",
+      "syndicate",
+      "trevor"
+    ],
+    "key": "characters/{character}.json:/face/eyes/iris_frac",
+    "max": 0.99,
+    "min": 0.3
+  },
+  {
+    "characters": [
+      "auditor",
+      "lynx",
+      "neil",
+      "sasha",
+      "syndicate",
+      "trevor"
+    ],
+    "key": "characters/{character}.json:/face/eyes/spacing",
+    "max": 0.72,
+    "min": 0.21
+  },
+  {
+    "characters": [
+      "auditor",
+      "lynx",
+      "neil",
+      "sasha",
+      "syndicate",
+      "trevor"
+    ],
+    "key": "characters/{character}.json:/face/eyes/width",
+    "max": 0.51,
+    "min": 0.135
+  },
+  {
+    "characters": [
+      "auditor",
+      "neil",
+      "sasha",
+      "syndicate",
+      "trevor"
+    ],
+    "key": "characters/{character}.json:/face/proportions/brow_line",
+    "max": 0.8999999999999999,
+    "min": 0.265
+  },
+  {
+    "characters": [
+      "auditor",
+      "lynx",
+      "neil",
+      "sasha",
+      "syndicate",
+      "trevor"
+    ],
+    "key": "characters/{character}.json:/face/proportions/ear_line",
+    "max": 0.66,
+    "min": 0.21
+  },
+  {
+    "characters": [
+      "auditor",
+      "lynx",
+      "neil",
+      "sasha",
+      "syndicate",
+      "trevor"
+    ],
+    "key": "characters/{character}.json:/face/proportions/eye_line",
+    "max": 0.72,
+    "min": 0.21
+  },
+  {
+    "characters": [
+      "auditor",
+      "lynx",
+      "neil",
+      "sasha",
+      "syndicate",
+      "trevor"
+    ],
+    "key": "characters/{character}.json:/face/proportions/mouth_line",
+    "max": 0.24,
+    "min": 0.0675
+  },
+  {
+    "characters": [
+      "auditor",
+      "lynx",
+      "neil",
+      "sasha",
+      "syndicate",
+      "trevor"
+    ],
+    "key": "characters/{character}.json:/face/proportions/nose_line",
+    "max": 0.4275,
+    "min": 0.115
   }
 ]
