@@ -2,6 +2,10 @@
 
 One-sentence summaries of significant commits.
 
+## 2026-11-01 (reference measurement)
+
+**0988a96** - Fixed the M9 review findings: a key now counts as identifiable only when it is recovered from both a +10% and a -10% start, residual groups are scaled by their expected noise, a stalled trf falls back to Powell, proposals need a 5% objective gain, and `fit_keys.json` is schema-validated.
+
 ## 2026-10-31 (reference measurement)
 
 **b12c5a0** - Added the M9 fitter (`pipeline/qa/measure/fit.py`, `scripts/measure_fit.py`): bounded least squares over an allow-list on a fixed residual layout across every view and emotion, with proposals rejected unless the raster IoU gates and the draw invariants pass on the proposal copy; only 3 of 44 candidate keys are proven fittable so far, because identifiability ran 112 of 249 jobs before host memory pressure stopped it.
