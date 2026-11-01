@@ -4,6 +4,8 @@ One-sentence summaries of significant commits.
 
 ## 2026-11-01 (tier C quality lift)
 
+**82e7b42** - W1.1: the jaw/chin/cheekbone/forehead width keys and `face_width` now shape the skull outline (`head_shape.py`), and the six faced characters were recalibrated from their reference annotations (visible faces 0.46-0.53 head heights wide, renders were 0.70-0.86), winning the blind pair 4 of 6 with all IoU gates passing.
+
 **6c29019** - W0: added the `draw-engine-guardrails` and `face-construction` skills, rewrote six character skills so none routes to deleted scripts or dead keys, and added `scripts/contact_sheet.py` (reference, turnaround, silhouette and emotion rows per character in `renders/contact/`).
 
 **484a837** - Fixed the W0 review: the `face_blob`/`face_seam` defaults are documented as dead, every editing skill now invokes the guardrails first, and `pipeline-testing` drops its stale 621-test baseline and worktree command.
