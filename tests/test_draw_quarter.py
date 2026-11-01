@@ -186,8 +186,12 @@ def _measured_depth_bands(archetype):
 GIRTH_ROUNDING_TOLERANCE = 0.005
 
 
+# a faced head's width is its face width (head_shape.py), narrower than a helmet or mask head,
+# so only faced characters are held to the measured head band
 def _ratios_outside_the_measured_bands(cfg):
     bands = _measured_depth_bands(cfg["archetype"])
+    if "face" not in cfg:
+        bands.pop("head", None)
     return {j: (round(r, 4), round(bands[j][0], 4), round(bands[j][1], 4))
             for j, r in _depth_ratios(cfg).items()
             if j in bands and not (bands[j][0] - GIRTH_ROUNDING_TOLERANCE <= r

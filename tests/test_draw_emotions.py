@@ -113,10 +113,13 @@ def test_no_face_path_extends_beyond_the_head_width():
     for name, cfg in _draw_characters():
         s = _skeleton(cfg)
         limit = s["head"].girth.w * 1.15
+        # ears sit outside the face edge, as the references draw them, so they get their own size on top
+        ear_limit = s["head"].girth.w * (1.15 + cfg["face"]["ears"]["height"])
         for emotion in EMOTIONS:
             for path in _paths(cfg, emotion):
+                bound = ear_limit if "features/ear.json" in (path.source or "") else limit
                 for v in path.points:
-                    assert abs(v.x) <= limit, (name, emotion, path.role, v.x)
+                    assert abs(v.x) <= bound, (name, emotion, path.role, v.x)
 
 
 def test_a_brow_is_never_wider_than_its_eye():

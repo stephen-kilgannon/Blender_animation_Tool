@@ -8,6 +8,7 @@ import os
 
 from pipeline.draw.anatomy import bodypart_path, load_anatomy, part_source
 from pipeline.draw.constants import EMOTION_FRAME_MAP, EMOTIONS  # noqa: F401
+from pipeline.draw.head_shape import outline_reach, skull_factors, warp_views
 from pipeline.draw.primitives import emit_part
 from pipeline.draw.projection import VIEW_AZIMUTH, half_extent, project, screen_right
 from pipeline.draw.scaling import block_number, scale_factor
@@ -115,23 +116,18 @@ def _foreshortening(skeleton: Skeleton, anchor: Vec3, view: str) -> float:
     return _clamp(_facing(skeleton, anchor, view) / front, FORESHORTEN_FLOOR, 1.0)
 
 
-def _skull_outline(registry_dir: str, view: str, style: str | None = None) -> list:
+def _skull_outline(registry_dir: str, view: str, style: str | None = None,
+                   targets: list | None = None) -> list:
     path = bodypart_path("head", registry_dir, style)
     with open(path, encoding="utf-8") as f:
         skull = json.load(f)["parts"][0]
     pts = skull["pts"]
+    front = pts["front"] if isinstance(pts, dict) else pts
+    pts = warp_views(pts, skull_factors(front, targets))
     if isinstance(pts, dict):
         pts = pts.get(view) or pts["front"]
     s = float(skull.get("scale", 1.0))
     return [(float(du) * s, float(dv) * s) for du, dv in pts]
-
-
-def _outline_reach(outline: list, dv: float, sign: float) -> float | None:
-    crossings = [u1 + (dv - v1) * (u2 - u1) / (v2 - v1)
-                 for (u1, v1), (u2, v2) in zip(outline, outline[1:] + outline[:1])
-                 if (v1 > dv) != (v2 > dv)]
-    reach = [abs(u) for u in crossings if u * sign > 0]
-    return max(reach) if reach else None
 
 
 # the authored skull is narrower than the girth ellipsoid in some views (quarter: 0.37 vs
@@ -144,7 +140,7 @@ def _limb_fit(skeleton: Skeleton, point: Vec3, view: str, outline: list) -> floa
     rel = project(Vec3(point.x - head.pos.x, point.y - head.pos.y, 0.0), view)[0]
     vs = [v for _, v in outline]
     dv = _clamp(point.z - head.pos.z, min(vs) + _OUTLINE_INSET, max(vs) - _OUTLINE_INSET)
-    reach = _outline_reach(outline, dv, -1.0 if rel <= 0 else 1.0)
+    reach = outline_reach(outline, dv, -1.0 if rel <= 0 else 1.0)
     if reach is None:
         return 1.0
     k = _section(skeleton, head.pos.z + dv)
@@ -400,11 +396,12 @@ def _sides(doc: dict, anchors: dict, view: str) -> tuple:
 
 def build_face_paths(skeleton: Skeleton, face: dict, emotion: dict, view: str,
                      registry_dir: str = "registry",
-                     head_style: str | None = None) -> list:
+                     head_style: str | None = None,
+                     head_targets: list | None = None) -> list:
     anatomy = load_anatomy("humanoid", registry_dir)
     scale = feature_scale(skeleton, face)
     base = face_anchors(skeleton, face)
-    outline = _skull_outline(registry_dir, view, head_style)
+    outline = _skull_outline(registry_dir, view, head_style, head_targets)
     rig = _anchored(skeleton, apply_emotion(base, emotion, scale))
     defaults = anatomy["primitive_defaults"]
 

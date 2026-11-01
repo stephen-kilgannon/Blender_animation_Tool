@@ -1030,11 +1030,6 @@
     "review": "pending user"
   },
   {
-    "key": "characters/{character}.json:/anatomy/widths/face_width",
-    "reason": "read by no code: of the widths `solve_skeleton` reads only torso_hw_s, arm_w, jacket_waist_hw, hip_hw, crotch_x, knee_x, ankle_x (`skeleton.py:94-118`)",
-    "review": "pending user"
-  },
-  {
     "key": "characters/auditor.json:/anatomy/widths/hip_hw",
     "reason": "`hip_hw` sets only the wrist x (`skeleton.py:98`), and this character's `pose.targets` replace wrist.L/R outright (`skeleton.py:137-158`)",
     "review": "pending user"
@@ -1248,23 +1243,6 @@
     "key": "characters/{character}.json:/face/nose/nostril_flare",
     "reason": "read by no code: the face reads only eyes.width, eyes.spacing, eyes.iris_frac, eyes.pupil_frac, eyes.catchlight, brows.length, ears.height, ears.protrusion, nose.tip_width, mouth.width and mouth.shape from the face block (`face.py:86-87`, `scale_from` in `features/*.json`); emotion transforms of the same name act on the emotion, not on this resting value",
     "review": "pending user"
-  },
-  {
-    "key": "characters/{character}.json:/face/proportions/cheekbone_line",
-    "reason": "read by no code: `face.py:21-24` lists it in `_REQUIRED_PROPORTIONS`, but no anchor is placed on it (the other *_line proportions are read by `at()`, `face.py:78-82`)",
-    "review": "pending user"
-  },
-  {
-    "key": "characters/{character}.json:/face/proportions/cheekbone_width",
-    "reason": "read by no code (`pipeline/draw/face.py` lists them only in `_REQUIRED_PROPORTIONS`); wiring or deleting them is quality-lift work"
-  },
-  {
-    "key": "characters/{character}.json:/face/proportions/forehead_width",
-    "reason": "read by no code (`pipeline/draw/face.py` lists them only in `_REQUIRED_PROPORTIONS`); wiring or deleting them is quality-lift work"
-  },
-  {
-    "key": "characters/{character}.json:/face/proportions/jaw_width",
-    "reason": "read by no code (`pipeline/draw/face.py` lists them only in `_REQUIRED_PROPORTIONS`); wiring or deleting them is quality-lift work"
   },
   {
     "key": "characters/{character}.json:/fx/0/default_size",
@@ -1549,6 +1527,21 @@
   {
     "key": "characters/{character}.json:/skin/shadow_intensity",
     "reason": "read by no code: no module under `pipeline/` reads `skin.shadow_intensity`; skin shadow comes from the palette and `style.shadow_shift` (`palette.py:24-45`)",
+    "review": "pending user"
+  },
+  {
+    "key": "characters/cryptolocker.json:/anatomy/widths/face_width",
+    "reason": "read only by the head-shape warp (`head_shape.py:head_targets`), which runs only for a character with a `face` block; this character has none",
+    "review": "pending user"
+  },
+  {
+    "key": "characters/enforcer.json:/anatomy/widths/face_width",
+    "reason": "read only by the head-shape warp (`head_shape.py:head_targets`), which runs only for a character with a `face` block; this character has none",
+    "review": "pending user"
+  },
+  {
+    "key": "characters/steve.json:/anatomy/widths/face_width",
+    "reason": "read only by the head-shape warp (`head_shape.py:head_targets`), which runs only for a character with a `face` block; this character has none",
     "review": "pending user"
   }
 ]

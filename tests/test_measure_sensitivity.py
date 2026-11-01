@@ -71,7 +71,7 @@ def test_a_key_invalid_both_ways_is_recorded_not_raised(tmp_path, monkeypatch):
 
 
 def test_a_key_no_build_reads_is_dead(tmp_path):
-    result = sensitivity.perturb("sasha", "characters/sasha.json:/face/proportions/jaw_width", REG,
+    result = sensitivity.perturb("sasha", "characters/sasha.json:/face/brows/arch", REG,
                                  str(tmp_path), CHARS, metrics=False)
     assert result["status"] == "dead" and not result["signature_changed"]
 

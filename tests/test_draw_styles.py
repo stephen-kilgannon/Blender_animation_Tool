@@ -105,8 +105,10 @@ def test_a_head_style_replaces_the_skull(reg):
     default = [p for p in build_paths(cfg, _look(cfg), "front", reg) if p.role == "skin"]
     tiny = [p for p in build_paths(_styled(cfg, head="tiny"), _look(cfg), "front", reg)
             if p.role == "skin"]
-    span = lambda paths: max(v.x for v in paths[0].points) - min(v.x for v in paths[0].points)
+    # the style supplies the shape and height; the face's width keys set its widths
+    span = lambda paths: max(v.z for v in paths[0].points) - min(v.z for v in paths[0].points)
     assert span(tiny) == pytest.approx(0.6 * span(default), rel=0.05)
+    assert tiny[0].points != default[0].points
 
 
 @pytest.mark.parametrize("view", VIEWS)
@@ -119,14 +121,17 @@ def test_the_skull_outline_reads_the_head_style(reg, view):
 @pytest.mark.parametrize("view", ("side", "quarter"))
 def test_the_face_is_fitted_to_the_characters_own_skull(reg, view):
     from pipeline.draw.anatomy import load_anatomy, resolve_anatomy
+    from pipeline.draw.head_shape import head_targets
     from pipeline.draw.skeleton import solve_skeleton
     cfg = _styled(_cfg(), head="tiny")
-    skeleton = solve_skeleton({**resolve_anatomy(load_anatomy("humanoid", reg), cfg["anatomy"]),
-                               "pose": cfg.get("pose", {})})
+    anatomy = resolve_anatomy(load_anatomy("humanoid", reg), cfg["anatomy"])
+    skeleton = solve_skeleton({**anatomy, "pose": cfg.get("pose", {})})
+    targets = head_targets(cfg["face"], anatomy)
     emo = resolve_emotion(cfg["face"], cfg["emotions"], "Neutral")
     built = build_paths(cfg, _look(cfg), view, reg, emotion="Neutral")
-    assert built == build_face_paths(skeleton, cfg["face"], emo, view, reg, head_style="tiny")
-    assert built != build_face_paths(skeleton, cfg["face"], emo, view, reg)
+    assert built == build_face_paths(skeleton, cfg["face"], emo, view, reg, head_style="tiny",
+                                     head_targets=targets)
+    assert built != build_face_paths(skeleton, cfg["face"], emo, view, reg, head_targets=targets)
 
 
 @pytest.mark.parametrize("stubble,drawn", [(0.0, False), (0.6, True), (None, False)])

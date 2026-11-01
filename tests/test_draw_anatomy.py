@@ -194,12 +194,12 @@ class TestArchetypeIsNotSasha:
         resolved = resolve_anatomy(self._archetype(),
                                    self._sasha()["anatomy"])
         assert resolved["widths"] == {
-            "face_width": 0.85, "neck_hw": 0.225, "torso_hw_s": 0.58,
+            "face_width": 0.53, "neck_hw": 0.225, "torso_hw_s": 0.58,
             "jacket_waist_hw": 0.456, "hip_hw": 0.606, "leg_w": 0.26,
             "arm_w": 0.46, "crotch_x": 0.325, "knee_x": 0.344,
             "ankle_x": 0.38, "jaw_taper": 0.68}
         assert resolved["girths"] == {
-            "crown": [0.36, 0.418], "head": [0.425, 0.468],
+            "crown": [0.36, 0.418], "head": [0.265, 0.468],
             "chin": [0.289, 0.15], "neck": [0.225, 0.225],
             "shoulder": [0.665, 0.566], "armpit": [0.56, 0.45],
             "chest": [0.52, 0.45], "waist": [0.456, 0.398],

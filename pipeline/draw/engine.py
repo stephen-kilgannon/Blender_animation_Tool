@@ -6,6 +6,7 @@ from dataclasses import fields, replace
 from pipeline.draw.anatomy import bodypart_path, load_anatomy, part_source, resolve_anatomy
 from pipeline.draw.face import build_face_paths, resolve_emotion
 from pipeline.draw.hands import shape_hand_part
+from pipeline.draw.head_shape import head_targets, skull_factors, warp_views
 from pipeline.draw.primitives import JSON_KEY_ALIASES, PRIMITIVES, emit_part
 from pipeline.draw.scaling import scale_factor
 from pipeline.draw.skeleton import solve_skeleton
@@ -160,6 +161,17 @@ def _resolve_hair_part(part: dict, hair: dict) -> dict:
     return spec
 
 
+def _skull_front(doc: dict) -> list:
+    pts = doc["parts"][0]["pts"]
+    return pts["front"] if isinstance(pts, dict) else pts
+
+
+def _shaped_head_part(part: dict, factors: tuple) -> dict:
+    if not factors or part["prim"] != "blob":
+        return part
+    return {**part, "pts": warp_views(part["pts"], factors)}
+
+
 def resolve_bodypart(name: str, part: dict, cfg: dict) -> dict:
     if name == "hand":
         return shape_hand_part(part, cfg.get("hands", {}))
@@ -175,6 +187,7 @@ def build_paths(cfg: dict, look_name: str, view: str,
     anatomy = resolve_anatomy(load_anatomy(archetype, registry_dir),
                               cfg.get("anatomy", {}))
     skeleton = solve_skeleton({**anatomy, "pose": cfg.get("pose", {})})
+    targets = head_targets(cfg.get("face"), anatomy)
 
     if emotion is not None:
         if "emotions" not in cfg:
@@ -184,7 +197,7 @@ def build_paths(cfg: dict, look_name: str, view: str,
             )
         resolved = resolve_emotion(cfg["face"], cfg["emotions"], emotion)
         return build_face_paths(skeleton, cfg["face"], resolved, view, registry_dir,
-                                head_style=bodypart_style(cfg, "head"))
+                                head_style=bodypart_style(cfg, "head"), head_targets=targets)
 
     defaults = anatomy["primitive_defaults"]
 
@@ -195,11 +208,13 @@ def build_paths(cfg: dict, look_name: str, view: str,
             continue
         emitted = {}
         file = f"bodyparts/{name}.json" if style is None else f"bodyparts/{name}/{style}.json"
-        for index, part in _bodypart_parts(load_bodypart(name, registry_dir, style)):
+        doc = load_bodypart(name, registry_dir, style)
+        factors = skull_factors(_skull_front(doc), targets) if name == "head" else ()
+        for index, part in _bodypart_parts(doc):
             part = _gated(part, cfg)
             if part is None:
                 continue
-            spec = resolve_bodypart(name, part, cfg)
+            spec = resolve_bodypart(name, _shaped_head_part(part, factors), cfg)
             source = part_source(file, index, part, part.get("side"))
             paths.extend(replace(p, source=source)
                          for p in emit_part(skeleton, view, spec, defaults, emitted=emitted))

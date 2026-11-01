@@ -140,8 +140,8 @@
       "trevor"
     ],
     "key": "characters/{character}.json:/anatomy/girths/head/0",
-    "max": 0.8579999999999999,
-    "min": 0.15
+    "max": 0.858,
+    "min": 0.1235
   },
   {
     "characters": [
@@ -153,8 +153,8 @@
       "trevor"
     ],
     "key": "characters/{character}.json:/anatomy/girths/head/1",
-    "max": 0.8999999999999999,
-    "min": 0.1815
+    "max": 0.9,
+    "min": 0.21
   },
   {
     "characters": [
@@ -438,8 +438,8 @@
       "trevor"
     ],
     "key": "characters/{character}.json:/face/eyes/spacing",
-    "max": 0.72,
-    "min": 0.21
+    "max": 0.9195,
+    "min": 0.258
   },
   {
     "characters": [
@@ -451,8 +451,8 @@
       "trevor"
     ],
     "key": "characters/{character}.json:/face/eyes/width",
-    "max": 0.51,
-    "min": 0.135
+    "max": 0.978,
+    "min": 0.229
   },
   {
     "characters": [

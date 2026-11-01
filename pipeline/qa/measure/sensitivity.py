@@ -14,6 +14,7 @@ from pipeline.draw.constants import VIEWS, WEIGHT_CLASSES
 from pipeline.draw.compositor import line_width_for
 from pipeline.draw.engine import bodypart_style, build_paths
 from pipeline.draw.face import EMOTIONS, apply_emotion, face_anchors, feature_scale, resolve_emotion
+from pipeline.draw.head_shape import head_targets
 from pipeline.draw.palette import build_palette
 from pipeline.draw.projection import project
 from pipeline.draw.schema import load_schema
@@ -114,7 +115,7 @@ def _file_bytes(path: str) -> bytes:
 
 
 # everything build_face_paths reads (face.py:401-430): the skeleton, the face and emotion blocks,
-# the head style's skull outline, the humanoid feature list, the feature files, and the primitive
+# the head style's skull outline and its head-shape targets, the humanoid feature list, the feature files, and the primitive
 # defaults of the primitives those files name (emit_part reads only its own, primitives/__init__.py:90)
 def _face_inputs(cfg: dict, registry_dir: str) -> str:
     humanoid = load_anatomy("humanoid", registry_dir)
@@ -122,7 +123,9 @@ def _face_inputs(cfg: dict, registry_dir: str) -> str:
     features = [_file_bytes(os.path.join(registry_dir, "features", f"{f}.json")) for f in humanoid["features"]]
     prims = sorted({part["prim"] for doc in features for part in json.loads(doc)["parts"]})
     defaults = {prim: humanoid["primitive_defaults"].get(prim) for prim in prims}
+    anatomy = resolve_anatomy(load_anatomy(cfg["archetype"], registry_dir), cfg.get("anatomy", {}))
     return _digest((repr(_skeleton(cfg, registry_dir)), cfg["face"], cfg["emotions"], head, humanoid["features"],
+                    head_targets(cfg["face"], anatomy),
                     defaults, _file_bytes(bodypart_path("head", registry_dir, head)), features))
 
 
@@ -153,6 +156,7 @@ def _body_inputs(cfg: dict, registry_dir: str, files: list) -> str:
     gates = sorted({g for doc in docs for g in _gates(json.loads(doc))})
     return _digest((repr(_skeleton(cfg, registry_dir)), anatomy["primitive_defaults"], anatomy["bodyparts"],
                     cfg.get("looks"), cfg.get("hands"), cfg.get("hair"), cfg.get("head"),
+                    head_targets(cfg.get("face"), anatomy),
                     [(g, _gate(cfg, g)) for g in gates], docs))
 
 

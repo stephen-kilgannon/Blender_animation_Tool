@@ -40,6 +40,16 @@
         "maximum": 1
       }
     },
+    "head_bands": {
+      "type": "object",
+      "required": ["chin_line", "jaw_line", "forehead_line"],
+      "additionalProperties": false,
+      "properties": {
+        "chin_line": {"type": "number", "minimum": 0, "maximum": 1},
+        "jaw_line": {"type": "number", "minimum": 0, "maximum": 1},
+        "forehead_line": {"type": "number", "minimum": 0, "maximum": 1}
+      }
+    },
     "widths": {
       "type": "object",
       "additionalProperties": {

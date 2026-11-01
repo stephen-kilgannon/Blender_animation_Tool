@@ -25,7 +25,7 @@ them. Character `anatomy` overrides `registry/anatomy/<archetype>.json` key by k
 | `pose.targets.<joint>` | replaces a solved joint outright (arms of most characters) |
 | wardrobe `params` in a look | per-look garment shape: `hem_at`, `hem_flare`, `waist_suppression`, `scale`, ... (schema per piece) |
 
-Dead — do nothing: `anatomy.build`, `widths.face_width` / `neck_hw` / `leg_w` / `jaw_taper`,
+Dead — do nothing: `anatomy.build`, `widths.neck_hw` / `leg_w` / `jaw_taper`,
 `segments.torso_h_frac` / `shoe_frac`, the legacy `pose` scalars (`weight_shift`,
 `head_tilt`, `arm_spread_*`, ...), `pose.targets.hand.L/R` (hands anchor at the wrist),
 `skin.tone` / `shadow_intensity`, and `arm_w` / `jacket_waist_hw` / `hip_hw` wherever

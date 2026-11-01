@@ -25,7 +25,7 @@
     "head_h": 1.0,
     "build": "lean",
     "widths": {
-      "face_width": 0.78,
+      "face_width": 0.514,
       "neck_hw": 0.19,
       "torso_hw_s": 0.72,
       "jacket_waist_hw": 0.66,
@@ -39,7 +39,7 @@
     },
     "girths": {
       "crown": [0.3, 0.44],
-      "head": [0.34, 0.48],
+      "head": [0.257, 0.48],
       "chin": [0.22, 0.15],
       "neck": [0.19, 0.21],
       "shoulder": [0.86, 0.46],
@@ -87,14 +87,14 @@
       "mouth_line": 0.16,
       "ear_line": 0.44,
       "cheekbone_line": 0.37,
-      "jaw_width": 0.64,
-      "chin_width": 0.32,
-      "forehead_width": 0.8,
-      "cheekbone_width": 0.98
+      "jaw_width": 0.82,
+      "chin_width": 0.27,
+      "forehead_width": 0.9,
+      "cheekbone_width": 0.969
     },
     "eyes": {
-      "spacing": 0.48,
-      "width": 0.3,
+      "spacing": 0.613,
+      "width": 0.585,
       "height": 0.15,
       "tilt": 0.05,
       "lid_cover": 0.3,
@@ -105,9 +105,9 @@
       "catchlight": 0.2
     },
     "brows": {"thickness": 0.065, "length": 0.96, "arch": 0.03, "inner_drop": 0.03, "lift": 0.0},
-    "nose": {"length": 0.22, "bridge_width": 0.08, "tip_width": 0.15, "nostril_flare": 0.4},
-    "mouth": {"width": 0.44, "upper_fullness": 0.035, "lower_fullness": 0.055, "corner_turn": 0.04, "philtrum": 0.05},
-    "ears": {"height": 0.28, "width": 0.12, "protrusion": 0.06},
+    "nose": {"length": 0.22, "bridge_width": 0.08, "tip_width": 0.198, "nostril_flare": 0.4},
+    "mouth": {"width": 0.961, "upper_fullness": 0.035, "lower_fullness": 0.055, "corner_turn": 0.04, "philtrum": 0.05},
+    "ears": {"height": 0.37, "width": 0.12, "protrusion": -0.081},
     "detail": {"nasolabial": 0.0, "under_eye": 0.2, "stubble": 0.0, "highlight_color": "#DCBFA2"}
   },
   "skin": {"tone": "#CAAA8C"},
