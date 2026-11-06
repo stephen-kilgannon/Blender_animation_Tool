@@ -216,3 +216,28 @@ lynx 0.9121 → 0.9126, auditor and syndicate unchanged (0.8877, 0.8571). Side: 
 0.8712 → 0.8714, neil 0.8529 → 0.8554, lynx 0.8834 → 0.8834. Tier A/B: 330 passed, 17 skipped. `test_a_head_style_replaces_the_skull` now picks the skull by source (the first skin path is now the neck). Goldens moved
 for the eight humanoids. cryptolocker and enforcer were rendered and looked at: the shared neck is hidden under the
 hood and helmet, and their renders look unchanged.
+
+## W1 resting brows (2026-11-06)
+
+**What changed.** Rung 1 only. Each faced character's `emotions.Neutral` brow transform (`inner_dz`, `outer_dz`,
+`rot`, auditor also `dv`) was set from its reference expression:
+- sasha: stern, inner ends down.
+- trevor: his image-left brow comes down into a squint, and his raised image-right brow is kept.
+- neil: worried, inner ends up.
+- lynx: sharp, inner ends down and outer ends up.
+- auditor: low and heavy.
+- syndicate: a V. His inner ends were raised before, the opposite of his reference.
+
+Measured inner-end minus outer-end height (head units): sasha +0.004 → −0.023, syndicate +0.037 → −0.037,
+lynx +0.002 → −0.032, trevor (image left) +0.016 → −0.015. The other emotions are unchanged. `brows.arch`,
+`thickness` and `inner_drop` are still dead, so the brow outline itself (a rounded oval) did not change.
+
+**Blind pair** (`renders/_brow_blind/`: reference face, then neutral and happy frames per version, order
+randomised). After won 5 of 6. The scorer called sasha medium-high, trevor, auditor and syndicate medium, lynx
+low, and neil high. The syndicate vote went to before, but its stated reason ("B angles the inner ends down
+more") described the after geometry. A re-check on a larger crop (`renders/_brow_blind2/`, fresh order) asked the
+scorer to describe each brow's slope first. It described both versions correctly and picked after with high
+confidence, so after won 6 of 6. The scorer's gap for every winner: the brow shape (a thick rounded oval, not a
+tapered stroke) now limits the result more than the angle. That is the brow-variant item (W1 step 3).
+
+**Gates.** Tier A/B: 330 passed, 17 skipped. Goldens moved for the six `emotion_neutral` files only.

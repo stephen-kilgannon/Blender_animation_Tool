@@ -186,7 +186,7 @@
   },
   "emotions": {
     "Neutral": {
-      "brow.L": {"inner_dz": -0.01, "outer_dz": -0.02},
+      "brow.L": {"dv": -0.02, "inner_dz": -0.06, "outer_dz": -0.04},
       "eye.L": {"lid_cover": 0.4, "squint": 0.04},
       "mouth": {"shape": "closed", "corner_turn": -0.1, "openness": 0.8}
     },
