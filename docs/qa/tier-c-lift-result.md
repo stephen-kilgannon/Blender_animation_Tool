@@ -136,8 +136,8 @@ Lock sizes vary unevenly so the edge does not read as a saw blade. trevor keeps 
 half-width 0.48 head heights, was 0.45), with the sides and nape down to ear-bottom level and a fringe of two
 broad locks swept across a visible hairline. lynx keeps the lock falling past the jaw, now with pointed strand
 tips on its outer edge, pointed tufts on top, pointed bangs, and a profile with a forward-swept front lock, a
-fuller back and a nape. The shaved-side shading is unchanged. Both crowns stay at or below the old top (0.71 /
-0.72), so the framing fixture did not move.
+fuller back and a nape. The shaved-side shading is unchanged. Both crowns stay within the old top's point range (0.71 /
+0.72), though the drawn tops still moved slightly (see Gates).
 
 **Blind pair** (sheets in `renders/_hair_blind2/`: reference front and side, then a front head crop, a profile
 head crop mirrored to match the reference, and the neutral face for each version; order randomised with a
@@ -158,3 +158,7 @@ trevor and lynx turnarounds only. The shading slivers were first wound counter-c
 `test_every_style_blob_winds_like_the_default_skull`. They were reversed, which keeps the same drawn shape. trevor's
 frame top moved to 7.6005 and lynx's to 7.1630, so `tests/fixtures/bound_box_z.json` was re-recorded from each
 `.blend` bound box at frame 1. Blender and `frame_bounds` agree exactly.
+
+**Review fixes.** Seven shading and highlight slivers had points outside the cap. The worst was lynx's long
+streak, which crossed the gaps between the bang tips onto the face in front and quarter. Each sliver was moved back
+inside the lock it shades, and a containment check now finds 0 points outside the cap. The bound boxes are unchanged.
