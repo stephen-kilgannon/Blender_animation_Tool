@@ -2,6 +2,10 @@
 
 One-sentence summaries of significant commits.
 
+## 2026-11-06 (tier C quality lift)
+
+**a0da67c** - W1 hair second try: trevor's `tousled` and lynx's `undercut` are redrawn as swept, layered locks (trevor wide and shaggy with a swept fringe; lynx with a spiky top, bangs and the lock past the jaw), winning the blind pair 2 of 2 with all gates passing and the framing fixture re-recorded for both.
+
 ## 2026-11-02 (tier C quality lift)
 
 **883d7f8** - Fixed the W1 hair review: quarter views gain back-of-head hair, auditor's crown marks sit inside his cap, slick loses a duplicate point and side crowns match the front (goldens for the three kept characters only).
