@@ -951,6 +951,15 @@ class TestSeam:
         assert out[0].points[0].x == pytest.approx(0.5)
         assert out[-1].points[-1].x == pytest.approx(0.0)
 
+    def test_a_span_by_points_to_the_end_of_an_open_source_stops_on_its_last_point(self):
+        from pipeline.draw.types import Path, Vec3
+        src = Path(points=tuple(Vec3(0.1 * i, 0.0, 0.0) for i in range(10)), closed=False,
+                   role="suit", weight="detail", layer_hint="garment", depth=0.0)
+        out = seam_emit(sasha_skeleton(), "front",
+                        _seam(path_of="x", offset=0.0, span=(0.5, 1.0), span_by="points"),
+                        source=src)
+        assert out[-1].points[-1].x == pytest.approx(0.9)
+
     def test_an_unknown_span_by_raises(self):
         with pytest.raises(ValueError, match="span_by"):
             seam_emit(sasha_skeleton(), "front",

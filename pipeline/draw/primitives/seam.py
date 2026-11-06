@@ -65,7 +65,8 @@ def emit(skeleton: Skeleton, view: str, params: SeamParams,
             # a blob's control points sit at fixed indices of its outline, so a span by
             # points ends on the same control point whatever the shape's lengths
             pts, count = source.points, len(source.points)
-            run = [pts[k % count] for k in range(round(start * count), round(end * count) + 1)]
+            last = round(end * count) if source.closed else min(round(end * count), count - 1)
+            run = [pts[k % count] for k in range(round(start * count), last + 1)]
             spine = resample(tuple(run), n, seen)
         else:
             spine = resample(source.points, full, seen)

@@ -54,11 +54,12 @@ character of that archetype). Face features use the plain `blob` and `seam` defa
 | `nose` | side-plane shade (front, quarter), `tip` shade with a warm seam along its lower edge (front, quarter), two nostril blobs |
 | `mouth` | under-lip shade, `lips` blob from a named shape (`pts_from_shape`; the shape's upper edge is the parting line), warm lower seam, dark parting-line seam |
 
+| `jaw` | chin-shadow blob, seam — **never a contour**: the head bodypart owns the silhouette (`tests/test_draw_emotions.py`) |
+| `ear` (×2) | shell blob |
+
 A seam on a shape-driven blob should take `"span_by": "points"`: its span then counts the source's
 points, so it ends on the same control point (the mouth corner) in every shape and view. The default
 `"length"` span is an arc-length fraction, which drifts when the shape's edges change length.
-| `jaw` | chin-shadow blob, seam — **never a contour**: the head bodypart owns the silhouette (`tests/test_draw_emotions.py`) |
-| `ear` (×2) | shell blob |
 
 The head silhouette is the `skull` blob in `registry/bodyparts/head[/<style>].json`. How
 anchors, sizing and emotions work: `face-construction`.
