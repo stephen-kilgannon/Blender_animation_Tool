@@ -4,6 +4,8 @@ One-sentence summaries of significant commits.
 
 ## 2026-11-06 (tier C quality lift)
 
+**6e1416d** - Fixed the W1 step 2 review: neck and lid landmarks measure the right parts again, the neck top hides under the jaw for every faced character but lynx, a new generic `seam.span_by: "points"` ends the mouth line on its corner in every shape and view, and the under-lip shadow no longer floats.
+
 **f1a0292** - W1 resting brows: each faced character's neutral brow angle is set from its reference (sasha stern, trevor's one-sided squint, neil worried, lynx sharp, auditor low, syndicate a V), winning the blind pair 6 of 6.
 
 **25c3913** - W1 step 2: the shared nose, eye, mouth and neck parts are redrawn (nose plane and tip line, off-white eye whites with a tapered lid and crease, lip line over a shaded lower lip plus a one-sided smirk, a neck tucked under the jaw), winning the blind pair 6 of 6 with all gates passing.
