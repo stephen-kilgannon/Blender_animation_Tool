@@ -128,8 +128,8 @@ def test_a_brow_is_never_wider_than_its_eye():
     for name, cfg in _draw_characters():
         for emotion in EMOTIONS:
             paths = _paths(cfg, emotion)
-            brows = [p for p in paths if p.role == "hair.shadow"]
-            eyes = [p for p in paths if p.role == "shirt"]
+            brows = [p for p in paths if (p.source or "").startswith("features/brow.json")]
+            eyes = [p for p in paths if (p.source or "").startswith("features/eye.json#sclera")]
             if not brows or not eyes:
                 continue
 

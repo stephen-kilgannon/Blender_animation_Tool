@@ -248,7 +248,7 @@
                 "outer_dz": {"type": "number", "minimum": -1, "maximum": 1},
                 "lid_cover": {"type": "number", "minimum": 0, "maximum": 1},
                 "squint": {"type": "number", "minimum": -1, "maximum": 1},
-                "shape": {"enum": ["neutral", "parted", "closed", "smile",
+                "shape": {"enum": ["neutral", "parted", "closed", "smirk", "smile",
                                    "frown", "grimace", "open_o"]},
                 "corner_turn": {"type": "number", "minimum": -1, "maximum": 1},
                 "openness": {"type": "number", "minimum": 0, "maximum": 2},

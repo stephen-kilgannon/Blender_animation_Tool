@@ -44,7 +44,7 @@
     "ankle":    [0.094, 0.121],
     "toe":      [0.118, 0.239]
   },
-  "bodyparts": ["hair", "head", "neck", "torso", "arm", "hand", "leg", "foot"],
+  "bodyparts": ["hair", "neck", "head", "torso", "arm", "hand", "leg", "foot"],
   "features": ["jaw", "ear", "eye", "brow", "nose", "mouth"],
   "head_bands": {"chin_line": 0.04, "jaw_line": 0.2, "forehead_line": 0.78},
   "style": {

@@ -102,9 +102,9 @@ def test_hair_style_none_draws_no_hair(reg):
 
 def test_a_head_style_replaces_the_skull(reg):
     cfg = _cfg()
-    default = [p for p in build_paths(cfg, _look(cfg), "front", reg) if p.role == "skin"]
+    default = [p for p in build_paths(cfg, _look(cfg), "front", reg) if "#skull" in (p.source or "")]
     tiny = [p for p in build_paths(_styled(cfg, head="tiny"), _look(cfg), "front", reg)
-            if p.role == "skin"]
+            if "#skull" in (p.source or "")]
     # the style supplies the shape and height; the face's width keys set its widths
     span = lambda paths: max(v.z for v in paths[0].points) - min(v.z for v in paths[0].points)
     assert span(tiny) == pytest.approx(0.6 * span(default), rel=0.05)

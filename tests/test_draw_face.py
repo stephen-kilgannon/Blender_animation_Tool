@@ -209,7 +209,7 @@ class TestEmotions:
 
     def test_angry_drops_the_inner_brow(self):
         def inner_z(emotion):
-            brow = _one(_face_paths(emotion), "hair.shadow", "L")
+            brow = _one(_face_paths(emotion), BROW, "L")
             return max(brow.points, key=lambda q: q.x).z
 
         assert inner_z("Angry") < inner_z({})
@@ -283,13 +283,13 @@ class TestEmotions:
             resolve_emotion(self._face(), {"X": {"cheek.L": {"dv": 0.1}}}, "X")
         assert "cheek.L" in str(exc.value)
 
-    def test_an_unknown_mouth_shape_raises_and_names_the_seven(self):
+    def test_an_unknown_mouth_shape_raises_and_names_the_declared_ones(self):
         from pipeline.draw.face import build_face_paths, resolve_emotion
-        emo = resolve_emotion(self._face(), {"X": {"mouth": {"shape": "smirk"}}},
+        emo = resolve_emotion(self._face(), {"X": {"mouth": {"shape": "sneer"}}},
                               "X")
         with pytest.raises(ValueError) as exc:
             build_face_paths(_skeleton(), self._face(), emo, "front", REG)
-        assert "smirk" in str(exc.value) and "grimace" in str(exc.value)
+        assert "sneer" in str(exc.value) and "grimace" in str(exc.value)
 
     def test_the_spec_example_resolves_verbatim(self):
         from pipeline.draw.face import apply_emotion, resolve_emotion
@@ -352,8 +352,17 @@ def _side_of(path):
     return "L" if _mean_x(path) < 0 else "R"
 
 
+SCLERA = "features/eye.json#sclera"
+BROW = "features/brow.json"
+
+
+# a key naming a feature file selects by source, since several eye and brow parts share a role
+def _is(path, key):
+    return (path.source or "").startswith(key) if ".json" in key else path.role == key
+
+
 def _one(paths, role, side=None, closed=True):
-    found = [p for p in paths if p.role == role and p.closed == closed
+    found = [p for p in paths if _is(p, role) and p.closed == closed
              and (side is None or _side_of(p) == side)]
     assert len(found) == 1, (role, side, len(found))
     return found[0]
@@ -421,18 +430,18 @@ class TestEmotionGeometry:
             hi = max(path.points, key=lambda q: q.x)
             return (hi.z - lo.z) / (hi.x - lo.x)
 
-        flat = _one(_face_paths({"brow.L": {"rot": 0.0}}), "hair.shadow", "L")
-        turned = _one(_face_paths({"brow.L": {"rot": 0.3}}), "hair.shadow", "L")
+        flat = _one(_face_paths({"brow.L": {"rot": 0.0}}), BROW, "L")
+        turned = _one(_face_paths({"brow.L": {"rot": 0.3}}), BROW, "L")
         assert slope(turned) != pytest.approx(slope(flat), abs=1e-3)
 
     def test_scale_widens_the_brow_by_exactly_that_factor(self):
-        base = _one(_face_paths({"brow.L": {}}), "hair.shadow", "L")
-        wide = _one(_face_paths({"brow.L": {"scale": 1.5}}), "hair.shadow", "L")
+        base = _one(_face_paths({"brow.L": {}}), BROW, "L")
+        wide = _one(_face_paths({"brow.L": {"scale": 1.5}}), BROW, "L")
         assert _x_extent(wide) == pytest.approx(1.5 * _x_extent(base), abs=1e-6)
 
     @staticmethod
     def _inner_minus_outer(emotion):
-        brow = _one(_face_paths(emotion), "hair.shadow", "L")
+        brow = _one(_face_paths(emotion), BROW, "L")
         inner = max(brow.points, key=lambda q: q.x)
         outer = min(brow.points, key=lambda q: q.x)
         return inner.z - outer.z
@@ -448,27 +457,27 @@ class TestEmotionGeometry:
 
     def test_the_inner_end_follows_inner_dz_on_both_sides(self):
         for side, pick in (("L", max), ("R", min)):
-            low = _one(_face_paths({"brow.L": {"inner_dz": -0.2}}), "hair.shadow", side)
-            high = _one(_face_paths({"brow.L": {"inner_dz": 0.2}}), "hair.shadow", side)
+            low = _one(_face_paths({"brow.L": {"inner_dz": -0.2}}), BROW, side)
+            high = _one(_face_paths({"brow.L": {"inner_dz": 0.2}}), BROW, side)
             assert (pick(low.points, key=lambda q: q.x).z
                     < pick(high.points, key=lambda q: q.x).z), side
 
     def test_lid_cover_shortens_the_eye(self):
-        wide_open = _one(_face_paths({"eye.L": {"lid_cover": 0.1}}), "shirt", "L")
-        hooded = _one(_face_paths({"eye.L": {"lid_cover": 0.6}}), "shirt", "L")
+        wide_open = _one(_face_paths({"eye.L": {"lid_cover": 0.1}}), SCLERA, "L")
+        hooded = _one(_face_paths({"eye.L": {"lid_cover": 0.6}}), SCLERA, "L")
         assert _z_extent(hooded) < _z_extent(wide_open)
 
     def test_squint_lifts_the_lower_lid(self):
-        plain = _one(_face_paths({"eye.L": {"squint": 0.0}}), "shirt", "L")
-        squint = _one(_face_paths({"eye.L": {"squint": 0.5}}), "shirt", "L")
+        plain = _one(_face_paths({"eye.L": {"squint": 0.0}}), SCLERA, "L")
+        squint = _one(_face_paths({"eye.L": {"squint": 0.5}}), SCLERA, "L")
         assert min(q.z for q in squint.points) > min(q.z for q in plain.points)
 
     def test_lid_cover_defaults_to_the_face_block(self):
         face = _cfg()["face"]
         heavy = dict(face, eyes={**face["eyes"], "lid_cover": 0.7})
         light = dict(face, eyes={**face["eyes"], "lid_cover": 0.0})
-        a = _one(_face_paths({}, face=heavy), "shirt", "L")
-        b = _one(_face_paths({}, face=light), "shirt", "L")
+        a = _one(_face_paths({}, face=heavy), SCLERA, "L")
+        b = _one(_face_paths({}, face=light), SCLERA, "L")
         assert _z_extent(a) < _z_extent(b)
 
     def test_openness_makes_the_mouth_taller(self):
@@ -488,15 +497,15 @@ class TestEmotionGeometry:
     def test_profile_draws_one_eye_one_brow_and_one_ear(self):
         front = _face_paths("Neutral", "front")
         side = _face_paths("Neutral", "side")
-        for role in ("shirt", "hair.shadow", "skin"):
-            n_front = sum(1 for p in front if p.role == role and p.closed)
-            n_side = sum(1 for p in side if p.role == role and p.closed)
+        for role in (SCLERA, BROW, "skin"):
+            n_front = sum(1 for p in front if _is(p, role) and p.closed)
+            n_side = sum(1 for p in side if _is(p, role) and p.closed)
             assert n_front == 2 and n_side == 1, (role, n_front, n_side)
 
     def test_profile_keeps_the_side_nearer_the_camera(self):
         a = face_anchors(_skeleton(), _cfg()["face"])
         near = min(("L", "R"), key=lambda s: project(a[f"eye.{s}"], "side")[2])
-        eye = _one(_face_paths("Neutral", "side"), "shirt")
+        eye = _one(_face_paths("Neutral", "side"), SCLERA)
         assert (_mean_x(eye) < 0) == (near == "L")
 
     def test_a_missing_scale_from_path_raises_and_names_it(self, tmp_path):
@@ -514,13 +523,13 @@ class TestEmotionGeometry:
         face = _cfg()["face"]
         long_brows = dict(face, brows={**face["brows"], "length": 1.0})
         short_brows = dict(face, brows={**face["brows"], "length": 0.5})
-        a = _one(_face_paths({}, face=long_brows), "hair.shadow", "L")
-        b = _one(_face_paths({}, face=short_brows), "hair.shadow", "L")
+        a = _one(_face_paths({}, face=long_brows), BROW, "L")
+        b = _one(_face_paths({}, face=short_brows), BROW, "L")
         assert _x_extent(b) == pytest.approx(0.5 * _x_extent(a), abs=1e-9)
 
     @staticmethod
     def _closed(paths, role, side):
-        found = [p for p in paths if p.closed and p.role == role and _side_of(p) == side]
+        found = [p for p in paths if p.closed and _is(p, role) and _side_of(p) == side]
         assert len(found) == 1, (role, side, len(found))
         return found[0]
 
@@ -529,7 +538,7 @@ class TestEmotionGeometry:
         hooded = _face_paths({"eye.L": {"lid_cover": 0.6}})
         iris_open = self._closed(open_, "iris", "L")
         iris_hooded = self._closed(hooded, "iris", "L")
-        sclera = self._closed(hooded, "shirt", "L")
+        sclera = self._closed(hooded, SCLERA, "L")
         assert _x_extent(iris_hooded) == pytest.approx(_x_extent(iris_open), rel=0.02)
         assert max(q.z for q in iris_hooded.points) <= max(q.z for q in sclera.points) + 0.01
         assert min(q.z for q in iris_hooded.points) == pytest.approx(
@@ -541,7 +550,7 @@ class TestEmotionGeometry:
         iris_open = self._closed(_face_paths({"eye.L": {"lid_cover": 0.0}}), "iris", "L")
         hooded = _face_paths({"eye.L": {"lid_cover": 0.6}})
         iris = self._closed(hooded, "iris", "L")
-        sclera = self._closed(hooded, "shirt", "L")
+        sclera = self._closed(hooded, SCLERA, "L")
         top = max(iris.points, key=lambda q: q.z)
         outline = [(q.x, q.z) for q in sclera.points]
         assert top.z == pytest.approx(_envelope(outline, top.x)[1], abs=0.01)
@@ -553,7 +562,7 @@ class TestEmotionGeometry:
         iris_open = self._closed(_face_paths({"eye.L": {"lid_cover": 0.0}}), "iris", "L")
         hooded = _face_paths({"eye.L": {"lid_cover": 0.6}})
         iris = self._closed(hooded, "iris", "L")
-        sclera = self._closed(hooded, "shirt", "L")
+        sclera = self._closed(hooded, SCLERA, "L")
         def gap(pt, poly):
             best = float("inf")
             for a, b in zip(poly, poly[1:] + poly[:1]):
@@ -643,7 +652,7 @@ def _face_anchor_floor():
 
 def test_the_upper_lid_line_runs_over_the_top_of_the_eye_only():
     paths = _face_paths("Neutral")
-    sclera = next(p for p in paths if p.closed and p.role == "shirt" and _side_of(p) == "L")
+    sclera = next(p for p in paths if p.closed and _is(p, SCLERA) and _side_of(p) == "L")
     mid = 0.5 * (max(q.z for q in sclera.points) + min(q.z for q in sclera.points))
     lid = [p for p in _lid_seams(paths)
            if _side_of(p) == "L" and abs(_mean_x(p) - _mean_x(sclera)) < 0.2]

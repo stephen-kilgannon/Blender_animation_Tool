@@ -162,3 +162,57 @@ frame top moved to 7.6005 and lynx's to 7.1630, so `tests/fixtures/bound_box_z.j
 **Review fixes.** Seven shading and highlight slivers had points outside the cap. The worst was lynx's long
 streak, which crossed the gaps between the bang tips onto the face in front and quarter. Each sliver was moved back
 inside the lock it shades, and a containment check now finds 0 points outside the cap. The bound boxes are unchanged.
+
+## W1 step 2: shared face parts (2026-11-06)
+
+**What changed.** All rung 2 or rung 1 JSON. No engine code changed.
+- `features/nose.json`: a shaded side plane from below the brow to the wing (front and quarter), and a
+  tip-and-wing shadow under the tip with a tapered warm line along its lower edge (front and quarter). Smaller
+  nostrils. The vertical nose-to-mouth seam is gone (it read as a drip).
+- `features/eye.json`: the whites move from `shirt` to `skin.hi`, which made lynx's whites near black,
+  syndicate's dark red and trevor's grey. A tapered upper lid (`hair.shadow`, so lashes match the hair) runs
+  over the top of the white with a short flick past the outer corner. There is a crease shade above it and a
+  shorter warm lower lid. The lid line seam stays. The white no longer has a dark outline all round.
+- Rung 1, `palette."skin.hi"` per faced character: each eye-white colour was sampled from the reference
+  (sasha #D6CBC6, trevor #B7A6A0, neil #EBE7E1, lynx #CECCC5, auditor #BBC2BB, syndicate #EDE4DE). neil first took
+  his brightest sample, #F7F4EF. That pushed `test_iris_centres_land_within_1px[neil]` to 0.055 rms (limit 0.05), so he
+  now uses the mean of his three brightest samples. The blind pair saw #F7F4EF. `skin.hi` is
+  used only by the eye whites and the catchlight.
+- `features/mouth.json`: each shape's upper edge is now the parting line, drawn as a tapered `line` seam. Below
+  it is the lower lip in `lip`, with a short warm seam along its bottom and a shadow under it. The whole-mouth
+  dark outline that drew a black blade is gone. There is a new `smirk` shape with the image-right corner raised
+  (it is added to the schema enum). trevor's and lynx's resting mouths use it, with less `rot`.
+- `bodyparts/neck.json`: the column extends 0.35 of its length up under the jaw, so no flat cap shows under
+  the chin. The vertical shadow seam is gone. `anatomy/humanoid.json` lists `neck` before `head`, so at equal
+  depth (sasha in every view, everyone in profile) the head draws over the neck. Without this, the extended neck
+  covered sasha's chin. Rung 1: `girths.chin` (the neck top) is trevor 0.46→0.39 (his neck was wider than
+  his jaw), neil 0.27→0.32 and lynx 0.22→0.26, toward the reference neck-to-jaw ratios. The depths were scaled
+  with the widths (trevor 0.2→0.17, neil 0.16→0.19, lynx 0.15→0.177). Changing the width alone moved the measured
+  depth/width band that cryptolocker and enforcer are checked against
+  (`test_unmeasured_depths_stay_within_the_measured_characters_depth_ratios`).
+- `measurement/vocabulary/humanoid.json`: `alar.*` and `subnasale` derive from the new `#tip` part, not part
+  indices.
+- Tests that picked eye and brow parts by role now pick them by source, because the lid shares the brow's role
+  and the white shares the catchlight's.
+
+**Blind pair** (`renders/_face_blind/`: the reference face, then neutral and happy face frames per version, order
+randomised; key in the scratchpad). After won 6 of 6: high confidence on five, medium on auditor. After sat as A
+three times and as B three times.
+
+| Character | Vote | Confidence | Biggest remaining gap (scorer) |
+|---|---|---|---|
+| sasha | **after** | high | brows are flat blobs, not stern and angled; a white band under the iris looks tired |
+| trevor | **after** | high | no stubble or jaw shading, no cocky squint, weak cheekbone and jaw |
+| neil | **after** | high | no worried, centre-raised brows; eyes too narrow for his round stare |
+| lynx | **after** | high | no sharp, arched brows or hooded eyes |
+| auditor | **after** | medium | no lens glare, no age lines |
+| syndicate | **after** | high | no V-shaped brows or hooded eyes; his smile should be a tight asymmetric smirk |
+
+The gap shared by all six winners is the brows: flat ovals with no per-character angle. That is the next face
+item.
+
+**Gates.** Front IoU before → after: sasha 0.8557 → 0.8557, trevor 0.8847 → 0.8839, neil 0.8824 → 0.8831,
+lynx 0.9121 → 0.9126, auditor and syndicate unchanged (0.8877, 0.8571). Side: sasha 0.8768 → 0.8771, trevor
+0.8712 → 0.8714, neil 0.8529 → 0.8554, lynx 0.8834 → 0.8834. Tier A/B: 330 passed, 17 skipped. `test_a_head_style_replaces_the_skull` now picks the skull by source (the first skin path is now the neck). Goldens moved
+for the eight humanoids. cryptolocker and enforcer were rendered and looked at: the shared neck is hidden under the
+hood and helmet, and their renders look unchanged.

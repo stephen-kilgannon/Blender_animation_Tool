@@ -3,6 +3,7 @@
   "faction": "crew",
   "palette": {
     "skin": "#C6A888",
+    "skin.hi": "#EBE7E1",
     "hair": "#3A3226",
     "suit": "#4E5049",
     "shirt": "#CFCABD",
@@ -40,7 +41,7 @@
     "girths": {
       "crown": [0.36, 0.46],
       "head": [0.25, 0.5],
-      "chin": [0.27, 0.16],
+      "chin": [0.32, 0.19],
       "neck": [0.2, 0.22],
       "shoulder": [0.88, 0.55],
       "armpit": [0.8, 0.54],

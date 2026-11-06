@@ -3,6 +3,7 @@
   "faction": "corp",
   "palette": {
     "skin": "#D4A89E",
+    "skin.hi": "#EDE4DE",
     "hair": "#2A1E22",
     "suit": "#2B2C30",
     "shirt": "#551D33",

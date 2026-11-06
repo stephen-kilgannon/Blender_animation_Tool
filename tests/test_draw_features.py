@@ -13,7 +13,7 @@ ROOT = pathlib.Path(__file__).parent.parent
 REG = str(ROOT / "registry")
 FEATURES = ROOT / "registry" / "features"
 EXPECTED = ("jaw", "ear", "eye", "brow", "nose", "mouth")
-MOUTH_SHAPES = ("neutral", "parted", "closed", "smile", "frown", "grimace",
+MOUTH_SHAPES = ("neutral", "parted", "closed", "smirk", "smile", "frown", "grimace",
                 "open_o")
 
 
@@ -116,7 +116,7 @@ def test_the_brow_is_a_single_shape_not_a_heavy_line():
     assert parts[0]["weight"] == "edge"
 
 
-def test_the_mouth_declares_all_seven_shapes():
+def test_the_mouth_declares_all_eight_shapes():
     assert set(_load("mouth")["shapes"]) == set(MOUTH_SHAPES)
 
 

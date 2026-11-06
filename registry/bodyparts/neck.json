@@ -2,10 +2,8 @@
   "part": "neck",
   "mirror": false,
   "parts": [
-    {"id": "column", "prim": "tube", "from": "chin", "to": "neck",
-     "mat": "skin", "weight": "contour", "layer_hint": "body",
-     "girth_a": 0.52, "taper": 0.82, "cap": "flat", "segments": 50},
-    {"prim": "seam", "from": "chin", "to": "neck", "mat": "skin.shadow",
-     "weight": "detail", "layer_hint": "body", "offset": 0.09}
+    {"id": "column", "prim": "tube", "from": "chin", "to": "neck", "mat": "skin",
+     "weight": "contour", "layer_hint": "body", "girth_a": 0.52, "taper": 0.82,
+     "extend_a": 0.35, "cap": "flat", "segments": 50}
   ]
 }

@@ -3,6 +3,7 @@
   "faction": "crew",
   "palette": {
     "skin": "#B89870",
+    "skin.hi": "#D6CBC6",
     "hair": "#3D2B1A",
     "suit": "#2A3447",
     "shirt": "#B8D0E4",
