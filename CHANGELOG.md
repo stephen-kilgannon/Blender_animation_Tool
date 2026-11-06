@@ -4,6 +4,8 @@ One-sentence summaries of significant commits.
 
 ## 2026-11-06 (tier C quality lift)
 
+**0a6d1ac** - Re-review follow-ups: a `span_by: "points"` span ending at 1.0 on an open source now stops on its last point instead of wrapping to the first, and a skill table was repaired.
+
 **6e1416d** - Fixed the W1 step 2 review: neck and lid landmarks measure the right parts again, the neck top hides under the jaw for every faced character but lynx, a new generic `seam.span_by: "points"` ends the mouth line on its corner in every shape and view, and the under-lip shadow no longer floats.
 
 **f1a0292** - W1 resting brows: each faced character's neutral brow angle is set from its reference (sasha stern, trevor's one-sided squint, neil worried, lynx sharp, auditor low, syndicate a V), winning the blind pair 6 of 6.
