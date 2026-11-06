@@ -930,6 +930,37 @@ class TestSeam:
         xs = [p.x for path in out for p in path.points]
         assert min(xs) == pytest.approx(0.5, abs=0.02) and max(xs) == pytest.approx(1.0)
 
+    def test_a_span_by_points_counts_the_source_points_not_its_length(self):
+        from pipeline.draw.types import Path, Vec3
+        xs_src = (0.0, 0.01, 0.02, 0.03, 0.04, 0.5, 0.6, 0.7, 0.8, 0.9)
+        src = Path(points=tuple(Vec3(x, 0.0, 0.0) for x in xs_src), closed=True,
+                   role="lip", weight="detail", layer_hint="face", depth=0.0)
+        out = seam_emit(sasha_skeleton(), "front",
+                        _seam(path_of="x", offset=0.0, span=(0.0, 0.5), span_by="points"),
+                        source=src)
+        xs = [p.x for path in out for p in path.points]
+        assert min(xs) == pytest.approx(0.0) and max(xs) == pytest.approx(0.5)
+
+    def test_a_span_by_points_to_the_end_closes_on_the_first_point(self):
+        from pipeline.draw.types import Path, Vec3
+        src = Path(points=tuple(Vec3(0.1 * i, 0.0, 0.0) for i in range(10)), closed=True,
+                   role="lip", weight="detail", layer_hint="face", depth=0.0)
+        out = seam_emit(sasha_skeleton(), "front",
+                        _seam(path_of="x", offset=0.0, span=(0.5, 1.0), span_by="points"),
+                        source=src)
+        assert out[0].points[0].x == pytest.approx(0.5)
+        assert out[-1].points[-1].x == pytest.approx(0.0)
+
+    def test_an_unknown_span_by_raises(self):
+        with pytest.raises(ValueError, match="span_by"):
+            seam_emit(sasha_skeleton(), "front",
+                      _seam(from_joint="neck", to_joint="waist", span_by="arc"))
+
+    def test_a_span_by_points_needs_a_path_of_source(self):
+        with pytest.raises(ValueError, match="span_by"):
+            seam_emit(sasha_skeleton(), "front",
+                      _seam(from_joint="neck", to_joint="waist", span=(0.0, 0.5), span_by="points"))
+
     @pytest.mark.parametrize("span", [(0.5, 0.5), (0.6, 0.2), (-0.1, 0.5), (0.0, 1.1)])
     def test_a_bad_span_raises(self, span):
         with pytest.raises(ValueError, match="span"):

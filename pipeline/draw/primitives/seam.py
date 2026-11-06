@@ -20,6 +20,10 @@ class SeamParams:
     segments: int = 32
     sub_layer: str = ""
     span: tuple = (0.0, 1.0)
+    span_by: str = "length"
+
+
+SPAN_BY = ("length", "points")
 
 
 def emit(skeleton: Skeleton, view: str, params: SeamParams,
@@ -41,6 +45,11 @@ def emit(skeleton: Skeleton, view: str, params: SeamParams,
     if not 0.0 <= start < end <= 1.0:
         raise ValueError(
             f"seam span must satisfy 0 <= start < end <= 1, got {params.span!r}")
+    if params.span_by not in SPAN_BY:
+        raise ValueError(f"seam span_by must be one of {list(SPAN_BY)}, got {params.span_by!r}")
+    by_points = params.span_by == "points"
+    if by_points and params.path_of is None:
+        raise ValueError("seam span_by='points' counts a path_of source's points; it needs path_of")
     n = max(int(params.segments), 24)
     full = n if (start, end) == (0.0, 1.0) else math.ceil(n / (end - start))
     if joint_mode:
@@ -52,9 +61,16 @@ def emit(skeleton: Skeleton, view: str, params: SeamParams,
             (au, av, _), (bu, bv, _) = project(a, view), project(b, view)
             return ((bu - au) ** 2 + (bv - av) ** 2) ** 0.5
 
-        spine = resample(source.points, full, seen)
+        if by_points:
+            # a blob's control points sit at fixed indices of its outline, so a span by
+            # points ends on the same control point whatever the shape's lengths
+            pts, count = source.points, len(source.points)
+            run = [pts[k % count] for k in range(round(start * count), round(end * count) + 1)]
+            spine = resample(tuple(run), n, seen)
+        else:
+            spine = resample(source.points, full, seen)
 
-    if (start, end) != (0.0, 1.0):
+    if (start, end) != (0.0, 1.0) and not by_points:
         spine = spine[round(start * (full - 1)):round(end * (full - 1)) + 1]
 
     right = screen_right(view)

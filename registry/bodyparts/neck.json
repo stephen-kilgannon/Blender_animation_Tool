@@ -4,6 +4,6 @@
   "parts": [
     {"id": "column", "prim": "tube", "from": "chin", "to": "neck", "mat": "skin",
      "weight": "contour", "layer_hint": "body", "girth_a": 0.52, "taper": 0.82,
-     "extend_a": 0.35, "cap": "flat", "segments": 50}
+     "extend_a": 0.55, "cap": "flat", "segments": 50}
   ]
 }

@@ -15,7 +15,7 @@
              [-0.50, -0.06]]},
     {"prim": "seam", "path_of": "tip", "mat": "line.warm", "weight": "edge",
      "layer_hint": "face", "offset": 0.0, "dash": 0.0, "segments": 28,
-     "views": ["front", "quarter"], "span": [0.527, 0.927]},
+     "views": ["front", "quarter"], "span": [0.5, 0.9], "span_by": "points"},
     {"prim": "blob", "anchor": "nose", "mat": "line", "weight": "detail",
      "layer_hint": "face", "subdivisions": 6, "scale_from": "nose.tip_width",
      "pts": [[-0.36, 0.03], [-0.27, -0.03], [-0.34, -0.06]]},

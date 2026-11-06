@@ -182,7 +182,7 @@ inside the lock it shades, and a containment check now finds 0 points outside th
   it is the lower lip in `lip`, with a short warm seam along its bottom and a shadow under it. The whole-mouth
   dark outline that drew a black blade is gone. There is a new `smirk` shape with the image-right corner raised
   (it is added to the schema enum). trevor's and lynx's resting mouths use it, with less `rot`.
-- `bodyparts/neck.json`: the column extends 0.35 of its length up under the jaw, so no flat cap shows under
+- `bodyparts/neck.json`: the column extends up under the jaw (0.35 of its length here; 0.55 after review, see below) to hide its flat top under
   the chin. The vertical shadow seam is gone. `anatomy/humanoid.json` lists `neck` before `head`, so at equal
   depth (sasha in every view, everyone in profile) the head draws over the neck. Without this, the extended neck
   covered sasha's chin. Rung 1: `girths.chin` (the neck top) is trevor 0.46→0.39 (his neck was wider than
@@ -241,3 +241,31 @@ confidence, so after won 6 of 6. The scorer's gap for every winner: the brow sha
 tapered stroke) now limits the result more than the angle. That is the brow-variant item (W1 step 3).
 
 **Gates.** Tier A/B: 330 passed, 17 skipped. Goldens moved for the six `emotion_neutral` files only.
+
+## W1 step 2 review fixes (2026-11-06)
+
+The Opus review of `25c3913` found five registry issues. Its other checks were clean: the winding, the tip-seam
+span, lid and crease under `lid_cover`, the draw order, and the edited test selectors, none of which match an
+empty set.
+- **neck.jaw landmark measured inside the head.** Its band [0.85, 1.0] of the column now covered the stretch
+  hidden under the jaw. The bands are rescaled to the visible stretch: jaw [0.55, 0.645], collar [0, 0.097] for
+  a column 1.55× its joint length. `neck.jaw` is back at the chin (sasha 4.955, trevor 6.358, lynx 5.912).
+- **lid.apex measured the top of the lash band.** The `lid` id had moved to the new lash blob. The blob is now
+  `lash`, and `lid` is back on the lid line seam. `lid.apex` again equals the top of the white.
+- **The neck top still showed** for trevor, neil and lynx in front, against this doc's earlier claim. A
+  cap-coverage check over the extension found 0.55 hides it in every view for sasha, auditor and syndicate,
+  in front for trevor and neil, and in profile for all of them. Only one corner point shows in three-quarter for
+  trevor and neil. Larger values expose lynx's neck in profile. lynx is the exception: her forward head offset
+  runs the neck axis mostly in depth, so extending it barely raises the top in front view. Her neck top shows in
+  front and three-quarter as it did before this step. Her `girths.chin` went back to [0.22, 0.15], because the
+  wider value widened that ledge.
+- **The mouth's dark parting line overran or fell short of the right corner.** A fixed arc-length span cannot land
+  on the corner when the upper and lower edges change length: smile and quarter wrapped onto the lower lip;
+  grimace and frown in quarter stopped early. Rung 3, generic: `seam.span_by: "points"` counts a `path_of`
+  source's points instead of its length, so [0, 0.5] ends on control point 3 (the right corner) in every shape
+  and view. It is tested in `tests/test_draw_primitives.py`. The mouth seams and the nose-tip seam use it.
+- **The under-lip shadow floated** below closed mouths. Its top moved from −0.17 to −0.10, so it tucks under the
+  lower lip, which draws over it.
+- Also fixed: `test_a_brow_is_never_heavier_than_an_eye_lid` keyed weights by role and never compared against
+  the lid. It now selects the brow and the lid by source. The skills `gp-character-design` (smirk) and
+  `gp-stroke-geometry` (the eye, nose and mouth part lists, and `span_by`) were updated.

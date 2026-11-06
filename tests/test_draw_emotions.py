@@ -146,12 +146,13 @@ def test_a_brow_is_never_wider_than_its_eye():
 def test_a_brow_is_never_heavier_than_an_eye_lid():
     for name, cfg in _draw_characters():
         for emotion in EMOTIONS:
-            weights = {p.role: p.weight for p in _paths(cfg, emotion)}
+            paths = _paths(cfg, emotion)
             order = ("detail", "edge", "contour", "silhouette")
-            if "hair.shadow" in weights and "line" in weights:
-                assert order.index(weights["hair.shadow"]) <= order.index(
-                    weights["line"]
-                ) + 1, (name, emotion, weights)
+            brows = [p.weight for p in paths if (p.source or "").startswith("features/brow.json")]
+            lids = [p.weight for p in paths if (p.source or "").startswith("features/eye.json#lid.")]
+            assert brows and lids, (name, emotion)
+            assert max(map(order.index, brows)) <= min(map(order.index, lids)) + 1, (
+                name, emotion, brows, lids)
 
 
 def test_every_emotion_emits_in_every_view():

@@ -49,10 +49,14 @@ character of that archetype). Face features use the plain `blob` and `seam` defa
 
 | Feature | Parts today |
 |---|---|
-| `eye` (×2) | sclera blob, iris blob, pupil blob, catchlight blob, lid seam, under-eye seam |
-| `brow` (×2) | one blob |
-| `nose` | bridge seam (front, quarter), two nostril blobs — the "two dots" W1 replaces |
-| `mouth` | lip blob from a named shape (`pts_from_shape`), lip seam |
+| `eye` (×2) | white (`skin.hi`, the per-character eye-white colour), iris, pupil, catchlight, warm lower-lid seam, `lash` blob (`hair.shadow`, tapered, with a short flick), `lid` line seam, crease shade |
+| `brow` (×2) | one blob (a rounded oval; angle comes from the emotion, shape is not yet per character) |
+| `nose` | side-plane shade (front, quarter), `tip` shade with a warm seam along its lower edge (front, quarter), two nostril blobs |
+| `mouth` | under-lip shade, `lips` blob from a named shape (`pts_from_shape`; the shape's upper edge is the parting line), warm lower seam, dark parting-line seam |
+
+A seam on a shape-driven blob should take `"span_by": "points"`: its span then counts the source's
+points, so it ends on the same control point (the mouth corner) in every shape and view. The default
+`"length"` span is an arc-length fraction, which drifts when the shape's edges change length.
 | `jaw` | chin-shadow blob, seam — **never a contour**: the head bodypart owns the silhouette (`tests/test_draw_emotions.py`) |
 | `ear` (×2) | shell blob |
 

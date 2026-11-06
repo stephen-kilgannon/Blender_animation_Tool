@@ -63,7 +63,7 @@ adds geometry. All six are required: Neutral, Angry, Stressed, Happy, Focused, D
 | `rot`, `scale` | any feature | rotate / scale about its anchor |
 | `inner_dz`, `outer_dz` | brow | tilt the brow (inner vs outer end) |
 | `lid_cover`, `squint` | eye | close upper / raise lower lid (`squint` < 0 widens) |
-| `shape` | mouth | a named shape from `registry/features/mouth.json`: `neutral`, `parted`, `closed`, `smile`, `frown`, `grimace`, `open_o` |
+| `shape` | mouth | a named shape from `registry/features/mouth.json`: `neutral`, `parted`, `closed`, `smirk` (image-right corner up), `smile`, `frown`, `grimace`, `open_o` |
 | `corner_turn` | mouth | lift (+) or drop (−) both corners |
 | `openness` | mouth | scale the lip's vertical extent |
 | `mirror` | any | copy another feature's transform, negating `du` and `rot` |
