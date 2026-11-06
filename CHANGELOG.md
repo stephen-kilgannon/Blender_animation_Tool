@@ -4,6 +4,8 @@ One-sentence summaries of significant commits.
 
 ## 2026-11-06 (tier C quality lift)
 
+**f2946ad** - Fixed the W1 hair second-try review: seven shading slivers moved back inside the hair cap (lynx's streak had crossed onto the face) and a stale results-doc line about the framing fixture corrected.
+
 **a0da67c** - W1 hair second try: trevor's `tousled` and lynx's `undercut` are redrawn as swept, layered locks (trevor wide and shaggy with a swept fringe; lynx with a spiky top, bangs and the lock past the jaw), winning the blind pair 2 of 2 with all gates passing and the framing fixture re-recorded for both.
 
 ## 2026-11-02 (tier C quality lift)
