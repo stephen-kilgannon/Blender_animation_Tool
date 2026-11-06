@@ -127,3 +127,34 @@ placement predates this change.
 **Next for hair.** trevor needs his hair wide and shaggy with side-swept locks over the ears, not narrower.
 lynx needs a longer ragged lock and a layered, spiky top. Several faces read as too long, which is a face-line
 item for W1 step 2.
+
+## W1 hair, second try: trevor and lynx (2026-11-06)
+
+**What changed.** `hair/tousled` (trevor only) and `hair/undercut` (lynx only) were redrawn as layered locks
+with a lean, not round scallops. On the sides the tips hang downward, and on top they sweep toward the part.
+Lock sizes vary unevenly so the edge does not read as a saw blade. trevor keeps the wide shaggy width (front
+half-width 0.48 head heights, was 0.45), with the sides and nape down to ear-bottom level and a fringe of two
+broad locks swept across a visible hairline. lynx keeps the lock falling past the jaw, now with pointed strand
+tips on its outer edge, pointed tufts on top, pointed bangs, and a profile with a forward-swept front lock, a
+fuller back and a nape. The shaved-side shading is unchanged. Both crowns stay at or below the old top (0.71 /
+0.72), so the framing fixture did not move.
+
+**Blind pair** (sheets in `renders/_hair_blind2/`: reference front and side, then a front head crop, a profile
+head crop mirrored to match the reference, and the neutral face for each version; order randomised with a
+fresh seed). After won 2 of 2.
+
+| Character | Vote | Confidence | Scorer's reason | Biggest remaining gap |
+|---|---|---|---|---|
+| trevor | **after** | medium | messy, pointed locks with loose temple strands and a jagged profile; before is a rounded curly helmet | crown too tall and narrow, too little volume over the ears; temple strands hang like dreadlocks instead of sweeping sideways; the swept fringe does not read |
+| lynx | **after** | high | spiky layered top and a long jagged fringe on one side with the shaved side showing, in front and profile; before's profile is a smooth pompadour | fringe covers too much of the eye and hangs low and wide; no upward flick at the crown; no long layered locks at the back of the neck |
+
+Both versions sat as A, so this round says nothing about position bias. The reasons match the images.
+
+**Gates.** Front IoU: trevor 0.8847 (was 0.8837), lynx 0.9121 (was 0.9060). Side IoU: trevor 0.8712 (was
+0.8715), lynx 0.8834 (was 0.8755). The first lynx draft failed the side `shoulder_over_head` gate (1.106
+against the reference's 0.947, 12% tolerance) because its profile was narrower than the old style's forward
+flick. Widening the front lock and the back fixed it. Tier A/B: 330 passed, 17 skipped. Goldens moved for the
+trevor and lynx turnarounds only. The shading slivers were first wound counter-clockwise, which failed
+`test_every_style_blob_winds_like_the_default_skull`. They were reversed, which keeps the same drawn shape. trevor's
+frame top moved to 7.6005 and lynx's to 7.1630, so `tests/fixtures/bound_box_z.json` was re-recorded from each
+`.blend` bound box at frame 1. Blender and `frame_bounds` agree exactly.
