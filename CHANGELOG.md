@@ -2,6 +2,10 @@
 
 One-sentence summaries of significant commits.
 
+## 2026-11-07 (tier C quality lift)
+
+**6380e80** - W1 step 3: a generic `face.styles.<feature>` key loads `registry/features/<feature>/<style>.json`, and five per-character brow shapes drawn from the references (sasha fine, trevor ragged, lynx sharp, auditor droop, syndicate wedge) each won a blind pair, with all 2984 tests passing.
+
 ## 2026-11-06 (tier C quality lift)
 
 **0a6d1ac** - Re-review follow-ups: a `span_by: "points"` span ending at 1.0 on an open source now stops on its last point instead of wrapping to the first, and a skill table was repaired.
