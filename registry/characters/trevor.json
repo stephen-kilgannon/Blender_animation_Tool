@@ -100,7 +100,8 @@
       "philtrum": 0.05
     },
     "ears": {"height": 0.499, "width": 0.12, "protrusion": -0.118},
-    "detail": {"nasolabial": 0.3, "under_eye": 0.15, "stubble": 0.6, "highlight_color": "#C4A080"}
+    "detail": {"nasolabial": 0.3, "under_eye": 0.15, "stubble": 0.6, "highlight_color": "#C4A080"},
+    "styles": {"brow": "ragged"}
   },
   "emotions": {
     "Neutral": {

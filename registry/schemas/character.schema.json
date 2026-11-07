@@ -222,7 +222,12 @@
         "nose": {"type": "object", "additionalProperties": true},
         "mouth": {"type": "object", "additionalProperties": true, "not": {"required": ["lip_color"]}},
         "ears": {"type": "object", "additionalProperties": true},
-        "detail": {"type": "object", "additionalProperties": true}
+        "detail": {"type": "object", "additionalProperties": true},
+        "styles": {
+          "type": "object",
+          "propertyNames": {"enum": ["jaw", "ear", "eye", "brow", "nose", "mouth"]},
+          "additionalProperties": {"allOf": [{"$ref": "#/$defs/style_name"}, {"not": {"const": "none"}}]}
+        }
       }
     },
     "emotions": {

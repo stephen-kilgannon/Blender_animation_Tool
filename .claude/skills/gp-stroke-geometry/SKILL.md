@@ -50,7 +50,7 @@ character of that archetype). Face features use the plain `blob` and `seam` defa
 | Feature | Parts today |
 |---|---|
 | `eye` (×2) | white (`skin.hi`, the per-character eye-white colour), iris, pupil, catchlight, warm lower-lid seam, `lash` blob (`hair.shadow`, tapered, with a short flick), `lid` line seam, crease shade |
-| `brow` (×2) | one blob (a rounded oval; angle comes from the emotion, shape is not yet per character) |
+| `brow` (×2) | one blob; the default is a rounded oval (neil), per-character shapes come from `face.styles.brow` → `features/brow/<style>.json` (`tapered`, `rough`, `sharp`, `bushy`, `wedge`); angle comes from the emotion |
 | `nose` | side-plane shade (front, quarter), `tip` shade with a warm seam along its lower edge (front, quarter), two nostril blobs |
 | `mouth` | under-lip shade, `lips` blob from a named shape (`pts_from_shape`; the shape's upper edge is the parting line), warm lower seam, dark parting-line seam |
 

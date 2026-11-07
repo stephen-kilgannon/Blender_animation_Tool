@@ -13,7 +13,8 @@ from pipeline.draw.anatomy import bodypart_path, load_anatomy, resolve_anatomy
 from pipeline.draw.constants import VIEWS, WEIGHT_CLASSES
 from pipeline.draw.compositor import line_width_for
 from pipeline.draw.engine import bodypart_style, build_paths
-from pipeline.draw.face import EMOTIONS, apply_emotion, face_anchors, feature_scale, resolve_emotion
+from pipeline.draw.face import (EMOTIONS, apply_emotion, face_anchors, feature_file, feature_scale,
+                                feature_style, resolve_emotion)
 from pipeline.draw.head_shape import head_targets
 from pipeline.draw.palette import build_palette
 from pipeline.draw.projection import project
@@ -120,7 +121,8 @@ def _file_bytes(path: str) -> bytes:
 def _face_inputs(cfg: dict, registry_dir: str) -> str:
     humanoid = load_anatomy("humanoid", registry_dir)
     head = bodypart_style(cfg, "head")
-    features = [_file_bytes(os.path.join(registry_dir, "features", f"{f}.json")) for f in humanoid["features"]]
+    features = [_file_bytes(os.path.join(registry_dir, *feature_file(f, feature_style(cfg["face"], f)).split("/")))
+                for f in humanoid["features"]]
     prims = sorted({part["prim"] for doc in features for part in json.loads(doc)["parts"]})
     defaults = {prim: humanoid["primitive_defaults"].get(prim) for prim in prims}
     anatomy = resolve_anatomy(load_anatomy(cfg["archetype"], registry_dir), cfg.get("anatomy", {}))

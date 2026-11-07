@@ -124,11 +124,14 @@ def test_no_face_path_extends_beyond_the_head_width():
                     assert abs(v.x) <= bound, (name, emotion, path.role, v.x)
 
 
+BROW_SOURCES = ("features/brow.json", "features/brow/")
+
+
 def test_a_brow_is_never_wider_than_its_eye():
     for name, cfg in _draw_characters():
         for emotion in EMOTIONS:
             paths = _paths(cfg, emotion)
-            brows = [p for p in paths if (p.source or "").startswith("features/brow.json")]
+            brows = [p for p in paths if (p.source or "").startswith(BROW_SOURCES)]
             eyes = [p for p in paths if (p.source or "").startswith("features/eye.json#sclera")]
             if not brows or not eyes:
                 continue
@@ -148,7 +151,7 @@ def test_a_brow_is_never_heavier_than_an_eye_lid():
         for emotion in EMOTIONS:
             paths = _paths(cfg, emotion)
             order = ("detail", "edge", "contour", "silhouette")
-            brows = [p.weight for p in paths if (p.source or "").startswith("features/brow.json")]
+            brows = [p.weight for p in paths if (p.source or "").startswith(BROW_SOURCES)]
             lids = [p.weight for p in paths if (p.source or "").startswith("features/eye.json#lid.")]
             assert brows and lids, (name, emotion)
             assert max(map(order.index, brows)) <= min(map(order.index, lids)) + 1, (

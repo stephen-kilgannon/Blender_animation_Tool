@@ -28,6 +28,12 @@ features       ──► primitive stacks per anchor                      regist
   `head.json`). Points are `[du, dv]` per view (`front`, `side`, `quarter`), head-relative,
   roughly ±0.5. A style can add gated parts (`angular.json` stubble, `enabled_by:
   face.detail.stubble`).
+- **Feature styles:** `face.styles.<feature>` (keyed by feature name: `jaw`, `ear`, `eye`,
+  `brow`, `nose`, `mouth`) loads `registry/features/<feature>/<style>.json` in place of
+  `features/<feature>.json` (`feature_style`, `load_feature` in `face.py`). Brow styles:
+  `tapered` sasha, `rough` trevor, `sharp` lynx, `bushy` auditor, `wedge` syndicate; neil uses
+  the default. Draw the L brow with +u toward the nose (inner), −u outer; keep the default's
+  clockwise winding. A style's built-in slope adds to the emotion's `inner_dz`/`outer_dz` tilt.
 - **Feature size** is `scale × product(scale_from)`, where `scale` is the head's front
   half-width and `scale_from` names dotted paths into the `face` block
   (`pipeline/draw/scaling.py`, strict: a missing path raises).
@@ -102,7 +108,8 @@ proved this: it slid the mouth onto the chin to fit a round skull).
    (chin to crown, crown from `eye_line`).
 2. **Feature lines** — `proportions.*_line` so features spread over the face, not a band.
 3. **Feature shapes** — `registry/features/*.json` (rung 2; shared by all six faced
-   humanoids, so blind-pair on all six).
+   humanoids, so blind-pair on all six), or a per-character style in
+   `registry/features/<feature>/<style>.json` named by `face.styles` (blind-pair on its users).
 4. **Feature sizes** — `eyes.*`, `nose.tip_width`, `mouth.width`, `brows.length` (rung 1).
 5. **Resting expression and emotions** — `emotions.<Name>` transforms (see
    `gp-character-design`).

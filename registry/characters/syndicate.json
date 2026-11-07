@@ -198,7 +198,8 @@
       "under_eye": 0.15,
       "stubble": 0.0,
       "highlight_color": "#E6C2B6"
-    }
+    },
+    "styles": {"brow": "wedge"}
   },
   "skin": {
     "tone": "#D4A89E"

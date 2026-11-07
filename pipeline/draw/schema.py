@@ -47,5 +47,7 @@ def validate_registry(registry_dir: str = "registry") -> None:
             validate(schema, _load(path), path, registry_dir)
     for path in sorted(glob.glob(os.path.join(registry_dir, "bodyparts", "*", "*.json"))):
         validate("bodypart", _load(path), path, registry_dir)
+    for path in sorted(glob.glob(os.path.join(registry_dir, "features", "*", "*.json"))):
+        validate("feature", _load(path), path, registry_dir)
     for path in sorted(glob.glob(os.path.join(registry_dir, "characters", "*.json"))):
         validate("character", _load(path), path, registry_dir)

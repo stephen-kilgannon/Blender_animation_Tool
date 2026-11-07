@@ -244,10 +244,23 @@ def apply_emotion(anchors: dict, emotion: dict, scale: float) -> dict:
     return out
 
 
-def _load_feature(name: str, registry_dir: str) -> dict:
-    path = os.path.join(registry_dir, "features", f"{name}.json")
+def feature_style(face: dict, name: str) -> str | None:
+    return face.get("styles", {}).get(name)
+
+
+def feature_file(name: str, style: str | None = None) -> str:
+    return f"features/{name}.json" if style is None else f"features/{name}/{style}.json"
+
+
+def load_feature(name: str, registry_dir: str = "registry", style: str | None = None) -> dict:
+    path = os.path.join(registry_dir, *feature_file(name, style).split("/"))
     if not os.path.exists(path):
-        raise FileNotFoundError(f"no feature {name!r} at {path}")
+        if style is None:
+            raise FileNotFoundError(f"no feature {name!r} at {path}")
+        folder = os.path.dirname(path)
+        styles = sorted(os.path.splitext(f)[0] for f in os.listdir(folder)
+                        if f.endswith(".json")) if os.path.isdir(folder) else []
+        raise FileNotFoundError(f"no {name} style {style!r} at {path}; styles are {styles}")
     with open(path, encoding="utf-8") as f:
         return json.load(f)
 
@@ -407,7 +420,8 @@ def build_face_paths(skeleton: Skeleton, face: dict, emotion: dict, view: str,
 
     paths = []
     for feature_name in anatomy["features"]:
-        doc = _load_feature(feature_name, registry_dir)
+        style = feature_style(face, feature_name)
+        doc = load_feature(feature_name, registry_dir, style)
         for side in _sides(doc, base, view):
             key = f"{feature_name}.{side}" if side else feature_name
             transform = emotion.get(key, {})
@@ -419,7 +433,7 @@ def build_face_paths(skeleton: Skeleton, face: dict, emotion: dict, view: str,
                 spec = _resolve_face_part(part, doc, face, transform, scale, side,
                                           squash, clips)
                 out = emit_part(rig, view, spec, defaults, emitted=emitted)
-                source = part_source(f"features/{feature_name}.json", index, part, side)
+                source = part_source(feature_file(feature_name, style), index, part, side)
                 out = [dataclasses.replace(p, source=source) for p in out]
                 if side == "R" and spec["prim"] == "blob":
                     out = [_reversed(p) for p in out]

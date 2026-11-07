@@ -43,7 +43,7 @@ is Python.
 | `palette` | yes | role → hex. The **one colour source**: requires `skin`, `hair`, `suit`, `shirt`, `accent`, `glow`, `line`, `line.warm`, `iris`, `lip`; `trousers` and the `.shadow` / `.hi` variants are optional (derived by `style` when absent) |
 | `style` | yes | `base_radius_frac`, `weights` (silhouette / contour / edge / detail), `shadow_shift`, `highlight_shift` |
 | `looks` | yes | look name → `{"pieces": [...]}`; each piece names a `registry/wardrobe/<piece>.json`. A look carries **no** `colors` block |
-| `face` + `emotions` | together or not at all (humanoid) | `face`: `proportions`, `eyes`, `brows`, `nose`, `mouth`, `ears`, `detail`. `emotions`: all six of Neutral, Angry, Stressed, Happy, Focused, Defeated, as transform sets over face anchors |
+| `face` + `emotions` | together or not at all (humanoid) | `face`: `proportions`, `eyes`, `brows`, `nose`, `mouth`, `ears`, `detail`, optional `styles` (`{feature: style}` → `features/<feature>/<style>.json`). `emotions`: all six of Neutral, Angry, Stressed, Happy, Focused, Defeated, as transform sets over face anchors |
 | `hair` | — | `style` (or `none`), `parts`, `volume` |
 | `head` | — | `style`: a head shape |
 | `hands` | — | `finger_spread`, `curl`, `thumb`, optional per-side overrides |

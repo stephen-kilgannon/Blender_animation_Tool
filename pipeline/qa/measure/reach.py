@@ -5,6 +5,7 @@ import os
 
 from pipeline.draw.anatomy import load_anatomy
 from pipeline.draw.engine import NO_STYLE, bodypart_style
+from pipeline.draw.face import feature_file, feature_style
 from pipeline.qa.measure.vocabulary import layer_versions, vocabulary_for
 
 VOCABULARY_DIR = "measurement/vocabulary"
@@ -32,7 +33,7 @@ def reached_files(cfg: dict, name: str, registry_dir: str = "registry") -> list:
     if "face" in cfg:
         files.add(f"anatomy/{FACE_ARCHETYPE}.json")
         for feature in load_anatomy(FACE_ARCHETYPE, registry_dir)["features"]:
-            files.add(f"features/{feature}.json")
+            files.add(feature_file(feature, feature_style(cfg["face"], feature)))
     files.update(f"wardrobe/{piece}.json" for piece in _piece_names(cfg))
     files.update(f"{VOCABULARY_DIR}/{layer}.json"
                  for layer in layer_versions(vocabulary_for(cfg, registry_dir).version))

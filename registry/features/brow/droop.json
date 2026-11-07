@@ -1,0 +1,12 @@
+{
+  "feature": "brow",
+  "mirror": true,
+  "anchor": "brow.{side}",
+  "parts": [
+    {"prim": "blob", "anchor": "brow.{side}", "mat": "hair.shadow",
+     "weight": "edge", "layer_hint": "face", "subdivisions": 10,
+     "scale_from": ["eyes.width", "brows.length"],
+     "pts": [[-0.54, -0.12], [-0.38, 0.02], [-0.14, 0.10], [0.14, 0.13], [0.38, 0.12], [0.50, 0.08],
+             [0.50, 0.00], [0.36, 0.04], [0.12, 0.05], [-0.14, 0.02], [-0.38, -0.06]]}
+  ]
+}

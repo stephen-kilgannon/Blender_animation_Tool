@@ -122,7 +122,8 @@
       "under_eye": 0.25,
       "stubble": 0.0,
       "highlight_color": "#C4A882"
-    }
+    },
+    "styles": {"brow": "fine"}
   },
   "emotions": {
     "Neutral": {

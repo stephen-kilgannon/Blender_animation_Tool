@@ -269,3 +269,35 @@ empty set.
 - Also fixed: `test_a_brow_is_never_heavier_than_an_eye_lid` keyed weights by role and never compared against
   the lid. It now selects the brow and the lid by source. The skills `gp-character-design` (smirk) and
   `gp-stroke-geometry` (the eye, nose and mouth part lists, and `span_by`) were updated.
+
+## W1 step 3: brow styles (2026-11-07)
+
+Every scorer had named brow shape as the top face gap: one rounded oval for all six faces. Rung 3, generic:
+`face.styles.<feature>` (keyed by feature name, validated by the character schema) loads
+`registry/features/<feature>/<style>.json` in place of `features/<feature>.json`. A style the archetype does not
+draw is an error, an unknown style lists the ones that exist, and `validate_registry`, `reached_files` and the
+sensitivity digest read the styled file. Tests: `tests/test_draw_feature_styles.py`. neil keeps the default brow
+(thick and rounded, as in his reference).
+
+**Blind pair, round 1** (`renders/_brow_style_blind/`, before = `renders/_browstyle_before/`): `sharp` lynx won
+(medium-high), `wedge` syndicate won (high). `tapered` sasha (low), `rough` trevor (medium) and `bushy` auditor
+(low) lost. The scorer asked for thin, tapered strokes for all three: sasha thin with a fine tail, trevor tapering
+and ragged rather than a flat block, auditor thin and drooping outward.
+
+**Blind pair, round 2** (`renders/_brow_style_blind2/`, fresh scorer): `fine` sasha (medium), `ragged` trevor
+(low-medium) and `droop` auditor (medium) all won. The round-1 losers were deleted.
+
+**Kept:** sasha `fine`, trevor `ragged`, lynx `sharp`, auditor `droop`, syndicate `wedge`: 5 of 5 after the second
+try. Remaining brow gaps from the scorers: lynx's brow is still about twice the reference's thickness; sasha's and
+trevor's inner ends should sit lower and heavier (a squint); auditor's inner ends should rise. The last two are
+emotion angles (`emotions.Neutral`, rung 1), not shapes.
+
+**Guard caught after the vote.** Three brow tests selected brows by the source `features/brow.json`, so they
+skipped styled brows silently. With the selectors fixed to match `features/brow/<style>.json` too,
+`test_a_brow_is_never_wider_than_its_eye` (cap 1.05× the eye) failed for `wedge` (1.10×) and `ragged` (1.07×). Both were
+narrowed 8% horizontally (thickness, angle and tail unchanged) and re-rendered; they still read as the shapes that
+won, but the narrowed versions were checked by eye only, not re-voted. The scorer's note that syndicate's brow
+should sweep further out conflicts with this cap.
+
+**Gates.** Tier A/B: 330 passed, 17 skipped; 0 build tracebacks. Goldens moved for the six emotion files of the
+five restyled characters only (turnaround goldens carry no face).

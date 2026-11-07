@@ -80,7 +80,8 @@ A golden that changes for a character you did not intend to touch is a bug in yo
 
 | Part | Used by |
 |---|---|
-| `features/*.json` (jaw, ear, eye, brow, nose, mouth) | every character with a `face` block: sasha, trevor, neil, lynx, auditor, syndicate |
+| `features/*.json` (jaw, ear, eye, brow, nose, mouth) | every character with a `face` block that names no `face.styles` entry for that feature: sasha, trevor, neil, lynx, auditor, syndicate (`brow.json`: neil only) |
+| `features/<feature>/<style>.json` | `face.styles.<feature>`: brow `tapered` sasha, `rough` trevor, `sharp` lynx, `bushy` auditor, `wedge` syndicate |
 | `bodyparts/head.json` (default) | humanoids with no `head.style`: sasha, cryptolocker, enforcer (under mask/helmet) |
 | `bodyparts/head/<style>.json` | `head.style`: `long` auditor, `sharp` lynx, `narrow` neil, `angular` trevor + syndicate |
 | `bodyparts/hair.json` (default) | humanoids with no `hair.style`: sasha |

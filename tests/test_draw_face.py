@@ -353,12 +353,12 @@ def _side_of(path):
 
 
 SCLERA = "features/eye.json#sclera"
-BROW = "features/brow.json"
+BROW = "features/brow"  # the default brow.json or a face.styles brow/<style>.json
 
 
 # a key naming a feature file selects by source, since several eye and brow parts share a role
 def _is(path, key):
-    return (path.source or "").startswith(key) if ".json" in key else path.role == key
+    return (path.source or "").startswith(key) if key.startswith("features/") else path.role == key
 
 
 def _one(paths, role, side=None, closed=True):
