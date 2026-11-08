@@ -4,6 +4,8 @@ One-sentence summaries of significant commits.
 
 ## 2026-11-07 (tier C quality lift)
 
+**73b3b3f** - Fixed the W1 step 3 review: the measurement vocabulary now derives brow landmarks and the brow region from styled brow files too (the five restyled characters had silently lost them), with a per-character test guarding it.
+
 **6380e80** - W1 step 3: a generic `face.styles.<feature>` key loads `registry/features/<feature>/<style>.json`, and five per-character brow shapes drawn from the references (sasha fine, trevor ragged, lynx sharp, auditor droop, syndicate wedge) each won a blind pair, with all 2984 tests passing.
 
 ## 2026-11-06 (tier C quality lift)
