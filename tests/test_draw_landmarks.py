@@ -202,6 +202,22 @@ def test_every_vocabulary_landmark_is_produced_by_some_character():
     assert sorted(declared - produced) == []
 
 
+# a feature drawn from a style file must still match the vocabulary's sources, so no faced
+# character silently loses a face landmark when its face.styles names a new file
+@pytest.mark.parametrize("character", [n for n in ALL if "face" in _cfg(n)])
+def test_every_faced_character_produces_every_feature_landmark(character):
+    cfg = _cfg(character)
+    vocab = vocabulary_for(cfg, REG)
+    look = next(iter(cfg["looks"]))
+    for view in VIEWS:
+        derives = {name: _derivation(vocab.landmarks[name], view) for name in vocab.visible(view)}
+        wanted = {name for name, d in derives.items()
+                  if d and "part" in d and any(g.startswith("features/") for g in _globs(d))}
+        assert wanted, (character, view)
+        got = build_landmarks(cfg, look, view, vocab.landmarks, REG)
+        assert sorted(wanted - set(got)) == [], (character, view)
+
+
 def test_build_paths_output_is_unchanged_by_calling_build_landmarks():
     cfg = _cfg("sasha")
     before_cfg = copy.deepcopy(cfg)

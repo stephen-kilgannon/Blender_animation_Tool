@@ -124,7 +124,15 @@ def test_every_feature_style_blob_winds_like_its_default(path):
     default = json.loads((FEATURES / f"{path.parent.name}.json").read_text(encoding="utf-8"))
     sign = lambda doc: {_signed_area(p["pts"]) < 0 for p in doc["parts"]
                         if p["prim"] == "blob" and isinstance(p.get("pts"), list)}
-    assert sign(json.loads(path.read_text(encoding="utf-8"))) <= sign(default), path.name
+    styled = sign(json.loads(path.read_text(encoding="utf-8")))
+    assert styled and styled <= sign(default), path.name
+
+
+def test_the_schema_styles_exactly_the_features_the_humanoid_draws():
+    face = json.loads((pathlib.Path(REG) / "schemas" / "character.schema.json")
+                      .read_text(encoding="utf-8"))["properties"]["face"]
+    enum = face["properties"]["styles"]["propertyNames"]["enum"]
+    assert sorted(enum) == sorted(load_anatomy("humanoid", REG)["features"])
 
 
 def test_every_feature_style_a_character_names_exists():

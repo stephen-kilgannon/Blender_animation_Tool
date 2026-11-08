@@ -31,7 +31,7 @@ features       ──► primitive stacks per anchor                      regist
 - **Feature styles:** `face.styles.<feature>` (keyed by feature name: `jaw`, `ear`, `eye`,
   `brow`, `nose`, `mouth`) loads `registry/features/<feature>/<style>.json` in place of
   `features/<feature>.json` (`feature_style`, `load_feature` in `face.py`). Brow styles:
-  `tapered` sasha, `rough` trevor, `sharp` lynx, `bushy` auditor, `wedge` syndicate; neil uses
+  `fine` sasha, `ragged` trevor, `sharp` lynx, `droop` auditor, `wedge` syndicate; neil uses
   the default. Draw the L brow with +u toward the nose (inner), −u outer; keep the default's
   clockwise winding. A style's built-in slope adds to the emotion's `inner_dz`/`outer_dz` tilt.
 - **Feature size** is `scale × product(scale_from)`, where `scale` is the head's front

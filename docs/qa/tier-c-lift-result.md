@@ -274,9 +274,9 @@ empty set.
 
 Every scorer had named brow shape as the top face gap: one rounded oval for all six faces. Rung 3, generic:
 `face.styles.<feature>` (keyed by feature name, validated by the character schema) loads
-`registry/features/<feature>/<style>.json` in place of `features/<feature>.json`. A style the archetype does not
-draw is an error, an unknown style lists the ones that exist, and `validate_registry`, `reached_files` and the
-sensitivity digest read the styled file. Tests: `tests/test_draw_feature_styles.py`. neil keeps the default brow
+`registry/features/<feature>/<style>.json` in place of `features/<feature>.json`. The schema limits the keys to
+the humanoid's features (a test pins the enum to `anatomy/humanoid.json`), an unknown style lists the ones that
+exist, and `validate_registry`, `reached_files` and the sensitivity digest read the styled file. Tests: `tests/test_draw_feature_styles.py`. neil keeps the default brow
 (thick and rounded, as in his reference).
 
 **Blind pair, round 1** (`renders/_brow_style_blind/`, before = `renders/_browstyle_before/`): `sharp` lynx won
@@ -301,3 +301,11 @@ should sweep further out conflicts with this cap.
 
 **Gates.** Tier A/B: 330 passed, 17 skipped; 0 build tracebacks. Goldens moved for the six emotion files of the
 five restyled characters only (turnaround goldens carry no face).
+
+**Review (Opus, `6380e80`).** One high finding: the measurement vocabulary derived the six brow landmarks and the
+`brow` region from `features/brow.json` only, so the five styled characters silently lost their brow landmarks
+(and brow pixels fell into the `skin` region). Fixed in the vocabulary data, as the head landmarks already do
+(`["features/brow.json#parts[0].L", "features/brow/*.json#parts[0].L"]`; no landmark renamed, so no version
+bump), and guarded by `test_every_faced_character_produces_every_feature_landmark` (fails for the five without the
+fix). Also fixed: the skills named the deleted round-1 styles; the winding test could pass with no blob; a test now
+pins the schema's `styles` enum to the humanoid feature list.
