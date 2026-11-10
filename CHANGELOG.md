@@ -2,6 +2,10 @@
 
 One-sentence summaries of significant commits.
 
+## 2026-11-10 (tier C completion)
+
+**16edf95** - Tier C Task 1: five resting-face fixes won their blind pairs (sasha and trevor brows and lids, a thinner lynx brow, neil's round stare behind thinner glasses, syndicate's closed happy smirk) and auditor's raised brows were reverted, with all 2991 tests passing.
+
 ## 2026-11-07 (tier C quality lift)
 
 **73b3b3f** - Fixed the W1 step 3 review: the measurement vocabulary now derives brow landmarks and the brow region from styled brow files too (the five restyled characters had silently lost them), with a per-character test guarding it.
