@@ -6,7 +6,7 @@ import numpy as np
 import pytest
 
 from pipeline.character.domain.sprite_framing import (
-    RENDER_RESOLUTION, frame_bounds, framing_specs, sprite_cameras, to_pixel,
+    RENDER_RESOLUTION, character_cameras, frame_bounds, framing_specs, sprite_cameras, to_pixel,
 )
 from pipeline.draw.landmarks import build_landmarks
 from pipeline.draw.types import Path, Vec3
@@ -18,7 +18,7 @@ from pipeline.qa.measure.vocabulary import vocabulary_for
 
 ROOT = pathlib.Path(__file__).parent.parent
 # a 9.9328-unit figure frames at ortho 10.24, so one world unit is 100 pixels
-CAM = sprite_cameras(0.0, 0.97 * 10.24)["front"]
+CAM = sprite_cameras(0.0, 0.97 * 10.24, 8.0)["front"]
 
 
 def _cfg(name):
@@ -78,13 +78,13 @@ def test_labels_follow_the_vocabulary_regions():
 
 def test_render_frame_is_the_camera_blender_uses():
     cfg = _cfg("sasha")
-    cams = sprite_cameras(*frame_bounds(framing_specs(cfg)))
+    cams = character_cameras(cfg)
     assert render_frame(cfg, "field", "side") == cams["side"]
 
 
 def test_emotion_frame_uses_the_emotion_camera():
     cfg = _cfg("sasha")
-    cams = sprite_cameras(*frame_bounds(framing_specs(cfg)))
+    cams = character_cameras(cfg)
     assert render_frame(cfg, "office", "front", emotion="Happy") == cams["emotion"]
     vocab = vocabulary_for(cfg)
     face = rasterise(cfg, "office", "front", vocab, emotion="Happy")

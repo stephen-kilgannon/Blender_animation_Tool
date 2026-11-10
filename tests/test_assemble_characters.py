@@ -1,5 +1,7 @@
 ﻿import pytest
 from unittest.mock import patch, MagicMock, call
+
+import pytest
 from pipeline.character.infrastructure.assemble_characters import (
     get_output_path,
 )
@@ -56,13 +58,13 @@ def test_add_sprite_cameras_frames_the_given_strokes():
         cams = []
         type(mock_bpy.context).active_object = property(
             lambda self: cams.append(MagicMock()) or cams[-1])
-        _add_sprite_cameras(MagicMock(), "test_char", _column(0.0, 5.0))
+        _add_sprite_cameras(MagicMock(), "test_char", _column(0.0, 5.0), 4.0)
     calls = mock_bpy.ops.object.camera_add.call_args_list
     assert [c.kwargs["location"] for c in calls] == [
-        (0.0, -6.0, 2.5), (6.0, 0.0, 2.5), (4.243, -4.243, 2.5), (0.0, -6.0, 5.0 - 5.0 * 0.12)]
+        (0.0, -6.0, 2.5), (6.0, 0.0, 2.5), (4.243, -4.243, 2.5), (0.0, -6.0, 4.5)]
     assert [c.name for c in cams] == [f"test_char_{n}_cam"
                                       for n in ("front", "side", "quarter", "emotion")]
-    assert [c.data.ortho_scale for c in cams] == [5.0 / 0.97] * 3 + [5.0 * 0.22 / 0.97]
+    assert [c.data.ortho_scale for c in cams] == pytest.approx([5.0 / 0.97] * 3 + [1.2])
 
 
 class TestDrawEngineRouting:

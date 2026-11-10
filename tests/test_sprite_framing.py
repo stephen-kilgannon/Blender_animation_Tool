@@ -7,7 +7,8 @@ import pytest
 
 from pipeline.character.domain.look_frames import look_frame
 from pipeline.character.domain.sprite_framing import (
-    RENDER_RESOLUTION, frame_bounds, framing_specs, sprite_cameras, to_pixel,
+    RENDER_RESOLUTION, character_cameras, chin_z, frame_bounds, framing_specs, sprite_cameras,
+    to_pixel,
 )
 from pipeline.draw.projection import project
 from pipeline.draw.types import Vec3
@@ -21,7 +22,7 @@ def test_render_resolution_is_square_1024():
 
 
 def test_cameras_reproduce_todays_numbers():
-    cams = sprite_cameras(0.0, 5.0)
+    cams = sprite_cameras(0.0, 5.0, 4.0)
     assert set(cams) == {"front", "side", "quarter", "emotion"}
     front = cams["front"]
     assert front.ortho_scale == 5.0 / 0.97
@@ -36,34 +37,34 @@ def test_cameras_reproduce_todays_numbers():
 
 
 def test_emotion_camera_frames_the_head():
-    emo = sprite_cameras(0.0, 5.0)["emotion"]
-    assert emo.center_v == 5.0 - 5.0 * 0.12
-    assert emo.ortho_scale == 5.0 * 0.22 / 0.97
-    assert emo.location == (0.0, -6.0, 5.0 - 5.0 * 0.12)
+    emo = sprite_cameras(0.0, 5.0, 4.0)["emotion"]
+    assert emo.center_v == 4.5
+    assert emo.ortho_scale == pytest.approx(1.2)
+    assert emo.location == (0.0, -6.0, 4.5)
     assert emo.rotation == (1.5708, 0.0, 0.0)
 
 
 def test_cameras_centre_on_an_offset_extent():
-    cams = sprite_cameras(-0.5, 6.5)
+    cams = sprite_cameras(-0.5, 6.5, 5.5)
     assert cams["front"].center_v == 3.0
     assert cams["front"].ortho_scale == 7.0 / 0.97
-    assert cams["emotion"].center_v == 6.5 - 7.0 * 0.12
+    assert cams["emotion"].center_v == 6.0
 
 
 def test_to_pixel_maps_camera_centre_to_image_centre():
-    cam = sprite_cameras(0.0, 5.0)["front"]
+    cam = sprite_cameras(0.0, 5.0, 4.0)["front"]
     assert to_pixel(0.0, cam.center_v, cam) == (512.0, 512.0)
 
 
 def test_to_pixel_v_up_is_row_up():
-    cam = sprite_cameras(0.0, 5.0)["front"]
+    cam = sprite_cameras(0.0, 5.0, 4.0)["front"]
     _, low = to_pixel(0.0, 1.0, cam)
     _, high = to_pixel(0.0, 4.0, cam)
     assert high < low
 
 
 def test_to_pixel_u_right_is_column_right_and_spans_the_ortho_scale():
-    cam = sprite_cameras(0.0, 5.0)["front"]
+    cam = sprite_cameras(0.0, 5.0, 4.0)["front"]
     left, _ = to_pixel(-cam.ortho_scale / 2, cam.center_v, cam)
     right, _ = to_pixel(cam.ortho_scale / 2, cam.center_v, cam)
     assert left == pytest.approx(0.0)
@@ -119,7 +120,7 @@ def test_frame_bounds_matches_blender_bound_box():
 
 
 def test_every_camera_location_projects_to_the_image_centre_column():
-    for cam in sprite_cameras(0.0, 5.0).values():
+    for cam in sprite_cameras(0.0, 5.0, 4.0).values():
         u, _, _ = project(Vec3(*cam.location), cam.view)
         assert u == pytest.approx(0.0, abs=1e-9), cam.name
 
@@ -153,3 +154,27 @@ def test_gp_utils_uses_the_shared_envelope():
     from pipeline.gp.infrastructure import gp_utils
     assert gp_utils.envelope is stroke_envelope.envelope
     assert not hasattr(gp_utils, "_envelope")
+
+
+FACED = ["sasha", "trevor", "neil", "lynx", "auditor", "syndicate"]
+
+
+@pytest.mark.parametrize("name", FACED)
+def test_emotion_camera_contains_hair_top_and_chin(name):
+    cfg = _cfg(name)
+    _, z_max = frame_bounds(framing_specs(cfg))
+    emo = character_cameras(cfg)["emotion"]
+    assert emo.center_v - emo.ortho_scale / 2 < chin_z(cfg)
+    assert emo.center_v + emo.ortho_scale / 2 > z_max
+
+
+@pytest.mark.parametrize("name", FACED)
+def test_emotion_camera_is_head_sized(name):
+    cfg = _cfg(name)
+    z_min, z_max = frame_bounds(framing_specs(cfg))
+    assert character_cameras(cfg)["emotion"].ortho_scale < 0.5 * (z_max - z_min)
+
+
+def test_character_cameras_are_sprite_cameras_of_the_framed_frame():
+    cfg = _cfg("sasha")
+    assert character_cameras(cfg) == sprite_cameras(*frame_bounds(framing_specs(cfg)), chin_z(cfg))

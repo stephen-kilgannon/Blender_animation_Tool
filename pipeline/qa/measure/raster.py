@@ -5,8 +5,8 @@ import math
 import numpy as np
 
 from pipeline.character.domain.sprite_framing import (
-    EMOTION_VIEW, RENDER_RESOLUTION, CameraFraming, figure_height, frame_bounds, frame_passes,
-    framing_specs, sprite_cameras, to_pixel,
+    EMOTION_VIEW, RENDER_RESOLUTION, CameraFraming, character_cameras, figure_height, frame_passes,
+    to_pixel,
 )
 from pipeline.draw.compositor import composite, line_width_for, sort_key
 from pipeline.draw.constants import LAYER_STACK
@@ -32,7 +32,7 @@ def _check_emotion_frame(cfg: dict, look: str, view: str, emotion: str | None) -
 def render_frame(cfg: dict, look: str, view: str, registry_dir: str = "registry",
                  emotion: str | None = None) -> CameraFraming:
     _check_emotion_frame(cfg, look, view, emotion)
-    cams = sprite_cameras(*frame_bounds(framing_specs(cfg, registry_dir)))
+    cams = character_cameras(cfg, registry_dir)
     return cams["emotion"] if emotion is not None else cams[view]
 
 

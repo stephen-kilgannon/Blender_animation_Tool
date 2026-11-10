@@ -361,3 +361,12 @@ frames. Tier A/B: 354 passed, 17 skipped; 0 build tracebacks.
 **Open:** trevor's stubble is still the existing sign-gated shade on `head/angular.json`, and it reads as jaw shading.
 Real stubble needs a stipple primitive, because seam dashes always come out as about four long runs (rung 4, W3
 trevor). Scorer notes: auditor's forehead lines are too heavy and too wide; trevor's brackets are slightly heavy.
+
+## Tier C completion, Task 3: emotion close-ups show the whole head (2026-11-10)
+
+The emotion camera used figure-height fractions (top margin 0.12, span 0.22). Its top edge sat about 0.007 figure
+heights below the hair top, so every close-up clipped the hair. `sprite_cameras(z_min, z_max, chin)` now frames
+the skeleton's `chin` joint to the drawn top (hair included), padded 10% of that span on each side.
+`character_cameras(cfg)` is the one entry point, used by assembly and the measurement raster, so renders and
+measurement frame identically. Body views are unchanged and no goldens moved. All nine characters were rebuilt with 0
+tracebacks, and every faced close-up shows hair top to chin.

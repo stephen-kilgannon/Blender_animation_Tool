@@ -16,8 +16,8 @@ _FRAME_FILL = 0.97
 _DISTANCE = 6.0
 _QUARTER_OFFSET = 4.243
 _TILT = 1.5708
-_EMOTION_TOP_MARGIN = 0.12
-_EMOTION_SPAN = 0.22
+# the close-up spans chin to hair top, padded by this share of that span on each side
+_EMOTION_PAD = 0.10
 # emotion frames draw the first look's front body with each emotion's face
 EMOTION_VIEW = "front"
 # bound_box reads the scene's current frame at assembly, which is the first look's front
@@ -34,17 +34,17 @@ class CameraFraming:
     center_v: float
 
 
-def sprite_cameras(z_min: float, z_max: float) -> dict:
+def sprite_cameras(z_min: float, z_max: float, chin: float) -> dict:
     height = z_max - z_min
     center = (z_max + z_min) / 2.0
     scale = height / _FRAME_FILL
-    emotion_center = (center + height / 2.0) - height * _EMOTION_TOP_MARGIN
+    emotion_center = (z_max + chin) / 2.0
+    emotion_scale = (z_max - chin) * (1.0 + 2.0 * _EMOTION_PAD)
     placements = (
         ("front", "front", (0.0, -_DISTANCE), 0.0, center, scale),
         ("side", "side", (_DISTANCE, 0.0), 1.5708, center, scale),
         ("quarter", "quarter", (_QUARTER_OFFSET, -_QUARTER_OFFSET), 0.7854, center, scale),
-        ("emotion", EMOTION_VIEW, (0.0, -_DISTANCE), 0.0, emotion_center,
-         height * _EMOTION_SPAN / _FRAME_FILL),
+        ("emotion", EMOTION_VIEW, (0.0, -_DISTANCE), 0.0, emotion_center, emotion_scale),
     )
     return {
         name: CameraFraming(name=name, view=view, location=(x, y, v),
@@ -81,9 +81,21 @@ def to_pixel(u: float, v: float, cam: CameraFraming,
     return (width / 2.0 + u * per_unit, height / 2.0 - (v - cam.center_v) * per_unit)
 
 
-def figure_height(cfg: dict, registry_dir: str = "registry") -> float:
+def _skeleton(cfg: dict, registry_dir: str):
     anatomy = resolve_anatomy(load_anatomy(cfg["archetype"], registry_dir), cfg.get("anatomy", {}))
-    return solve_skeleton({**anatomy, "pose": cfg.get("pose", {})}).height()
+    return solve_skeleton({**anatomy, "pose": cfg.get("pose", {})})
+
+
+def figure_height(cfg: dict, registry_dir: str = "registry") -> float:
+    return _skeleton(cfg, registry_dir).height()
+
+
+def chin_z(cfg: dict, registry_dir: str = "registry") -> float:
+    return _skeleton(cfg, registry_dir).joints["chin"].pos.z
+
+
+def character_cameras(cfg: dict, registry_dir: str = "registry") -> dict:
+    return sprite_cameras(*frame_bounds(framing_specs(cfg, registry_dir)), chin_z(cfg, registry_dir))
 
 
 # body and face composite apart, body first; a bot's expression is drawn with its look
