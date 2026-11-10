@@ -334,3 +334,30 @@ narrow, sly, heavy lids); neil's brows are blobby ovals (reference: thick, worri
 keeps flat brows and neutral eyes (reference: V brows, narrowed eyes, cheek creases); sasha's eyes are narrow under a
 heavy lash bar and the tan crease reads as a second brow. Common: resting eyes too round and brows too high above
 the eyes; most references have heavier lids with the brows close above them.
+
+## Tier C completion, Task 2: `face.detail` wired (2026-11-10)
+
+Rung 3, generic. Face feature parts now honour `enabled_by` (the gate moved to `pipeline/draw/gates.py` and is shared
+with the engine), and a feature's anchors are read from its file's `anchor`, so a feature can sit on an existing
+anchor. Four new features in `anatomy/humanoid.json` `features`: `under_eye` (eye anchors), `nasolabial` (mouth,
+sized by `mouth.width`), `forehead` (brow anchors) and `cleft` (jaw). Each is gated by `face.detail.<key>` and sized
+by it through `scale_from`: 0 or absent draws nothing, 1 is the authored size. The schema types the five detail
+keys (0–2). Every earlier `under_eye`/`nasolabial` value was invisible (both were in `dead_keys.json`); they were
+re-set from the references and the two entries removed. Tests: `tests/test_draw_face_detail.py`.
+
+**Blind pair, round 1** (`renders/_t2_blind/`, before = `renders/_t2_before/`): auditor (forehead lines, eye bags,
+creases) won, high; trevor (long creases) and syndicate (long creases, cleft) lost: the long folds read as age and
+jowls, and the chin mark as a stray drip.
+
+**Round 2** (`renders/_t2_blind2/`, fresh scorer) used per-character styles via `face.styles.nasolabial`:
+`features/nasolabial/short.json` (trevor, short brackets at the smirk corners) won, medium, and
+`features/nasolabial/cheekbone.json` (syndicate, higher strokes slanting toward the cheekbone) won, medium-high.
+The cleft stays off (`cleft` 0.0): it lost and was not retried.
+
+**Kept:** auditor `nasolabial`/`under_eye`/`forehead_lines` 1.0; trevor `nasolabial` 1.0 `short`; syndicate
+`nasolabial` 1.0 `cheekbone`. The other faces draw no detail. Goldens moved only for those three characters' emotion
+frames. Tier A/B: 354 passed, 17 skipped; 0 build tracebacks.
+
+**Open:** trevor's stubble is still the existing sign-gated shade on `head/angular.json`, and it reads as jaw shading.
+Real stubble needs a stipple primitive, because seam dashes always come out as about four long runs (rung 4, W3
+trevor). Scorer notes: auditor's forehead lines are too heavy and too wide; trevor's brackets are slightly heavy.

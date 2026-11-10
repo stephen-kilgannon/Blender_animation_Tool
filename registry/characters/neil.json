@@ -106,7 +106,7 @@
     "nose": {"length": 0.22, "bridge_width": 0.09, "tip_width": 0.256, "nostril_flare": 0.45},
     "mouth": {"width": 0.733, "upper_fullness": 0.04, "lower_fullness": 0.06, "corner_turn": -0.04, "philtrum": 0.05},
     "ears": {"height": 1.045, "width": 0.12, "protrusion": -0.103},
-    "detail": {"nasolabial": 0.0, "under_eye": 0.3, "stubble": 0.0, "highlight_color": "#D8BC9C"}
+    "detail": {"nasolabial": 0.0, "under_eye": 0.0, "stubble": 0.0, "highlight_color": "#D8BC9C"}
   },
   "pose": {
     "targets": {

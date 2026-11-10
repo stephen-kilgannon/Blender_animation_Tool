@@ -1,0 +1,11 @@
+{
+  "feature": "nasolabial",
+  "mirror": false,
+  "anchor": "mouth",
+  "parts": [
+    {"prim": "blob", "anchor": "mouth", "mat": "line.warm", "weight": "detail", "layer_hint": "face", "subdivisions": 10, "enabled_by": "face.detail.nasolabial", "scale_from": ["mouth.width", "detail.nasolabial"],
+     "pts": [[-0.475, 0.490], [-0.595, 0.250], [-0.655, -0.010], [-0.680, 0.000], [-0.620, 0.260], [-0.500, 0.500]]},
+    {"prim": "blob", "anchor": "mouth", "mat": "line.warm", "weight": "detail", "layer_hint": "face", "subdivisions": 10, "enabled_by": "face.detail.nasolabial", "scale_from": ["mouth.width", "detail.nasolabial"],
+     "pts": [[0.500, 0.500], [0.620, 0.260], [0.680, 0.000], [0.655, -0.010], [0.595, 0.250], [0.475, 0.490]]}
+  ]
+}

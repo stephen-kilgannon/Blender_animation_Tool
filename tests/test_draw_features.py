@@ -13,6 +13,7 @@ ROOT = pathlib.Path(__file__).parent.parent
 REG = str(ROOT / "registry")
 FEATURES = ROOT / "registry" / "features"
 EXPECTED = ("jaw", "ear", "eye", "brow", "nose", "mouth")
+DETAIL = ("under_eye", "nasolabial", "forehead", "cleft")
 MOUTH_SHAPES = ("neutral", "parted", "closed", "smirk", "smile", "frown", "grimace",
                 "open_o")
 
@@ -31,12 +32,12 @@ def _share(dirs):
     return filtered, total
 
 
-def test_all_six_feature_files_exist():
-    assert sorted(p.stem for p in FEATURES.glob("*.json")) == sorted(EXPECTED)
+def test_every_feature_file_exists():
+    assert sorted(p.stem for p in FEATURES.glob("*.json")) == sorted(EXPECTED + DETAIL)
 
 
 def test_the_archetype_feature_list_matches_the_files():
-    assert set(load_anatomy("humanoid", REG)["features"]) == set(EXPECTED)
+    assert set(load_anatomy("humanoid", REG)["features"]) == set(EXPECTED + DETAIL)
 
 
 def test_six_files_yield_the_nine_features():

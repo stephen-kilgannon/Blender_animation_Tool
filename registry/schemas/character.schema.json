@@ -222,10 +222,10 @@
         "nose": {"type": "object", "additionalProperties": true},
         "mouth": {"type": "object", "additionalProperties": true, "not": {"required": ["lip_color"]}},
         "ears": {"type": "object", "additionalProperties": true},
-        "detail": {"type": "object", "additionalProperties": true},
+        "detail": {"type": "object", "additionalProperties": true, "properties": {"under_eye": {"type": "number", "minimum": 0, "maximum": 2}, "nasolabial": {"type": "number", "minimum": 0, "maximum": 2}, "forehead_lines": {"type": "number", "minimum": 0, "maximum": 2}, "cleft": {"type": "number", "minimum": 0, "maximum": 2}, "stubble": {"type": "number", "minimum": 0, "maximum": 2}}},
         "styles": {
           "type": "object",
-          "propertyNames": {"enum": ["jaw", "ear", "eye", "brow", "nose", "mouth"]},
+          "propertyNames": {"enum": ["jaw", "ear", "eye", "brow", "nose", "mouth", "under_eye", "nasolabial", "forehead", "cleft"]},
           "additionalProperties": {"allOf": [{"$ref": "#/$defs/style_name"}, {"not": {"const": "none"}}]}
         }
       }

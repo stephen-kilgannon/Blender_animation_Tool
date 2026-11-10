@@ -1,0 +1,9 @@
+{
+  "feature": "cleft",
+  "mirror": false,
+  "anchor": "jaw",
+  "parts": [
+    {"prim": "blob", "anchor": "jaw", "mat": "line.warm", "weight": "detail", "layer_hint": "face", "subdivisions": 10, "enabled_by": "face.detail.cleft", "scale_from": ["detail.cleft"],
+     "pts": [[0.000, 0.220], [0.025, 0.130], [0.000, 0.050], [-0.015, 0.060], [0.008, 0.130], [-0.012, 0.210]]}
+  ]
+}

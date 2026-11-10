@@ -45,7 +45,7 @@
     "toe":      [0.118, 0.239]
   },
   "bodyparts": ["hair", "neck", "head", "torso", "arm", "hand", "leg", "foot"],
-  "features": ["jaw", "ear", "eye", "brow", "nose", "mouth"],
+  "features": ["jaw", "ear", "eye", "brow", "nose", "mouth", "under_eye", "nasolabial", "forehead", "cleft"],
   "head_bands": {"chin_line": 0.04, "jaw_line": 0.2, "forehead_line": 0.78},
   "style": {
     "base_radius_frac": 0.0035,

@@ -8,6 +8,7 @@ import os
 
 from pipeline.draw.anatomy import bodypart_path, load_anatomy, part_source
 from pipeline.draw.constants import EMOTION_FRAME_MAP, EMOTIONS  # noqa: F401
+from pipeline.draw.gates import gated
 from pipeline.draw.head_shape import outline_reach, skull_factors, warp_views
 from pipeline.draw.primitives import emit_part
 from pipeline.draw.projection import VIEW_AZIMUTH, half_extent, project, screen_right
@@ -403,8 +404,7 @@ def _sides(doc: dict, anchors: dict, view: str) -> tuple:
     if view != "side":
         return ("L", "R")
     # face paths are never occluded, so the far eye, brow and ear would draw over the near ones
-    feature = doc["feature"]
-    return (min(("L", "R"), key=lambda s: project(anchors[f"{feature}.{s}"], view)[2]),)
+    return (min(("L", "R"), key=lambda s: project(anchors[doc["anchor"].format(side=s)], view)[2]),)
 
 
 def build_face_paths(skeleton: Skeleton, face: dict, emotion: dict, view: str,
@@ -425,11 +425,15 @@ def build_face_paths(skeleton: Skeleton, face: dict, emotion: dict, view: str,
         for side in _sides(doc, base, view):
             key = f"{feature_name}.{side}" if side else feature_name
             transform = emotion.get(key, {})
+            anchor = doc["anchor"].format(side=side) if side else doc["anchor"]
             squash = (1.0 if feature_name == "ear"
-                      else _foreshortening(skeleton, base[key], view))
+                      else _foreshortening(skeleton, base[anchor], view))
             emitted = {}
             clips = {}
             for index, part in enumerate(doc["parts"]):
+                part = gated(part, {"face": face})
+                if part is None:
+                    continue
                 spec = _resolve_face_part(part, doc, face, transform, scale, side,
                                           squash, clips)
                 out = emit_part(rig, view, spec, defaults, emitted=emitted)

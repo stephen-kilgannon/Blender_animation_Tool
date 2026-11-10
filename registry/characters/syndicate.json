@@ -194,12 +194,13 @@
       "protrusion": -0.09
     },
     "detail": {
-      "nasolabial": 0.08,
-      "under_eye": 0.15,
+      "nasolabial": 1.0,
+      "under_eye": 0.0,
+      "cleft": 0.0,
       "stubble": 0.0,
       "highlight_color": "#E6C2B6"
     },
-    "styles": {"brow": "wedge"}
+    "styles": {"nasolabial": "cheekbone", "brow": "wedge"}
   },
   "skin": {
     "tone": "#D4A89E"

@@ -5,7 +5,7 @@
   "required": ["feature", "mirror", "anchor", "parts"],
   "additionalProperties": false,
   "properties": {
-    "feature": {"enum": ["jaw", "ear", "eye", "brow", "nose", "mouth"]},
+    "feature": {"enum": ["jaw", "ear", "eye", "brow", "nose", "mouth", "under_eye", "nasolabial", "forehead", "cleft"]},
     "mirror": {"type": "boolean"},
     "anchor": {"type": "string", "minLength": 1},
     "shape_key": {"type": "string"},
@@ -42,7 +42,7 @@
             {"type": "string"},
             {"type": "array", "minItems": 1, "items": {"type": "string"}}
           ]},
-          "pts_from_shape": {"type": "boolean"},
+          "pts_from_shape": {"type": "boolean"}, "enabled_by": {"type": "string", "pattern": "^face[.]detail[.][a-z_]+$"},
           "clip_to": {"type": "string"},
           "views": {"type": "array", "minItems": 1, "uniqueItems": true,
                     "items": {"enum": ["front", "side", "quarter"]}},

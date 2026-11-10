@@ -1150,11 +1150,6 @@
     "review": "pending user"
   },
   {
-    "key": "characters/{character}.json:/face/detail/nasolabial",
-    "reason": "read by no code: the face reads only eyes.width, eyes.spacing, eyes.iris_frac, eyes.pupil_frac, eyes.catchlight, brows.length, ears.height, ears.protrusion, nose.tip_width, mouth.width and mouth.shape from the face block (`face.py:86-87`, `scale_from` in `features/*.json`); emotion transforms of the same name act on the emotion, not on this resting value",
-    "review": "pending user"
-  },
-  {
     "key": "characters/auditor.json:/face/detail/stubble",
     "reason": "no part reads it for this character: the only consumer is `enabled_by: face.detail.stubble` on `bodyparts/head/angular.json:12`, and this character's head style is long, not angular (its value is 0.0)",
     "review": "pending user"
@@ -1177,11 +1172,6 @@
   {
     "key": "characters/trevor.json:/face/detail/stubble",
     "reason": "only its sign is read: it gates `bodyparts/head/angular.json:12` (stubble) through `enabled_by`, and `_gated` draws a gated part only while the number is positive (`engine.py:50-58`); the value 0.6 stays positive at any small step",
-    "review": "pending user"
-  },
-  {
-    "key": "characters/{character}.json:/face/detail/under_eye",
-    "reason": "read by no code: the face reads only eyes.width, eyes.spacing, eyes.iris_frac, eyes.pupil_frac, eyes.catchlight, brows.length, ears.height, ears.protrusion, nose.tip_width, mouth.width and mouth.shape from the face block (`face.py:86-87`, `scale_from` in `features/*.json`); emotion transforms of the same name act on the emotion, not on this resting value",
     "review": "pending user"
   },
   {

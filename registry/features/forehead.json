@@ -1,0 +1,11 @@
+{
+  "feature": "forehead",
+  "mirror": true,
+  "anchor": "brow.{side}",
+  "parts": [
+    {"prim": "blob", "anchor": "brow.{side}", "mat": "line.warm", "weight": "detail", "layer_hint": "face", "subdivisions": 10, "enabled_by": "face.detail.forehead_lines", "scale_from": ["detail.forehead_lines"],
+     "pts": [[-0.300, 0.340], [0.100, 0.390], [0.500, 0.350], [0.500, 0.330], [0.100, 0.365], [-0.300, 0.320]]},
+    {"prim": "blob", "anchor": "brow.{side}", "mat": "line.warm", "weight": "detail", "layer_hint": "face", "subdivisions": 10, "enabled_by": "face.detail.forehead_lines", "scale_from": ["detail.forehead_lines"],
+     "pts": [[-0.200, 0.600], [0.150, 0.640], [0.500, 0.610], [0.500, 0.590], [0.150, 0.615], [-0.200, 0.580]]}
+  ]
+}

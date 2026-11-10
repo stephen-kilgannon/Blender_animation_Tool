@@ -5,6 +5,7 @@ from dataclasses import fields, replace
 
 from pipeline.draw.anatomy import bodypart_path, load_anatomy, part_source, resolve_anatomy
 from pipeline.draw.face import build_face_paths, resolve_emotion
+from pipeline.draw.gates import gated
 from pipeline.draw.hands import shape_hand_part
 from pipeline.draw.head_shape import head_targets, skull_factors, warp_views
 from pipeline.draw.primitives import JSON_KEY_ALIASES, PRIMITIVES, emit_part
@@ -49,18 +50,7 @@ def bodypart_style(cfg: dict, part: str) -> str | None:
 
 
 # a gated part draws only while the cfg number it names is positive; absent means off
-def _gated(part: dict, cfg: dict) -> dict | None:
-    gate = part.get("enabled_by")
-    if gate is None:
-        return part
-    cur = cfg
-    for key in gate.split("."):
-        if not isinstance(cur, dict) or key not in cur:
-            return None
-        cur = cur[key]
-    if isinstance(cur, bool) or not isinstance(cur, (int, float)) or cur <= 0:
-        return None
-    return {k: v for k, v in part.items() if k != "enabled_by"}
+_gated = gated
 
 
 def _accepts(prim: str, key: str) -> bool:
