@@ -4,6 +4,8 @@ One-sentence summaries of significant commits.
 
 ## 2026-11-10 (tier C completion)
 
+**b376d5f** - Tier C Task 3: emotion close-ups now frame the chin to the hair top with padding (the old fractions clipped every character's hair), through one camera helper shared by assembly and measurement, with all 3032 tests passing.
+
 **46d2fb8** - Tier C Task 2: the dead `face.detail` keys now draw eye bags, smile creases, forehead lines and a cleft, each sized by its value; blind pairs kept auditor's lines and per-character crease styles for trevor and syndicate (the cleft lost), with all 3019 tests passing.
 
 **16edf95** - Tier C Task 1: five resting-face fixes won their blind pairs (sasha and trevor brows and lids, a thinner lynx brow, neil's round stare behind thinner glasses, syndicate's closed happy smirk) and auditor's raised brows were reverted, with all 2991 tests passing.
