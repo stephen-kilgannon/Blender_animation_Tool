@@ -4,6 +4,8 @@ One-sentence summaries of significant commits.
 
 ## 2026-11-10 (tier C completion)
 
+**46d2fb8** - Tier C Task 2: the dead `face.detail` keys now draw eye bags, smile creases, forehead lines and a cleft, each sized by its value; blind pairs kept auditor's lines and per-character crease styles for trevor and syndicate (the cleft lost), with all 3019 tests passing.
+
 **16edf95** - Tier C Task 1: five resting-face fixes won their blind pairs (sasha and trevor brows and lids, a thinner lynx brow, neil's round stare behind thinner glasses, syndicate's closed happy smirk) and auditor's raised brows were reverted, with all 2991 tests passing.
 
 ## 2026-11-07 (tier C quality lift)
