@@ -370,3 +370,58 @@ the skeleton's `chin` joint to the drawn top (hair included), padded 10% of that
 `character_cameras(cfg)` is the one entry point, used by assembly and the measurement raster, so renders and
 measurement frame identically. Body views are unchanged and no goldens moved. All nine characters were rebuilt with 0
 tracebacks, and every faced close-up shows hair top to chin.
+
+## W1 checkpoint: independent scorer, all nine (2026-11-10)
+
+One fresh scorer with `gp-visual-score` only, from contact sheets and renders against `characters/<name>/`. No
+history.
+
+| Character | Sil | Turn | Emo | Tech | Baseline 2026-10-21 (Sil/Turn/Emo/Tech) |
+|---|---|---|---|---|---|
+| sasha | 5.5 | 5.0 | 6.0 | 6.0 | 6.0 / 5.5 / 6.0 / 6.5 |
+| trevor | 5.5 | 5.0 | 5.5 | 6.0 | 6.5 / 6.0 / 6.0 / 6.5 |
+| neil | 6.0 | 5.5 | 5.5 | 6.0 | 6.0 / 5.0 / 6.0 / 6.5 |
+| lynx | 6.0 | 5.5 | 5.0 | 6.0 | 5.5 / 5.0 / 5.5 / 6.5 |
+| auditor | 5.5 | 5.5 | 6.0 | 6.0 | 6.5 / 6.0 / 6.0 / 6.5 |
+| syndicate | 5.0 | 4.5 | 5.0 | 5.5 | 5.5 / 5.0 / 5.0 / 6.0 |
+| enforcer | 5.0 | 4.5 | 2.0 | 6.0 | 6.0 / 5.0 / n/a / 6.5 |
+| cryptolocker | 6.5 | 5.5 | 2.0 | 6.0 | 6.5 / 6.0 / n/a / 7.0 |
+| steve | 7.0 | 6.5 | 2.0 | 7.0 | 7.0 / 6.5 / 1.0 / 7.0 |
+| **mean** | **5.8** | **5.3** | **4.3** | **6.1** | 6.2 / 5.6 / — / 6.6 |
+
+**Verdict: below the bar in every category for every character.** The absolute scores are flat to slightly down
+against the baseline, from a different scorer (single scores are noisy; see W1.1). The W1 changes each won a blind
+pair, yet the absolute numbers did not move. The scorer names **body and garment shape** as what caps every score:
+- boxy segmented arm tubes with hard seams; stub or missing hands;
+- a flat side-view torso; a triangular pelvis panel at the crotch;
+- blob shoes;
+- small narrow heads on long necks;
+- uniform line weight.
+
+Faceless and bot emotions are identical across all six frames (2.0). These are W2, W3 and W4 items. Faces are no
+longer the top gap for any character except as hair.
+
+Top gaps, most important first (they seed W3):
+- **sasha:** lapels float as two ellipses (no notch V or waist button); boxy sleeves, stub hands and boot feet
+  (reference: slim pumps); flat hair dome with no fringe, squashed side profile.
+- **trevor:** face narrow and long on a long neck, and the hair is a dreadlock crown (reference: shaggy swept-back
+  mop); the jacket is a plain box (no biker lapels, zip or belt); hands lost behind the hem, crotch triangle, blob
+  boots.
+- **neil:** sleeves end at the elbow; the hair is a small tuft (reference: a wide mop over the forehead); head small
+  on a long neck, pelvis triangle, a lump of hood in the side view.
+- **lynx:** sleeves end at the elbow; the swept side of the hair is spiky and blocks half the face in close-ups;
+  the happy mouth is a toothy wedge and the angry and defeated faces are only a mouth flip.
+- **auditor:** huge sausage arms with ball shoulders and tiny hands; small head with big ears, and the forehead
+  wrinkles read as "old"; plain belt, blob shoes, bulging trouser seat.
+- **syndicate:** the hair is a tall flat-top box (reference: short side-parted quiff); the coat hem flares into
+  skirt flaps, with puffed sleeves; the waistcoat is hidden, there is an ankle gap, and the stressed mouth is a
+  tongue blob.
+- **enforcer:** the six emotions are identical; the helmet is a small hood (reference: a large full-face helmet
+  with a V-visor and antenna); the torso is a vase shape, the pads are flat squares and the hands are missing.
+- **cryptolocker:** the six emotions are identical; box arms leave a notch at the shoulder and pink finger stubs
+  show; the sling bag and pouch are blobs, and the mask has no moustache.
+- **steve:** the six emotions are identical (same smiley); the stickers are plain squares and the wire wraps are
+  missing; the wheel has no tread or hub, and the side screen bezel and cup holder are featureless.
+
+Common to the humanoids: the Focused face is barely different from Neutral, and the Stressed open mouth reads as a
+tongue.
