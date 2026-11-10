@@ -309,3 +309,28 @@ five restyled characters only (turnaround goldens carry no face).
 bump), and guarded by `test_every_faced_character_produces_every_feature_landmark` (fails for the five without the
 fix). Also fixed: the skills named the deleted round-1 styles; the winding test could pass with no blob; a test now
 pins the schema's `styles` enum to the humanoid feature list.
+
+## Tier C completion, Task 1: open face items (2026-11-10)
+
+Plan: `docs/superpowers/plans/2026-11-10-tier-c-completion.md`. Rung 1 except two single-user parts (rung 2, one
+user each).
+
+| Character | Change | Blind pair (`renders/_t1_blind/`) | Kept |
+|---|---|---|---|
+| sasha | Neutral brows lower and angled inward (`dv` −0.03, `inner_dz` −0.15); lower lid up (`squint` 0.08 → 0.34) to close the white band under the iris | after, medium | yes |
+| trevor | Neutral brows lower (`dv` −0.05 / −0.03), L inner end down (`inner_dz` −0.18), R kept raised for the skeptical asymmetry | after, medium | yes |
+| auditor | Neutral inner brow ends raised (`inner_dz` +0.1) | **before**, high: raised brows read as alarmed; his reference brows sit low on the frames | **reverted** |
+| lynx | `features/brow/sharp.json` (lynx only) thinned to 0.55× about its centreline | after, low–medium | yes |
+| neil | Neutral `lid_cover` 0, `squint` −0.35 (round stare); `wardrobe/glasses_thick.json` (neil only) rims `silhouette` → `contour` weight, lenses 0.015 deeper so the opened eye shows | after, high | yes |
+| syndicate | Happy: open `smile` → closed `smirk` (openness 0.7, corner_turn 0.2, rot 0.05) | after, high | yes |
+
+5 of 6 kept. Goldens moved only for sasha/trevor neutral, syndicate happy, lynx's six emotions and neil (three views
+plus neutral, from the glasses). Tier A/B: 330 passed, 17 skipped; 0 build tracebacks.
+
+Scorer's remaining face gaps (for W3): auditor's brows are thick blocks (reference thin, drooping), his glasses
+are heavy black bars (reference thin metal), and he lacks eye bags and wrinkles (Task 2); trevor's eyes should squint
+and he has no stubble (Task 2); lynx's brows need a sharper inward-down angle and her eyes are too round (reference:
+narrow, sly, heavy lids); neil's brows are blobby ovals (reference: thick, worried inner rise); syndicate's happy face
+keeps flat brows and neutral eyes (reference: V brows, narrowed eyes, cheek creases); sasha's eyes are narrow under a
+heavy lash bar and the tan crease reads as a second brow. Common: resting eyes too round and brows too high above
+the eyes; most references have heavier lids with the brows close above them.

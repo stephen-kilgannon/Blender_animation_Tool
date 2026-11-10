@@ -331,9 +331,10 @@
         "squint": 0.18
       },
       "mouth": {
-        "shape": "smile",
-        "corner_turn": 0.4,
-        "openness": 1.35
+        "shape": "smirk",
+        "corner_turn": 0.2,
+        "openness": 0.7,
+        "rot": 0.05
       }
     },
     "Focused": {
