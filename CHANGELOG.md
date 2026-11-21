@@ -4,6 +4,16 @@ One-sentence summaries of significant commits.
 
 ## 2026-11-21 (tier C completion)
 
+**ec31efe** - Tier C Task 9: syndicate's trousers now fall onto his shoes with no bare ankle stub, through a new generic tube `extend_b` passed from his look (sasha's bare ankles unchanged), winning its blind pair 1/1 high; also fixes the gates the first round broke (tie density, vocabulary, head depth band, re-recorded bound box).
+
+**0e00195** - Tier C Task 9: syndicate's tie now tucks into his waistcoat's V (a syndicate-only `tie_short`) with the vest buttons visible below it, and a skirted panel hangs in front of the legs, so the trouser leg no longer draws over his coat in quarter and profile; blind pair 1/1 high.
+
+**5d28d81** - Tier C Task 9: syndicate's resting face now carries the reference's smirk, Stressed is a tense grimace instead of a gasping open mouth, and Angry's corners no longer droop into sadness; blind pair 1/1 medium-high.
+
+**45d2d5f** - Tier C Task 9: syndicate's face is set to the widths, brow line and brow length measured from his reference, with the brow-width cap raised from 1.05x to 1.35x of the eye because his reference brow measures 1.30x; blind pair 1/1 medium.
+
+**c794ffe** - Tier C Task 9: syndicate's slick hair is redrawn to hug the skull with the hairline at the reference's height, replacing a flat-topped slab; blind pair 1/1 medium.
+
 **4b0b66d** - Tier C Task 9: syndicate's overcoat is now one long open coat to the knee, drawn by a new generic panel `skirt` (the panel's own outline carried below its hem), instead of a hip-length jacket with two flared tail blobs, winning its blind pair 1/1 with front IoU 0.8561.
 
 **24b8792** - Tier C Task 20: steve's CRT screen now shows a different pixel face per emotion (six glyph files in `registry/screens/`, drawn through a `glyphs` slot in `crt_head`) instead of one fixed smiley, winning both blind pairs with his turnaround unchanged; all 3135 tests pass.
