@@ -719,3 +719,11 @@ strip; a stray line under the waistcoat in quarter.
   quiff … echoes the reference more closely"). Still missing: a taller, layered quiff with more tufts and strands;
   the gate caps height. `bound_box_z` re-recorded from Blender (7.93749, equal to the pure bounds). Goldens:
   syndicate only. Gates: 521 passed, 17 skipped before the fixture; sprite framing 39 passed.
+
+### Task 9, round 2: a stronger Angry and a calmer Focused, lost (2026-11-21)
+
+- Tried: Angry brows knitted harder (inner −0.16, outer +0.18) with a wider grimace (openness 0.95); Focused with level
+  brows, narrower eyes and a smaller closed mouth.
+- Blind pair (emotion rows, fresh scorer): **0/1, lost** (low-medium). The fuller angry mouth read as "sulky or
+  pouting" and blurred into Stressed and Defeated. The old compressed mouth reads as "cold, clenched anger". Reverted.
+  The weakest frame now, per that scorer, is Happy, which is barely different from the Neutral smirk.
