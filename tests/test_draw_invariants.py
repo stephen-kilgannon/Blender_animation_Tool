@@ -196,6 +196,35 @@ def test_the_skin_upper_arm_stays_inside_every_sleeve(piece, part, view):
     assert sv1 <= lv1 + 0.005, (piece, view, sv1, lv1)
 
 
+@pytest.mark.parametrize("piece,part", _sleeve_parts(), ids=lambda v: v if isinstance(v, str) else "")
+@pytest.mark.parametrize("view", ["front", "side", "quarter"])
+def test_the_skin_forearm_stays_inside_every_sleeve(piece, part, view):
+    import json
+    from pipeline.draw.primitives import build_params
+    from pipeline.draw.primitives.sleeve import SleeveParams, emit as sleeve_emit
+    from pipeline.draw.primitives.tube import TubeParams, emit as tube_emit
+    from tests.draw_helpers import prim_defaults, projected_bounds, sasha_skeleton
+
+    s = sasha_skeleton()
+    with open(os.path.join(REG, "bodyparts", "arm.json"), encoding="utf-8") as f:
+        fore = next(p for p in json.load(f)["parts"] if p.get("id") == "fore")
+    skin_part = {**fore, "from": "elbow.L", "to": "wrist.L"}
+    skin = tube_emit(s, view, build_params(TubeParams, skin_part, prim_defaults("tube")))[0]
+    sleeve_part = {**{k: v for k, v in part.items() if k != "mirror"}, "arm": "arm.L"}
+    lower = sleeve_emit(s, view, build_params(SleeveParams, sleeve_part, prim_defaults("sleeve")))[1]
+    su0, su1, sv0, _ = projected_bounds(skin, view)
+    lu0, lu1, lv0, _ = projected_bounds(lower, view)
+    assert su0 >= lu0 - 0.005 and su1 <= lu1 + 0.005, (piece, view, (su0, su1), (lu0, lu1))
+    assert sv0 >= lv0 - 0.005, (piece, view, sv0, lv0)
+
+
+def test_hoodie_sleeves_run_to_the_wrist_with_no_bare_forearm():
+    parts = _piece_parts("hoodie")
+    assert any(p["prim"] == "sleeve" for p in parts)
+    assert not any(p.get("mat") == "skin" for p in parts)
+    assert any(p["prim"] == "band" and p["at"] == "wrist.{side}" for p in parts)
+
+
 
 def _piece_parts(piece_name):
     import json

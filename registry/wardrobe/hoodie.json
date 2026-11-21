@@ -1,14 +1,9 @@
 {
   "piece": "hoodie",
   "parts": [
-    {"id": "sleeve", "prim": "tube", "from": "shoulder.{side}", "to": "elbow.{side}", "girth_a": 0.13, "taper": 1.6, "cap_a": "round", "cap": "flat", "segments": 60, "mat": "suit", "weight": "contour", "layer_hint": "garment", "mirror": true},
+    {"id": "sleeve", "prim": "sleeve", "arm": "arm.{side}", "girth_a": 0.21, "head_cap": "flat", "taper": 0.9, "cuff": 0.0, "shoulder_seam": 0.4, "break_at": 0.9, "segments": 60, "mat": "suit", "weight": "contour", "layer_hint": "garment", "mirror": true},
+    {"id": "cuff", "prim": "band", "at": "wrist.{side}", "mat": "suit.shadow", "weight": "edge", "layer_hint": "garment", "width": 0.10, "wrap": 0.6, "mirror": true},
     {"id": "body", "prim": "panel", "from": "shoulder", "to": "hip", "open_front": 0.0, "hem_at": 0.63, "hem_flare": 0.35, "waist_suppression": 1.0, "shoulder_slope": 0.05, "collar_rise": 0.0, "shade": 0.0, "mat": "suit", "weight": "contour", "layer_hint": "garment"},
-    {"id": "forearm", "prim": "tube", "from": "elbow.{side}", "to": "wrist.{side}", "girth_a": 1.0, "taper": 0.85, "cap": "flat", "segments": 60, "mat": "skin", "weight": "contour", "layer_hint": "exposed", "mirror": true},
-    {"id": "cuff", "prim": "blob", "anchor": "elbow.{side}", "mat": "suit", "weight": "contour", "layer_hint": "garment", "subdivisions": 10, "mirror": true, "pts": {
-       "front": [[-0.2, 0.1], [0.2, 0.1], [0.24, -0.08], [0.23, -0.28], [0.18, -0.4], [0.0, -0.42], [-0.18, -0.4], [-0.23, -0.28], [-0.24, -0.08]],
-       "side": [[-0.2, 0.1], [0.2, 0.1], [0.24, -0.08], [0.23, -0.3], [0.16, -0.48], [0.0, -0.5], [-0.18, -0.46], [-0.23, -0.28], [-0.24, -0.08]],
-       "quarter": [[-0.2, 0.1], [0.2, 0.1], [0.24, -0.08], [0.23, -0.28], [0.18, -0.4], [0.0, -0.42], [-0.18, -0.4], [-0.23, -0.28], [-0.24, -0.08]]
-     }},
     {"prim": "blob", "anchor": "waist", "mat": "suit", "weight": "edge", "layer_hint": "garment", "subdivisions": 8, "views": ["front", "quarter"], "pts": {
        "front": [[-0.66, -0.72], [0.0, -0.72], [0.66, -0.72], [0.7, -0.86], [0.0, -0.86], [-0.7, -0.86]],
        "quarter": [[-0.56, -0.72], [0.05, -0.72], [0.62, -0.72], [0.66, -0.86], [0.05, -0.86], [-0.6, -0.86]]

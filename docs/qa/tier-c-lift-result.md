@@ -425,3 +425,13 @@ Top gaps, most important first (they seed W3):
 
 Common to the humanoids: the Focused face is barely different from Neutral, and the Stressed open mouth reads as a
 tongue.
+
+## Tier C completion, Task 5: hoodie sleeves to the wrist (2026-11-10)
+
+`hoodie` (lynx, neil) now draws its sleeve with the `sleeve` primitive (shoulder to wrist, flat head, girth
+0.21, taper 0.9) and a `suit.shadow` band at the wrist as the cuff. The skin forearm and the elbow cuff blob are
+gone. New invariant: the skin forearm stays inside every `sleeve` (all garments, three views). A first try with a
+round sleeve head puffed above the shoulder line and was dropped before scoring.
+
+Blind pair (full-body front + side, independent scorer): **2/2 for the change** (lynx and neil both picked the
+full sleeves). Goldens moved for lynx and neil only. Tier A/B gates: 355 passed, 17 skipped.
