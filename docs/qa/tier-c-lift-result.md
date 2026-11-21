@@ -936,3 +936,20 @@ still blocks syndicate, with the rung each needs:
   help. The dashed centre seam went with it. The tee panel's own centre line stays (a closed panel's two halves).
   Blind pair: **2/2 for the change** (front+side low-medium, emotions medium). Gates: 357 passed, 17 skipped.
   Goldens: trevor only.
+- **Round 3 score** (fresh scorer): **5.2 / 4.6 / 5.7 / 6.8**, flat within scorer noise (round 1: 5.5 / 4.8 / 6.3 /
+  6.1; round 2: 5.3 / 5.0 / 6.3 / 7.0). Task closes on the three-round time box (W2 → close: 5.5 / 5.0 / 5.5 / 6.0 →
+  5.2 / 4.6 / 5.7 / 6.8). Every kept change won its pair (neck 2/2, lapels 1/1, smirk 1/1, tee band 2/2); the absolute
+  scores did not move.
+
+**Trevor blockers, with their rung:**
+- Head and hair: a long, narrow face with a soft chin (head style `angular`, rung 1–2); the spiky hair is preferred
+  over a soft mop in a direct pair but still reads as "dreadlocks" in absolute scoring; a swept-back cut with crown
+  volume is untried (rung 2).
+- Hands-on-hips pose: the forearms hang beside the hips; the reference's flared elbows need the hands at the waist
+  front (rung 1 `pose.targets`, front IoU 0.889 has room).
+- Jacket identity: no asymmetric zip, belt strap, chest zip pocket or cuff zips; the round sleeve caps read as lumps
+  by the neck (`leather_jacket.json`, rung 2).
+- Lower body: the jeans' seat blob reads as a crotch yoke; orange knee bars; tiny cargo pockets; near-invisible pouch
+  (dark on dark: `belt_holster` has no olive role); near-black boots (shared `boots_combat` takes `suit`; a brown boot
+  needs a role per piece or a palette role, rung 2–3).
+- Quarter view: the head turns to near-profile against a three-quarter body (shared quarter projection, rung 3).
