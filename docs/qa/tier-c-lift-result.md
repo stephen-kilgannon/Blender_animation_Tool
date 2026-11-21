@@ -741,3 +741,12 @@ puffed shoulder caps, grey gaps and stacked outlines around the neck in the clos
 This scorer also wants the lapels longer, toward the waist; round 1's scorer called the long ones "suspenders".
 (2) Side view: a hard trapezoid coat with no neck, and a black bar from mid-coat to the floor. (3) Hair still short of
 the reference's volume (the proportion gate caps its height); neutral and happy, and angry and focused, sit close.
+
+### Task 9, round 3: syndicate's shoulders and side bar (2026-11-21)
+
+- Rung 1, look params only (the shared pieces stay unchanged): `dress_shirt` gets `head_cap: flat`, because its
+  round sleeve caps were the "puffed shoulders" poking above the coat; `trousers_slim` gets `shade: 0`, because its
+  side shade band was the black bar showing through the coat in profile.
+- Blind pair (front, fresh scorer): **1/1 high**. A straight sloping shoulder line with a squared corner, where the
+  old version made a "bump-dip-bump". The side view loses the bar. Front IoU 0.8594. Goldens: syndicate's three
+  views. Gates: 747 passed, 17 skipped.

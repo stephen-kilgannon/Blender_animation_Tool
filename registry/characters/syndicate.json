@@ -265,9 +265,9 @@
   "looks": {
     "default": {
       "pieces": [
-        "dress_shirt",
+        {"type": "dress_shirt", "params": {"head_cap": "flat"}},
         "shoes_dress",
-        {"type": "trousers_slim", "params": {"extend_b": 0.15}},
+        {"type": "trousers_slim", "params": {"extend_b": 0.15, "shade": 0.0}},
         "waistcoat",
         "tie_short",
         "overcoat"
