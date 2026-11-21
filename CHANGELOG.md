@@ -281,6 +281,7 @@ One-sentence summaries of significant commits.
 **3d9ca08** - Added auditor's wardrobe pieces (dress_shirt, tie, trousers_wide drawn as belt-to-hem leg blobs, shoes_dress, glasses_wire), all three-view except the shirt pocket to stay inside the per-view filter budget.
 
 **08e6fb6** - The quarter interpolation checks now run on every character without a side reference (auditor, cryptolocker, enforcer, syndicate), skipping each until it migrates.
+**e574316** - enforcer's Stressed visor shows worried brows and Happy a smile, so both read at a glance.
 
 **1f6bc9c** - Migrated lynx to the draw engine at head_count 6.92 (hair to 7.14) in the reused hoodie, own cargo_joggers and boots_ankle, and redrawn undercut/sharp styles, with front IoU 0.9082 and side 0.8750, character_spec.md ruled authoritative over profile.md and spec.md, and sasha, trevor and neil unchanged.
 
