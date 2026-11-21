@@ -4,6 +4,7 @@ One-sentence summaries of significant commits.
 
 ## 2026-11-21 (tier C completion)
 
+**789d1ed** - trevor's resting face is a lopsided half-smirk under a raised brow and his Focused narrows the eyes, so it no longer looks like Neutral; blind pair 1/1.
 **b6f2ad8** - trevor's leather jacket gets a raised collar and wide folded-back biker lapels in place of a thin notch; blind pair 1/1.
 **786e19c** - trevor's head sits on a short, thick neck (the length moves to his legs, so his height is unchanged); blind pair 2/2.
 **d3a0974** - cryptolocker's sling bag is a flat rectangular pouch across the chest instead of a thin capsule; blind pair 1/1.
