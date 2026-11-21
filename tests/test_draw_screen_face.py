@@ -13,7 +13,10 @@ from scripts.regen_golden import serialise
 
 ROOT = Path(__file__).resolve().parent.parent
 GOLDEN = ROOT / "tests" / "golden" / "draw"
-GLYPHS = sorted(p.stem for p in (ROOT / "registry" / "screens").glob("*.json"))
+ALL_GLYPHS = sorted(p.stem for p in (ROOT / "registry" / "screens").glob("*.json"))
+# steve's CRT glyphs are named after the emotions; other screens (enforcer's visor) prefix theirs
+GLYPHS = [g for g in ALL_GLYPHS if "_" not in g]
+VISOR_GLYPHS = [g for g in ALL_GLYPHS if g.startswith("visor_")]
 
 
 def _steve():
@@ -53,6 +56,31 @@ def test_glyph_parts_sit_on_the_screen():
     assert parts == [{"prim": "patch", "anchor": screen["anchor"], "kind": "welt",
                       "du": screen["du"] + 0.1, "dv": screen["dv"] - 0.05, "w": 0.04, "h": 0.03,
                       "mat": "iris", "weight": slot["weight"], "layer_hint": slot["layer_hint"]}]
+
+
+def test_glyph_slot_views_carry_to_its_patches():
+    slot = {"prim": "glyphs", "of": "screen", "default": "x", "mat": "glow", "weight": "detail",
+            "layer_hint": "fx", "views": ["front", "quarter"]}
+    parts = screen_glyph_parts(_screen(), slot, {"rects": [{"du": 0.0, "dv": 0.0, "w": 0.04, "h": 0.03}]})
+    assert parts[0]["views"] == ["front", "quarter"]
+
+
+def test_the_six_visor_glyphs_exist():
+    assert set(VISOR_GLYPHS) == {f"visor_{e.lower()}" for e in EMOTIONS}
+
+
+def _visor():
+    doc = json.loads((ROOT / "registry" / "wardrobe" / "helmet_visor.json").read_text(encoding="utf-8"))
+    return next(p for p in doc["parts"] if p.get("id") == "visor")
+
+
+@pytest.mark.parametrize("glyph", VISOR_GLYPHS)
+def test_each_visor_glyph_inside_the_visor(glyph):
+    pts = _visor()["pts"]["front"]
+    us, vs = [p[0] for p in pts], [p[1] for p in pts]
+    for r in load_screen_glyph(glyph)["rects"]:
+        assert min(us) <= r["du"] - r["w"] / 2 and r["du"] + r["w"] / 2 <= max(us), (glyph, r)
+        assert min(vs) <= r["dv"] - r["h"] / 2 and r["dv"] + r["h"] / 2 <= max(vs), (glyph, r)
 
 
 def test_unknown_glyph_lists_known():

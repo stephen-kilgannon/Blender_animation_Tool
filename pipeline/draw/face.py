@@ -471,5 +471,6 @@ def screen_glyph_parts(screen: dict, slot: dict, glyph: dict) -> list:
     return [{"prim": "patch", "anchor": screen["anchor"], "kind": "welt",
              "du": screen.get("du", 0.0) + r["du"], "dv": screen.get("dv", 0.0) + r["dv"],
              "w": r["w"], "h": r["h"], "mat": r.get("mat", slot["mat"]),
-             "weight": slot["weight"], "layer_hint": slot["layer_hint"]}
+             "weight": slot["weight"], "layer_hint": slot["layer_hint"],
+             **({"views": slot["views"]} if "views" in slot else {})}
             for r in glyph["rects"]]

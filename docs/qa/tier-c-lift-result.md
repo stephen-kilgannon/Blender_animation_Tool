@@ -776,3 +776,16 @@ still blocks syndicate, with the rung each needs:
 - **Shoes** (rung 2, shared with auditor): blocky stubs, not oxfords. **Hands** (shared): small mittens.
 - Known limits: the shared `foot.json` ankle tube draws over the trouser hem in quarter and profile, and overlays can
   only be hidden whole.
+
+## Tier C completion, Task 10 (W3 enforcer): a wraparound visor that changes per emotion (2026-11-21)
+
+- **Helmet** (`helmet_visor.json`, enforcer only): the small shield window inside a thick rim (a balaclava read) is now
+  a visor about 0.87 of the helmet's width with a flat brow and a V to the chin guard, measured from `front.png`; ear
+  cups in front, quarter and side. Blind pair: **1/1 for the change** (medium; "reads as a riot helmet" against "a
+  hood or balaclava").
+- **Visor glyphs** (rung 3): a faceless emotion may name a `screen` glyph (schema), and a `glyphs` slot passes its
+  `views` to the patches it draws, so the visor display stays off the profile. Six `registry/screens/visor_*.json`
+  glyphs: Neutral is the old three scan bars exactly; Angry, slanted pixel brows over narrowed eyes; Stressed, a
+  broken zigzag; Happy, raised arc eyes; Focused, a scan line with a lock box; Defeated, drooping dim eyes. Blind
+  pair: **1/1 for the change** (high; the scorer named Neutral, Angry, Happy, Focused and Defeated unaided). Weakest:
+  Stressed reads as glitch, Happy as smug.

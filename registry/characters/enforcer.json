@@ -181,7 +181,7 @@
   },
   "emotions": {
     "Neutral": {},
-    "Angry": {"glow": 1.12,
+    "Angry": {"glow": 1.12, "screen": "visor_angry",
       "pose": {"targets": {
         "head": {"anchor": "head", "dv": -0.06},
         "chin": {"anchor": "chin", "dv": -0.06},
@@ -190,7 +190,7 @@
         "shoulder.R": {"anchor": "shoulder.R", "dv": 0.08}
       }}
     },
-    "Stressed": {"glow": 0.8,
+    "Stressed": {"glow": 0.8, "screen": "visor_stressed",
       "pose": {"targets": {
         "head": {"anchor": "head", "dv": -0.05, "du": 0.05},
         "chin": {"anchor": "chin", "dv": -0.05, "du": 0.05},
@@ -199,7 +199,7 @@
         "shoulder.R": {"anchor": "shoulder.R", "dv": 0.18}
       }}
     },
-    "Happy": {"glow": 1.0,
+    "Happy": {"glow": 1.0, "screen": "visor_happy",
       "pose": {"targets": {
         "head": {"anchor": "head", "dv": 0.06},
         "chin": {"anchor": "chin", "dv": 0.06},
@@ -209,14 +209,14 @@
         "chest": {"anchor": "chest", "dv": 0.05}
       }}
     },
-    "Focused": {"glow": 0.65,
+    "Focused": {"glow": 0.65, "screen": "visor_focused",
       "pose": {"targets": {
         "head": {"anchor": "head", "dv": -0.09},
         "chin": {"anchor": "chin", "dv": -0.09},
         "neck": {"anchor": "neck", "dv": -0.09}
       }}
     },
-    "Defeated": {"glow": 0.35,
+    "Defeated": {"glow": 0.35, "screen": "visor_defeated",
       "pose": {"targets": {
         "head": {"anchor": "head", "dv": -0.16},
         "chin": {"anchor": "chin", "dv": -0.16},

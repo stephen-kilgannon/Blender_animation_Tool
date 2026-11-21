@@ -19,7 +19,7 @@
     {
       "if": {"properties": {"archetype": {"const": "humanoid"}}, "required": ["archetype"],
              "not": {"required": ["face"]}},
-      "then": {"properties": {"emotions": {"additionalProperties": {"propertyNames": {"enum": ["pose", "glow"]}}}}}
+      "then": {"properties": {"emotions": {"additionalProperties": {"propertyNames": {"enum": ["pose", "glow", "screen"]}}}}}
     },
     {
       "if": {"properties": {"archetype": {"const": "bot"}}, "required": ["archetype"]},

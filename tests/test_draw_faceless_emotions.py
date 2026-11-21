@@ -37,6 +37,12 @@ def test_faceless_emotions_accept_glow():
     validate_character("enforcer", cfg)
 
 
+def test_faceless_emotions_accept_screen():
+    cfg = _pose_only("enforcer")
+    cfg["emotions"]["Angry"]["screen"] = "visor_angry"
+    validate_character("enforcer", cfg)
+
+
 def test_faceless_emotion_with_face_transform_rejected():
     cfg = _pose_only("enforcer")
     cfg["emotions"]["Angry"]["brow.L"] = {"dv": 0.1}
