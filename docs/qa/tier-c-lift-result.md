@@ -978,3 +978,10 @@ still blocks syndicate, with the rung each needs:
 - **Round 2, the jeans seat no longer hangs below the hoodie** (`jeans_slim.json`, neil only): the seat blob's
   pointed bottom (1.4 below the waist) is now a shallow V at 1.2. Blind pair: **1/1 for the change** (medium; "the
   hoodie sits straight on the trousers"). Gates: 357 passed, 17 skipped. Goldens: neil only.
+- **Round 2 score** (fresh scorer): **5.3 / 5.0 / 6.3 / 6.5** (round 1: 5.0 / 5.4 / 6.3 / 7.1), flat. Top gaps: in
+  profile the jeans seat bulges past the hoodie front and back and draws over it; boxy hoodie and slab sleeves with no
+  cuffs; the hair still a "starburst"; quarter glasses floating outside the head.
+- **Round 3, the seat inside the hoodie in profile** (`jeans_slim.json`): the seat's side outline 0.8× as deep and its
+  quarter outline 0.9×, both ending at 1.2 below the waist like the front. Blind pair: **1/1 for the change** (high;
+  "the hoodie's back edge is clean and straight"). Gates: 357 passed, 17 skipped. Goldens: neil only. The leg tubes
+  still draw over the hoodie hem in profile (leg `extend_a`, shared tube drawing).
