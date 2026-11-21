@@ -799,3 +799,13 @@ still blocks syndicate, with the rung each needs:
   shoulder corner, instead of boxes hanging below it. The dome top stays at the shoulder joint: a top 0.15 higher
   entered the proportion metric's head band (the helmet sits low) and dropped shoulder/head to 1.11 against 1.93.
   Blind pair: **1/1 for the change** (medium; "a broad, sloped armoured shoulder line").
+- **Round 1 score** (fresh scorer, no history): silhouette **5.5**, turnaround **5.0**, emotion **6.5**, technical
+  **6.0** (W2: 5.0 / 4.5 / 2.0 / 6.0). The visor and its six displays "read well". Top gaps: a long tapered tunic to
+  the hips where the reference vest stops at a gear-laden belt (no thigh holster, logo or badge); boxy tube arms, tiny
+  hands, straight column legs and blob boots; a thin side profile with detached plates and a skewed quarter pelvis.
+  Technical: stray wavy seam lines across the forearms.
+- **Round 2, sleeve cuff line off** (look param `cuff: 0.0` on enforcer's `zip_jacket`): the sleeve's cuff stroke ran
+  past both forearm edges; the wrist band already draws the cuff. Blind pair: **1/1 for the change** (medium-high).
+  cryptolocker wears the same jacket (check in its task). Not taken: a vest that stops at the belt (`hem_at` 0.3 left
+  bare torso above `cargo_joggers`, whose top sits at the hip); a neutral black outline (the cast-wide warm near-black
+  line test). Quarter view: the near trouser leg is one slanted slab over the far leg (shared trousers/leg drawing).

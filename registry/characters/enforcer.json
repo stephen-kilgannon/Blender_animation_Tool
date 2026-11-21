@@ -282,7 +282,8 @@
           "type": "zip_jacket",
           "params": {
             "hem_at": 0.62,
-            "hem_flare": 0.0
+            "hem_flare": 0.0,
+            "cuff": 0.0
           }
         },
         "plate_carrier",
