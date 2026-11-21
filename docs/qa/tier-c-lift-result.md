@@ -901,3 +901,15 @@ still blocks syndicate, with the rung each needs:
   (rung 2 parts).
 - Emotion: no hood tilt (no head roll in a pose, rung 3); Angry reads as impatient; the slab arms dominate the bust.
 - Side view: the far sleeve shows as a slab behind the back; drawstrings float forward.
+
+## Tier C completion, Task 12 (W3 trevor) (2026-11-21)
+
+- **A soft mop instead of spiky hair, lost:** `tousled.json` (trevor only) redrawn as a rounded, gently waved mop
+  with a strand-tipped fringe, sides at ±0.45 (narrower failed the shoulder/head proportion gate) and the crown
+  lowered 0.71 → 0.63; side and quarter outlines smoothed. Blind pair: **0/2** (front+side medium-high, emotions
+  high; "a smooth rounded mop like a helmet… close to an afro", where the spiky version "reads as the reference's
+  messy rocker cut"). Reverted. The W2 "radial dreadlock" remark is not borne out by a direct comparison.
+- **A short, thick neck** (rung 1): `neck_frac` 0.05 → 0.025, `neck_hw` 0.26 → 0.29, neck girth 0.30 → 0.32; the
+  freed length goes to the legs (`thigh_frac` 0.189, `shin_frac` 0.2) so the feet stay on the floor and the frame
+  bounds are unchanged. Blind pair: **2/2 for the change** (front+side medium, emotions low-medium; "head set into a
+  wide jacket collar"). Gates: 398 passed, 17 skipped. Goldens: trevor only.
