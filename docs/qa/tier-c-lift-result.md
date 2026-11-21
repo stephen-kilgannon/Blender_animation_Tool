@@ -869,3 +869,11 @@ still blocks syndicate, with the rung each needs:
   on his `zip_jacket` (the cuff stroke overhung the forearm, as on enforcer). Vocabulary region `gloves` added. Blind
   pair (full body + hand crop): **1/1 for the change** (high; "dark fingerless gloves with only the fingertips
   showing"). Gates: 501 passed, 17 skipped. Goldens: cryptolocker only.
+- **Round 2, a shorter bomber, lost:** `zip_jacket` `hem_at` 0.3 with `cargo_joggers` `hem_at` 1.0 (the seat panel
+  carried to the hip so no torso shows). Blind pair: **0/1** (medium; the seat read as "a wide rectangular block, like
+  shorts or a skirt panel" and the legs looked short). Reverted. A bomber needs a jacket hem band and a trouser seat
+  that tapers into the legs (`cargo_joggers` panel shape, rung 2).
+- **Round 2, the sling bag** (`sling_bag.json`, cryptolocker only): the narrow capsule is now a flat rounded
+  rectangle (about 0.85 × 0.45 head units) set diagonally from the right shoulder, measured from `front.png`. Blind
+  pair: **1/1 for the change** (medium; "reads as a pouch"; still smaller than the reference, no strap past it).
+  Gates: 357 passed, 17 skipped. Goldens: cryptolocker only.
