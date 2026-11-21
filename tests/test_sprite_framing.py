@@ -188,3 +188,22 @@ def test_emotion_camera_is_a_bust_down_to_the_shoulders(name):
     emo = character_cameras(cfg)["emotion"]
     assert emotion_floor(cfg) < chin_z(cfg)
     assert emo.center_v - emo.ortho_scale / 2 < emotion_floor(cfg)
+
+
+def test_a_framing_bust_joint_lowers_the_emotion_floor_to_that_joint():
+    from pipeline.character.domain.sprite_framing import _skeleton, emotion_floor
+    cfg = _cfg("cryptolocker")
+    cfg.pop("framing", None)
+    shoulders = emotion_floor(cfg)
+    cfg["framing"] = {"bust": "waist"}
+    assert emotion_floor(cfg) == _skeleton(cfg, "registry").joints["waist"].pos.z
+    assert emotion_floor(cfg) < shoulders
+
+
+def test_framing_bust_must_name_a_joint():
+    from pipeline.draw.schema import validate
+    cfg = _cfg("cryptolocker")
+    validate("character", {**cfg, "framing": {"bust": "waist"}}, "ok")
+    for bad in ({"bust": 3}, {"bust": "waist", "zoom": 2}):
+        with pytest.raises(Exception):
+            validate("character", {**cfg, "framing": bad}, "bad")

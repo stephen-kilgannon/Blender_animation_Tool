@@ -41,6 +41,11 @@
         "corp"
       ]
     },
+    "framing": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {"bust": {"type": "string", "pattern": "^[a-z_]+(\\.[LR])?$"}}
+    },
     "anatomy": {
       "type": "object",
       "required": [

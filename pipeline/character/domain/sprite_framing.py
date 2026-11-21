@@ -98,6 +98,9 @@ def chin_z(cfg: dict, registry_dir: str = "registry") -> float:
 
 def emotion_floor(cfg: dict, registry_dir: str = "registry") -> float:
     joints = _skeleton(cfg, registry_dir).joints
+    bust = cfg.get("framing", {}).get("bust")
+    if bust is not None:
+        return min(joints["chin"].pos.z, joints[bust].pos.z)
     return min([joints["chin"].pos.z] + [joints[j].pos.z for j in _BUST_JOINTS if j in joints])
 
 
