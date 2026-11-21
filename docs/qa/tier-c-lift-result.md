@@ -1029,3 +1029,16 @@ still blocks syndicate, with the rung each needs:
   the end of round 2 failed the two budget tests at 68/270 after Tasks 12–14 added filtered parts). Blind pair:
   **1/1 for the change** (medium; "its front and side views agree, which matches the reference"). Gates: 594 passed,
   17 skipped. Goldens: lynx only.
+- **Round 3 score** (fresh scorer): **5.3 / 5.3 / 6.6 / 6.8**, flat within noise (round 1: 5.5 / 5.3 / 6.6 / 7.4; round 2:
+  5.5 / 6.0 / 6.6 / 7.4). Task closes on the three-round time box (W2 → close: 5.5 / 5.5 / 6.0 / 6.5 → 5.3 / 5.3 / 6.6 /
+  6.8). Every kept change won its pair (drawstrings 2/2, cable 1/1 and 1/1, emotions 1/1).
+
+**Lynx blockers, with their rung:**
+- Hoodie: a rigid box with square shoulders and tube sleeves to the wrist; the hood reads as two knobs at the neck
+  (reference: sloped shoulders, sleeves bunched at the forearm, a draped hood ring) (`hoodie.json`, shared with neil,
+  rung 2; pushed-up sleeves need a sleeve that stops short of the wrist and a bare forearm, rung 2–3).
+- Hair: sawtooth crown with a heavy brown outline; the shaved side reads as a translucent slab (a darker patch lost its
+  pair; the outline weight is cast-wide, rung 3).
+- Lower body: straight joggers with no taper or gathered ankle; small flat cargo pockets (`cargo_joggers`, rung 2).
+- Profile: head forward with no visible neck; a fist in front of the thigh (pose and side head, rung 1–2).
+- A semi-transparent chin shade over the neck in every close-up (shared jaw shade feature, rung 2).
