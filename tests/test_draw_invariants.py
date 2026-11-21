@@ -211,11 +211,39 @@ def test_the_skin_forearm_stays_inside_every_sleeve(piece, part, view):
     skin_part = {**fore, "from": "elbow.L", "to": "wrist.L"}
     skin = tube_emit(s, view, build_params(TubeParams, skin_part, prim_defaults("tube")))[0]
     sleeve_part = {**{k: v for k, v in part.items() if k != "mirror"}, "arm": "arm.L"}
-    lower = sleeve_emit(s, view, build_params(SleeveParams, sleeve_part, prim_defaults("sleeve")))[1]
+    # the last closed path is the lower tube, or the one outline of a sleeve with no elbow seam
+    lower = [p for p in sleeve_emit(s, view, build_params(SleeveParams, sleeve_part, prim_defaults("sleeve")))
+             if p.closed][-1]
     su0, su1, sv0, _ = projected_bounds(skin, view)
     lu0, lu1, lv0, _ = projected_bounds(lower, view)
     assert su0 >= lu0 - 0.005 and su1 <= lu1 + 0.005, (piece, view, (su0, su1), (lu0, lu1))
     assert sv0 >= lv0 - 0.005, (piece, view, sv0, lv0)
+
+
+def test_elbow_seam_is_off_only_where_the_reference_has_none():
+    # auditor's shirt and syndicate's overcoat are one smooth line from shoulder to cuff
+    off = {(piece, part.get("id")) for piece, part in _sleeve_parts()
+           if part.get("elbow_seam") is False}
+    assert {piece for piece, _ in off} == {"dress_shirt", "overcoat"}
+
+
+def test_no_auditor_or_syndicate_sleeve_strokes_across_the_elbow():
+    import json
+    from pipeline.draw.engine import build_paths
+    prefixes = []
+    for piece in ("dress_shirt", "overcoat"):
+        parts = _piece_parts(piece)
+        prefixes += [f"wardrobe/{piece}.json#{p.get('id') or f'parts[{i}]'}."
+                     for i, p in enumerate(parts) if p["prim"] == "sleeve"]
+    for name in ("auditor", "syndicate"):
+        with open(os.path.join(REG, "characters", f"{name}.json"), encoding="utf-8") as f:
+            cfg = json.load(f)
+        look = next(iter(cfg["looks"]))
+        for view in ("front", "side", "quarter"):
+            sleeves = [p for p in build_paths(cfg, look, view, REG)
+                       if p.closed and any(p.source.startswith(x) for x in prefixes)]
+            per_side = {p.source for p in sleeves}
+            assert sleeves and len(sleeves) == len(per_side), (name, view, sorted(p.source for p in sleeves))
 
 
 def test_hoodie_sleeves_run_to_the_wrist_with_no_bare_forearm():

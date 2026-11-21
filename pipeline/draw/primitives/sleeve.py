@@ -21,6 +21,7 @@ class SleeveParams:
     cuff: float = 0.04
     shoulder_seam: float = 0.5
     break_at: float = 0.88
+    elbow_seam: bool = True
     segments: int = 50
 
 
@@ -37,19 +38,34 @@ def emit(skeleton: Skeleton, view: str, params: SleeveParams) -> list[Path]:
                   layer_hint=params.layer_hint, segments=params.segments)
     mid_taper = 1.0 + (params.taper - 1.0) * 0.5
 
-    paths = list(tube_emit(skeleton, view, TubeParams(
+    upper = tube_emit(skeleton, view, TubeParams(
         from_joint=f"shoulder.{side}", to_joint=f"elbow.{side}",
         girth_a=params.girth_a, taper=mid_taper, cap="flat", cap_a=params.head_cap, **common,
-    )))
-    paths += list(tube_emit(skeleton, view, TubeParams(
+    ))
+    lower = tube_emit(skeleton, view, TubeParams(
         from_joint=f"elbow.{side}", to_joint=f"wrist.{side}",
         girth_a=mid_taper, taper=params.taper, cap="round", **common,
-    )))
+    ))
+    if params.elbow_seam:
+        paths = list(upper) + list(lower)
+    else:
+        paths = [_joined(upper[0], lower[0], max(int(params.segments), 2) + 1)]
 
     paths.append(_shoulder_seam(skeleton, view, params, shoulder, elbow))
     if params.cuff > 0.0:
         paths.append(_cuff(view, params, shoulder, wrist))
     return paths
+
+
+# The two tubes share their edge points at the elbow (both offset along screen-right by
+# the elbow half-width), so one outline runs down one edge, round the cuff and back up.
+def _joined(upper: Path, lower: Path, n: int) -> Path:
+    up, lo = upper.points, lower.points
+    left_u, far_u, cap_a = up[:n], up[n:2 * n], up[2 * n:]
+    left_l, cap_b, far_l = lo[:n], lo[n:len(lo) - n], lo[len(lo) - n:]
+    points = left_u + left_l[1:] + cap_b + far_l[:-1] + far_u + cap_a
+    return Path(points=points, closed=True, role=upper.role, weight=upper.weight,
+                layer_hint=upper.layer_hint, depth=(upper.depth + lower.depth) / 2.0)
 
 
 def _across(centre: Vec3, right: Vec3, half: float, steps: int = 50) -> tuple:

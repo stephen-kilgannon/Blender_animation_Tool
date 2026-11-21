@@ -472,3 +472,17 @@ sheets backwards against its own crops. Round 2 (fresh scorer, new order, each s
 cuff width or wider; one symmetric teardrop for everyone, with no thumb and no curl; cryptolocker and enforcer should
 wear dark gloves. Goldens moved: the seven other humanoids' front views, and all six of sasha's body views. Tier A/B
 gates: 355 passed, 17 skipped.
+
+## Tier C completion, Task 7: no elbow seam on auditor and syndicate (2026-11-21)
+
+There is no seam part to gate: the elbow line was the sleeve primitive's upper and lower closed tubes meeting. A
+generic sleeve parameter `elbow_seam` (default `true`, so every other golden is identical) draws one closed outline
+from shoulder to cuff when `false`. It is set on `dress_shirt.json` and `overcoat.json`, which only auditor and
+syndicate wear; both references show one smooth sleeve line. New invariants:
+`test_elbow_seam_is_off_only_where_the_reference_has_none` and
+`test_no_auditor_or_syndicate_sleeve_strokes_across_the_elbow`.
+
+Blind pair (front; fresh scorer, order randomised per sheet): **2/2 for the change, both high confidence**. Still
+wrong, per the scorer: arms too long and straight (cuffs near mid-thigh, the references at the hip line), shoulder
+caps that dome above the shoulder line, auditor's sleeve does not narrow into a fitted cuff, and syndicate's coat
+bulges under the arms. Goldens moved for auditor and syndicate only. Tier A/B gates: 407 passed, 17 skipped.

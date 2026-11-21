@@ -428,8 +428,44 @@ class TestSleeve:
         assert len(paths) == 4
         assert sum(1 for p in paths if p.closed) == 2
 
-    def test_is_wellformed_and_the_closed_tubes_are_dense(self):
-        paths = sleeve_emit(sasha_skeleton(), "front", _sleeve())
+    @pytest.mark.parametrize("view", ["front", "side", "quarter"])
+    def test_no_elbow_seam_draws_one_outline_over_both_tubes(self, view):
+        s = sasha_skeleton()
+        split = [p for p in sleeve_emit(s, view, _sleeve()) if p.closed]
+        joined = [p for p in sleeve_emit(s, view, _sleeve(elbow_seam=False)) if p.closed]
+        assert len(joined) == 1
+        a, b = (projected_bounds(p, view) for p in split)
+        union = (min(a[0], b[0]), max(a[1], b[1]), min(a[2], b[2]), max(a[3], b[3]))
+        assert projected_bounds(joined[0], view) == pytest.approx(union, abs=1e-9)
+
+    @pytest.mark.parametrize("view", ["front", "side", "quarter"])
+    def test_no_elbow_seam_has_no_stroke_across_the_elbow(self, view):
+        s = sasha_skeleton()
+        ev = project(s["elbow.L"].pos, view)[1]
+        half = half_extent(s["elbow.L"].girth, view)
+
+        def crossings(paths):
+            n = 0
+            for p in paths:
+                if not p.closed:
+                    continue
+                uv = [project(v, view)[:2] for v in p.points]
+                for (u0, v0), (u1, v1) in zip(uv, uv[1:] + uv[:1]):
+                    if abs(v0 - ev) < 0.05 and abs(v1 - ev) < 0.05 and abs(u1 - u0) > half:
+                        n += 1
+            return n
+
+        assert crossings(sleeve_emit(s, view, _sleeve())) >= 1
+        assert crossings(sleeve_emit(s, view, _sleeve(elbow_seam=False))) == 0
+
+    def test_no_elbow_seam_keeps_the_shoulder_seam_and_cuff(self):
+        paths = sleeve_emit(sasha_skeleton(), "front", _sleeve(elbow_seam=False))
+        assert len(paths) == 3
+        assert sum(1 for p in paths if not p.closed) == 2
+
+    @pytest.mark.parametrize("elbow_seam", [True, False])
+    def test_is_wellformed_and_the_closed_tubes_are_dense(self, elbow_seam):
+        paths = sleeve_emit(sasha_skeleton(), "front", _sleeve(elbow_seam=elbow_seam))
         assert_wellformed(paths, "sleeve")
         assert_density(paths, "sleeve")
         assert_no_duplicate_consecutive_points(paths)

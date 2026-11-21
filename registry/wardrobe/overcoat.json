@@ -99,6 +99,7 @@
     },
     {
       "prim": "sleeve",
+      "elbow_seam": false,
       "arm": "arm.{side}",
       "girth_a": 0.24,
       "head_cap": "flat",
