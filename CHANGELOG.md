@@ -4,6 +4,7 @@ One-sentence summaries of significant commits.
 
 ## 2026-11-21 (tier C completion)
 
+**ecbfda3** - lynx's hoodie drawstrings and cuffs now show against the black fabric through a charcoal suit.shadow in her palette; blind pair 2/2.
 **298fbf4** - neil's jeans seat no longer bulges out behind and in front of his hoodie in profile; blind pair 1/1 high.
 **e17eebf** - neil's jeans no longer show a pointed shield-shaped seat below his hoodie hem; blind pair 1/1.
 **0496486** - neil's Stressed (wide eyes, small open mouth) and Focused (level, lowered brows over narrowed eyes) no longer blur into Neutral and Angry; blind pair 1/1.
