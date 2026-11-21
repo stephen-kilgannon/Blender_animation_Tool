@@ -953,3 +953,13 @@ still blocks syndicate, with the rung each needs:
   (dark on dark: `belt_holster` has no olive role); near-black boots (shared `boots_combat` takes `suit`; a brown boot
   needs a role per piece or a palette role, rung 2–3).
 - Quarter view: the head turns to near-profile against a three-quarter body (shared quarter projection, rung 3).
+
+## Tier C completion, Task 13 (W3 neil) (2026-11-21)
+
+- **Shaggy, wide, low hair** (`messy.json`, neil only): the tall narrow spiky column becomes the reference's outline
+  scaled 0.85: tufts flaring sideways past the temples, a crown 0.65 high (was 0.70), a fringe of points ending above
+  the brows (a first version down to the brows hid them; the scorer named that, so it was raised). Blind pair round 1
+  discarded (the scorer swapped the letters on the body sheet; checked against the sheet). Round 2, fresh scorer:
+  **2/2 for the change** (medium; "matches the reference's shaggy mop… B's tall spiky crown reads like a cockatoo").
+  Bound-box fixture: neil re-recorded from the rebuilt `.blend` (equal to the pure frame bounds). Gates: 398 passed,
+  17 skipped. Goldens: neil only.
