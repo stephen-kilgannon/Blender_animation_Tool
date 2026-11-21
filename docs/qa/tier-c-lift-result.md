@@ -813,3 +813,10 @@ still blocks syndicate, with the rung each needs:
   glitch scatter); Happy gets a stepped smile under its arc eyes; Defeated's glow 0.35 → 0.5. Blind pair: **1/1 for
   the change** (medium; the scorer named Angry, Stressed, Happy, Focused and Defeated unaided). Weakest now: Neutral
   (three offset dashes read as a data readout) and a Happy a little warm for a cold machine.
+- **Round 2 score** (fresh scorer): **5.5 / 5.0 / 6.5 / 6.0**, unchanged from round 1. Top gaps: missing kit (belt
+  gear and cuffs, thigh holster, shoulder radio and antenna, a real logo and badge); thin outline (tube arms, column
+  legs, blob boots); the side vest plate still floats forward of the chest, and the quarter trousers split.
+- **Round 3, shoulder radio and side plate** (`plate_carrier.json`): a radio on the left vest strap with an upright
+  antenna (front only; in the quarter view the antenna crossed the visor), and the profile slab pulled 0.05 back onto the
+  chest. Blind pair (front and side sheet): **1/1 for the change** (medium, on the radio; the scorer saw the side
+  views as equal).
