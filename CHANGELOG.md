@@ -4,6 +4,7 @@ One-sentence summaries of significant commits.
 
 ## 2026-11-21 (tier C completion)
 
+**f97b505** - lynx gets the coiled cable looping from her hip that her reference and spec name as a key silhouette detail; blind pair 1/1.
 **ecbfda3** - lynx's hoodie drawstrings and cuffs now show against the black fabric through a charcoal suit.shadow in her palette; blind pair 2/2.
 **298fbf4** - neil's jeans seat no longer bulges out behind and in front of his hoodie in profile; blind pair 1/1 high.
 **e17eebf** - neil's jeans no longer show a pointed shield-shaped seat below his hoodie hem; blind pair 1/1.
