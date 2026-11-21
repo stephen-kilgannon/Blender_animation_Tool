@@ -1058,5 +1058,4 @@ still blocks syndicate, with the rung each needs:
   (lid 0.3, squint 0.18) and closes the mouth; Focused draws the brows down and in (inner −0.22, rot −0.08) over
   narrowed eyes with a pressed mouth. Blind pair: emotion rows **for** (low-medium; "open, alert eyes closer to the
   reference and a composed professional"; Focused now near Angry), turnaround **equal** (low). Kept on one vote for and
-  none against. Gates: 357 passed, 17 skipped. Goldens: sasha office front/side/quarter (resting face) and her
-  Neutral and Focused.
+  none against. Gates: 357 passed, 17 skipped. Goldens: sasha's Neutral and Focused only.
