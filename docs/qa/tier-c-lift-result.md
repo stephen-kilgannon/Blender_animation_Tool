@@ -1000,3 +1000,13 @@ still blocks syndicate, with the rung each needs:
 - Quarter: the head turns further than the body and the glasses float past the face (shared quarter projection and
   `glasses_thick`, rung 2–3).
 - Emotion: face only; no shoulder pose support; Focused still close to Neutral.
+
+## Tier C completion, Task 14 (W3 lynx) (2026-11-21)
+
+- **A darker shaved side, lost:** the undercut patch's role `skin.shadow` → `hair.shadow`. Blind pair: **0/2** (low and
+  low-medium; it rendered as "a cool grey band… like a helmet edge", where the warm skin shadow "reads as buzzed
+  scalp"). Reverted.
+- **Visible drawstrings and cuffs** (rung 1): lynx's palette sets `suit.shadow` to a charcoal `#454B4E` (the derived
+  shadow of her near-black suit was invisible on it), which lifts the hoodie drawstrings, cuff bands and boot band.
+  Blind pair: **2/2 for the change** (medium and low-medium; "the drawstrings read clearly as two cords"). Gates: 357
+  passed, 17 skipped. Goldens: unchanged (a colour, not a path).
