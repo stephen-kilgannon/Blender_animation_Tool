@@ -259,7 +259,9 @@ def test_a_bot_without_emotions_keys_only_its_view_frames():
     adapter = MagicMock()
     adapter.frames_for.side_effect = lambda gp, n, *a, **k: {"frame": n}
     with patch("pipeline.draw.adapter.DrawAdapter", return_value=adapter):
-        ac._draw_engine_looks(MagicMock(), _steve_cfg(), "registry")
+        cfg = _steve_cfg()
+        del cfg["emotions"]
+        ac._draw_engine_looks(MagicMock(), cfg, "registry")
     requested = [c.args[1] for c in adapter.frames_for.call_args_list]
     assert requested == [look_frame(0, v) for v in ("front", "side", "quarter")]
     assert adapter.apply.call_count == 3

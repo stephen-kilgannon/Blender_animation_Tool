@@ -107,4 +107,5 @@ def test_bots_are_skipped():
     for path in sorted((ROOT / "registry" / "characters").glob("*.json")):
         cfg = json.loads(path.read_text(encoding="utf-8"))
         if cfg.get("archetype") == "bot":
-            assert "emotions" not in cfg, path.stem
+            # a bot's emotions are screen glyphs and poses, never generated face transforms
+            assert all(set(v) <= {"screen", "pose"} for v in cfg.get("emotions", {}).values()), path.stem

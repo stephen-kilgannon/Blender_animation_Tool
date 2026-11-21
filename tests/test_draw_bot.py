@@ -80,8 +80,10 @@ def test_steve_is_a_bot():
     assert _steve()["archetype"] == "bot"
 
 
-def test_steve_declares_no_emotions_block():
-    assert "emotions" not in _steve()
+def test_steve_emotions_name_a_screen_glyph_and_at_most_a_pose():
+    for emotion, spec in _steve()["emotions"].items():
+        assert "screen" in spec, emotion
+        assert set(spec) <= {"screen", "pose"}, emotion
 
 
 def test_steve_declares_no_face_block():
@@ -171,10 +173,9 @@ def test_steve_reads_at_a_comparable_stroke_weight_to_a_humanoid():
     assert steve["style"]["base_radius_frac"] > sasha["style"]["base_radius_frac"]
 
 
-def test_a_bot_declaring_an_emotions_block_fails_validation():
+def test_a_bot_emotion_naming_a_face_feature_fails_validation():
     cfg = _steve()
-    cfg["emotions"] = {e: {} for e in ("Neutral", "Angry", "Stressed", "Happy",
-                                         "Focused", "Defeated")}
+    cfg["emotions"]["Angry"]["brow.L"] = {"dv": 0.1}
     with pytest.raises(ValueError):
         validate("character", cfg, "steve", REG)
 

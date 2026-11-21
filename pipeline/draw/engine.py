@@ -4,7 +4,7 @@ import os
 from dataclasses import fields, replace
 
 from pipeline.draw.anatomy import bodypart_path, load_anatomy, part_source, resolve_anatomy
-from pipeline.draw.face import build_face_paths, resolve_emotion
+from pipeline.draw.face import build_face_paths, load_screen_glyph, resolve_emotion, screen_glyph_parts
 from pipeline.draw.gates import gated
 from pipeline.draw.hands import shape_hand_part
 from pipeline.draw.head_shape import head_targets, skull_factors, warp_views
@@ -174,11 +174,29 @@ def resolve_bodypart(name: str, part: dict, cfg: dict) -> dict:
 
 
 def emotion_cfg(cfg: dict, emotion: str) -> dict:
-    pose = cfg.get("emotions", {}).get(emotion, {}).get("pose")
-    if not pose:
+    spec = cfg.get("emotions", {}).get(emotion, {})
+    pose, screen = spec.get("pose"), spec.get("screen")
+    if not pose and screen is None:
         return cfg
-    targets = {**cfg.get("pose", {}).get("targets", {}), **pose.get("targets", {})}
-    return {**cfg, "pose": {**cfg.get("pose", {}), "targets": targets}}
+    out = dict(cfg)
+    if pose:
+        targets = {**cfg.get("pose", {}).get("targets", {}), **pose.get("targets", {})}
+        out["pose"] = {**cfg.get("pose", {}), "targets": targets}
+    if screen is not None:
+        out["screen"] = screen
+    return out
+
+
+# a glyphs slot draws the emotion's screen glyph (emotion_cfg sets cfg["screen"]) on the
+# look part whose id it names, or its default glyph outside an emotion frame
+def _expand_glyphs(part: dict, parts: list, cfg: dict, registry_dir: str) -> list:
+    if part.get("prim") != "glyphs":
+        return [part]
+    screen = next((p for p in parts if p.get("id") == part["of"]), None)
+    if screen is None:
+        raise KeyError(f"glyphs slot names screen part {part['of']!r}, which this look does not draw")
+    glyph = load_screen_glyph(cfg.get("screen", part["default"]), registry_dir)
+    return screen_glyph_parts(screen, part, glyph)
 
 
 def build_paths(cfg: dict, look_name: str, view: str,
@@ -232,7 +250,8 @@ def build_paths(cfg: dict, look_name: str, view: str,
         part = _gated(part, cfg)
         if part is None:
             continue
-        paths.extend(replace(p, order=order, source=source)
-                     for p in emit_part(skeleton, view, part, defaults, emitted=emitted))
+        for drawn in _expand_glyphs(part, look["parts"], cfg, registry_dir):
+            paths.extend(replace(p, order=order, source=source)
+                         for p in emit_part(skeleton, view, drawn, defaults, emitted=emitted))
 
     return paths

@@ -570,3 +570,19 @@ Blind pairs (emotion rows, fresh scorers): against no emotions, **2/2 high**; th
 so only colour carries it (a glyph that changes shape is the fix, with Task 20's mechanism); cryptolocker's fixed grin
 leaves only small head moves in a bust (arms in frame would help). Goldens unchanged (faceless emotions have no face
 paths). Tier A/B gates: 357 passed, 17 skipped.
+
+## Tier C completion, Task 20: steve's screen face (2026-11-21)
+
+- Six glyph files in `registry/screens/` (moved from the plan's `features/screen/`, which is the feature-style convention) (new `screen` schema), each a list of small rectangles placed as
+  offsets from the screen panel's centre, so the pixel-step shapes suit the CRT. Neutral is the old smiley exactly, so
+  steve's turnaround goldens did not move.
+- `crt_head.json` draws its face through a `glyphs` slot (a new pseudo-primitive in the part schema) that names the
+  screen part. The engine expands it in place into patches from the glyph that `emotion_cfg` selects
+  (`emotions.<E>.screen`), or its default outside an emotion frame. steve's emotions also carry small head poses.
+- Bot emotions may hold only `screen` and `pose`; a face transform is rejected.
+
+Blind pairs (emotion rows, fresh scorers): against the fixed smiley, **1/1 high**; refined glyphs (continuous slanted
+brows, worried Stressed brows, a low Focused brow, drooping Defeated brows) against the first set, **1/1 medium-high**.
+Per the scorer, Angry, Stressed, Happy and Defeated are nameable; Neutral is close to mild happy (the reference smiles)
+and Focused is close to deadpan. Remaining glyph noise: the Defeated brow-and-eye stack, stepped Angry brows, and a thin
+Focused mouth. Goldens unchanged. Tier A/B gates: 357 passed, 17 skipped.

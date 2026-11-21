@@ -15,10 +15,10 @@
     "head_box.top.R": {"group": "head", "views": ["front", "quarter", "back"], "twin": "head_box.top.L", "derive": {"part": ["wardrobe/crt_head.json#casing", "wardrobe/crt_head.json#parts[1]"], "pick": "max_u", "band": [0.9, 1.0]}},
     "head_box.bottom.L": {"group": "head", "views": ["front", "quarter", "back"], "twin": "head_box.bottom.R", "derive": {"part": ["wardrobe/crt_head.json#casing", "wardrobe/crt_head.json#parts[1]"], "pick": "min_u", "band": [0.0, 0.1]}},
     "head_box.bottom.R": {"group": "head", "views": ["front", "quarter", "back"], "twin": "head_box.bottom.L", "derive": {"part": ["wardrobe/crt_head.json#casing", "wardrobe/crt_head.json#parts[1]"], "pick": "max_u", "band": [0.0, 0.1]}},
-    "screen.top": {"group": "screen", "views": ["front", "quarter"], "derive": {"part": "wardrobe/crt_head.json#parts[4]", "pick": "max_v"}},
-    "screen.bottom": {"group": "screen", "views": ["front", "quarter"], "derive": {"part": "wardrobe/crt_head.json#parts[4]", "pick": "min_v"}},
-    "screen.L": {"group": "screen", "views": ["front", "quarter"], "twin": "screen.R", "derive": {"part": "wardrobe/crt_head.json#parts[4]", "pick": "min_u"}},
-    "screen.R": {"group": "screen", "views": ["front", "quarter"], "twin": "screen.L", "derive": {"part": "wardrobe/crt_head.json#parts[4]", "pick": "max_u"}},
+    "screen.top": {"group": "screen", "views": ["front", "quarter"], "derive": {"part": "wardrobe/crt_head.json#screen", "pick": "max_v"}},
+    "screen.bottom": {"group": "screen", "views": ["front", "quarter"], "derive": {"part": "wardrobe/crt_head.json#screen", "pick": "min_v"}},
+    "screen.L": {"group": "screen", "views": ["front", "quarter"], "twin": "screen.R", "derive": {"part": "wardrobe/crt_head.json#screen", "pick": "min_u"}},
+    "screen.R": {"group": "screen", "views": ["front", "quarter"], "twin": "screen.L", "derive": {"part": "wardrobe/crt_head.json#screen", "pick": "max_u"}},
     "antenna.tip.L": {"group": "head", "views": ["front", "side", "quarter", "back"], "twin": "antenna.tip.R", "derive": {"part": "wardrobe/antenna.json#parts[0]", "pick": "max_v"}},
     "antenna.tip.R": {"group": "head", "views": ["front", "side", "quarter", "back"], "twin": "antenna.tip.L", "derive": {"part": "wardrobe/antenna.json#parts[1]", "pick": "max_v"}},
     "chassis.top.L": {"group": "body", "views": ["front", "quarter", "back"], "twin": "chassis.top.R", "derive": {"part": ["bodyparts/chassis.json#box", "wardrobe/box_torso.json#panel"], "pick": "min_u", "band": [0.9, 1.0]}},
@@ -38,7 +38,7 @@
     "wheel.rim.R": {"group": "wheel", "views": ["front", "quarter", "back"], "twin": "wheel.rim.L", "derive": {"part": "bodyparts/wheel.json#tyre", "pick": "max_u"}}
   },
   "regions": {
-    "screen": {"sources": ["wardrobe/crt_head.json#parts[4]", "wardrobe/crt_head.json#parts[5]", "wardrobe/crt_head.json#parts[6]", "wardrobe/crt_head.json#parts[7]", "wardrobe/crt_head.json#parts[8]", "wardrobe/crt_head.json#parts[9]", "wardrobe/crt_head.json#parts[10]", "wardrobe/crt_head.json#parts[11]", "wardrobe/crt_head.json#parts[12]", "wardrobe/crt_head.json#parts[14]"]},
+    "screen": {"sources": ["wardrobe/crt_head.json#screen", "wardrobe/crt_head.json#parts[5]", "wardrobe/crt_head.json#parts[6]", "wardrobe/crt_head.json#parts[8]"]},
     "head": {"sources": ["wardrobe/crt_head.json"]},
     "antenna": {"sources": ["wardrobe/antenna.json"]},
     "display": {"sources": ["wardrobe/chest_display.json"]},

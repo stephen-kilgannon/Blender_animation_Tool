@@ -3,10 +3,10 @@ import glob
 import json
 import os
 
-SCHEMA_NAMES = ("character", "anatomy", "wardrobe", "bodypart", "feature")
+SCHEMA_NAMES = ("character", "anatomy", "wardrobe", "bodypart", "feature", "screen")
 
 _DIRS = (("anatomy", "anatomy"), ("wardrobe", "wardrobe"), ("bodyparts", "bodypart"),
-         ("features", "feature"))
+         ("features", "feature"), ("screens", "screen"))
 
 
 def load_schema(name: str, registry_dir: str = "registry") -> dict:

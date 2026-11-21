@@ -17,12 +17,15 @@
                "properties": {"gen": false}}
     },
     {
-      "if": {"not": {"required": ["face"]}},
+      "if": {"properties": {"archetype": {"const": "humanoid"}}, "required": ["archetype"],
+             "not": {"required": ["face"]}},
       "then": {"properties": {"emotions": {"additionalProperties": {"propertyNames": {"enum": ["pose", "glow"]}}}}}
     },
     {
       "if": {"properties": {"archetype": {"const": "bot"}}, "required": ["archetype"]},
-      "then": {"required": ["gen"], "properties": {"face": false, "emotions": false}}
+      "then": {"required": ["gen"],
+               "properties": {"face": false,
+                              "emotions": {"additionalProperties": {"propertyNames": {"enum": ["pose", "screen"]}}}}}
     }
   ],
   "properties": {
@@ -244,7 +247,8 @@
           "type": "object",
           "additionalProperties": false,
           "properties": {"pose": {"$ref": "#/properties/pose"},
-                         "glow": {"type": "number", "minimum": 0, "maximum": 2}},
+                         "glow": {"type": "number", "minimum": 0, "maximum": 2},
+                         "screen": {"type": "string", "pattern": "^[a-z_]+$"}},
           "patternProperties": {
             "^(jaw|nose|mouth|brow\\.[LR]|eye\\.[LR]|ear\\.[LR])$": {
               "type": "object",

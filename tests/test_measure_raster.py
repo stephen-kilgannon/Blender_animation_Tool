@@ -149,6 +149,7 @@ def test_the_rasteriser_imports_no_bpy():
 def test_an_emotion_of_a_character_without_emotions_raises():
     from pipeline.character.domain.sprite_framing import frame_passes
     cfg = _cfg("steve")
+    del cfg["emotions"]
     with pytest.raises(ValueError, match="no 'emotions' block"):
         frame_passes(cfg, "default", "front", emotion="Happy")
     with pytest.raises(ValueError, match="no 'emotions' block"):

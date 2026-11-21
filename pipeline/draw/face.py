@@ -192,7 +192,7 @@ def _mirror_transform(transform: dict) -> dict:
 
 
 # an emotion's keys that act on the body, not on a face feature
-EMOTION_BODY_KEYS = ("pose", "glow")
+EMOTION_BODY_KEYS = ("pose", "glow", "screen")
 
 
 def resolve_emotion(face: dict, emotions: dict, name: str) -> dict:
@@ -455,3 +455,21 @@ def build_face_paths(skeleton: Skeleton, face: dict, emotion: dict, view: str,
 # seams dash as an exact mirror while the blob keeps L's winding (CW inverts GP fills)
 def _reversed(path: Path) -> Path:
     return dataclasses.replace(path, points=tuple(reversed(path.points)))
+
+def load_screen_glyph(name: str, registry_dir: str = "registry") -> dict:
+    folder = os.path.join(registry_dir, "screens")
+    path = os.path.join(folder, f"{name}.json")
+    if not os.path.exists(path):
+        known = sorted(f[:-5] for f in os.listdir(folder) if f.endswith(".json"))
+        raise KeyError(f"no screen glyph {name!r}; known glyphs are {known}")
+    with open(path, encoding="utf-8") as f:
+        return json.load(f)
+
+
+# a glyph's rects are offsets from the screen panel's centre, in the panel's own units
+def screen_glyph_parts(screen: dict, slot: dict, glyph: dict) -> list:
+    return [{"prim": "patch", "anchor": screen["anchor"], "kind": "welt",
+             "du": screen.get("du", 0.0) + r["du"], "dv": screen.get("dv", 0.0) + r["dv"],
+             "w": r["w"], "h": r["h"], "mat": r.get("mat", slot["mat"]),
+             "weight": slot["weight"], "layer_hint": slot["layer_hint"]}
+            for r in glyph["rects"]]

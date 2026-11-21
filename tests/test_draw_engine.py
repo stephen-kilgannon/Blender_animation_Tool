@@ -52,6 +52,8 @@ def test_every_wardrobe_part_meets_its_density_floor(piece, view):
     defaults = {k: prim_defaults(k) for k in MIN_POINTS}
     emitted = {}
     for part in load_wardrobe(piece, REG)["parts"]:
+        if part["prim"] == "glyphs":
+            continue  # the engine expands a glyphs slot into patches (test_draw_screen_face)
         spec = {k: v for k, v in part.items() if k != "mirror"}
         for side in (("L", "R") if part.get("mirror") else (None,)):
             if side:
