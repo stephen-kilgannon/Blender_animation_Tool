@@ -1059,3 +1059,7 @@ still blocks syndicate, with the rung each needs:
   narrowed eyes with a pressed mouth. Blind pair: emotion rows **for** (low-medium; "open, alert eyes closer to the
   reference and a composed professional"; Focused now near Angry), turnaround **equal** (low). Kept on one vote for and
   none against. Gates: 357 passed, 17 skipped. Goldens: sasha's Neutral and Focused only.
+- **Cropped trousers, dropped before a pair:** a negative tube `extend_b` (tested, rung 3) on sasha's `trousers_slim`
+  (−0.07) showed a bare ankle, but front IoU fell to 0.846 (gate 0.85) and `shoes_heeled` is a high navy bootie, not a
+  pump. Both the look param and the engine change were reverted; the pump needs a low-cut `shoes_heeled` first
+  (rung 2).
