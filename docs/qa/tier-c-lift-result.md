@@ -795,3 +795,7 @@ still blocks syndicate, with the rung each needs:
   the carrier shows little bulk.
 - **Dropped without a pair:** a high collar tube under the helmet. The helmet sits on the vest (head offset −0.18), so
   the collar showed as a 1–2 px band.
+- **Shoulder guards** (`armour_guards.json`, enforcer only): wider domed guards (±0.30) that cap the jacket's
+  shoulder corner, instead of boxes hanging below it. The dome top stays at the shoulder joint: a top 0.15 higher
+  entered the proportion metric's head band (the helmet sits low) and dropped shoulder/head to 1.11 against 1.93.
+  Blind pair: **1/1 for the change** (medium; "a broad, sloped armoured shoulder line").
