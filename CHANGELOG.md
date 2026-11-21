@@ -4,6 +4,8 @@ One-sentence summaries of significant commits.
 
 ## 2026-11-21 (tier C completion)
 
+**4b0b66d** - Tier C Task 9: syndicate's overcoat is now one long open coat to the knee, drawn by a new generic panel `skirt` (the panel's own outline carried below its hem), instead of a hip-length jacket with two flared tail blobs, winning its blind pair 1/1 with front IoU 0.8561.
+
 **24b8792** - Tier C Task 20: steve's CRT screen now shows a different pixel face per emotion (six glyph files in `registry/screens/`, drawn through a `glyphs` slot in `crt_head`) instead of one fixed smiley, winning both blind pairs with his turnaround unchanged; all 3135 tests pass.
 
 **0c16b49** - Tier C Task 19: cryptolocker and enforcer now have six emotions carried by pose (and, for enforcer, a visor glow keyed per emotion frame) instead of six identical frames, winning both blind pairs; angry and focused still need a changing visor glyph.
