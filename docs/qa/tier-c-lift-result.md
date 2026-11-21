@@ -453,3 +453,22 @@ Blind pair (full-body front, plus side where a side reference exists; independen
 (sasha, trevor, neil, lynx, auditor, syndicate, enforcer, cryptolocker). Remaining gap named by the scorer: front hands
 are still narrow, fingerless capsules. Goldens moved for the eight humanoids' body views only (no emotion golden, not
 steve). Tier A/B gates: 355 passed, 17 skipped.
+
+### Task 6b: the front hand at the reference width (2026-11-21)
+
+The references' front hands measure 0.43–0.55 wide÷long; the renders were 0.36 (an edge-on capsule).
+
+- `registry/bodyparts/hand.json`: front palm redrawn to the reference profile (13 points, widest at mid-hand), plus
+  three front-only finger-gap slivers (`skin.shadow`, `detail`). All eight humanoids.
+- The old "edge-on front hand" and "no separate fingers" tests contradicted the references and were replaced by
+  `test_the_front_hand_is_as_broad_as_the_reference_hands` (0.4–0.6) and
+  `test_the_front_hand_draws_finger_gaps_not_separate_fingers`.
+- sasha `hands.size` 0.82 → 0.72: the broader hand put her front IoU at 0.8460; 0.72 restores 0.8510. Her hand is now
+  about 0.41 head heights against the reference 0.47 (width over length; the larger misses are shoulders and sleeves).
+
+Blind pair, round 1 (`t6b_pairs`) was discarded: the scorer asserted the same difference on every sheet and had three
+sheets backwards against its own crops. Round 2 (fresh scorer, new order, each sheet described before the pick):
+**8/8 for the change**. Still wrong, per the scorer: hands are about 70–80% of cuff width where the references are
+cuff width or wider; one symmetric teardrop for everyone, with no thumb and no curl; cryptolocker and enforcer should
+wear dark gloves. Goldens moved: the seven other humanoids' front views, and all six of sasha's body views. Tier A/B
+gates: 355 passed, 17 skipped.

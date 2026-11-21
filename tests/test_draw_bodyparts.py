@@ -105,7 +105,7 @@ def test_every_path_of_reference_resolves_within_its_own_file():
 
 
 def test_hand_has_a_palm_and_five_fingers():
-    blobs = [p for p in _load("hand")["parts"] if p["prim"] == "blob"]
+    blobs = [p for p in _load("hand")["parts"] if p["prim"] == "blob" and p["mat"] == "skin"]
     assert len(blobs) == 6
 
 

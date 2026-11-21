@@ -163,16 +163,18 @@ def test_sasha_values_leave_every_authored_hand_point_untouched():
             assert got == part["pts"], (part.get("id", part["digit"]), side)
 
 
-def test_the_front_hand_is_edge_on_and_narrower_than_the_open_palm():
-    def width(view):
-        us = [_u(v, view) for p in _hand_blobs(view, "L") for v in p.points]
-        return max(us) - min(us)
+def test_the_front_hand_is_as_broad_as_the_reference_hands():
+    # the front references measure 0.43-0.55 hand width per wrist-to-fingertip length
+    pts = [v for p in _hand_blobs("front", "L") if p.role == "skin" for v in p.points]
+    us = [_u(v, "front") for v in pts]
+    length = _wrist(_cfg()).z - min(v.z for v in pts)
+    assert 0.4 <= (max(us) - min(us)) / length <= 0.6
 
-    assert width("front") < 0.6 * width("side")
 
-
-def test_the_front_hand_draws_no_separate_fingers():
-    assert len(_hand_blobs("front", "L")) == 2
+def test_the_front_hand_draws_finger_gaps_not_separate_fingers():
+    front = _hand_blobs("front", "L")
+    assert len([p for p in front if p.role == "skin"]) == 2
+    assert len([p for p in front if p.role == "skin.shadow" and p.weight == "detail"]) == 3
     for view in OPEN_VIEWS:
         assert len(_hand_blobs(view, "L")) == 6
 
@@ -350,7 +352,8 @@ def test_every_finger_has_an_explicit_spread_index():
 
 
 def test_the_hand_still_has_a_palm_and_five_digits():
-    assert len([p for p in _hand_doc()["parts"] if p["prim"] == "blob"]) == 6
+    assert len([p for p in _hand_doc()["parts"]
+                if p["prim"] == "blob" and p["mat"] == "skin"]) == 6
 
 
 def test_the_hand_bodypart_validates():
