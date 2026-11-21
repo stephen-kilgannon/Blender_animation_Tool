@@ -272,6 +272,45 @@ class TestPanel:
         with pytest.raises(ValueError, match="hem_at"):
             panel_emit(sasha_skeleton(), "front", _blazer(hem_at=bad))
 
+    @pytest.mark.parametrize("view", VIEWS)
+    def test_skirt_zero_is_byte_identical_to_the_default(self, view):
+        sk = sasha_skeleton()
+        assert panel_emit(sk, view, _blazer()) == panel_emit(
+            sk, view, _blazer(skirt=0.0, skirt_flare=0.3, skirt_open=0.7))
+
+    @pytest.mark.parametrize("view", VIEWS)
+    def test_skirt_carries_the_panel_below_the_hem_in_head_heights(self, view):
+        sk = sasha_skeleton()
+        head = sk["crown"].pos.z - sk["chin"].pos.z
+        expected = sk["hip.L"].pos.z - 1.5 * head
+        assert self._lowest(panel_emit(sk, view, _blazer(skirt=1.5))) == pytest.approx(
+            expected, abs=0.01)
+
+    def test_skirt_hem_runs_from_the_opening_to_the_flared_outer_edge(self):
+        sk = sasha_skeleton()
+        head = sk["crown"].pos.z - sk["chin"].pos.z
+        left, _ = panel_emit(sk, "front", _blazer(skirt=1.5, hem_flare=0.2,
+                                                  skirt_flare=0.1, skirt_open=0.5))
+        hem_z = sk["hip.L"].pos.z - 1.5 * head
+        us = [abs(project(v, "front")[0]) for v in left.points
+              if abs(project(v, "front")[1] - hem_z) < 1e-6]
+        outer = half_extent(sk["hip.L"].girth, "front") * 1.2 * 1.1
+        assert max(us) == pytest.approx(outer, abs=1e-6)
+        assert min(us) == pytest.approx(0.5 * outer, abs=1e-6)
+
+    def test_a_skirted_panel_stays_wellformed_and_dense(self):
+        paths = panel_emit(sasha_skeleton(), "front", _blazer(skirt=1.5))
+        assert_wellformed(paths, "panel")
+        assert_density(paths, "panel")
+        assert_no_duplicate_consecutive_points(paths)
+
+    @pytest.mark.parametrize("over", [dict(skirt=-0.1), dict(skirt=1.0, skirt_open=1.0),
+                                      dict(skirt=1.0, skirt_open=-0.1),
+                                      dict(skirt=1.0, skirt_flare=-1.0)])
+    def test_bad_skirt_values_raise(self, over):
+        with pytest.raises(ValueError, match="skirt"):
+            panel_emit(sasha_skeleton(), "front", _blazer(**over))
+
     def test_emits_in_every_view(self):
         assert_emits_in_every_view(panel_emit, sasha_skeleton(), _blazer(), "panel")
 

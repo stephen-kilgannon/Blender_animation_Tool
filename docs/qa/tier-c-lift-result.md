@@ -586,3 +586,18 @@ brows, worried Stressed brows, a low Focused brow, drooping Defeated brows) agai
 Per the scorer, Angry, Stressed, Happy and Defeated are nameable; Neutral is close to mild happy (the reference smiles)
 and Focused is close to deadpan. Remaining glyph noise: the Defeated brow-and-eye stack, stepped Angry brows, and a thin
 Focused mouth. Goldens unchanged. Tier A/B gates: 357 passed, 17 skipped.
+
+## Tier C completion, Task 9 (W3 syndicate): one long coat (2026-11-21)
+
+- The overcoat was a jacket panel that stopped at the hip, with two separate flared blobs hanging behind it. Two
+  filled outlines always draw an edge where they meet, and a blob has no depth control, so rung 2 could not remove
+  the hip step (tried: wider panel hip, straighter blobs, squared hems — the panel hem line still cut across).
+- Rung 3: the panel primitive gained `skirt` (head heights below its hem joint, default 0), `skirt_flare` and
+  `skirt_open` (the opening's share of the skirt hem). A skirted panel carries its own outline to the knee, in every
+  view. `skirt: 0` is byte-identical to before. The overcoat now uses `skirt 0.95`, `hem_flare 1.6`, `open_front 0.6`,
+  and its two skirt blobs are gone. Only syndicate wears it.
+- Blind pair (front, fresh scorer, random order): **1/1 high for the change** ("one continuous A-line piece"). A second
+  round, longer and straighter per the scorer's note, was dropped. Narrowing the coat cost front IoU (0.836), and the
+  longer hem ran past the reference hem in the height-normalised mask (0.851). Round 1 stays.
+- Front IoU 0.8625 → 0.8561 (gate 0.85). The remaining misses are the gap between the arms and the coat, and the
+  reference's wider arm line. Goldens moved: syndicate's three views only. Tier A/B gates: 357 passed, 17 skipped.

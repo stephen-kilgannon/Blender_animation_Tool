@@ -22,6 +22,9 @@ class PanelParams:
     shoulder_slope: float = 0.06
     collar_rise: float = 0.0
     hem_at: float = 1.0
+    skirt: float = 0.0
+    skirt_flare: float = 0.0
+    skirt_open: float = 0.5
     subdivisions: int = 24
     shade: float = 0.0
     shade_side: str = "right"
@@ -43,6 +46,21 @@ def _hem(waist, end, t: float):
                  parent=None)
 
 
+def _head(skeleton: Skeleton) -> float:
+    return skeleton["crown"].pos.z - skeleton["chin"].pos.z
+
+
+# A skirt carries the panel's own outline below its hem joint, so a long coat is one
+# shape to the knee instead of a jacket with separate tails behind it.
+def _skirt_hem(skeleton: Skeleton, hip: Joint, params: PanelParams) -> Joint:
+    z = hip.pos.z - params.skirt * _head(skeleton)
+    return Joint(name="skirt", pos=Vec3(hip.pos.x, hip.pos.y, z), girth=hip.girth, parent=None)
+
+
+def _skirt_u(hip: Joint, view: str, params: PanelParams) -> float:
+    return half_extent(hip.girth, view) * (1.0 + params.hem_flare) * (1.0 + params.skirt_flare)
+
+
 def _outer_uv(skeleton: Skeleton, view: str, params: PanelParams, side: str) -> list:
     shoulder = _sided(skeleton, params.from_joint, side)
     hip = _hem(skeleton["waist"], _sided(skeleton, params.to_joint, side), params.hem_at)
@@ -52,12 +70,15 @@ def _outer_uv(skeleton: Skeleton, view: str, params: PanelParams, side: str) -> 
     def outer(joint):
         return half_extent(joint.girth, view)
 
-    return [
+    uv = [
         (outer(shoulder) * (1.0 - params.shoulder_slope), shoulder),
         (outer(armpit), armpit),
         (outer(waist) * params.waist_suppression, waist),
         (outer(hip) * (1.0 + params.hem_flare), hip),
     ]
+    if params.skirt > 0.0:
+        uv.append((_skirt_u(hip, view, params), _skirt_hem(skeleton, hip, params)))
+    return uv
 
 
 # Widths come from girths, not joint x; only the centre line's depth (y)
@@ -68,8 +89,7 @@ def _chain(uv: list, sign: float, right: Vec3, subdivisions: int) -> list:
 
 
 def _collar_z(skeleton: Skeleton, params: PanelParams) -> float:
-    head = skeleton["crown"].pos.z - skeleton["chin"].pos.z
-    return skeleton["neck"].pos.z + params.collar_rise * head
+    return skeleton["neck"].pos.z + params.collar_rise * _head(skeleton)
 
 
 def _edges(skeleton: Skeleton, view: str, params: PanelParams, side: str) -> tuple:
@@ -90,6 +110,9 @@ def _edges(skeleton: Skeleton, view: str, params: PanelParams, side: str) -> tup
         (half_extent(chest.girth, view) * params.open_front, chest),
         (half_extent(shoulder.girth, view) * params.open_front * 0.30, collar),
     ]
+    if params.skirt > 0.0:
+        inner_uv.insert(0, (_skirt_u(hip, view, params) * params.skirt_open,
+                            _skirt_hem(skeleton, hip, params)))
 
     # Two open catmull_rom chains, not one catmull_rom_closed loop: the outer
     # (shoulder->hip) and inner (hem->collar) edges meet at near-right-angle
@@ -158,6 +181,12 @@ def _band(skeleton: Skeleton, view: str, params: PanelParams, side: str, scale: 
 def emit(skeleton: Skeleton, view: str, params: PanelParams) -> list[Path]:
     if not 0.0 < params.hem_at <= 1.0:
         raise ValueError(f"panel hem_at must be in (0, 1], got {params.hem_at!r}")
+    if params.skirt < 0.0:
+        raise ValueError(f"panel skirt must be >= 0, got {params.skirt!r}")
+    if not 0.0 <= params.skirt_open < 1.0:
+        raise ValueError(f"panel skirt_open must be in [0, 1), got {params.skirt_open!r}")
+    if params.skirt_flare <= -1.0:
+        raise ValueError(f"panel skirt_flare must be > -1, got {params.skirt_flare!r}")
     if params.collar_rise < 0.0:
         raise ValueError(f"panel collar_rise must be >= 0, got {params.collar_rise!r}")
     if params.collar_rise > 0.0:
