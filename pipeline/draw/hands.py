@@ -66,6 +66,9 @@ def shape_hand_part(part: dict, hands: dict) -> dict:
     index = spec.pop("spread_index", None)
     if "size" in hands and "scale" in spec:
         spec["scale"] = spec["scale"] * block_number(hands, "size", "hands", "hand")
+    if "aim" in hands and spec["prim"] == "blob":
+        spec["aim"] = "hand.{side}"
+        spec["aim_amount"] = block_number(hands, "aim", "hands", "hand")
     if digit is None:
         return spec
     side = spec["side"]

@@ -844,3 +844,12 @@ still blocks syndicate, with the rung each needs:
   has no fill; cryptolocker draws no hair). Blind pair (face close-up + profile head): **1/1 for the change** (high;
   "dark slit eyes under heavy brows, a curled handlebar moustache and a pointed black goatee"). Gates: 357 passed,
   17 skipped. Goldens: cryptolocker front/side/quarter only.
+- **Pose-carried emotions with arms in frame** (rung 3 + rung 1): `framing.bust` (a joint; cryptolocker: `waist`)
+  lowers the emotion close-up so the arms show, and `hands.aim` (0–1) turns each hand blob toward its hand joint, so a
+  raised forearm no longer ends in a hand hanging straight down (default off; every other character unchanged).
+  cryptolocker's emotions add arm poses: Angry fists raised before the chest, Stressed hands gripping the hood,
+  Happy fingers steepled at the chin, Focused the wrist device raised to the face; Defeated keeps the head and
+  shoulder drop. The sling bag is a shadow overlay drawn above all skin, so hands are posed clear of it. Blind pair
+  (emotion rows): **1/1 for the change** (high; Neutral, Stressed and Focused named unaided, Angry fairly, Happy
+  partly; Defeated still close to Neutral). Full-body front (the rest hands turn ~9°): **equal** (low). Gates: 414
+  passed, 17 skipped; cryptolocker's dead-key scan passes. Goldens: cryptolocker front and quarter.

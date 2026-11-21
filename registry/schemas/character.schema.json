@@ -311,6 +311,7 @@
         "curl": {"$ref": "#/$defs/hand_fraction"},
         "thumb": {"$ref": "#/$defs/hand_fraction"},
         "size": {"type": "number", "exclusiveMinimum": 0, "maximum": 2},
+        "aim": {"type": "number", "minimum": 0, "maximum": 1},
         "left": {"$ref": "#/$defs/hand_override"},
         "right": {"$ref": "#/$defs/hand_override"}
       }

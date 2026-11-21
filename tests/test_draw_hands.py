@@ -412,3 +412,20 @@ def test_hand_size_out_of_range_is_rejected_by_schema(bad):
 
 def test_hand_size_in_range_validates():
     validate("character", _cfg(size=0.85), "sasha", REG)
+
+
+def test_hands_aim_is_off_by_default_and_aims_each_hand_blob_at_its_hand_joint():
+    from pipeline.draw.hands import shape_hand_part
+    palm = next(p for p in _hand_doc()["parts"] if p.get("id") == "palm")
+    assert "aim" not in shape_hand_part({**palm, "side": "L"}, _cfg()["hands"])
+    spec = shape_hand_part({**palm, "side": "L"}, {**_cfg()["hands"], "aim": 0.8})
+    assert spec["aim"] == "hand.{side}" and spec["aim_amount"] == 0.8
+    seam = next(p for p in _hand_doc()["parts"] if p["prim"] == "seam")
+    assert "aim" not in shape_hand_part({**seam, "side": "L"}, {**_cfg()["hands"], "aim": 0.8})
+
+
+def test_hands_aim_validates_between_zero_and_one():
+    cfg = _cfg(aim=1.0)
+    validate("character", cfg, "ok")
+    with pytest.raises(Exception):
+        validate("character", _cfg(aim=1.5), "bad")

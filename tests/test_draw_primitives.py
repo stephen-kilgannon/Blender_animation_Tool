@@ -1396,3 +1396,27 @@ class TestPanelCollarRise:
         outline = panel_emit(sk, "side", _blazer(collar_rise=0.0))[0]
         top = max(project(p, "side")[1] for p in outline.points)
         assert top == pytest.approx(sk["shoulder.L"].pos.z, abs=1e-9)
+
+
+class TestBlobAim:
+    def test_no_aim_amount_leaves_the_blob_unchanged(self):
+        s = sasha_skeleton()
+        plain = blob_emit(s, "front", _blob(anchor="wrist.L"))[0]
+        aimed = blob_emit(s, "front", _blob(anchor="wrist.L", aim="elbow.L", aim_amount=0.0))[0]
+        assert plain.points == aimed.points
+
+    @pytest.mark.parametrize("view", VIEWS)
+    def test_a_blob_aimed_up_points_its_tip_at_the_aim_joint(self, view):
+        s = sasha_skeleton()
+        anchor = s["wrist.L"].pos
+        plain = blob_emit(s, view, _blob(anchor="wrist.L"))[0]
+        aimed = blob_emit(s, view, _blob(anchor="wrist.L", aim="elbow.L", aim_amount=1.0))[0]
+        # the hand's tip hangs below the wrist unaimed; aimed at the elbow (above), it rises
+        assert min(p.z for p in plain.points) < anchor.z
+        assert max(p.z for p in aimed.points) > anchor.z + 0.5 * (anchor.z - min(p.z for p in plain.points))
+
+    def test_aim_rotates_about_the_anchor_by_the_fraction_given(self):
+        s = sasha_skeleton()
+        half = blob_emit(s, "front", _blob(anchor="wrist.L", aim="elbow.L", aim_amount=0.5))[0]
+        full = blob_emit(s, "front", _blob(anchor="wrist.L", aim="elbow.L", aim_amount=1.0))[0]
+        assert half.points != full.points

@@ -1,4 +1,5 @@
 from __future__ import annotations
+import math
 from dataclasses import dataclass
 
 from pipeline.draw.curves import catmull_rom_closed
@@ -17,12 +18,27 @@ class BlobParams:
     mirror: bool = False
     subdivisions: int = 12
     sub_layer: str = ""
+    aim: str = ""
+    aim_amount: float = 0.0
 
 
 def _points_for(pts, view: str):
     if isinstance(pts, dict):
         return pts.get(view) or pts.get("front") or ()
     return pts
+
+
+# the authored points hang straight down from the anchor; aim turns that axis toward
+# another joint as seen in the view, by aim_amount of the full turn
+def _aimed(raw, skeleton: Skeleton, view: str, params: BlobParams) -> list:
+    a = project(skeleton[params.anchor].pos, view)
+    b = project(skeleton[params.aim].pos, view)
+    du, dv = b[0] - a[0], b[1] - a[1]
+    if du == 0.0 and dv == 0.0:
+        return list(raw)
+    phi = math.atan2(du, -dv) * params.aim_amount
+    c, s = math.cos(phi), math.sin(phi)
+    return [(u * c - v * s, u * s + v * c) for u, v in raw]
 
 
 def emit(skeleton: Skeleton, view: str, params: BlobParams) -> list[Path]:
@@ -35,6 +51,9 @@ def emit(skeleton: Skeleton, view: str, params: BlobParams) -> list[Path]:
 
     if params.mirror:
         raw = list(reversed([(-du, dv) for du, dv in raw]))
+
+    if params.aim and params.aim_amount:
+        raw = _aimed(raw, skeleton, view, params)
 
     right = screen_right(view)
     s = params.scale
