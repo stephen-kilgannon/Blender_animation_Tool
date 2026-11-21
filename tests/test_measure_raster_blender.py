@@ -28,8 +28,8 @@ CONFIGS = {p.stem: json.loads(p.read_text(encoding="utf-8"))
 ALL_LOOK_VIEWS = [(n, look, view, None) for n, cfg in CONFIGS.items()
                   for look in cfg["looks"] for view in VIEW_FRAMES]
 ALL_EMOTIONS = [(n, next(iter(cfg["looks"])), "front", e) for n, cfg in CONFIGS.items()
-                if "emotions" in cfg for e in EMOTIONS]
-WITH_EMOTIONS = [n for n, cfg in CONFIGS.items() if "emotions" in cfg]
+                if "face" in cfg for e in EMOTIONS]
+WITH_EMOTIONS = [n for n, cfg in CONFIGS.items() if "face" in cfg]
 MIN_IOU = 0.99
 MAX_PX = 1.0
 

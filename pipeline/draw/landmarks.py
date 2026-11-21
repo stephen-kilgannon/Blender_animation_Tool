@@ -70,7 +70,7 @@ def _skeleton(cfg: dict, registry_dir: str):
 
 
 def _anchors(cfg: dict, skeleton, emotion: str) -> dict:
-    if "emotions" not in cfg:
+    if "face" not in cfg:
         return {}
     face = cfg["face"]
     resolved = resolve_emotion(face, cfg["emotions"], emotion)
@@ -95,7 +95,7 @@ def build_landmarks(cfg: dict, look: str, view: str, landmarks: dict,
     anchors = _anchors(cfg, skeleton, face_emotion)
     # body and face are composited apart (assemble_characters), so each is occluded alone
     paths = occlude(build_paths(cfg, look, view, registry_dir), view)
-    if "emotions" in cfg:
+    if "face" in cfg:
         paths = paths + occlude(build_paths(cfg, look, view, registry_dir, emotion=face_emotion), view)
 
     out = {}

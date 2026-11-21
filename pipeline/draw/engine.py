@@ -198,6 +198,8 @@ def build_paths(cfg: dict, look_name: str, view: str,
                 f"character has no 'emotions' block, so emotion {emotion!r} "
                 f"cannot be built; every character requires all six"
             )
+        if "face" not in cfg:
+            return []
         resolved = resolve_emotion(cfg["face"], cfg["emotions"], emotion)
         return build_face_paths(skeleton, cfg["face"], resolved, view, registry_dir,
                                 head_style=bodypart_style(cfg, "head"), head_targets=targets)

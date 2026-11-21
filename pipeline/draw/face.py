@@ -192,7 +192,7 @@ def _mirror_transform(transform: dict) -> dict:
 
 
 # an emotion's keys that act on the body, not on a face feature
-EMOTION_BODY_KEYS = ("pose",)
+EMOTION_BODY_KEYS = ("pose", "glow")
 
 
 def resolve_emotion(face: dict, emotions: dict, name: str) -> dict:

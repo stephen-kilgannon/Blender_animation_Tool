@@ -30,7 +30,7 @@ def golden_cases(registry: str = REGISTRY) -> list:
 
 def emotion_golden_cases(registry: str = REGISTRY) -> list:
     return [(name, next(iter(cfg["looks"])))
-            for name, cfg in draw_characters(registry).items() if cfg.get("emotions")]
+            for name, cfg in draw_characters(registry).items() if cfg.get("face")]
 
 
 def serialise(paths: list) -> list:

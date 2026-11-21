@@ -43,7 +43,7 @@ def _path(source, pts):
 
 def _drawn(cfg, look, view):
     paths = occlude(build_paths(cfg, look, view, REG), view)
-    if "emotions" in cfg:
+    if "face" in cfg:
         paths += occlude(build_paths(cfg, look, view, REG, emotion="Neutral"), view)
     return paths
 
@@ -182,7 +182,7 @@ def test_every_visible_vocabulary_landmark_is_produced_for_every_view(character)
                 if "joint" in derive:
                     expected.add(name)
                 elif "anchor" in derive:
-                    if "emotions" in cfg:
+                    if "face" in cfg:
                         expected.add(name)
                 elif any(source_matches(g, s) for g in _globs(derive) for s in sources):
                     expected.add(name)

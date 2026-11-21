@@ -330,13 +330,13 @@ class TestMigrated:
 
     def test_humanoids_declare_all_six_emotions(self, name):
         cfg = _cfg(name)
-        if "emotions" not in cfg:
+        if "face" not in cfg:
             pytest.skip("no face features: a bot, or a masked humanoid")
         assert set(cfg["emotions"]) == set(EMOTIONS), name
 
     def test_every_emotion_emits_face_paths_only(self, name):
         cfg = _cfg(name)
-        if "emotions" not in cfg:
+        if "face" not in cfg:
             pytest.skip("no face features: a bot, or a masked humanoid")
         look = next(iter(cfg["looks"]))
         for emotion in EMOTIONS:
@@ -346,7 +346,7 @@ class TestMigrated:
 
     def test_the_six_emotions_are_geometrically_distinct(self, name):
         cfg = _cfg(name)
-        if "emotions" not in cfg:
+        if "face" not in cfg:
             pytest.skip("no face features: a bot, or a masked humanoid")
         look = next(iter(cfg["looks"]))
         shapes = {
@@ -359,13 +359,13 @@ class TestMigrated:
 
     def test_its_emotions_block_is_not_a_copy_of_anothers(self, name):
         cfg = _cfg(name)
-        if "emotions" not in cfg:
+        if "face" not in cfg:
             pytest.skip("no face features: a bot, or a masked humanoid")
         mine = json.dumps(cfg["emotions"], sort_keys=True)
         others = [
             json.dumps(_cfg(n)["emotions"], sort_keys=True)
             for n in _migrated()
-            if n != name and "emotions" in _cfg(n)
+            if n != name and "face" in _cfg(n)
         ]
         if not others:
             pytest.skip("no other migrated humanoid to compare against")
@@ -490,9 +490,9 @@ def test_side_proportions_are_within_tolerance(name):
 
 
 @pytest.mark.parametrize("name", ALL_NINE)
-def test_only_bots_and_declared_faceless_humanoids_lack_emotions(name):
+def test_every_humanoid_has_emotions_and_only_declared_faceless_ones_lack_a_face(name):
     cfg = _cfg(name)
     if cfg["archetype"] == "bot":
         pytest.skip("a bot")
-    assert ("emotions" in cfg) == (name not in FACELESS), name
-    assert ("face" in cfg) == ("emotions" in cfg), name
+    assert "emotions" in cfg, name
+    assert ("face" in cfg) == (name not in FACELESS), name

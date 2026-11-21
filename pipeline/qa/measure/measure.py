@@ -205,7 +205,7 @@ def satisfied(ctx) -> set:
         if ctx.palette["colours"]:
             have.add("palette")
     units = units_by_id(ctx.manifest)
-    if "emotions" in ctx.cfg and any(units[uid].emotion for uid in ctx.annotations):
+    if "face" in ctx.cfg and any(units[uid].emotion for uid in ctx.annotations):
         have.add("expressions")
     return have
 

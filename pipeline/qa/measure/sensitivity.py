@@ -16,7 +16,7 @@ from pipeline.draw.engine import bodypart_style, build_paths, emotion_cfg
 from pipeline.draw.face import (EMOTIONS, apply_emotion, face_anchors, feature_file, feature_scale,
                                 feature_style, resolve_emotion)
 from pipeline.draw.head_shape import head_targets
-from pipeline.draw.palette import build_palette
+from pipeline.draw.palette import build_palette, glow_hex
 from pipeline.draw.projection import project
 from pipeline.draw.schema import load_schema
 from pipeline.draw.skeleton import solve_skeleton
@@ -206,7 +206,7 @@ def _parts(cfg: dict, registry_dir: str, files: list | None = None) -> list:
         parts += [(f"body/{look}/{view}", lambda look=look, view=view: body_part(look, view))
                   for look in cfg["looks"] for view in VIEWS]
     parts.append(("joints", lambda: _joints(cfg, registry_dir)))
-    if "emotions" in cfg:
+    if "face" in cfg:
         parts += [(f"anchors/{e}", lambda e=e: _anchors(cfg, registry_dir, e)) for e in EMOTIONS]
         inputs = []
 
@@ -221,6 +221,11 @@ def _parts(cfg: dict, registry_dir: str, files: list | None = None) -> list:
     parts += [(f"emotion_body/{e}/{EMOTION_VIEW}",
                lambda e=e: build_paths(emotion_cfg(cfg, e), first, EMOTION_VIEW, registry_dir))
               for e in EMOTIONS if "pose" in cfg.get("emotions", {}).get(e, {})]
+    # an emotion's glow keys the glow material on its frame (assemble_characters)
+    if any("glow" in v for v in cfg.get("emotions", {}).values()):
+        parts.append(("emotion_glow", lambda: [
+            glow_hex(build_palette(cfg["palette"], cfg["style"])["glow"], cfg["emotions"][e].get("glow", 1.0))
+            for e in EMOTIONS]))
     return parts
 
 

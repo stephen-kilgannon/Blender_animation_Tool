@@ -320,7 +320,7 @@ def _builds(cfg):
     for look in cfg["looks"]:
         for view in VIEW_AZIMUTH:
             yield look, view, None
-            if "emotions" in cfg:
+            if "face" in cfg:
                 yield look, view, "Neutral"
 
 

@@ -179,6 +179,53 @@
   "skin": {
     "tone": "#1C2023"
   },
+  "emotions": {
+    "Neutral": {},
+    "Angry": {"glow": 1.12,
+      "pose": {"targets": {
+        "head": {"anchor": "head", "dv": -0.06},
+        "chin": {"anchor": "chin", "dv": -0.06},
+        "neck": {"anchor": "neck", "dv": -0.06},
+        "shoulder.L": {"anchor": "shoulder.L", "dv": 0.08},
+        "shoulder.R": {"anchor": "shoulder.R", "dv": 0.08}
+      }}
+    },
+    "Stressed": {"glow": 0.8,
+      "pose": {"targets": {
+        "head": {"anchor": "head", "dv": -0.05, "du": 0.05},
+        "chin": {"anchor": "chin", "dv": -0.05, "du": 0.05},
+        "neck": {"anchor": "neck", "dv": -0.05, "du": 0.05},
+        "shoulder.L": {"anchor": "shoulder.L", "dv": 0.18},
+        "shoulder.R": {"anchor": "shoulder.R", "dv": 0.18}
+      }}
+    },
+    "Happy": {"glow": 1.0,
+      "pose": {"targets": {
+        "head": {"anchor": "head", "dv": 0.06},
+        "chin": {"anchor": "chin", "dv": 0.06},
+        "neck": {"anchor": "neck", "dv": 0.06},
+        "shoulder.L": {"anchor": "shoulder.L", "dv": 0.03},
+        "shoulder.R": {"anchor": "shoulder.R", "dv": 0.03},
+        "chest": {"anchor": "chest", "dv": 0.05}
+      }}
+    },
+    "Focused": {"glow": 0.65,
+      "pose": {"targets": {
+        "head": {"anchor": "head", "dv": -0.09},
+        "chin": {"anchor": "chin", "dv": -0.09},
+        "neck": {"anchor": "neck", "dv": -0.09}
+      }}
+    },
+    "Defeated": {"glow": 0.35,
+      "pose": {"targets": {
+        "head": {"anchor": "head", "dv": -0.16},
+        "chin": {"anchor": "chin", "dv": -0.16},
+        "neck": {"anchor": "neck", "dv": -0.16},
+        "shoulder.L": {"anchor": "shoulder.L", "dv": -0.12},
+        "shoulder.R": {"anchor": "shoulder.R", "dv": -0.12}
+      }}
+    }
+  },
   "pose": {
     "targets": {
       "elbow.L": {

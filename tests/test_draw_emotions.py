@@ -21,7 +21,7 @@ def _draw_characters():
     out = []
     for path in sorted(CHARACTERS.glob("*.json")):
         cfg = json.loads(path.read_text(encoding="utf-8"))
-        if "emotions" in cfg:
+        if "face" in cfg:
             out.append((path.stem, cfg))
     return out
 

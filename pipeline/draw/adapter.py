@@ -45,6 +45,15 @@ class DrawAdapter(GpAdapterBase):
             gp_data.materials.append(mat)
         return index
 
+    def key_role_colour(self, gp_data, role: str, frame: int, hex_str: str) -> None:
+        import bpy
+        style = bpy.data.materials[material_name(role)].grease_pencil
+        rgba = hex_to_rgba(hex_str)
+        style.color = rgba
+        style.fill_color = rgba
+        style.keyframe_insert("color", frame=frame)
+        style.keyframe_insert("fill_color", frame=frame)
+
     def build_layers(self, gp_data) -> dict:
         out = {}
         for name in LAYER_STACK:

@@ -554,3 +554,19 @@ Still limiting, per the scorer: the pose is only a vertical bob and a shoulder s
 Neutral and Focused are nearly identical; Angry's turned-down mouth reads as sad (trevor, lynx, auditor, syndicate);
 the eyes barely change. Goldens moved: the five posed emotions of the six faced humanoids only. Tier A/B gates:
 357 passed, 17 skipped.
+
+## Tier C completion, Task 19: pose-only emotions for cryptolocker and enforcer, visor glow (2026-11-21)
+
+- Schema: a humanoid with no `face` may declare `emotions`, each holding only `pose` and `glow` (0–2); a face transform
+  under a faceless emotion is rejected. A faceless emotion draws no face paths.
+- `emotions.<E>.glow` keys the glow material's colour on that emotion's frame (`palette.glow_hex`: 1 is the palette
+  colour, 0 black, 2 white); the palette colour is re-keyed on frame 7, so no turnaround frame changes.
+- Poses are larger than the faced six (pose is the only cue): Angry head −0.06, shoulders +0.08; Stressed head −0.05 with
+  a 0.05 sideways lean, shoulders +0.18; Happy head +0.06, chest +0.05; Focused head −0.09; Defeated head −0.16,
+  shoulders −0.12. Enforcer glow: Angry 1.12, Stressed 0.8, Happy 1.0, Focused 0.65, Defeated 0.35.
+
+Blind pairs (emotion rows, fresh scorers): against no emotions, **2/2 high**; the tuned values against round 1,
+**2/2 low**. Still unreadable, per the scorer: Angry and Focused for both. Enforcer's visor is always the same three bars,
+so only colour carries it (a glyph that changes shape is the fix, with Task 20's mechanism); cryptolocker's fixed grin
+leaves only small head moves in a bust (arms in frame would help). Goldens unchanged (faceless emotions have no face
+paths). Tier A/B gates: 357 passed, 17 skipped.

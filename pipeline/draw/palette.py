@@ -21,6 +21,11 @@ def shift_hex(hex_str: str, amount: float) -> str:
     return "#{:02X}{:02X}{:02X}".format(*out)
 
 
+# an emotion's glow strength: 1 is the palette colour, 0 black, 2 white
+def glow_hex(hex_str: str, factor: float) -> str:
+    return shift_hex(hex_str, factor - 1.0)
+
+
 def build_palette(palette: dict, style: dict) -> dict:
     missing = [r for r in BASE_ROLES if r not in palette]
     if missing:
