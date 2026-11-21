@@ -820,3 +820,17 @@ still blocks syndicate, with the rung each needs:
   antenna (front only; in the quarter view the antenna crossed the visor), and the profile slab pulled 0.05 back onto the
   chest. Blind pair (front and side sheet): **1/1 for the change** (medium, on the radio; the scorer saw the side
   views as equal).
+- **Round 3 score** (fresh scorer): **5.5 / 5.0 / 6.5 / 6.0**, unchanged for two rounds, so the task closes on the
+  time box (W2 → close: 5.0 / 4.5 / 2.0 / 6.0 → 5.5 / 5.0 / 6.5 / 6.0). The scorer's "visor on the back of the head in
+  profile" is a misread: visor, chest plate and boot toes all face left in the side render.
+
+**Enforcer blockers, with their rung:**
+- Body mass: tube arms, stubby hands, straight column legs and blob boots (shared `arm`/`hand`/`leg`/`foot` bodyparts
+  and `boots_combat`, rung 2; a per-character limb girth pass is rung 1 but moves the front IoU).
+- A tunic torso to the hips where the vest should stop at a gear belt: `zip_jacket` `hem_at` together with
+  `cargo_joggers`' rise and `duty_belt`'s height (rung 2).
+- Chest logo and badge are white blocks: a logo needs glyph-like marks on the carrier (the `glyphs` slot could carry a
+  fixed glyph, rung 2).
+- Quarter trousers: the near leg is one slanted slab over the far leg (shared trousers/leg drawing, rung 2–3).
+- Emotion: no visible pose change in the bust frames for a faceless figure; Angry and Stressed close; Neutral reads as
+  a readout.
