@@ -685,3 +685,17 @@ strip; a stray line under the waistcoat in quarter.
   `bound_box_z` fixture re-recorded syndicate's z_max from the rebuilt .blend (7.9971 → 7.9371, the lower hair; the
   Blender bound box equals the pure frame bounds). Gates plus the previously failing files: 1127 passed, 17 skipped
   before the fixture, then `test_sprite_framing` 39 passed. Front IoU 0.8616.
+
+### Task 9, round 2: syndicate's lapels (2026-11-21)
+
+- `overcoat.json` (syndicate only): the notch primitive's smooth blob, stretched to length 2.4, read as two long
+  loops ("suspenders"). Front and quarter now draw each lapel as an explicit blob that hugs the coat's inner edge,
+  wide at the shoulder line with a notch, tapering to a point at the waistcoat's V. The lapels are anchored at the
+  neck so they sort in front of the panel, and the notch is kept for profile only. The coat's dashed outline seam
+  is removed: its dashes across the shoulders were the "shade spikes" in every close-up, and the reference has no
+  dashed seams.
+- Blind pair (front, fresh scorer): **1/1 for the change** (low-medium): "reads as lapels folded back, though a bit
+  popped". The popped tops also failed `test_front_proportions_are_within_tolerance` (shoulder/head 2.16 against
+  2.47; the tops widened the measured head row), so they were lowered below the neck. That gate passes, and the
+  lapels lie flatter, as the scorer's note asked. Front IoU 0.8607. Goldens: syndicate's three views. Gates: 746
+  passed, 17 skipped.
