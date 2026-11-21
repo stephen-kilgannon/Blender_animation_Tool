@@ -601,3 +601,14 @@ Focused mouth. Goldens unchanged. Tier A/B gates: 357 passed, 17 skipped.
   longer hem ran past the reference hem in the height-normalised mask (0.851). Round 1 stays.
 - Front IoU 0.8625 → 0.8561 (gate 0.85). The remaining misses are the gap between the arms and the coat, and the
   reference's wider arm line. Goldens moved: syndicate's three views only. Tier A/B gates: 357 passed, 17 skipped.
+
+### Task 9: syndicate's hair redrawn (2026-11-21)
+
+- `hair/slick.json` (syndicate only) redrawn from the annotations: the old flat-top slab put the hairline about 0.2 head
+  too high and stood out past the temples. The new cap hugs the skull (half-width 0.345), its top peaks right of
+  centre, and the hairline sits at 0.70 of head height (reference 0.71). Volume alone could not lower the hairline,
+  so this is rung 2.
+- Blind pair (emotion rows, fresh scorer): **1/1 for the change** (medium). Still missing, per the scorer: the
+  side-parted, swept-up front with lift. The scorer also called the forehead short; measured, the brows sit high
+  (brow_line 0.57 against 0.50), not the hairline low. Front IoU 0.8561 → 0.8613. Goldens moved: syndicate only.
+  Tier A/B gates: 357 passed, 17 skipped.
