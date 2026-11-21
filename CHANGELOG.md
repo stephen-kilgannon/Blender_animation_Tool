@@ -4,6 +4,8 @@ One-sentence summaries of significant commits.
 
 ## 2026-11-21 (tier C completion)
 
+**4ed1503** - Tier C Task 18: each of the six faced humanoids now carries a small head, shoulder and chest pose per emotion (registry `emotions.<E>.pose`, rebuilt under the face in every emotion frame) and the emotion close-up frames head and shoulders like sasha's expression sheet, winning its blind pair 6/6.
+
 **f56c663** - W2 checkpoint: a fresh independent scorer puts all nine characters flat against W1 (means 5.8 / 5.3 / 4.7 / 6.2, every category still below the bar except steve's silhouette), with per-character gaps that seed the W3 order.
 
 **9751122** - Tier C Task 7: auditor's shirt and syndicate's overcoat sleeves are drawn as one smooth outline from shoulder to cuff, using a new generic `elbow_seam` sleeve parameter, winning their blind pair 2/2; all 3075 tests pass.
