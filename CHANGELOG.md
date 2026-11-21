@@ -4,6 +4,7 @@ One-sentence summaries of significant commits.
 
 ## 2026-11-21 (tier C completion)
 
+**b6f2ad8** - trevor's leather jacket gets a raised collar and wide folded-back biker lapels in place of a thin notch; blind pair 1/1.
 **786e19c** - trevor's head sits on a short, thick neck (the length moves to his legs, so his height is unchanged); blind pair 2/2.
 **d3a0974** - cryptolocker's sling bag is a flat rectangular pouch across the chest instead of a thin capsule; blind pair 1/1.
 **c52dac3** - cryptolocker wears black fingerless gloves with bare fingertips, as in his reference, and his jacket drops the cuff stroke that overhung the forearm; blind pair 1/1 high.
