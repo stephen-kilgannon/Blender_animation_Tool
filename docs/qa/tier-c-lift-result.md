@@ -975,3 +975,6 @@ still blocks syndicate, with the rung each needs:
   with a small closed mouth, away from Angry's V. Blind pair (emotion rows): **1/1 for the change** (low-medium;
   "Stressed plainly distinct… A's six are more distinct as a set"). Gates: 357 passed, 17 skipped. Goldens: neil's
   Stressed and Focused.
+- **Round 2, the jeans seat no longer hangs below the hoodie** (`jeans_slim.json`, neil only): the seat blob's
+  pointed bottom (1.4 below the waist) is now a shallow V at 1.2. Blind pair: **1/1 for the change** (medium; "the
+  hoodie sits straight on the trousers"). Gates: 357 passed, 17 skipped. Goldens: neil only.
