@@ -178,7 +178,8 @@
   "hands": {
     "finger_spread": 0.28,
     "curl": 0.15,
-    "thumb": 0.40
+    "thumb": 0.40,
+    "size": 0.82
   },
   "hair": {
     "parts": {

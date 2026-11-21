@@ -435,3 +435,21 @@ round sleeve head puffed above the shoulder line and was dropped before scoring.
 
 Blind pair (full-body front + side, independent scorer): **2/2 for the change** (lynx and neil both picked the
 full sleeves). Goldens moved for lynx and neil only. Tier A/B gates: 355 passed, 17 skipped.
+
+## Tier C completion, Task 6: hands at the reference size (2026-11-21)
+
+Measured wrist-to-fingertip against head height (chin to head top) in each `characters/<name>/front` annotation:
+the references sit at 0.47–0.59 head heights (sasha 0.47, trevor about 0.49 on the hips, auditor 0.52–0.54,
+syndicate 0.53–0.57, lynx 0.56, neil 0.57). The relaxed, half-curled reference hands are the target, not the generic
+0.7–0.8. Every render was 0.37.
+
+- `registry/bodyparts/hand.json`: every hand part `scale` 1.5 → 2.3 (0.57 head heights; all eight humanoids).
+- New optional `hands.size` (schema: > 0, ≤ 2), a factor on every hand part's scale, read in
+  `pipeline/draw/hands.py`; absent means 1. Set for sasha 0.82, trevor 0.86, auditor 0.91 from their measured ratios.
+  sasha's front IoU fell to 0.8436 at the shared size and is 0.8518 with her own.
+- Forearm girths were not changed: the forearms are under sleeves in every primary look, and the scorer did not name them.
+
+Blind pair (full-body front, plus side where a side reference exists; independent scorer): **8/8 for the change**
+(sasha, trevor, neil, lynx, auditor, syndicate, enforcer, cryptolocker). Remaining gap named by the scorer: front hands
+are still narrow, fingerless capsules. Goldens moved for the eight humanoids' body views only (no emotion golden, not
+steve). Tier A/B gates: 355 passed, 17 skipped.

@@ -149,7 +149,7 @@
       "hand.R": {"anchor": "waist", "du": 0.8, "dv": 0.1, "dy": -0.4}
     }
   },
-  "hands": {"finger_spread": 0.28, "curl": 0.15, "thumb": 0.4},
+  "hands": {"finger_spread": 0.28, "curl": 0.15, "thumb": 0.4, "size": 0.86},
   "head": {"style": "angular"},
   "hair": {
     "style": "tousled",

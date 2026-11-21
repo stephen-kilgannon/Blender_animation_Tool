@@ -117,7 +117,7 @@
       "hand.R": {"anchor": "waist", "du": 0.94, "dv": -0.62, "dy": 0.0}
     }
   },
-  "hands": {"finger_spread": 0.15, "curl": 0.3, "thumb": 0.4},
+  "hands": {"finger_spread": 0.15, "curl": 0.3, "thumb": 0.4, "size": 0.91},
   "head": {"style": "long"},
   "hair": {"style": "receding", "parts": {"mass": {"width": 1.0}}, "volume": 1.0},
   "accessories": [

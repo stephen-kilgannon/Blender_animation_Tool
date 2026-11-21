@@ -20,6 +20,8 @@ HAND_SCALE = next(p["scale"] for p in json.loads(
 )["parts"] if p.get("id") == "palm")
 # the open palm was re-hung below the sleeve's cuff in Task 10b, unchanged in shape
 HANG_DV = 0.08
+# the hand scale the BEFORE fixture was recorded at
+FIXTURE_HAND_SCALE = 1.5
 
 
 def _cfg(**hands):
@@ -123,15 +125,24 @@ def test_a_missing_parameter_raises_at_build_naming_it():
 def test_sasha_values_reproduce_the_hand_paths_from_before_the_parameters(view):
     # The open palm moved down by HANG_DV in Task 10b and nothing else changed, so the
     # pre-parameter paths must reappear exactly once translated by that hang.
-    drop = HANG_DV * HAND_SCALE
+    # The hand was also enlarged about the wrist from the fixture's scale to HAND_SCALE.
+    size = _cfg()["hands"].get("size", 1.0)
+    drop = HANG_DV * HAND_SCALE * size
+    k = HAND_SCALE * size / FIXTURE_HAND_SCALE
+    wrists = [_wrist(_cfg(), side) for side in ("L", "R")]
     want = json.loads(BEFORE.read_text(encoding="utf-8"))[view]
     got = [_exact(p) for p in build_paths(_cfg(), "office", view, REG)]
+
+    def moved(wp):
+        a = min(wrists, key=lambda w: abs(w.x - wp[0]))
+        return [a.x + (wp[0] - a.x) * k, a.y + (wp[1] - a.y) * k,
+                a.z + (wp[2] - a.z) * k - drop]
 
     def same(g, w):
         return (g["role"] == w["role"] and g["closed"] == w["closed"]
                 and g["depth"] == pytest.approx(w["depth"], abs=1e-12)
                 and len(g["points"]) == len(w["points"])
-                and all(gp == pytest.approx([wp[0], wp[1], wp[2] - drop], abs=1e-9)
+                and all(gp == pytest.approx(moved(wp), abs=1e-9)
                         for gp, wp in zip(g["points"], w["points"])))
 
     starts = [i for i in range(len(got) - len(want) + 1)
@@ -241,12 +252,12 @@ def _overlap(a, b, view):
     return min(au1, bu1) > max(au0, bu0) and min(av1, bv1) > max(av0, bv0)
 
 
-def test_no_far_hand_stroke_draws_over_a_blazer_fill_it_lies_behind_in_quarter():
+def test_no_far_hand_stroke_draws_over_a_garment_fill_it_lies_behind_in_quarter():
     from pipeline.draw.compositor import sort_key
     paths = build_paths(_cfg(), "office", "quarter", REG)
     _, far = _near_and_far(paths)
-    blazer = [p for p in paths if p.order == 4 and p.closed]
-    pairs = [(p, b) for p in far for b in blazer
+    garments = [p for p in paths if p.layer_hint == "garment" and p.closed]
+    pairs = [(p, b) for p in far for b in garments
              if b.depth < p.depth and _overlap(p, b, "quarter")]
     assert pairs and any(not p.closed for p, _ in pairs)
     assert not [(p.role, p.weight) for p, b in pairs if sort_key(p) > sort_key(b)]
@@ -288,7 +299,7 @@ def test_curl_keeps_each_finger_on_its_base():
     for i in _differing(a, b):
         top_a = max(v.z for v in a[i].points)
         top_b = max(v.z for v in b[i].points)
-        assert top_b == pytest.approx(top_a, abs=0.01)
+        assert top_b == pytest.approx(top_a, abs=0.01 * HAND_SCALE / FIXTURE_HAND_SCALE)
 
 
 def test_thumb_changes_only_the_thumb():
@@ -363,3 +374,38 @@ def test_an_unknown_digit_raises_naming_the_valid_ones():
     with pytest.raises(ValueError) as exc:
         resolve_bodypart("hand", part, _cfg())
     assert "toe" in str(exc.value) and "finger" in str(exc.value)
+
+
+def _hand_extent(cfg, view):
+    wrist = _wrist(cfg)
+    pts = [v for p in _hand_blobs(view, "L", cfg) for v in p.points]
+    us = [_u(v, view) for v in pts]
+    return max(us) - min(us), wrist.z - min(v.z for v in pts)
+
+
+@pytest.mark.parametrize("view", VIEWS)
+def test_hand_size_scales_the_whole_hand_about_the_wrist(view):
+    base_w, base_h = _hand_extent(_cfg(size=1.0), view)
+    w, h = _hand_extent(_cfg(size=0.8), view)
+    assert w == pytest.approx(0.8 * base_w, rel=1e-6)
+    assert h == pytest.approx(0.8 * base_h, rel=1e-6)
+
+
+def test_hand_size_one_is_the_same_as_no_size():
+    cfg = _cfg()
+    cfg["hands"].pop("size", None)
+    for view in VIEWS:
+        a = build_paths(cfg, "office", view, REG)
+        b = build_paths(_cfg(size=1.0), "office", view, REG)
+        assert [p.points for p in a] == [p.points for p in b], view
+
+
+@pytest.mark.parametrize("bad", [0, -0.5, 2.5])
+def test_hand_size_out_of_range_is_rejected_by_schema(bad):
+    cfg = _cfg(size=bad)
+    with pytest.raises(ValueError):
+        validate("character", cfg, "sasha", REG)
+
+
+def test_hand_size_in_range_validates():
+    validate("character", _cfg(size=0.85), "sasha", REG)
