@@ -1042,3 +1042,21 @@ still blocks syndicate, with the rung each needs:
 - Lower body: straight joggers with no taper or gathered ankle; small flat cargo pockets (`cargo_joggers`, rung 2).
 - Profile: head forward with no visible neck; a fist in front of the thigh (pose and side head, rung 1–2).
 - A semi-transparent chin shade over the neck in every close-up (shared jaw shade feature, rung 2).
+
+## Tier C completion, Task 15 (W3 sasha) (2026-11-21)
+
+- **Blazer lapels as blobs, lost:** two lapel blobs at the neck (front, side, quarter; notch removed) measured from
+  `front.jpeg`. Version 1 (collar to 0.25 above the neck): **0/2** ("a high wrapping collar… like a neck brace", pale
+  triangles at the waist). Version 2 (collar lowered, V widened, tips to the waist; front IoU 0.8506): **1/2**, front
+  sheet for (medium; "a converging V… reads as a closed suit jacket"), emotion sheet against (low). A tie is not a
+  majority: reverted.
+- **Round 1 score** (fresh scorer): **5.2 / 4.5 / 6.4 / 7.0** (W2: 6.0 / 5.5 / 6.5 / 6.0; within scorer noise). Top
+  gaps: box shoulders and a blazer open its whole length with ellipse lapels; short legs (crotch at 61% of height),
+  wide straight trousers, blunt feet; a rectangular face on a tube neck, ears showing through the bob; Focused nearly
+  Neutral, Neutral stern.
+- **Round 2, a composed Neutral and a furrowed Focused:** Neutral relaxes the brows (no inner drop), opens the eyes
+  (lid 0.3, squint 0.18) and closes the mouth; Focused draws the brows down and in (inner −0.22, rot −0.08) over
+  narrowed eyes with a pressed mouth. Blind pair: emotion rows **for** (low-medium; "open, alert eyes closer to the
+  reference and a composed professional"; Focused now near Angry), turnaround **equal** (low). Kept on one vote for and
+  none against. Gates: 357 passed, 17 skipped. Goldens: sasha office front/side/quarter (resting face) and her
+  Neutral and Focused.

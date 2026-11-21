@@ -127,9 +127,9 @@
   },
   "emotions": {
     "Neutral": {
-      "brow.L": {"dv": -0.03, "inner_dz": -0.15, "outer_dz": 0.04, "rot": -0.03},
-      "eye.L": {"lid_cover": 0.42, "squint": 0.34},
-      "mouth": {"shape": "parted", "corner_turn": 0.0, "openness": 0.75}
+      "brow.L": {"dv": 0.0, "inner_dz": -0.04, "outer_dz": 0.04, "rot": 0.0},
+      "eye.L": {"lid_cover": 0.3, "squint": 0.18},
+      "mouth": {"shape": "closed", "corner_turn": 0.02, "openness": 0.8}
     },
     "Angry": {
       "pose": {"targets": {
@@ -179,10 +179,10 @@
         "chin": {"anchor": "chin", "dv": -0.04},
         "neck": {"anchor": "neck", "dv": -0.04}
       }},
-      "brow.L": {"du": 0.03, "dv": -0.04, "inner_dz": -0.12, "outer_dz": 0.0,
-                 "rot": -0.03},
-      "eye.L": {"lid_cover": 0.50, "squint": 0.32},
-      "mouth": {"shape": "closed", "corner_turn": -0.05, "openness": 1.0}
+      "brow.L": {"du": 0.03, "dv": -0.06, "inner_dz": -0.22, "outer_dz": 0.02,
+                 "rot": -0.08},
+      "eye.L": {"lid_cover": 0.52, "squint": 0.46},
+      "mouth": {"shape": "closed", "corner_turn": -0.08, "openness": 0.7}
     },
     "Defeated": {
       "pose": {"targets": {
