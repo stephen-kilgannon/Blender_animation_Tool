@@ -4,6 +4,7 @@ One-sentence summaries of significant commits.
 
 ## 2026-11-21 (tier C completion)
 
+**14855d2** - cryptolocker's six emotions now read from posture (fists raised, hands gripping the hood, steepled fingers, wrist device to the face) in a waist-up close-up, with a new opt-in hands.aim so a raised hand follows its forearm; blind pair 1/1 high.
 **bfb6f10** - a character may set framing.bust to a joint so its emotion close-up reaches that far down (unused yet; meant to put cryptolocker's arms in his pose-only emotion frames).
 **8b4e07b** - cryptolocker's Fawkes mask gets filled dark eye holes, thick arched brows, a curled handlebar moustache, a pointed goatee and cheek creases in place of outlined ovals and a wavy grin; blind pair 1/1 high.
 **0902f7b** - Tier C Task 9: syndicate's puffed shoulder bumps (the shirt's round sleeve caps) and the black bar through his coat in profile (the trouser shade band) are gone, via look params on the shared shirt and trousers; blind pair 1/1 high, and his Tier C scores reached 6.0/5.3/6.25/7.0 from 5.0/4.5/5.5/5.5.
