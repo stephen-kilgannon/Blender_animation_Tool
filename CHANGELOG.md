@@ -7,6 +7,7 @@ One-sentence summaries of significant commits.
 **0902f7b** - Tier C Task 9: syndicate's puffed shoulder bumps (the shirt's round sleeve caps) and the black bar through his coat in profile (the trouser shade band) are gone, via look params on the shared shirt and trousers; blind pair 1/1 high, and his Tier C scores reached 6.0/5.3/6.25/7.0 from 5.0/4.5/5.5/5.5.
 **9872d92** - enforcer's helmet gets a wraparound visor with ear cups, and faceless emotions can name a visor glyph so his six emotions each show their own display.
 **ee7eb83** - enforcer's plate carrier draws as a clean slab in profile instead of a strip with forked ends.
+**d6ccc81** - enforcer's shoulder guards are wider domes capping the shoulder instead of boxes hanging below it.
 
 **0e406a4** - Tier C Task 9: syndicate's hair sweeps into a side-parted quiff with tufts, capped at the old peak because taller hair fails the shoulder/head proportion gate; blind pair 1/1 medium.
 
