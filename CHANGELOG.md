@@ -4,6 +4,7 @@ One-sentence summaries of significant commits.
 
 ## 2026-11-21 (tier C completion)
 
+**d6aca7d** - neil's hair is the reference's shaggy mop, wide and low with sideways tufts and a fringe above the brows, instead of a tall spiky column; blind pair 2/2.
 **99f7e0c** - trevor's T-shirt loses the grey neck band that drew across his jacket like a neck brace, and its dashed centre seam; blind pair 2/2.
 **789d1ed** - trevor's resting face is a lopsided half-smirk under a raised brow and his Focused narrows the eyes, so it no longer looks like Neutral; blind pair 1/1.
 **b6f2ad8** - trevor's leather jacket gets a raised collar and wide folded-back biker lapels in place of a thin notch; blind pair 1/1.
