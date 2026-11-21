@@ -1021,3 +1021,11 @@ still blocks syndicate, with the rung each needs:
   squint 0.42) with a pressed, slightly tilted mouth; Defeated tilts the inner brows up, drops the lids (0.6) and
   deepens the frown. Blind pair (emotion rows): **1/1 for the change** (low-medium; "the six look more distinct as a
   set"). Gates: 357 passed, 17 skipped. Goldens: lynx's Focused and Defeated.
+- **Round 2 score** (fresh scorer): **5.5 / 6.0 / 6.6 / 7.4** (round 1: 5.5 / 5.3 / 6.6 / 7.4): turnaround up. Top gaps:
+  a rigid box hoodie with square shoulders and sleeves to the wrist (reference: pushed-up sleeves, bare forearms);
+  the hair a spiky starburst with a faint shaved side; straight-tube joggers, and no chain in profile.
+- **Round 3, the cable in profile:** `coil_cable` gains side points (a loop at the back hip, behind the hand) and drops
+  its view filters. That also brings the wardrobe per-view-filter share back under its 25% cap (the full suite at
+  the end of round 2 failed the two budget tests at 68/270 after Tasks 12–14 added filtered parts). Blind pair:
+  **1/1 for the change** (medium; "its front and side views agree, which matches the reference"). Gates: 594 passed,
+  17 skipped. Goldens: lynx only.
