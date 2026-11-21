@@ -612,3 +612,17 @@ Focused mouth. Goldens unchanged. Tier A/B gates: 357 passed, 17 skipped.
   side-parted, swept-up front with lift. The scorer also called the forehead short; measured, the brows sit high
   (brow_line 0.57 against 0.50), not the hairline low. Front IoU 0.8561 → 0.8613. Goldens moved: syndicate only.
   Tier A/B gates: 357 passed, 17 skipped.
+
+### Task 9: syndicate's face at the measured proportions (2026-11-21)
+
+- Rung 1, from `annotations/front.json` (head height 320 px from the eye line): face half-width `girths.head[0]`
+  0.27 → 0.29, cheekbone 1.0, forehead 0.93, jaw 0.76, chin 0.43. The jaw and chin products are unchanged; the cheekbone
+  and forehead are wider. `brow_line` 0.57 → 0.51 (measured 0.50) and `brows.length` 1.0 → 1.25. Eye, mouth, nose and
+  ear sizes are rescaled so their products with the wider face are unchanged.
+- **Brow cap raised from 1.05× to 1.35× the eye's width** (`test_a_brow_is_never_wider_than_its_eye`). syndicate's
+  reference brow measures 1.30× his eye (67 px against 51.5 px), so the old cap forbade the reference. 1.35× still
+  catches the oversized angry brow the test was written for.
+- Blind pair (emotion rows, fresh scorer): **1/1 for the change** (medium): "heavy, low, dark, angled brows pressed onto
+  narrowed eyes … the smug, predatory look". Angry, focused and defeated now separate by brow too. Still missing: the
+  swept quiff, and a resting smirk. Front IoU 0.8620. Goldens moved: syndicate only. Gates plus the emotion and
+  face-detail tests: 414 passed, 17 skipped.

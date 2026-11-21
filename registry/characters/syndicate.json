@@ -49,7 +49,7 @@
         0.325
       ],
       "head": [
-        0.27,
+        0.29,
         0.483
       ],
       "chin": [
@@ -146,19 +146,19 @@
   "face": {
     "proportions": {
       "eye_line": 0.47,
-      "brow_line": 0.57,
+      "brow_line": 0.51,
       "nose_line": 0.25,
       "mouth_line": 0.15,
       "ear_line": 0.44,
       "cheekbone_line": 0.37,
-      "jaw_width": 0.85,
-      "chin_width": 0.46,
-      "forehead_width": 0.9,
-      "cheekbone_width": 0.935
+      "jaw_width": 0.76,
+      "chin_width": 0.43,
+      "forehead_width": 0.93,
+      "cheekbone_width": 1.0
     },
     "eyes": {
-      "spacing": 0.538,
-      "width": 0.596,
+      "spacing": 0.5,
+      "width": 0.555,
       "height": 0.12,
       "tilt": 0.02,
       "lid_cover": 0.26,
@@ -170,7 +170,7 @@
     },
     "brows": {
       "thickness": 0.075,
-      "length": 1.0,
+      "length": 1.25,
       "arch": 0.08,
       "inner_drop": 0.08,
       "lift": 0.0
@@ -178,18 +178,18 @@
     "nose": {
       "length": 0.24,
       "bridge_width": 0.1,
-      "tip_width": 0.196,
+      "tip_width": 0.182,
       "nostril_flare": 0.4
     },
     "mouth": {
-      "width": 1.036,
+      "width": 0.965,
       "upper_fullness": 0.03,
       "lower_fullness": 0.045,
       "corner_turn": 0.08,
       "philtrum": 0.05
     },
     "ears": {
-      "height": 0.85,
+      "height": 0.79,
       "width": 0.12,
       "protrusion": -0.09
     },
