@@ -4,6 +4,7 @@ One-sentence summaries of significant commits.
 
 ## 2026-11-21 (tier C completion)
 
+**0e259e1** - cryptolocker's Angry (hands on hips), Happy (a raised wave) and Defeated (a deep slump) now read as distinct poses, so all six emotions are named unaided in a blind pair.
 **14855d2** - cryptolocker's six emotions now read from posture (fists raised, hands gripping the hood, steepled fingers, wrist device to the face) in a waist-up close-up, with a new opt-in hands.aim so a raised hand follows its forearm; blind pair 1/1 high.
 **bfb6f10** - a character may set framing.bust to a joint so its emotion close-up reaches that far down (unused yet; meant to put cryptolocker's arms in his pose-only emotion frames).
 **8b4e07b** - cryptolocker's Fawkes mask gets filled dark eye holes, thick arched brows, a curled handlebar moustache, a pointed goatee and cheek creases in place of outlined ovals and a wavy grin; blind pair 1/1 high.
