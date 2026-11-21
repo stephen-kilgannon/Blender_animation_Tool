@@ -298,6 +298,22 @@ class TestPanel:
         assert max(us) == pytest.approx(outer, abs=1e-6)
         assert min(us) == pytest.approx(0.5 * outer, abs=1e-6)
 
+    @pytest.mark.parametrize("view", VIEWS)
+    def test_a_skirt_hangs_no_farther_than_the_nearer_leg_at_its_hem(self, view):
+        from pipeline.draw.types import Vec3
+        sk = sasha_skeleton()
+        head = sk["crown"].pos.z - sk["chin"].pos.z
+
+        def leg_at_hem(s):
+            hip, knee = sk[f"hip.{s}"].pos, sk[f"knee.{s}"].pos
+            t = min(1.0, 1.5 * head / (hip.z - knee.z))
+            return project(Vec3(hip.x + t * (knee.x - hip.x), hip.y + t * (knee.y - hip.y),
+                                hip.z + t * (knee.z - hip.z)), view)[2]
+
+        near = min(leg_at_hem(s) for s in ("L", "R"))
+        for path in panel_emit(sk, view, _blazer(skirt=1.5)):
+            assert path.depth <= near + 1e-9
+
     def test_a_skirted_panel_stays_wellformed_and_dense(self):
         paths = panel_emit(sasha_skeleton(), "front", _blazer(skirt=1.5))
         assert_wellformed(paths, "panel")

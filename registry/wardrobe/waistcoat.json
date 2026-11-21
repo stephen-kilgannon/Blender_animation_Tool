@@ -6,9 +6,10 @@
      "collar_rise": 0.0, "shoulder_slope": 0.06, "mat": "suit", "weight": "contour", "layer_hint": "garment"},
     {"prim": "blob", "anchor": "chest", "mat": "shirt", "weight": "edge", "layer_hint": "garment", "subdivisions": 16,
      "pts": {"front": [[-0.2, 0.26], [0.2, 0.26], [0.0, -0.42]], "quarter": [[-0.24, 0.26], [0.14, 0.26], [-0.06, -0.42]], "side": [[-0.5, 0.26], [-0.42, 0.26], [-0.5, -0.3]]}},
-    {"prim": "patch", "anchor": "chest", "kind": "welt", "w": 0.04, "h": 0.04, "dv": -0.55, "mat": "line", "weight": "detail", "layer_hint": "garment"},
-    {"prim": "patch", "anchor": "chest", "kind": "welt", "w": 0.04, "h": 0.04, "dv": -0.75, "mat": "line", "weight": "detail", "layer_hint": "garment"},
-    {"prim": "patch", "anchor": "chest", "kind": "welt", "w": 0.04, "h": 0.04, "dv": -0.95, "mat": "line", "weight": "detail", "layer_hint": "garment"},
+    {"prim": "patch", "anchor": "chest", "kind": "welt", "w": 0.04, "h": 0.04, "dv": -0.65, "mat": "line", "weight": "detail", "layer_hint": "garment"},
+    {"prim": "patch", "anchor": "chest", "kind": "welt", "w": 0.04, "h": 0.04, "dv": -1.0, "mat": "line", "weight": "detail", "layer_hint": "garment"},
+    {"prim": "patch", "anchor": "chest", "kind": "welt", "w": 0.04, "h": 0.04, "dv": -1.35, "mat": "line", "weight": "detail", "layer_hint": "garment"},
+    {"prim": "patch", "anchor": "chest", "kind": "welt", "w": 0.04, "h": 0.04, "dv": -1.7, "mat": "line", "weight": "detail", "layer_hint": "garment"},
     {"prim": "seam", "path_of": "body", "mat": "suit.shadow", "weight": "detail", "layer_hint": "garment", "offset": -0.02, "dash": 0.5}
   ]
 }

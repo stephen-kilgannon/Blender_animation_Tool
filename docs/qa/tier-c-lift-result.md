@@ -636,3 +636,17 @@ Focused mouth. Goldens unchanged. Tier A/B gates: 357 passed, 17 skipped.
   self-satisfied". The old Stressed "makes him look rattled", which breaks the brief. Weakest frame now: Focused,
   which is close to Angry. Stressed partly overlaps Angry and Defeated. Goldens moved: three syndicate emotion frames.
   Gates plus emotion tests: 390 passed, 17 skipped.
+
+### Task 9: syndicate's tie tucks into the waistcoat; the coat hangs over the legs (2026-11-21)
+
+- The shared `tie` (auditor wears it too) ran down over the waistcoat, and the vest buttons were painted on it. The
+  tie draws on `garment_shadow`, above every base fill, so no waistcoat fill can cover it without also covering the
+  coat. New syndicate-only `tie_short.json`: the blade tapers to nothing at the waistcoat's V point, so it reads as
+  tucked in. Four vest buttons sit at the reference spacing below it.
+- Rung 3, panel: a skirted panel's depth is never farther than the nearer leg at its hem (interpolated hip → knee).
+  On the centre plane, the near trouser leg drew over the coat in quarter and profile (visible before Task 9 too).
+  Known limit: the trouser leg's side shade band is an overlay and can only be hidden whole, so a dark strip still
+  shows through the coat in profile.
+- Blind pair (front, fresh scorer): **1/1 high for the change**. Still missing, per the scorer: bolder buttons, a
+  clear V with shirt either side of the tie, the vest's welt pockets, narrower lapels. Front IoU 0.8621. Goldens:
+  syndicate's three views only. Gates plus primitives: 568 passed, 17 skipped.

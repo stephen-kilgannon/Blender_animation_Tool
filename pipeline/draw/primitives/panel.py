@@ -207,4 +207,19 @@ def emit(skeleton: Skeleton, view: str, params: PanelParams) -> list[Path]:
         # the band covers `shade` of the drawn width: a profile's or both halves'
         edge = "R" if shade_sign > 0 else "L"
         paths.append(_band(skeleton, view, params, edge, 1.0 - 2.0 * params.shade))
+    if params.skirt > 0.0:
+        # A skirt hangs outside the legs, so it is never farther than the nearer leg at its
+        # hem; drawn on the centre plane, the near leg would show through it in profile.
+        near = min(_leg_depth_at_hem(skeleton, view, params, s) for s in _SIDES)
+        paths = [replace(p, depth=min(p.depth, near)) for p in paths]
     return paths
+
+
+def _leg_depth_at_hem(skeleton: Skeleton, view: str, params: PanelParams, side: str) -> float:
+    hip = _sided(skeleton, params.to_joint, side)
+    hem_z = _skirt_hem(skeleton, hip, params).pos.z
+    below = next((j for j in skeleton.joints.values() if j.parent == hip.name), None)
+    if below is None or below.pos.z >= hip.pos.z:
+        return project(hip.pos, view)[2]
+    t = min(1.0, (hip.pos.z - hem_z) / (hip.pos.z - below.pos.z))
+    return project(lerp_vec(hip.pos, below.pos, t), view)[2]
