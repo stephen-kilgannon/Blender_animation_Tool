@@ -918,3 +918,13 @@ still blocks syndicate, with the rung each needs:
   right one larger (asymmetric); the notch now draws only in profile. Blind pair: **1/1 for the change** (low-medium;
   "distinct folded lapels and a raised collar"; the collar tops read a little like bumps over the shoulders).
   Gates: 501 passed, 17 skipped. Goldens: trevor only.
+- **Round 1 score** (fresh scorer): **5.5 / 4.8 / 6.3 / 6.1** (W2: 5.5 / 5.0 / 5.5 / 6.0). Top gaps: a long narrow
+  head under spiky hair with a soft jaw and faint stubble, a symmetric smirk; the jacket still lacks zips,
+  epaulettes and the belted waist strap, and the lapels read weakly; a near-invisible hip pouch, a crotch yoke panel,
+  black blob boots (reference: dark brown lace-ups). Technical: a grey stroke across the upper chest, humps over the
+  shoulders, a disjointed side jacket.
+- **Round 2, a cocky resting smirk and a narrowed Focused:** Neutral raises the right brow (dv +0.03) and tilts the
+  smirk further (rot 0.1, corner 0.1); Focused narrows the eyes (lid 0.5, squint 0.32) under lowered, knitted brows
+  with a tighter mouth. Blind pair: **1/1 for the change** (low-medium; "the only frame in either row near the
+  reference's cocky half-smirk"). Gates: 357 passed, 17 skipped. Goldens: trevor's Neutral/Focused and those that
+  inherit the resting face.
