@@ -1017,3 +1017,7 @@ still blocks syndicate, with the rung each needs:
   hip with dashed coil ridges, front and quarter, placed from `front.jpeg`; vocabulary region `cable` added. Blind pair:
   **1/1 for the change** (medium; "adds the hip-hanging accessory the reference shows, on the same side"; reads as a
   single cord and is absent in profile). Gates: 504 passed, 17 skipped. Goldens: lynx front and quarter.
+- **Round 2, Focused and Defeated pulled apart:** Focused levels and lowers both brows over narrowed eyes (lid 0.48,
+  squint 0.42) with a pressed, slightly tilted mouth; Defeated tilts the inner brows up, drops the lids (0.6) and
+  deepens the frown. Blind pair (emotion rows): **1/1 for the change** (low-medium; "the six look more distinct as a
+  set"). Gates: 357 passed, 17 skipped. Goldens: lynx's Focused and Defeated.
