@@ -650,3 +650,38 @@ Focused mouth. Goldens unchanged. Tier A/B gates: 357 passed, 17 skipped.
 - Blind pair (front, fresh scorer): **1/1 high for the change**. Still missing, per the scorer: bolder buttons, a
   clear V with shirt either side of the tie, the vest's welt pockets, narrower lapels. Front IoU 0.8621. Goldens:
   syndicate's three views only. Gates plus primitives: 568 passed, 17 skipped.
+
+### Task 9, round 1 score: syndicate (independent scorer, 2026-11-21)
+
+| | Sil | Turn | Emo | Tech |
+|---|---|---|---|---|
+| W2 | 5.0 | 4.5 | 5.5 | 5.5 |
+| Task 9 round 1 | 5.2 | 5.0 | 5.6 | 6.5 |
+
+Gains in every category, all still below the bar. The scorer's top gaps, costliest first:
+
+1. The coat's upper body: puffed shoulder bumps where the reference has square tailored shoulders, lapels drawn as
+   long closed loops that read as suspenders, and too little open-front V below the waist.
+2. The head: flat helmet hair where the reference has swept-up volume, a tapering jaw where it has a broad square one,
+   and large ears.
+3. Lower legs: trousers end above the ankle, a dark ankle stub, then a boxy toeless shoe.
+
+Also named: Angry, Focused and Neutral sit close together; eyeliner-like upper lids; the side view's trouser shade
+strip; a stray line under the waistcoat in quarter.
+
+### Task 9, round 2: syndicate's trousers reach the shoe (2026-11-21)
+
+- Rung 3, tube: `extend_b` carries a tube past its *to* joint (the mirror of `extend_a`). The default is 0,
+  byte-identical, also for round caps. syndicate's look passes `{"type": "trousers_slim", "params": {"extend_b":
+  0.15}}`, so the hem falls to just under the shoe top, and shoes are listed before trousers so the hem breaks over
+  the shoe. sasha (the other wearer, bare ankles in her reference) is unchanged.
+- Blind pair (front, fresh scorer): **1/1 high** ("no ankle shows… the shoe reads as attached to the leg"). Still
+  missing: lace-up oxfords with toe, sole and heel, and the trouser stripe. Known limit: in quarter and profile, the
+  shared `foot.json` ankle-to-toe tube still draws over the trouser hem (depth). It is shared by all eight humanoids,
+  so fixing it is a separate change.
+- Gate fixes from the first full run after round 1: `tie_short`'s side blade gained a control point (density floor
+  48), the measurement vocabulary maps `tie_short` to the tie region, and syndicate's head depth went 0.483 → 0.52.
+  The wider face had put his depth/width ratio (1.67) outside the measured characters' band (1.77–2.15). The
+  `bound_box_z` fixture re-recorded syndicate's z_max from the rebuilt .blend (7.9971 → 7.9371, the lower hair; the
+  Blender bound box equals the pure frame bounds). Gates plus the previously failing files: 1127 passed, 17 skipped
+  before the fixture, then `test_sprite_framing` 39 passed. Front IoU 0.8616.

@@ -60,7 +60,7 @@
     "highlight_shift": 0.22
   },
   "primitive_defaults": {
-    "tube":   {"taper": 1.0, "extend_a": 0.0, "cap": "flat", "cap_a": "flat", "segments": 50, "shade": 0.0, "shade_side": "right", "shade_views": ["front", "side", "quarter"]},
+    "tube":   {"taper": 1.0, "extend_a": 0.0, "extend_b": 0.0, "cap": "flat", "cap_a": "flat", "segments": 50, "shade": 0.0, "shade_side": "right", "shade_views": ["front", "side", "quarter"]},
     "panel":  {"open_front": 0.0, "hem_flare": 0.0, "waist_suppression": 1.0, "shoulder_slope": 0.0, "collar_rise": 0.0, "hem_at": 1.0, "subdivisions": 24, "shade": 0.0, "shade_side": "right", "shade_views": ["front", "side", "quarter"]},
     "sleeve": {"head_cap": "flat", "taper": 0.95, "cuff": 0.02, "shoulder_seam": 0.5, "break_at": 0.90},
     "band":   {"width": 0.06, "wrap": 0.0, "segments": 24},

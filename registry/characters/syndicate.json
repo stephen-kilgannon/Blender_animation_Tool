@@ -50,7 +50,7 @@
       ],
       "head": [
         0.29,
-        0.483
+        0.52
       ],
       "chin": [
         0.22,
@@ -266,8 +266,8 @@
     "default": {
       "pieces": [
         "dress_shirt",
-        "trousers_slim",
         "shoes_dress",
+        {"type": "trousers_slim", "params": {"extend_b": 0.15}},
         "waistcoat",
         "tie_short",
         "overcoat"

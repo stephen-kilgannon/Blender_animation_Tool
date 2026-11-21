@@ -22,6 +22,7 @@ class TubeParams:
     girth_b: float = 1.0
     taper: float = 1.0
     extend_a: float = 0.0
+    extend_b: float = 0.0
     cap: str = "flat"
     cap_a: str = "flat"
     segments: int = 50
@@ -50,6 +51,8 @@ def emit(skeleton: Skeleton, view: str, params: TubeParams) -> list[Path]:
             raise ValueError(f"tube {key} must be one of {list(TUBE_CAPS)}, got {getattr(params, key)!r}")
     if params.extend_a < 0.0:
         raise ValueError(f"tube extend_a must be >= 0, got {params.extend_a!r}")
+    if params.extend_b < 0.0:
+        raise ValueError(f"tube extend_b must be >= 0, got {params.extend_b!r}")
     check_shade(params.shade, params.shade_side, params.shade_views)
     shaded = wants_shade(params.shade, params.shade_views, view)
     if params.shade > 0.0:
@@ -72,18 +75,19 @@ def emit(skeleton: Skeleton, view: str, params: TubeParams) -> list[Path]:
     right = screen_right(view)
 
     n = max(int(params.segments), 2)
-    t0 = -params.extend_a
-    ts = [t0 + (1.0 - t0) * (i / n) for i in range(n + 1)]
+    t0, t1 = -params.extend_a, 1.0 + params.extend_b
+    ts = [t0 + (t1 - t0) * (i / n) for i in range(n + 1)]
     left, far = [], []
     for t in ts:
         centre = lerp_vec(a.pos, b.pos, t)
-        h = lerp(ha, hb, max(t, 0.0))
+        h = lerp(ha, hb, min(max(t, 0.0), 1.0))
         left.append(_offset(centre, right, -h))
         far.append(_offset(centre, right, h))
 
     points = list(left)
     if params.cap == "round":
-        points.extend(_cap_arc(b.pos, _axis_dir(a.pos, b.pos), right, hb))
+        end = lerp_vec(a.pos, b.pos, t1) if params.extend_b else b.pos
+        points.extend(_cap_arc(end, _axis_dir(a.pos, b.pos), right, hb))
     points.extend(reversed(far))
     if params.cap_a == "round":
         start = lerp_vec(a.pos, b.pos, t0)
@@ -98,7 +102,7 @@ def emit(skeleton: Skeleton, view: str, params: TubeParams) -> list[Path]:
     edge, inner = [], []
     for t in ts:
         centre = lerp_vec(a.pos, b.pos, t)
-        h = lerp(ha, hb, max(t, 0.0))
+        h = lerp(ha, hb, min(max(t, 0.0), 1.0))
         edge.append(_offset(centre, right, sign * h))
         inner.append(_offset(centre, right, sign * h * (1.0 - 2.0 * params.shade)))
     band = Path(points=tuple(edge + list(reversed(inner))), closed=True,

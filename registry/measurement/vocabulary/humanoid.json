@@ -86,7 +86,7 @@
     "vest": {"sources": ["wardrobe/waistcoat.json", "wardrobe/field_vest.json"]},
     "armour": {"sources": ["wardrobe/plate_carrier.json", "wardrobe/armour_guards.json"]},
     "shirt": {"sources": ["wardrobe/dress_shirt.json", "wardrobe/shirt_v.json", "wardrobe/shirt_collar.json", "wardrobe/tshirt.json", "wardrobe/tee_crew.json"]},
-    "tie": {"sources": ["wardrobe/tie.json"]},
+    "tie": {"sources": ["wardrobe/tie.json", "wardrobe/tie_short.json"]},
     "trousers": {"sources": ["wardrobe/trousers_*.json", "wardrobe/cargo_*.json", "wardrobe/jeans_*.json"]},
     "belt": {"sources": ["wardrobe/belt_*.json", "wardrobe/duty_belt.json"]},
     "bag": {"sources": ["wardrobe/sling_bag.json", "wardrobe/usb_pouch.json"]},

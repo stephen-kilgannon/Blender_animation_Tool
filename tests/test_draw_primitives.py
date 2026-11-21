@@ -225,6 +225,34 @@ class TestTubeExtend:
         assert (tube_emit(sk, "quarter", _leg(extend_a=0.5))[0].depth
                 == tube_emit(sk, "quarter", _leg())[0].depth)
 
+    @pytest.mark.parametrize("view", VIEWS)
+    def test_extend_b_zero_is_byte_identical_to_the_default(self, view):
+        sk = sasha_skeleton()
+        assert tube_emit(sk, view, _leg(shade=0.3)) == tube_emit(sk, view, _leg(shade=0.3, extend_b=0.0))
+        assert tube_emit(sk, view, _leg(cap="round")) == tube_emit(sk, view, _leg(cap="round", extend_b=0.0))
+
+    def test_extend_b_carries_the_end_past_the_to_joint_along_the_axis(self):
+        sk = sasha_skeleton()
+        hip, ankle = sk["hip.L"].pos.z, sk["ankle.L"].pos.z
+        p = tube_emit(sk, "front", _leg(extend_b=0.1))[0]
+        _, _, vmin, vmax = projected_bounds(p, "front")
+        assert vmin == pytest.approx(ankle - 0.1 * (hip - ankle), abs=1e-9)
+        assert vmax == pytest.approx(hip, abs=1e-9)
+
+    def test_the_end_extension_keeps_the_to_end_girth(self):
+        sk = sasha_skeleton()
+        p = tube_emit(sk, "front", _leg(extend_b=0.1, taper=0.5, cap="flat"))[0]
+        n = len(p.points) // 2
+        bottom = abs(project(p.points[n - 1], "front")[0] - project(p.points[n], "front")[0])
+        plain = tube_emit(sk, "front", _leg(taper=0.5, cap="flat"))[0]
+        m = len(plain.points) // 2
+        assert bottom == pytest.approx(
+            abs(project(plain.points[m - 1], "front")[0] - project(plain.points[m], "front")[0]), rel=1e-6)
+
+    def test_a_negative_extend_b_raises(self):
+        with pytest.raises(ValueError, match="extend_b"):
+            tube_emit(sasha_skeleton(), "front", _leg(extend_b=-0.1))
+
 
 def _blazer(**over):
     base = dict(from_joint="shoulder", to_joint="hip", role="suit",
