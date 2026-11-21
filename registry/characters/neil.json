@@ -189,9 +189,9 @@
         "shoulder.L": {"anchor": "shoulder.L", "dv": 0.09},
         "shoulder.R": {"anchor": "shoulder.R", "dv": 0.09}
       }},
-      "brow.L": {"inner_dz": 0.2, "outer_dz": 0.08, "rot": 0.05},
-      "eye.L": {"lid_cover": 0.04, "squint": -0.2},
-      "mouth": {"shape": "grimace", "corner_turn": -0.18, "openness": 0.7}
+      "brow.L": {"dv": 0.03, "inner_dz": 0.3, "outer_dz": 0.0, "rot": 0.1},
+      "eye.L": {"lid_cover": 0.0, "squint": -0.45},
+      "mouth": {"shape": "open_o", "corner_turn": -0.25, "openness": 0.6}
     },
     "Happy": {
       "pose": {"targets": {
@@ -215,10 +215,10 @@
         "chin": {"anchor": "chin", "dv": -0.04},
         "neck": {"anchor": "neck", "dv": -0.04}
       }},
-      "brow.L": {"inner_dz": -0.1, "outer_dz": 0.04, "rot": -0.04},
-      "eye.L": {"lid_cover": 0.24, "squint": 0.22},
-      "mouth": {"shape": "closed", "corner_turn": -0.04, "openness": 0.95, "rot": -0.06},
-      "brow.R": {"inner_dz": -0.04, "outer_dz": 0.1, "rot": 0.02}
+      "brow.L": {"dv": -0.04, "inner_dz": -0.04, "outer_dz": -0.02, "rot": 0.0},
+      "eye.L": {"lid_cover": 0.42, "squint": 0.38},
+      "mouth": {"shape": "closed", "corner_turn": 0.0, "openness": 0.7, "rot": 0.0},
+      "brow.R": {"dv": -0.04, "inner_dz": -0.04, "outer_dz": -0.02, "rot": 0.0}
     },
     "Defeated": {
       "pose": {"targets": {

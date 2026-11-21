@@ -963,3 +963,15 @@ still blocks syndicate, with the rung each needs:
   **2/2 for the change** (medium; "matches the reference's shaggy mop… B's tall spiky crown reads like a cockatoo").
   Bound-box fixture: neil re-recorded from the rebuilt `.blend` (equal to the pure frame bounds). Gates: 398 passed,
   17 skipped. Goldens: neil only.
+- **A broader jaw, lost:** `jaw_width` 0.84 → 0.9, `chin_width` 0.38 → 0.5. Blind pair: **0/2** (low-medium and medium;
+  the narrower, tapered jaw "reads more like the lean, gaunt reference"). Reverted; W2's "small narrow head" is not
+  borne out at the jaw.
+- **Round 1 score** (fresh scorer): **5.0 / 5.4 / 6.3 / 7.1** (W2: 5.5 / 5.5 / 5.5 / 6.5). Top gaps: the hair still too big
+  and curly ("low and close to the skull, mostly straight" in the reference); a boxy hoodie with tube sleeves where
+  the reference's are pushed up to bare forearms; a jeans "shield" panel below the hoodie hem and jeans poking through
+  in profile. Emotion: Stressed and Focused too close to Neutral/Angry.
+- **Round 2, Stressed and Focused pulled apart:** Stressed lifts the inner brows (0.3), opens the eyes wide (squint
+  −0.45) and opens a small "o" mouth; Focused levels and lowers both brows over narrowed eyes (lid 0.42, squint 0.38)
+  with a small closed mouth, away from Angry's V. Blind pair (emotion rows): **1/1 for the change** (low-medium;
+  "Stressed plainly distinct… A's six are more distinct as a set"). Gates: 357 passed, 17 skipped. Goldens: neil's
+  Stressed and Focused.
