@@ -4,6 +4,7 @@ One-sentence summaries of significant commits.
 
 ## 2026-11-21 (tier C completion)
 
+**e17eebf** - neil's jeans no longer show a pointed shield-shaped seat below his hoodie hem; blind pair 1/1.
 **0496486** - neil's Stressed (wide eyes, small open mouth) and Focused (level, lowered brows over narrowed eyes) no longer blur into Neutral and Angry; blind pair 1/1.
 **d6aca7d** - neil's hair is the reference's shaggy mop, wide and low with sideways tufts and a fringe above the brows, instead of a tall spiky column; blind pair 2/2.
 **99f7e0c** - trevor's T-shirt loses the grey neck band that drew across his jacket like a neck brace, and its dashed centre seam; blind pair 2/2.
