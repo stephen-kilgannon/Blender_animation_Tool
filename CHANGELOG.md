@@ -4,6 +4,7 @@ One-sentence summaries of significant commits.
 
 ## 2026-11-21 (tier C completion)
 
+**8b4e07b** - cryptolocker's Fawkes mask gets filled dark eye holes, thick arched brows, a curled handlebar moustache, a pointed goatee and cheek creases in place of outlined ovals and a wavy grin; blind pair 1/1 high.
 **0902f7b** - Tier C Task 9: syndicate's puffed shoulder bumps (the shirt's round sleeve caps) and the black bar through his coat in profile (the trouser shade band) are gone, via look params on the shared shirt and trousers; blind pair 1/1 high, and his Tier C scores reached 6.0/5.3/6.25/7.0 from 5.0/4.5/5.5/5.5.
 **9872d92** - enforcer's helmet gets a wraparound visor with ear cups, and faceless emotions can name a visor glyph so his six emotions each show their own display.
 **ee7eb83** - enforcer's plate carrier draws as a clean slab in profile instead of a strip with forked ends.
