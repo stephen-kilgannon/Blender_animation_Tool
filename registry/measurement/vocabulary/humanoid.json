@@ -90,6 +90,7 @@
     "trousers": {"sources": ["wardrobe/trousers_*.json", "wardrobe/cargo_*.json", "wardrobe/jeans_*.json"]},
     "belt": {"sources": ["wardrobe/belt_*.json", "wardrobe/duty_belt.json"]},
     "bag": {"sources": ["wardrobe/sling_bag.json", "wardrobe/usb_pouch.json"]},
-    "device": {"sources": ["wardrobe/wrist_device.json"]}
+    "device": {"sources": ["wardrobe/wrist_device.json"]},
+    "gloves": {"sources": ["wardrobe/gloves_fingerless.json"]}
   }
 }

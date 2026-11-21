@@ -864,3 +864,8 @@ still blocks syndicate, with the rung each needs:
   pleading); Happy one arm raised in a wave (was steepled fingers); Defeated a deeper slump (head −0.24, shoulders
   −0.2) with the arms hanging inward in front. Blind pair (emotion rows): **1/1 for the change** (high; all six named
   unaided, Angry the softest). Gates: 373 passed, 17 skipped. No golden change (faceless emotions draw no face paths).
+- **Round 2, fingerless gloves and no cuff stroke:** a new `gloves_fingerless.json` (cryptolocker only; a dark
+  `trousers`-role blob over the palm that leaves the fingertips bare, aimed with the hand) and look param `cuff: 0.0`
+  on his `zip_jacket` (the cuff stroke overhung the forearm, as on enforcer). Vocabulary region `gloves` added. Blind
+  pair (full body + hand crop): **1/1 for the change** (high; "dark fingerless gloves with only the fingertips
+  showing"). Gates: 501 passed, 17 skipped. Goldens: cryptolocker only.

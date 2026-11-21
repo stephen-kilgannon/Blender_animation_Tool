@@ -304,9 +304,10 @@
     "default": {
       "pieces": [
         "cargo_joggers",
-        "zip_jacket",
+        {"type": "zip_jacket", "params": {"cuff": 0.0}},
         "usb_pouch",
         "sling_bag",
+        "gloves_fingerless",
         "wrist_device",
         "boots_combat",
         "hood_up",
