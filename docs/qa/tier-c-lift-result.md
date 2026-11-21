@@ -750,3 +750,29 @@ the reference's volume (the proportion gate caps its height); neutral and happy,
 - Blind pair (front, fresh scorer): **1/1 high**. A straight sloping shoulder line with a squared corner, where the
   old version made a "bump-dip-bump". The side view loses the bar. Front IoU 0.8594. Goldens: syndicate's three
   views. Gates: 747 passed, 17 skipped.
+
+### Task 9, round 3 score and close: syndicate (independent scorer, 2026-11-21)
+
+| | Sil | Turn | Emo | Tech |
+|---|---|---|---|---|
+| W2 | 5.0 | 4.5 | 5.5 | 5.5 |
+| round 1 | 5.2 | 5.0 | 5.6 | 6.5 |
+| round 2 | 5.5 | 5.2 | 5.9 | 6.5 |
+| round 3 | 6.0 | 5.3 | 6.25 | 7.0 |
+
+Every round gained, but no category meets the bar. Task 9 closes here on a time box (see the ledger ruling). What
+still blocks syndicate, with the rung each needs:
+
+- **Waistcoat V and shirt collar** (rung 2, `waistcoat.json`/`dress_shirt` look params): the vest reads as a column up
+  to the neck, the crimson shirt and its collar points do not show, and the hem is flat rather than pointed.
+- **Breast pocket**: the shirt's box pocket floats across the vest and lapel edge. It should be a thin welt on the
+  coat (rung 1 look param or rung 2).
+- **Side view torso** (rung 2/3): the coat is a trapezoid block with the head forward of it, with no chest or lapel
+  profile.
+- **Head identity** (rungs 1-2): slab brows, cheek strokes that read as scars, oversized ears, and quiff height
+  capped by the shoulder/head band gate. Scorers disagree on the jaw (one wants it squarer, one lost that pair).
+- **Emotions** (rung 1): Neutral, Angry and Focused sit too close, and a one-sided smirk does not read at bust size.
+  The stronger Angry trial lost.
+- **Shoes** (rung 2, shared with auditor): blocky stubs, not oxfords. **Hands** (shared): small mittens.
+- Known limits: the shared `foot.json` ankle tube draws over the trouser hem in quarter and profile, and overlays can
+  only be hidden whole.

@@ -4,6 +4,12 @@ One-sentence summaries of significant commits.
 
 ## 2026-11-21 (tier C completion)
 
+**0902f7b** - Tier C Task 9: syndicate's puffed shoulder bumps (the shirt's round sleeve caps) and the black bar through his coat in profile (the trouser shade band) are gone, via look params on the shared shirt and trousers; blind pair 1/1 high, and his Tier C scores reached 6.0/5.3/6.25/7.0 from 5.0/4.5/5.5/5.5.
+
+**0e406a4** - Tier C Task 9: syndicate's hair sweeps into a side-parted quiff with tufts, capped at the old peak because taller hair fails the shoulder/head proportion gate; blind pair 1/1 medium.
+
+**7e40bfd** - Tier C Task 9: syndicate's coat gets notch lapels drawn along its front edge, replacing long loops that read as suspenders, and loses the dashed outline seam that drew spikes across his shoulders; blind pair 1/1.
+
 **ec31efe** - Tier C Task 9: syndicate's trousers now fall onto his shoes with no bare ankle stub, through a new generic tube `extend_b` passed from his look (sasha's bare ankles unchanged), winning its blind pair 1/1 high; also fixes the gates the first round broke (tie density, vocabulary, head depth band, re-recorded bound box).
 
 **0e00195** - Tier C Task 9: syndicate's tie now tucks into his waistcoat's V (a syndicate-only `tie_short`) with the vest buttons visible below it, and a skirted panel hangs in front of the legs, so the trouser leg no longer draws over his coat in quarter and profile; blind pair 1/1 high.
