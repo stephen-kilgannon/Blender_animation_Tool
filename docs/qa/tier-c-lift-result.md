@@ -727,3 +727,17 @@ strip; a stray line under the waistcoat in quarter.
 - Blind pair (emotion rows, fresh scorer): **0/1, lost** (low-medium). The fuller angry mouth read as "sulky or
   pouting" and blurred into Stressed and Defeated. The old compressed mouth reads as "cold, clenched anger". Reverted.
   The weakest frame now, per that scorer, is Happy, which is barely different from the Neutral smirk.
+
+### Task 9, round 2 score: syndicate (independent scorer, 2026-11-21)
+
+| | Sil | Turn | Emo | Tech |
+|---|---|---|---|---|
+| W2 | 5.0 | 4.5 | 5.5 | 5.5 |
+| round 1 | 5.2 | 5.0 | 5.6 | 6.5 |
+| round 2 | 5.5 | 5.2 | 5.9 | 6.5 |
+
+Another gain in three categories, all still below the bar. Top gaps now: (1) shoulder, collar and lapel region:
+puffed shoulder caps, grey gaps and stacked outlines around the neck in the close-ups, and no shirt collar points.
+This scorer also wants the lapels longer, toward the waist; round 1's scorer called the long ones "suspenders".
+(2) Side view: a hard trapezoid coat with no neck, and a black bar from mid-coat to the floor. (3) Hair still short of
+the reference's volume (the proportion gate caps its height); neutral and happy, and angry and focused, sit close.
