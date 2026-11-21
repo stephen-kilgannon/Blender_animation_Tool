@@ -486,3 +486,49 @@ Blind pair (front; fresh scorer, order randomised per sheet): **2/2 for the chan
 wrong, per the scorer: arms too long and straight (cuffs near mid-thigh, the references at the hip line), shoulder
 caps that dome above the shoulder line, auditor's sleeve does not narrow into a fitted cuff, and syndicate's coat
 bulges under the arms. Goldens moved for auditor and syndicate only. Tier A/B gates: 407 passed, 17 skipped.
+
+## W2 checkpoint: independent scorer, all nine (2026-11-21)
+
+One fresh scorer with `gp-visual-score` only, from contact sheets and renders against `characters/<name>/`. No
+history. After Tasks 5–7 (hoodie sleeves, hand size and shape, joined sleeves).
+
+| Character | Sil | Turn | Emo | Tech | W1 2026-11-10 (Sil/Turn/Emo/Tech) |
+|---|---|---|---|---|---|
+| sasha | 6.0 | 5.5 | 6.5 | 6.0 | 5.5 / 5.0 / 6.0 / 6.0 |
+| trevor | 5.5 | 5.0 | 5.5 | 6.0 | 5.5 / 5.0 / 5.5 / 6.0 |
+| neil | 5.5 | 5.5 | 5.5 | 6.5 | 6.0 / 5.5 / 5.5 / 6.0 |
+| lynx | 5.5 | 5.5 | 6.0 | 6.5 | 6.0 / 5.5 / 5.0 / 6.0 |
+| auditor | 6.5 | 6.0 | 6.0 | 6.5 | 5.5 / 5.5 / 6.0 / 6.0 |
+| syndicate | 5.0 | 4.5 | 5.5 | 5.5 | 5.0 / 4.5 / 5.0 / 5.5 |
+| enforcer | 5.0 | 4.5 | 2.0 | 6.0 | 5.0 / 4.5 / 2.0 / 6.0 |
+| cryptolocker | 6.0 | 5.0 | 2.0 | 6.0 | 6.5 / 5.5 / 2.0 / 6.0 |
+| steve | 7.0 | 6.5 | 3.0 | 6.5 | 7.0 / 6.5 / 2.0 / 7.0 |
+| **mean** | **5.8** | **5.3** | **4.7** | **6.2** | 5.8 / 5.3 / 4.3 / 6.1 |
+
+**Verdict: below the bar in every category for every character except steve's silhouette (7.0).** Means are flat
+against W1 (single scores move ±0.5 between scorers). Auditor, whose sleeves changed most, rose 1.0 in silhouette.
+Every W2 change won its blind pair, but the arm work has not moved the absolute numbers. The scorer's top gaps:
+
+- **sasha:** lapels are two floating lens shapes (reference: notched lapels rolling into a V); square shoulder blocks
+  and a box side torso; block boots (reference: pumps, bare ankles) and no fringe.
+- **trevor:** small head on a long neck with radial dreadlock hair (reference: shaggy swept mop, short thick neck); a
+  plain cardigan jacket (no asymmetric lapels or zip); kite crotch panel, blob boots, hands-on-hips half-reads.
+- **neil:** a tall spiky afro (reference: messy forward fringe); inflated ring hood and stiff sleeves; kite crotch,
+  small narrow head, and neutral/focused/defeated nearly identical behind the glasses.
+- **lynx:** a sideways spike mop with the undercut a sliver; the hood reads as two ear lumps, no drawstrings; missing
+  chain, flat cargo pockets, blob boots.
+- **auditor:** balloon sleeves bulging above the shoulder line; a narrow head under a helmet-like hair cap; no belt
+  or buckle, and identical forehead lines in every emotion.
+- **syndicate:** coat skirt as two flared panels to mid-thigh and lapel notches floating at the shoulders (reference:
+  one long open coat to the knee); flat-top hair on a small head; vest buttons on the tie, a floating pocket, ankle
+  pillars, and a tongue-like stressed mouth.
+- **enforcer:** a balaclava hood with a small window (reference: full helmet, wraparound visor); six identical
+  emotions; square shoulder plates, mitten hands, a flat side view.
+- **cryptolocker:** the mask lacks dark eye holes, moustache and goatee; six identical emotions; T-shaped flat upper
+  arms, blob sling bag, unstructured pouch, bare hands (reference: fingerless gloves).
+- **steve:** six identical smile screens; a smooth capsule wheel with no tread or hub; plain square stickers, a
+  grey-nub cup holder, no neck spring or wire wraps.
+
+Common: faceless and bot emotions are blank (3 of 9 characters, pulling the emotion mean down hardest); heads too
+small and narrow on long necks, with hair that misses each reference's cut; boxy or balloon shoulders; garment
+details (lapels, coat skirts, bags) floating rather than attached; one generic shoe and paddle hand for everyone.
