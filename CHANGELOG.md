@@ -4,6 +4,8 @@ One-sentence summaries of significant commits.
 
 ## 2026-11-21 (tier C completion)
 
+**9751122** - Tier C Task 7: auditor's shirt and syndicate's overcoat sleeves are drawn as one smooth outline from shoulder to cuff, using a new generic `elbow_seam` sleeve parameter, winning their blind pair 2/2; all 3075 tests pass.
+
 **6fb5416** - Tier C Task 6b: front hands are redrawn at the references' width (0.4-0.6 of their length) with three finger gaps, winning a fresh blind pair 8/8; sasha's hand size drops to 0.72 to hold her front IoU at 0.8510, and all 3073 tests pass.
 
 **f6788fe** - Tier C Task 6: every humanoid's hand grows from 0.37 to the references' measured ~0.5 head heights (shared `hand.json` scale plus a new optional `hands.size` per character), winning its blind pair 8/8, with all 3073 tests passing.
