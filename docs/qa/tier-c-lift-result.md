@@ -853,3 +853,10 @@ still blocks syndicate, with the rung each needs:
   (emotion rows): **1/1 for the change** (high; Neutral, Stressed and Focused named unaided, Angry fairly, Happy
   partly; Defeated still close to Neutral). Full-body front (the rest hands turn ~9°): **equal** (low). Gates: 414
   passed, 17 skipped; cryptolocker's dead-key scan passes. Goldens: cryptolocker front and quarter.
+- **Round 1 score** (fresh scorer, no history): silhouette **5.3**, turnaround **4.9**, emotion **4.8**, technical
+  **5.4** (W2: 6.0 / 5.0 / 2.0 / 6.0; single-scorer moves of ±0.5 are noise, the emotion gain is not). The mask "reads
+  clearly" (7.0 as an item). Top gaps: rigid slab arms and right-angle shoulders, flat mitten hands, and an arm
+  hanging as a separate panel in profile; a long barrel jacket to the crotch instead of a bomber ending at the belt;
+  an under-drawn sling bag, USB pouch and boots. Emotion: Angry and Happy share "two hands at the chest" and read as
+  pleading; Defeated is close to Neutral. Technical: spiky stroke ends at the cuffs, the hood's cowl outline across
+  the shoulders in the close-ups.

@@ -1310,11 +1310,6 @@
     "review": "pending user"
   },
   {
-    "key": "characters/cryptolocker.json:/pose/targets/hand.L/du",
-    "reason": "moves the hand joint, but nothing this character draws or measures reads it: its hand parts anchor at wrist.* (`bodyparts/hand.json`), and no vocabulary landmark derives from a hand joint",
-    "review": "pending user"
-  },
-  {
     "key": "characters/enforcer.json:/pose/targets/hand.L/du",
     "reason": "moves the hand joint, but nothing this character draws or measures reads it: its hand parts anchor at wrist.* (`bodyparts/hand.json`), and no vocabulary landmark derives from a hand joint",
     "review": "pending user"
@@ -1341,11 +1336,6 @@
   },
   {
     "key": "characters/auditor.json:/pose/targets/hand.L/dv",
-    "reason": "moves the hand joint, but nothing this character draws or measures reads it: its hand parts anchor at wrist.* (`bodyparts/hand.json`), and no vocabulary landmark derives from a hand joint",
-    "review": "pending user"
-  },
-  {
-    "key": "characters/cryptolocker.json:/pose/targets/hand.L/dv",
     "reason": "moves the hand joint, but nothing this character draws or measures reads it: its hand parts anchor at wrist.* (`bodyparts/hand.json`), and no vocabulary landmark derives from a hand joint",
     "review": "pending user"
   },
@@ -1380,11 +1370,6 @@
     "review": "pending user"
   },
   {
-    "key": "characters/cryptolocker.json:/pose/targets/hand.L/dy",
-    "reason": "moves the hand joint, but nothing this character draws or measures reads it: its hand parts anchor at wrist.* (`bodyparts/hand.json`), and no vocabulary landmark derives from a hand joint",
-    "review": "pending user"
-  },
-  {
     "key": "characters/enforcer.json:/pose/targets/hand.L/dy",
     "reason": "moves the hand joint, but nothing this character draws or measures reads it: its hand parts anchor at wrist.* (`bodyparts/hand.json`), and no vocabulary landmark derives from a hand joint",
     "review": "pending user"
@@ -1411,11 +1396,6 @@
   },
   {
     "key": "characters/auditor.json:/pose/targets/hand.R/du",
-    "reason": "moves the hand joint, but nothing this character draws or measures reads it: its hand parts anchor at wrist.* (`bodyparts/hand.json`), and no vocabulary landmark derives from a hand joint",
-    "review": "pending user"
-  },
-  {
-    "key": "characters/cryptolocker.json:/pose/targets/hand.R/du",
     "reason": "moves the hand joint, but nothing this character draws or measures reads it: its hand parts anchor at wrist.* (`bodyparts/hand.json`), and no vocabulary landmark derives from a hand joint",
     "review": "pending user"
   },
@@ -1450,11 +1430,6 @@
     "review": "pending user"
   },
   {
-    "key": "characters/cryptolocker.json:/pose/targets/hand.R/dv",
-    "reason": "moves the hand joint, but nothing this character draws or measures reads it: its hand parts anchor at wrist.* (`bodyparts/hand.json`), and no vocabulary landmark derives from a hand joint",
-    "review": "pending user"
-  },
-  {
     "key": "characters/enforcer.json:/pose/targets/hand.R/dv",
     "reason": "moves the hand joint, but nothing this character draws or measures reads it: its hand parts anchor at wrist.* (`bodyparts/hand.json`), and no vocabulary landmark derives from a hand joint",
     "review": "pending user"
@@ -1481,11 +1456,6 @@
   },
   {
     "key": "characters/auditor.json:/pose/targets/hand.R/dy",
-    "reason": "moves the hand joint, but nothing this character draws or measures reads it: its hand parts anchor at wrist.* (`bodyparts/hand.json`), and no vocabulary landmark derives from a hand joint",
-    "review": "pending user"
-  },
-  {
-    "key": "characters/cryptolocker.json:/pose/targets/hand.R/dy",
     "reason": "moves the hand joint, but nothing this character draws or measures reads it: its hand parts anchor at wrist.* (`bodyparts/hand.json`), and no vocabulary landmark derives from a hand joint",
     "review": "pending user"
   },
