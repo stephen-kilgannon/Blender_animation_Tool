@@ -834,3 +834,13 @@ still blocks syndicate, with the rung each needs:
 - Quarter trousers: the near leg is one slanted slab over the far leg (shared trousers/leg drawing, rung 2–3).
 - Emotion: no visible pose change in the bust frames for a faceless figure; Angry and Stressed close; Neutral reads as
   a readout.
+
+## Tier C completion, Task 11 (W3 cryptolocker): the Fawkes mask redrawn (2026-11-21)
+
+- **Mask features** (`mask_fawkes.json`, cryptolocker only): the outlined eye and brow ovals, wavy grin and hollow beard
+  are now filled shapes placed from `front.png`: dark almond eye holes, thick arched brows dipping to the nose, a
+  handlebar moustache with curled ends over a thin smile line, a nose-base line, a pointed goatee and grey cheek
+  creases (`shirt.shadow`); profile marks moved inside the mask edge. Dark fills use the `hair` role (the line role
+  has no fill; cryptolocker draws no hair). Blind pair (face close-up + profile head): **1/1 for the change** (high;
+  "dark slit eyes under heavy brows, a curled handlebar moustache and a pointed black goatee"). Gates: 357 passed,
+  17 skipped. Goldens: cryptolocker front/side/quarter only.
