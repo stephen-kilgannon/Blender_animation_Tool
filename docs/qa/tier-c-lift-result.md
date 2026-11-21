@@ -985,3 +985,18 @@ still blocks syndicate, with the rung each needs:
   quarter outline 0.9×, both ending at 1.2 below the waist like the front. Blind pair: **1/1 for the change** (high;
   "the hoodie's back edge is clean and straight"). Gates: 357 passed, 17 skipped. Goldens: neil only. The leg tubes
   still draw over the hoodie hem in profile (leg `extend_a`, shared tube drawing).
+- **Round 3 score** (fresh scorer): **5.5 / 5.2 / 6.5 / 7.3** (round 2: 5.3 / 5.0 / 6.3 / 6.5), a small gain in all
+  four. Task closes on the three-round time box (W2 → close: 5.5 / 5.5 / 5.5 / 6.5 → 5.5 / 5.2 / 6.5 / 7.3).
+
+**Neil blockers, with their rung:**
+- Hair: still read as a "spiky ball" in absolute scoring though the wide low mop won its pair; the reference is swept
+  to one side and close to the skull, and the hair highlight arc and three strand stripes read as a cap
+  (`messy.json` overlays, rung 2).
+- Head: a narrow V face on a long neck (a broader jaw lost its pair; the neck is untried, rung 1).
+- Hoodie: square sleeve caps, slab sleeves with elbow seams, no pushed-up sleeves or bare forearms (`hoodie.json`,
+  shared with lynx, rung 2).
+- Legs: straight wide jeans where the reference is slim and tapered (`jeans_slim` leg girth, rung 2); the leg tubes
+  draw over the hoodie hem in profile.
+- Quarter: the head turns further than the body and the glasses float past the face (shared quarter projection and
+  `glasses_thick`, rung 2–3).
+- Emotion: face only; no shoulder pose support; Focused still close to Neutral.
