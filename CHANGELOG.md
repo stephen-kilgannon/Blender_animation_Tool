@@ -4,6 +4,7 @@ One-sentence summaries of significant commits.
 
 ## 2026-11-21 (tier C completion)
 
+**ce5c081** - sasha's resting face is composed and alert instead of stern and heavy-lidded, and her Focused furrows so it no longer matches Neutral; blind pair 1 for, 1 equal.
 **ee5ae34** - lynx's hip cable also hangs at the back of her hip in profile, so front and side agree; blind pair 1/1.
 **173d1af** - lynx's Focused (level lowered brows, narrowed eyes) and Defeated (upturned inner brows, heavy lids) now read apart from Neutral and Stressed; blind pair 1/1.
 **f97b505** - lynx gets the coiled cable looping from her hip that her reference and spec name as a key silhouette detail; blind pair 1/1.
