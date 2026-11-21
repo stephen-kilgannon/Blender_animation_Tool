@@ -8,6 +8,7 @@ One-sentence summaries of significant commits.
 **9872d92** - enforcer's helmet gets a wraparound visor with ear cups, and faceless emotions can name a visor glyph so his six emotions each show their own display.
 **ee7eb83** - enforcer's plate carrier draws as a clean slab in profile instead of a strip with forked ends.
 **d6ccc81** - enforcer's shoulder guards are wider domes capping the shoulder instead of boxes hanging below it.
+**2e98a1e** - enforcer's sleeves drop the cuff stroke that overhung both forearm edges.
 
 **0e406a4** - Tier C Task 9: syndicate's hair sweeps into a side-parted quiff with tufts, capped at the old peak because taller hair fails the shoulder/head proportion gate; blind pair 1/1 medium.
 
