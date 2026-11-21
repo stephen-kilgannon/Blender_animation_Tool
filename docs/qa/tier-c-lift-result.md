@@ -699,3 +699,23 @@ strip; a stray line under the waistcoat in quarter.
   2.47; the tops widened the measured head row), so they were lowered below the neck. That gate passes, and the
   lapels lie flatter, as the scorer's note asked. Front IoU 0.8607. Goldens: syndicate's three views. Gates: 746
   passed, 17 skipped.
+
+### Task 9, round 2: a squarer jaw for syndicate, lost (2026-11-21)
+
+- Tried (rung 1): `jaw_width` 0.76 → 0.83 (the annotated jaw angle measures 0.24 head), `chin_width` 0.43 → 0.55,
+  smaller and more inset ears. That followed round 1's "broad, square jaw" gap.
+- Blind pair (emotion rows, fresh scorer): **0/1, lost** (medium). The scorer read the reference as "lean and angular,
+  with a tapered jaw and a defined chin" and preferred the narrower jaw. Reverted. Two scorers disagree on the jaw,
+  so it stays at the measured round-1 values. Both name the swept, side-parted quiff as the head's remaining gap.
+
+### Task 9, round 2: syndicate's quiff (2026-11-21)
+
+- `hair/slick.json`: the crown is lower on the left and sweeps up to the right into two small tufts, and the short
+  shadow strand became a long side-part sweep. The first version (tufts at 0.61/0.64 head above the head joint) won
+  its blind pair 1/1 medium-high but failed `test_front_proportions_are_within_tolerance` (shoulder/head 2.99 against
+  2.47). Any hair taller than the old peak (0.56) makes the sprite camera shrink the body, and the band metric's
+  16% row slides down the shoulder slope. Lapel height and hair width did not move it.
+- The kept version caps the tufts at the old peak. Blind pair against the same "before": **1/1 medium** ("side-swept
+  quiff … echoes the reference more closely"). Still missing: a taller, layered quiff with more tufts and strands;
+  the gate caps height. `bound_box_z` re-recorded from Blender (7.93749, equal to the pure bounds). Goldens:
+  syndicate only. Gates: 521 passed, 17 skipped before the fixture; sprite framing 39 passed.
