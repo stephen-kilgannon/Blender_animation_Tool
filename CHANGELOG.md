@@ -4,6 +4,7 @@ One-sentence summaries of significant commits.
 
 ## 2026-11-21 (tier C completion)
 
+**ee5ae34** - lynx's hip cable also hangs at the back of her hip in profile, so front and side agree; blind pair 1/1.
 **173d1af** - lynx's Focused (level lowered brows, narrowed eyes) and Defeated (upturned inner brows, heavy lids) now read apart from Neutral and Stressed; blind pair 1/1.
 **f97b505** - lynx gets the coiled cable looping from her hip that her reference and spec name as a key silhouette detail; blind pair 1/1.
 **ecbfda3** - lynx's hoodie drawstrings and cuffs now show against the black fabric through a charcoal suit.shadow in her palette; blind pair 2/2.
