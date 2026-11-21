@@ -1010,3 +1010,10 @@ still blocks syndicate, with the rung each needs:
   shadow of her near-black suit was invisible on it), which lifts the hoodie drawstrings, cuff bands and boot band.
   Blind pair: **2/2 for the change** (medium and low-medium; "the drawstrings read clearly as two cords"). Gates: 357
   passed, 17 skipped. Goldens: unchanged (a colour, not a path).
+- **Round 1 score** (fresh scorer): **5.5 / 5.3 / 6.6 / 7.4** (W2: 5.5 / 5.5 / 6.0 / 6.5). Top gaps: the hair a spiky
+  starburst with a heavy outline (reference: a soft sweep, close-shaved side); a square box hoodie, tube arms,
+  straight joggers and splayed boots; the wallet chain missing ("the key secondary silhouette read").
+- **The hip cable** (new `coil_cable.json`, lynx only): a near-black loop hanging from the waistband at the image-right
+  hip with dashed coil ridges, front and quarter, placed from `front.jpeg`; vocabulary region `cable` added. Blind pair:
+  **1/1 for the change** (medium; "adds the hip-hanging accessory the reference shows, on the same side"; reads as a
+  single cord and is absent in profile). Gates: 504 passed, 17 skipped. Goldens: lynx front and quarter.
