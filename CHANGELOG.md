@@ -4,6 +4,8 @@ One-sentence summaries of significant commits.
 
 ## 2026-11-21 (tier C completion)
 
+**24b8792** - Tier C Task 20: steve's CRT screen now shows a different pixel face per emotion (six glyph files in `registry/screens/`, drawn through a `glyphs` slot in `crt_head`) instead of one fixed smiley, winning both blind pairs with his turnaround unchanged; all 3135 tests pass.
+
 **0c16b49** - Tier C Task 19: cryptolocker and enforcer now have six emotions carried by pose (and, for enforcer, a visor glow keyed per emotion frame) instead of six identical frames, winning both blind pairs; angry and focused still need a changing visor glyph.
 
 **4ed1503** - Tier C Task 18: each of the six faced humanoids now carries a small head, shoulder and chest pose per emotion (registry `emotions.<E>.pose`, rebuilt under the face in every emotion frame) and the emotion close-up frames head and shoulders like sasha's expression sheet, winning its blind pair 6/6.
