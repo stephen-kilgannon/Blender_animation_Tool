@@ -928,3 +928,11 @@ still blocks syndicate, with the rung each needs:
   with a tighter mouth. Blind pair: **1/1 for the change** (low-medium; "the only frame in either row near the
   reference's cocky half-smirk"). Gates: 357 passed, 17 skipped. Goldens: trevor's Neutral/Focused and those that
   inherit the resting face.
+- **Round 2 score** (fresh scorer): **5.3 / 5.0 / 6.3 / 7.0** (round 1: 5.5 / 4.8 / 6.3 / 6.1): technical up, the rest
+  flat. Top gaps: the collar reads as "a thick grey band across the neck… a neck brace" and the tee's centre line as a
+  zip; a crotch apron panel, a barely visible pouch, black blob boots; a soft long jaw, faint stubble, starburst hair.
+- **Round 3, the tee's neck band and centre seam removed** (`tshirt.json`, trevor only): the neck rib is a
+  `shirt.shadow` overlay, so it drew over the jacket and lapels as a grey bar (a "neck brace"); thinning it did not
+  help. The dashed centre seam went with it. The tee panel's own centre line stays (a closed panel's two halves).
+  Blind pair: **2/2 for the change** (front+side low-medium, emotions medium). Gates: 357 passed, 17 skipped.
+  Goldens: trevor only.
