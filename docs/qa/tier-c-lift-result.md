@@ -860,3 +860,7 @@ still blocks syndicate, with the rung each needs:
   an under-drawn sling bag, USB pouch and boots. Emotion: Angry and Happy share "two hands at the chest" and read as
   pleading; Defeated is close to Neutral. Technical: spiky stroke ends at the cuffs, the hood's cowl outline across
   the shoulders in the close-ups.
+- **Round 2, emotion poses re-cut:** Angry hands on hips with elbows flared (was fists at the chest, read as
+  pleading); Happy one arm raised in a wave (was steepled fingers); Defeated a deeper slump (head −0.24, shoulders
+  −0.2) with the arms hanging inward in front. Blind pair (emotion rows): **1/1 for the change** (high; all six named
+  unaided, Angry the softest). Gates: 373 passed, 17 skipped. No golden change (faceless emotions draw no face paths).

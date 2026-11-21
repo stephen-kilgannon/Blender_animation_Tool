@@ -184,12 +184,12 @@
     "Neutral": {},
     "Angry": {
       "pose": {"targets": {
-        "elbow.L": {"anchor": "shoulder.L", "du": -0.35, "dv": -1.0},
-        "elbow.R": {"anchor": "shoulder.R", "du": 0.35, "dv": -1.0},
-        "wrist.L": {"anchor": "chest", "du": -0.55, "dv": -0.35, "dy": -1.05},
-        "wrist.R": {"anchor": "chest", "du": 0.55, "dv": -0.35, "dy": -1.05},
-        "hand.L": {"anchor": "chest", "du": -0.45, "dv": -0.2},
-        "hand.R": {"anchor": "chest", "du": 0.45, "dv": -0.2},
+        "elbow.L": {"anchor": "waist", "du": -1.5, "dv": 0.45},
+        "wrist.L": {"anchor": "waist", "du": -0.88, "dv": 0.12, "dy": -0.2},
+        "hand.L": {"anchor": "waist", "du": -0.8, "dv": -0.12},
+        "elbow.R": {"anchor": "waist", "du": 1.5, "dv": 0.45},
+        "wrist.R": {"anchor": "waist", "du": 0.88, "dv": 0.12, "dy": -0.2},
+        "hand.R": {"anchor": "waist", "du": 0.8, "dv": -0.12},
         "head": {"anchor": "head", "dv": -0.06},
         "chin": {"anchor": "chin", "dv": -0.06},
         "neck": {"anchor": "neck", "dv": -0.06},
@@ -214,12 +214,9 @@
     },
     "Happy": {
       "pose": {"targets": {
-        "elbow.L": {"anchor": "waist", "du": -1.0, "dv": 0.55},
-        "elbow.R": {"anchor": "waist", "du": 1.0, "dv": 0.55},
-        "wrist.L": {"anchor": "chest", "du": -0.32, "dv": -0.25, "dy": -0.8},
-        "wrist.R": {"anchor": "chest", "du": 0.32, "dv": -0.25, "dy": -0.8},
-        "hand.L": {"anchor": "chest", "du": -0.08, "dv": 0.05},
-        "hand.R": {"anchor": "chest", "du": 0.08, "dv": 0.05},
+        "elbow.R": {"anchor": "shoulder.R", "du": 0.6, "dv": -0.4, "dy": -0.2},
+        "wrist.R": {"anchor": "shoulder.R", "du": 0.45, "dv": 0.7, "dy": -0.2},
+        "hand.R": {"anchor": "shoulder.R", "du": 0.45, "dv": 1.0},
         "head": {"anchor": "head", "dv": 0.06},
         "chin": {"anchor": "chin", "dv": 0.06},
         "neck": {"anchor": "neck", "dv": 0.06},
@@ -240,11 +237,17 @@
     },
     "Defeated": {
       "pose": {"targets": {
-        "head": {"anchor": "head", "dv": -0.16},
-        "chin": {"anchor": "chin", "dv": -0.16},
-        "neck": {"anchor": "neck", "dv": -0.16},
-        "shoulder.L": {"anchor": "shoulder.L", "dv": -0.12},
-        "shoulder.R": {"anchor": "shoulder.R", "dv": -0.12}
+        "elbow.L": {"anchor": "waist", "du": -0.85, "dv": 0.3, "dy": -0.3},
+        "wrist.L": {"anchor": "waist", "du": -0.3, "dv": -0.35, "dy": -0.6},
+        "hand.L": {"anchor": "waist", "du": -0.15, "dv": -0.6},
+        "elbow.R": {"anchor": "waist", "du": 0.85, "dv": 0.3, "dy": -0.3},
+        "wrist.R": {"anchor": "waist", "du": 0.3, "dv": -0.35, "dy": -0.6},
+        "hand.R": {"anchor": "waist", "du": 0.15, "dv": -0.6},
+        "head": {"anchor": "head", "dv": -0.24},
+        "chin": {"anchor": "chin", "dv": -0.24},
+        "neck": {"anchor": "neck", "dv": -0.24},
+        "shoulder.L": {"anchor": "shoulder.L", "dv": -0.2},
+        "shoulder.R": {"anchor": "shoulder.R", "dv": -0.2}
       }}
     }
   },
