@@ -4,6 +4,8 @@ One-sentence summaries of significant commits.
 
 ## 2026-11-10 (tier C completion)
 
+**343a249** - Tier C Task 5: lynx and neil's hoodie sleeves now run to the wrist with a darker cuff band in place of the bare forearm and elbow blob, guarded by a new forearm-inside-sleeve invariant; the change won its blind pair 2/2, with all 3057 tests passing.
+
 **b376d5f** - Tier C Task 3: emotion close-ups now frame the chin to the hair top with padding (the old fractions clipped every character's hair), through one camera helper shared by assembly and measurement, with all 3032 tests passing.
 
 **46d2fb8** - Tier C Task 2: the dead `face.detail` keys now draw eye bags, smile creases, forehead lines and a cleft, each sized by its value; blind pairs kept auditor's lines and per-character crease styles for trevor and syndicate (the cleft lost), with all 3019 tests passing.
