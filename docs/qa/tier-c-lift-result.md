@@ -809,3 +809,7 @@ still blocks syndicate, with the rung each needs:
   cryptolocker wears the same jacket (check in its task). Not taken: a vest that stops at the belt (`hem_at` 0.3 left
   bare torso above `cargo_joggers`, whose top sits at the hip); a neutral black outline (the cast-wide warm near-black
   line test). Quarter view: the near trouser leg is one slanted slab over the far leg (shared trousers/leg drawing).
+- **Round 2, visor displays refined:** Stressed is worried brows rising to the centre over a jittery mouth (was a
+  glitch scatter); Happy gets a stepped smile under its arc eyes; Defeated's glow 0.35 → 0.5. Blind pair: **1/1 for
+  the change** (medium; the scorer named Angry, Stressed, Happy, Focused and Defeated unaided). Weakest now: Neutral
+  (three offset dashes read as a data readout) and a Happy a little warm for a cold machine.

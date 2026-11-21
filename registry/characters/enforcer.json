@@ -216,7 +216,7 @@
         "neck": {"anchor": "neck", "dv": -0.09}
       }}
     },
-    "Defeated": {"glow": 0.35, "screen": "visor_defeated",
+    "Defeated": {"glow": 0.5, "screen": "visor_defeated",
       "pose": {"targets": {
         "head": {"anchor": "head", "dv": -0.16},
         "chin": {"anchor": "chin", "dv": -0.16},
