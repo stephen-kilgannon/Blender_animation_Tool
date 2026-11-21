@@ -913,3 +913,8 @@ still blocks syndicate, with the rung each needs:
   freed length goes to the legs (`thigh_frac` 0.189, `shin_frac` 0.2) so the feet stay on the floor and the frame
   bounds are unchanged. Blind pair: **2/2 for the change** (front+side medium, emotions low-medium; "head set into a
   wide jacket collar"). Gates: 398 passed, 17 skipped. Goldens: trevor only.
+- **Biker lapels** (`leather_jacket.json`, trevor only): two lapel blobs at the neck (front and quarter), measured
+  from `front.jpeg` and scaled to the model's shoulders, give a raised collar and wide folded-back lapels with the
+  right one larger (asymmetric); the notch now draws only in profile. Blind pair: **1/1 for the change** (low-medium;
+  "distinct folded lapels and a raised collar"; the collar tops read a little like bumps over the shoulders).
+  Gates: 501 passed, 17 skipped. Goldens: trevor only.

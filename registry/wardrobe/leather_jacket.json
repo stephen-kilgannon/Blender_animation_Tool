@@ -1,24 +1,13 @@
 {
   "piece": "leather_jacket",
   "parts": [
-    {"id": "body", "prim": "panel", "from": "shoulder", "to": "hip",
-     "open_front": 0.36, "hem_at": 0.05, "hem_flare": 0.10, "waist_suppression": 1.0,
-     "collar_rise": 0.15, "shoulder_slope": 0.06, "shade": 0.25, "shade_side": "right",
-     "shade_views": ["side"], "mat": "suit", "weight": "contour",
-     "layer_hint": "garment"},
-    {"prim": "sleeve", "arm": "arm.{side}", "girth_a": 0.20, "head_cap": "round", "taper": 0.85, "cuff": 0.05,
-     "shoulder_seam": 0.40, "break_at": 0.92, "mat": "suit",
-     "weight": "contour", "layer_hint": "garment", "mirror": true},
-    {"prim": "notch", "anchor": "chest", "width": 0.20, "gorge_z": 0.32, "inset": 0.10,
-     "peak": 1.0, "roll": 0.1, "length": 1.0, "mat": "suit", "weight": "edge",
-     "layer_hint": "garment"},
-    {"prim": "patch", "anchor": "chest", "kind": "zip", "w": 0.16, "h": 0.04,
-     "du": 0.32, "dv": -0.25, "mat": "suit.shadow", "weight": "detail",
-     "layer_hint": "garment"},
-    {"prim": "patch", "anchor": "hip.{side}", "kind": "flap", "w": 0.30, "h": 0.08,
-     "dv": 0.80, "mat": "suit.shadow", "weight": "detail", "layer_hint": "garment",
-     "mirror": true},
-    {"prim": "seam", "path_of": "body", "mat": "suit.shadow", "weight": "detail",
-     "layer_hint": "garment", "offset": -0.02, "dash": 0.5}
+    {"id": "body", "prim": "panel", "from": "shoulder", "to": "hip", "open_front": 0.36, "hem_at": 0.05, "hem_flare": 0.1, "waist_suppression": 1.0, "collar_rise": 0.15, "shoulder_slope": 0.06, "shade": 0.25, "shade_side": "right", "shade_views": ["side"], "mat": "suit", "weight": "contour", "layer_hint": "garment"},
+    {"prim": "sleeve", "arm": "arm.{side}", "girth_a": 0.2, "head_cap": "round", "taper": 0.85, "cuff": 0.05, "shoulder_seam": 0.4, "break_at": 0.92, "mat": "suit", "weight": "contour", "layer_hint": "garment", "mirror": true},
+    {"prim": "notch", "anchor": "chest", "width": 0.2, "gorge_z": 0.32, "inset": 0.1, "peak": 1.0, "roll": 0.1, "length": 1.0, "mat": "suit", "weight": "edge", "layer_hint": "garment", "views": ["side"]},
+    {"prim": "blob", "anchor": "neck", "mat": "suit", "weight": "contour", "layer_hint": "garment", "subdivisions": 8, "views": ["front", "quarter"], "pts": {"front": [[-0.216, 0.033], [-0.44, 0.158], [-0.581, -0.033], [-0.49, -0.158], [-0.689, -0.274], [-0.307, -0.797], [-0.199, -1.104], [-0.183, -0.49]], "quarter": [[-0.291, 0.033], [-0.483, 0.158], [-0.605, -0.033], [-0.526, -0.158], [-0.697, -0.274], [-0.369, -0.797], [-0.276, -1.104], [-0.262, -0.49]]}},
+    {"prim": "blob", "anchor": "neck", "mat": "suit", "weight": "contour", "layer_hint": "garment", "subdivisions": 8, "views": ["front", "quarter"], "pts": {"front": [[0.216, 0.033], [0.44, 0.158], [0.614, 0.0], [0.506, -0.158], [0.705, -0.365], [0.34, -0.739], [0.183, -0.307]], "quarter": [[0.081, 0.033], [0.273, 0.158], [0.423, 0.0], [0.33, -0.158], [0.502, -0.365], [0.188, -0.739], [0.052, -0.307]]}},
+    {"prim": "patch", "anchor": "chest", "kind": "zip", "w": 0.16, "h": 0.04, "du": 0.32, "dv": -0.25, "mat": "suit.shadow", "weight": "detail", "layer_hint": "garment"},
+    {"prim": "patch", "anchor": "hip.{side}", "kind": "flap", "w": 0.3, "h": 0.08, "dv": 0.8, "mat": "suit.shadow", "weight": "detail", "layer_hint": "garment", "mirror": true},
+    {"prim": "seam", "path_of": "body", "mat": "suit.shadow", "weight": "detail", "layer_hint": "garment", "offset": -0.02, "dash": 0.5}
   ]
 }
