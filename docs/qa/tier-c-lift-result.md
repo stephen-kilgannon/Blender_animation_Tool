@@ -532,3 +532,25 @@ Every W2 change won its blind pair, but the arm work has not moved the absolute 
 Common: faceless and bot emotions are blank (3 of 9 characters, pulling the emotion mean down hardest); heads too
 small and narrow on long necks, with hair that misses each reference's cut; boxy or balloon shoulders; garment
 details (lapels, coat skirts, bags) floating rather than attached; one generic shoe and paddle hand for everyone.
+
+## Tier C completion, Task 18: per-emotion pose and a bust close-up (2026-11-21)
+
+Run ahead of W3 at the user's call (W4 first), because the faceless and bot emotions need its machinery.
+
+- `emotions.<E>.pose.targets` (schema: `$ref` to the top-level `pose`) merge joint by joint over the base pose through
+  `emotion_cfg` in `pipeline/draw/engine.py`. `build_paths(emotion=E)` and `frame_passes` apply it themselves, so the
+  measurement tools see the posed face too. Each emotion frame rebuilds the posed body under its face.
+- **The emotion close-up is now a bust** (floor = shoulder line, `emotion_floor`): sasha's `expressions.jpeg`, the only
+  emotion reference, is head and shoulders, and at chin framing no body pose could be seen. The whole head is still in
+  frame (Task 3's rule).
+- Poses for the six faced humanoids, in head heights. The head moves as crown, head, chin and neck together (the
+  collar is placed from the neck, and auditor's and syndicate's sit 0.006–0.025 below the chin). Angry: head −0.03,
+  shoulders +0.06. Stressed: head −0.04, shoulders +0.09. Happy: head +0.04, shoulders +0.02, chest +0.03. Focused:
+  head −0.04. Defeated: head −0.10, shoulders −0.07.
+
+Blind pair (emotion rows, fresh scorer, order randomised per sheet): **6/6 for the change** (medium confidence; the
+tight rows showed the face features more clearly, the bust rows separated the emotions and kept the identity).
+Still limiting, per the scorer: the pose is only a vertical bob and a shoulder slump, with no head tilt or turn;
+Neutral and Focused are nearly identical; Angry's turned-down mouth reads as sad (trevor, lynx, auditor, syndicate);
+the eyes barely change. Goldens moved: the five posed emotions of the six faced humanoids only. Tier A/B gates:
+357 passed, 17 skipped.

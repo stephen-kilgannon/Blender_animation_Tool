@@ -156,12 +156,17 @@ class TestDrawEngineRouting:
             assert self._body_specs(applied, frame), frame
             assert self._face_specs(applied, frame), frame
 
-    def test_emotion_frames_body_strokes_equal_frame_one(self):
+    def test_unposed_emotion_frames_body_strokes_equal_frame_one(self):
+        from pipeline.draw.face import EMOTION_FRAMES
+        cfg = self._cfg()
         applied = self._applied()
         expected = [(s.layer, s.points) for s in self._body_specs(applied, 1)]
         assert expected
-        for frame in range(2, 7):
-            assert [(s.layer, s.points) for s in self._body_specs(applied, frame)] == expected, frame
+        for emotion, frame in EMOTION_FRAMES.items():
+            if "pose" in cfg["emotions"][emotion]:
+                assert [(s.layer, s.points) for s in self._body_specs(applied, frame)] != expected, emotion
+            else:
+                assert [(s.layer, s.points) for s in self._body_specs(applied, frame)] == expected, emotion
 
     def test_emotion_frame_faces_are_that_emotions_only(self):
         from pipeline.draw.compositor import composite

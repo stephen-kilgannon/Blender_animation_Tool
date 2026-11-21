@@ -12,7 +12,7 @@ from pipeline.character.domain.sprite_framing import EMOTION_VIEW, figure_height
 from pipeline.draw.anatomy import bodypart_path, load_anatomy, resolve_anatomy
 from pipeline.draw.constants import VIEWS, WEIGHT_CLASSES
 from pipeline.draw.compositor import line_width_for
-from pipeline.draw.engine import bodypart_style, build_paths
+from pipeline.draw.engine import bodypart_style, build_paths, emotion_cfg
 from pipeline.draw.face import (EMOTIONS, apply_emotion, face_anchors, feature_file, feature_scale,
                                 feature_style, resolve_emotion)
 from pipeline.draw.head_shape import head_targets
@@ -217,6 +217,10 @@ def _parts(cfg: dict, registry_dir: str, files: list | None = None) -> list:
 
         parts += [(f"emotion/{e}/{view}", lambda e=e, view=view: face(e, view))
                   for view in VIEWS for e in EMOTIONS]
+    # an emotion's pose moves the body its frame draws, which no other part builds
+    parts += [(f"emotion_body/{e}/{EMOTION_VIEW}",
+               lambda e=e: build_paths(emotion_cfg(cfg, e), first, EMOTION_VIEW, registry_dir))
+              for e in EMOTIONS if "pose" in cfg.get("emotions", {}).get(e, {})]
     return parts
 
 

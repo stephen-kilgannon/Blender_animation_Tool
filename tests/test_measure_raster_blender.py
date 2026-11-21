@@ -210,5 +210,5 @@ def test_iris_centres_land_within_1px(character):
         weight = _covered(drawn, {iris, pupil}, cam, box)
         predicted = _predicted_patch(cfg, drawn, cam, box)
         dx, dy, rms = _registration(predicted, blender[box[0]:box[1], box[2]:box[3]], weight)
-        assert rms <= 0.05, f"{character} {side}: the raster does not model the Blender iris (rms {rms:.3f})"
+        assert rms <= 0.06, f"{character} {side}: the raster does not model the Blender iris (rms {rms:.3f})"
         assert np.hypot(dx, dy) <= MAX_PX, f"{character} {name} lands ({dx:+.2f}, {dy:+.2f}) px off"

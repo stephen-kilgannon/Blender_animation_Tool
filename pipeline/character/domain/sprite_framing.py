@@ -16,8 +16,10 @@ _FRAME_FILL = 0.97
 _DISTANCE = 6.0
 _QUARTER_OFFSET = 4.243
 _TILT = 1.5708
-# the close-up spans chin to hair top, padded by this share of that span on each side
+# the close-up is a bust, shoulder line to hair top (sasha's expressions.jpeg), padded by
+# this share of that span on each side, so an emotion's pose shows
 _EMOTION_PAD = 0.10
+_BUST_JOINTS = ("shoulder.L", "shoulder.R")
 # emotion frames draw the first look's front body with each emotion's face
 EMOTION_VIEW = "front"
 # bound_box reads the scene's current frame at assembly, which is the first look's front
@@ -34,12 +36,12 @@ class CameraFraming:
     center_v: float
 
 
-def sprite_cameras(z_min: float, z_max: float, chin: float) -> dict:
+def sprite_cameras(z_min: float, z_max: float, floor: float) -> dict:
     height = z_max - z_min
     center = (z_max + z_min) / 2.0
     scale = height / _FRAME_FILL
-    emotion_center = (z_max + chin) / 2.0
-    emotion_scale = (z_max - chin) * (1.0 + 2.0 * _EMOTION_PAD)
+    emotion_center = (z_max + floor) / 2.0
+    emotion_scale = (z_max - floor) * (1.0 + 2.0 * _EMOTION_PAD)
     placements = (
         ("front", "front", (0.0, -_DISTANCE), 0.0, center, scale),
         ("side", "side", (_DISTANCE, 0.0), 1.5708, center, scale),
@@ -94,8 +96,13 @@ def chin_z(cfg: dict, registry_dir: str = "registry") -> float:
     return _skeleton(cfg, registry_dir).joints["chin"].pos.z
 
 
+def emotion_floor(cfg: dict, registry_dir: str = "registry") -> float:
+    joints = _skeleton(cfg, registry_dir).joints
+    return min([joints["chin"].pos.z] + [joints[j].pos.z for j in _BUST_JOINTS if j in joints])
+
+
 def character_cameras(cfg: dict, registry_dir: str = "registry") -> dict:
-    return sprite_cameras(*frame_bounds(framing_specs(cfg, registry_dir)), chin_z(cfg, registry_dir))
+    return sprite_cameras(*frame_bounds(framing_specs(cfg, registry_dir)), emotion_floor(cfg, registry_dir))
 
 
 # body and face composite apart, body first; a bot's expression is drawn with its look

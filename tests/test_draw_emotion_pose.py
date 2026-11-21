@@ -70,9 +70,11 @@ def test_character_without_emotions_is_identity():
 
 @pytest.mark.parametrize("name", FACED)
 def test_unposed_goldens_unchanged(name):
-    cfg = _unposed(_cfg(name))
+    cfg = _cfg(name)
     look = next(iter(cfg["looks"]))
-    for emotion in EMOTIONS:
+    unposed = [e for e in EMOTIONS if "pose" not in cfg["emotions"][e]]
+    assert "Neutral" in unposed
+    for emotion in unposed:
         golden = json.loads((GOLDEN / f"{name}_emotion_{emotion.lower()}.json").read_text(encoding="utf-8"))
         assert serialise(build_paths(cfg, look, "front", emotion=emotion)) == golden, emotion
 

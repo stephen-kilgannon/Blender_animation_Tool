@@ -177,4 +177,14 @@ def test_emotion_camera_is_head_sized(name):
 
 def test_character_cameras_are_sprite_cameras_of_the_framed_frame():
     cfg = _cfg("sasha")
-    assert character_cameras(cfg) == sprite_cameras(*frame_bounds(framing_specs(cfg)), chin_z(cfg))
+    from pipeline.character.domain.sprite_framing import emotion_floor
+    assert character_cameras(cfg) == sprite_cameras(*frame_bounds(framing_specs(cfg)), emotion_floor(cfg))
+
+
+@pytest.mark.parametrize("name", FACED + ["cryptolocker", "enforcer", "steve"])
+def test_emotion_camera_is_a_bust_down_to_the_shoulders(name):
+    from pipeline.character.domain.sprite_framing import emotion_floor
+    cfg = _cfg(name)
+    emo = character_cameras(cfg)["emotion"]
+    assert emotion_floor(cfg) < chin_z(cfg)
+    assert emo.center_v - emo.ortho_scale / 2 < emotion_floor(cfg)

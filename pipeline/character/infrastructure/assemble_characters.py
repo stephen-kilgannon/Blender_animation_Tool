@@ -5,7 +5,7 @@ from pipeline.character.domain.registry import load_registry
 from pipeline.character.domain.character_schema import validate_character
 from pipeline.character.domain.look_frames import VIEW_FRAMES, look_frame
 from pipeline.character.domain.sprite_framing import (
-    chin_z, figure_height, frame_bounds, frame_passes, framing_specs, sprite_cameras,
+    emotion_floor, figure_height, frame_bounds, frame_passes, framing_specs, sprite_cameras,
 )
 from pipeline.shared.infrastructure.world import set_flat_background
 
@@ -87,7 +87,7 @@ def assemble_character(name: str, cfg: dict, output_dir: str,
     scene.render.resolution_x = 512
     scene.render.resolution_y = 512
     scene.frame_end = 60
-    _add_sprite_cameras(scene, name, framing_specs(cfg, registry_dir), chin_z(cfg, registry_dir))
+    _add_sprite_cameras(scene, name, framing_specs(cfg, registry_dir), emotion_floor(cfg, registry_dir))
 
     # Grey background matching reference (#737373)
     world = bpy.context.scene.world
@@ -103,8 +103,8 @@ def assemble_character(name: str, cfg: dict, output_dir: str,
     print(f"[assemble] {name} → {output_path}")
 
 
-def _add_sprite_cameras(scene, char_name: str, framed_specs: list, chin: float) -> None:
-    for framing in sprite_cameras(*frame_bounds(framed_specs), chin).values():
+def _add_sprite_cameras(scene, char_name: str, framed_specs: list, floor: float) -> None:
+    for framing in sprite_cameras(*frame_bounds(framed_specs), floor).values():
         bpy.ops.object.camera_add(rotation=framing.rotation, location=framing.location)
         cam = bpy.context.active_object
         cam.name = f"{char_name}_{framing.name}_cam"

@@ -291,6 +291,14 @@
       }
     },
     "Angry": {
+      "pose": {"targets": {
+        "crown": {"anchor": "crown", "dv": -0.03},
+        "head": {"anchor": "head", "dv": -0.03},
+        "chin": {"anchor": "chin", "dv": -0.03},
+        "neck": {"anchor": "neck", "dv": -0.03},
+        "shoulder.L": {"anchor": "shoulder.L", "dv": 0.06},
+        "shoulder.R": {"anchor": "shoulder.R", "dv": 0.06}
+      }},
       "brow.L": {
         "inner_dz": -0.08,
         "outer_dz": 0.14,
@@ -307,6 +315,14 @@
       }
     },
     "Stressed": {
+      "pose": {"targets": {
+        "crown": {"anchor": "crown", "dv": -0.04},
+        "head": {"anchor": "head", "dv": -0.04},
+        "chin": {"anchor": "chin", "dv": -0.04},
+        "neck": {"anchor": "neck", "dv": -0.04},
+        "shoulder.L": {"anchor": "shoulder.L", "dv": 0.09},
+        "shoulder.R": {"anchor": "shoulder.R", "dv": 0.09}
+      }},
       "brow.L": {
         "inner_dz": 0.18,
         "outer_dz": 0.08,
@@ -323,6 +339,15 @@
       }
     },
     "Happy": {
+      "pose": {"targets": {
+        "crown": {"anchor": "crown", "dv": 0.04},
+        "head": {"anchor": "head", "dv": 0.04},
+        "chin": {"anchor": "chin", "dv": 0.04},
+        "neck": {"anchor": "neck", "dv": 0.04},
+        "shoulder.L": {"anchor": "shoulder.L", "dv": 0.02},
+        "shoulder.R": {"anchor": "shoulder.R", "dv": 0.02},
+        "chest": {"anchor": "chest", "dv": 0.03}
+      }},
       "brow.L": {
         "inner_dz": 0.08,
         "outer_dz": 0.12
@@ -339,6 +364,12 @@
       }
     },
     "Focused": {
+      "pose": {"targets": {
+        "crown": {"anchor": "crown", "dv": -0.04},
+        "head": {"anchor": "head", "dv": -0.04},
+        "chin": {"anchor": "chin", "dv": -0.04},
+        "neck": {"anchor": "neck", "dv": -0.04}
+      }},
       "brow.L": {
         "inner_dz": -0.06,
         "outer_dz": 0.04,
@@ -355,6 +386,14 @@
       }
     },
     "Defeated": {
+      "pose": {"targets": {
+        "crown": {"anchor": "crown", "dv": -0.1},
+        "head": {"anchor": "head", "dv": -0.1},
+        "chin": {"anchor": "chin", "dv": -0.1},
+        "neck": {"anchor": "neck", "dv": -0.1},
+        "shoulder.L": {"anchor": "shoulder.L", "dv": -0.07},
+        "shoulder.R": {"anchor": "shoulder.R", "dv": -0.07}
+      }},
       "brow.L": {
         "inner_dz": -0.02,
         "outer_dz": -0.22,
