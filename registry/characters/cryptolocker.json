@@ -216,7 +216,7 @@
       "pose": {"targets": {
         "elbow.R": {"anchor": "shoulder.R", "du": 0.6, "dv": -0.4, "dy": -0.2},
         "wrist.R": {"anchor": "shoulder.R", "du": 0.45, "dv": 0.7, "dy": -0.2},
-        "hand.R": {"anchor": "shoulder.R", "du": 0.45, "dv": 1.0},
+        "hand.R": {"anchor": "shoulder.R", "du": 0.5, "dv": 1.0},
         "head": {"anchor": "head", "dv": 0.06},
         "chin": {"anchor": "chin", "dv": 0.06},
         "neck": {"anchor": "neck", "dv": 0.06},

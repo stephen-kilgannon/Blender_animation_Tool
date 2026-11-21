@@ -877,3 +877,27 @@ still blocks syndicate, with the rung each needs:
   rectangle (about 0.85 × 0.45 head units) set diagonally from the right shoulder, measured from `front.png`. Blind
   pair: **1/1 for the change** (medium; "reads as a pouch"; still smaller than the reference, no strap past it).
   Gates: 357 passed, 17 skipped. Goldens: cryptolocker only.
+- **Round 2 score** (fresh scorer): **5.6 / 5.9 / 6.1 / 6.4** (round 1: 5.3 / 4.9 / 4.8 / 5.4), a gain in all four.
+  The six poses are "distinct" and the gloves, USB pouch and wrist device are present. Top gaps: slab arms set away
+  from a barrel torso with gaps at the armpits and hard elbow seams; the bag still small, no ribbed waistband,
+  missing sleeve pocket and slanted pockets; a 5.3-head look (hood), splayed tube legs and blob boots. Emotion:
+  Angry reads as impatient, Defeated keeps square shoulders.
+- **Round 3, arms closer to the body, lost:** base-pose elbows ±1.15 → ±1.05, wrists ±1.24 → ±1.12 (front IoU
+  0.8705 → 0.8721). Blind pair: **0/1** (low; the scorer judged the unchanged render's arms the tighter of the two and
+  called the pair near-equal). Reverted.
+- **Round 3, a hunched Angry and a deeper Defeated, dropped:** Angry head −0.12 / shoulders +0.18, Defeated head
+  −0.28 / shoulders −0.2 (deeper drops pushed neck skin above the shoulders and the drawstrings onto the mask). Blind
+  pair: **equal** (medium; no visible difference at close-up scale). Reverted.
+- **Close:** round 3 kept no change, so the round 2 score stands and the task closes on the three-round time box
+  (W2 → close: 6.0 / 5.0 / 2.0 / 6.0 → 5.6 / 5.9 / 6.1 / 6.4). Full suite at close: one dead key (Happy hand straight
+  above its wrist, so its `dv` never turned the hand) fixed by tilting the wave hand out 0.05.
+
+**Cryptolocker blockers, with their rung:**
+- Slab arms and right-angle shoulders with hard elbow seams, set off a barrel torso (shared `zip_jacket` sleeve and
+  torso girths, rung 1–2; moving the arms in lost its pair).
+- A bomber that ends at a ribbed band at the belt: needs a jacket hem band and a trouser seat that tapers into the legs
+  (`zip_jacket` + `cargo_joggers`, rung 2; the plain short hem lost its pair).
+- Missing details: upper-sleeve zip pocket, slanted chest pockets, flapped cargo pockets, knee seams, boot laces
+  (rung 2 parts).
+- Emotion: no hood tilt (no head roll in a pose, rung 3); Angry reads as impatient; the slab arms dominate the bust.
+- Side view: the far sleeve shows as a slab behind the back; drawstrings float forward.
