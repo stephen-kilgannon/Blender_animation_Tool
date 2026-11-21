@@ -239,6 +239,7 @@
         "^(Neutral|Angry|Stressed|Happy|Focused|Defeated)$": {
           "type": "object",
           "additionalProperties": false,
+          "properties": {"pose": {"$ref": "#/properties/pose"}},
           "patternProperties": {
             "^(jaw|nose|mouth|brow\\.[LR]|eye\\.[LR]|ear\\.[LR])$": {
               "type": "object",

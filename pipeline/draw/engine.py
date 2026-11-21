@@ -173,9 +173,19 @@ def resolve_bodypart(name: str, part: dict, cfg: dict) -> dict:
     return part
 
 
+def emotion_cfg(cfg: dict, emotion: str) -> dict:
+    pose = cfg.get("emotions", {}).get(emotion, {}).get("pose")
+    if not pose:
+        return cfg
+    targets = {**cfg.get("pose", {}).get("targets", {}), **pose.get("targets", {})}
+    return {**cfg, "pose": {**cfg.get("pose", {}), "targets": targets}}
+
+
 def build_paths(cfg: dict, look_name: str, view: str,
                 registry_dir: str = "registry",
                 emotion: str | None = None) -> list:
+    if emotion is not None:
+        cfg = emotion_cfg(cfg, emotion)
     archetype = cfg.get("archetype", "humanoid")
     anatomy = resolve_anatomy(load_anatomy(archetype, registry_dir),
                               cfg.get("anatomy", {}))

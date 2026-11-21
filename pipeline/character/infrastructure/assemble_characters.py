@@ -30,7 +30,7 @@ def _clear_gp_data(gp_data) -> None:
 def _draw_engine_looks(gp_obj, cfg: dict, registry_dir: str) -> None:
     from pipeline.draw.adapter import DrawAdapter
     from pipeline.draw.compositor import composite
-    from pipeline.draw.engine import build_paths
+    from pipeline.draw.engine import build_paths, emotion_cfg
     from pipeline.draw.face import EMOTION_FRAMES
     from pipeline.draw.palette import build_palette
 
@@ -53,14 +53,15 @@ def _draw_engine_looks(gp_obj, cfg: dict, registry_dir: str) -> None:
         return
 
     # Frame 1 is both the front view and Neutral, so only the other five get their own
-    # frame. Each keys every layer: the first look's front body, unchanged, plus that
-    # emotion's face. An unkeyed layer would hold the previous frame's strokes.
+    # frame. Each keys every layer: the first look's front body in that emotion's pose,
+    # plus its face. An unkeyed layer would hold the previous frame's strokes.
     first_look = next(iter(cfg["looks"]))
-    body = specs_for(build_paths(cfg, first_look, "front", registry_dir), "front")
     for emotion, frame in EMOTION_FRAMES.items():
         if emotion == "Neutral":
             continue
-        face = specs_for(build_paths(cfg, first_look, "front", registry_dir,
+        posed = emotion_cfg(cfg, emotion)
+        body = specs_for(build_paths(posed, first_look, "front", registry_dir), "front")
+        face = specs_for(build_paths(posed, first_look, "front", registry_dir,
                                      emotion=emotion), "front")
         adapter.apply(adapter.frames_for(gp_obj.data, frame), body + face, gp_obj.data)
 

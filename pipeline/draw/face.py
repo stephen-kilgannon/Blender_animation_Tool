@@ -191,13 +191,17 @@ def _mirror_transform(transform: dict) -> dict:
             for k, v in transform.items() if k != "mirror"}
 
 
+# an emotion's keys that act on the body, not on a face feature
+EMOTION_BODY_KEYS = ("pose",)
+
+
 def resolve_emotion(face: dict, emotions: dict, name: str) -> dict:
     if name not in emotions:
         raise KeyError(
             f"no emotion {name!r}; declared emotions are {sorted(emotions)}; "
             f"the six required are {list(EMOTIONS)}"
         )
-    raw = copy.deepcopy(emotions[name])
+    raw = {k: v for k, v in copy.deepcopy(emotions[name]).items() if k not in EMOTION_BODY_KEYS}
 
     for feature, transform in raw.items():
         if feature not in FACE_FEATURES:

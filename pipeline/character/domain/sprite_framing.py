@@ -4,7 +4,7 @@ from dataclasses import dataclass
 from pipeline.character.domain.look_frames import VIEW_FRAMES, look_frame
 from pipeline.draw.anatomy import load_anatomy, resolve_anatomy
 from pipeline.draw.compositor import composite
-from pipeline.draw.engine import build_paths
+from pipeline.draw.engine import build_paths, emotion_cfg
 from pipeline.draw.landmarks import RESTING_EMOTION
 from pipeline.draw.palette import build_palette
 from pipeline.draw.skeleton import solve_skeleton
@@ -105,7 +105,7 @@ def frame_passes(cfg: dict, look: str, view: str, registry_dir: str = "registry"
         if emotion is not None:
             raise ValueError(f"emotion {emotion!r} asked of a character with no 'emotions' block")
         return [build_paths(cfg, look, view, registry_dir)]
-    body = build_paths(cfg, look, view, registry_dir)
+    body = build_paths(cfg if emotion is None else emotion_cfg(cfg, emotion), look, view, registry_dir)
     face = build_paths(cfg, look, view, registry_dir,
                        emotion=RESTING_EMOTION if emotion is None else emotion)
     return [body, face]
