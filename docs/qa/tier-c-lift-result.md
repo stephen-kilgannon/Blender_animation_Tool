@@ -789,3 +789,9 @@ still blocks syndicate, with the rung each needs:
   broken zigzag; Happy, raised arc eyes; Focused, a scan line with a lock box; Defeated, drooping dim eyes. Blind
   pair: **1/1 for the change** (high; the scorer named Neutral, Angry, Happy, Focused and Defeated unaided). Weakest:
   Stressed reads as glitch, Happy as smug.
+- **Plate carrier in profile** (`plate_carrier.json`, enforcer only): the side strip with forked, notched ends (a
+  stroke artifact) is now a clean slab flush with the chest front. Blind pair (side view, built by hand since enforcer
+  has no side reference): **1/1 for the change** (medium). Still weak in profile: the back panel is a dark wedge and
+  the carrier shows little bulk.
+- **Dropped without a pair:** a high collar tube under the helmet. The helmet sits on the vest (head offset −0.18), so
+  the collar showed as a 1–2 px band.
