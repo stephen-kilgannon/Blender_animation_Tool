@@ -2,6 +2,10 @@
 
 One-sentence summaries of significant commits.
 
+## 2026-11-21 (tier C completion)
+
+**f6788fe** - Tier C Task 6: every humanoid's hand grows from 0.37 to the references' measured ~0.5 head heights (shared `hand.json` scale plus a new optional `hands.size` per character), winning its blind pair 8/8, with all 3073 tests passing.
+
 ## 2026-11-10 (tier C completion)
 
 **343a249** - Tier C Task 5: lynx and neil's hoodie sleeves now run to the wrist with a darker cuff band in place of the bare forearm and elbow blob, guarded by a new forearm-inside-sleeve invariant; the change won its blind pair 2/2, with all 3057 tests passing.
