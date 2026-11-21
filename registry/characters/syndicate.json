@@ -285,9 +285,10 @@
         "lid_cover": 0.26
       },
       "mouth": {
-        "shape": "parted",
-        "corner_turn": 0.0,
-        "openness": 0.9
+        "shape": "smirk",
+        "corner_turn": 0.1,
+        "openness": 0.5,
+        "rot": 0.03
       }
     },
     "Angry": {
@@ -310,8 +311,8 @@
       },
       "mouth": {
         "shape": "grimace",
-        "corner_turn": -0.3,
-        "openness": 0.55
+        "corner_turn": -0.08,
+        "openness": 0.6
       }
     },
     "Stressed": {
@@ -333,9 +334,10 @@
         "squint": -0.15
       },
       "mouth": {
-        "shape": "open_o",
-        "corner_turn": -0.1,
-        "openness": 1.6
+        "shape": "grimace",
+        "corner_turn": -0.18,
+        "openness": 1.0,
+        "rot": -0.04
       }
     },
     "Happy": {

@@ -626,3 +626,13 @@ Focused mouth. Goldens unchanged. Tier A/B gates: 357 passed, 17 skipped.
   narrowed eyes … the smug, predatory look". Angry, focused and defeated now separate by brow too. Still missing: the
   swept quiff, and a resting smirk. Front IoU 0.8620. Goldens moved: syndicate only. Gates plus the emotion and
   face-detail tests: 414 passed, 17 skipped.
+
+### Task 9: syndicate's emotion mouths (2026-11-21)
+
+- Neutral: `parted` → a small `smirk` (openness 0.5, corner 0.1, rot 0.03), the reference's resting face. Stressed:
+  `open_o` (it read as a tongue or a gasp) → a wide, tense `grimace`. Angry: corners −0.3 → −0.08, so it reads less
+  as sad.
+- Blind pair (emotion rows, fresh scorer): **1/1 for the change** (medium-high). Neutral now reads as "smug,
+  self-satisfied". The old Stressed "makes him look rattled", which breaks the brief. Weakest frame now: Focused,
+  which is close to Angry. Stressed partly overlaps Angry and Defeated. Goldens moved: three syndicate emotion frames.
+  Gates plus emotion tests: 390 passed, 17 skipped.
