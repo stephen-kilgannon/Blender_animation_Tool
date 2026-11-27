@@ -2,6 +2,10 @@
 
 One-sentence summaries of significant commits.
 
+## 2026-11-27 (tier C completion)
+
+**d24eb53** - sasha's neck is shorter with the length moved into her legs, so her head sits on her shoulders like the reference and front IoU rises from 0.8506 to 0.8701; blind pairs 2/2.
+
 ## 2026-11-21 (tier C completion)
 
 **ce5c081** - sasha's resting face is composed and alert instead of stern and heavy-lidded, and her Focused furrows so it no longer matches Neutral; blind pair 1 for, 1 equal.
