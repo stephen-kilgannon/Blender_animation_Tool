@@ -29,6 +29,7 @@
     "head_count": 6.0,
     "head_h": 1.0,
     "build": "lean",
+    "segments": {"neck_frac": 0.055, "thigh_frac": 0.1835, "shin_frac": 0.1935},
     "widths": {
       "face_width": 0.53,
       "neck_hw": 0.225,
