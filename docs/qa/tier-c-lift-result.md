@@ -1171,3 +1171,21 @@ still blocks syndicate, with the rung each needs:
   the bar. Top gaps: side and quarter wheel much wider than the torso (the quarter a wide ellipse, not near edge-on);
   side and quarter arms on the torso face with the claw detached; plain square stickers; a flat speaker dot and no
   louvres; no arm wiring, two-finger claws, the front cup hidden behind the arm; a wobbly casing outline.
+- **A foreshortened quarter wheel, kept:** the quarter tyre, tread, hub and fork narrow by 0.65 about the axle (height
+  unchanged). Blind pair (quarter vs the references): **for** (medium; "a tire seen turned halfway… about as wide as
+  the chassis").
+- **Round 3 score** (fresh scorer): **6.5 / 5.7 / 6.8 / 7.0** (round 1: 6.7 / 5.8 / 7.0 / 7.0; round 2: 6.3 / 5.7 /
+  7.2 / 6.5), flat within noise; emotion sits at the bar across the three rounds (7.0, 7.2, 6.8). Task closes on the
+  three-round time box (W2 -> close: 7.0 / 6.5 / 3.0 / 6.5 -> 6.5 / 5.7 / 6.8 / 7.0).
+
+**Steve blockers, with their rung:**
+- Quarter near arm: no shoulder or upper arm, the claw floats under the torso; the side arm lies on the torso face
+  and the claw detaches from it. `claw_arms` per-view arm placement, or a pose for the bot arm joints (rung 2-3).
+- Side head: a tapered wedge with a flat speaker dot; the reference's grille mesh, louvres and stepped CRT back are
+  new `crt_head` parts (rung 2).
+- Stickers: plain squares; circular and shield badges with icons need a disc/shield patch kind (rung 3) or per-view
+  blob badges (rung 2, at the per-view filter budget).
+- Arms: plain rods; segmented forearm casings and wire bundles (rung 2); the cup belongs in the right claw.
+- Emotion: no frame tilts the head enough to read; Focused reads as blank and Happy is close to Neutral (glyph and
+  pose values, rung 1).
+- Technical: an uneven casing outline at the front/side join (rung 2).
