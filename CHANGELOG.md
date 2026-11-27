@@ -4,6 +4,7 @@ One-sentence summaries of significant commits.
 
 ## 2026-11-27 (tier C completion)
 
+**eb94ec8** - steve's cup holder is a tapered cup with a rim instead of an ambiguous grey nub; blind pair 1/1 high.
 **d27c744** - steve's tyre gets chevron tread across the front and tread blocks on the sidewall, replacing a smooth capsule; blind pairs 2/2.
 **355e5cc** - the auditor's trousers no longer flare into a pear-shaped seat in profile, so his side view agrees with his lean front; blind pair 1/1.
 **58e6884** - the auditor's Focused lowers his brows level over narrowed eyes so it no longer matches Neutral; blind pair 1/1.
