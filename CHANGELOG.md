@@ -5,6 +5,7 @@ One-sentence summaries of significant commits.
 ## 2026-11-27 (tier C completion)
 
 **d24eb53** - sasha's neck is shorter with the length moved into her legs, so her head sits on her shoulders like the reference and front IoU rises from 0.8506 to 0.8701; blind pairs 2/2.
+**beec27a** - sasha's shorter-neck fractions moved into the humanoid archetype she alone reads, clearing the dead-key and duplicate-source failures, and two sasha tests stopped pinning old joint heights; no render changed.
 
 ## 2026-11-21 (tier C completion)
 
