@@ -9,13 +9,13 @@
      "pts": [[0.0, -0.06], [-0.071, -0.042], [-0.1, -0.0], [-0.071, 0.042], [-0.0, 0.06], [0.071, 0.042], [0.1, 0.0], [0.071, -0.042]]},
     {"prim": "seam", "from": "elbow.{side}", "to": "wrist.{side}", "mat": "lip", "weight": "detail", "layer_hint": "garment", "offset": 0.05, "segments": 24, "mirror": true},
     {"prim": "seam", "from": "shoulder.{side}", "to": "elbow.{side}", "mat": "iris", "weight": "detail", "layer_hint": "garment", "offset": -0.04, "segments": 24, "mirror": true},
-    {"prim": "blob", "anchor": "elbow.R", "mat": "shirt", "weight": "edge", "layer_hint": "garment", "subdivisions": 3,
+    {"prim": "blob", "anchor": "elbow.R", "mat": "shirt", "weight": "edge", "layer_hint": "garment", "subdivisions": 6,
      "pts": {
-       "front": [[-0.31, -0.4], [-0.36, -0.06], [-0.1, -0.06], [-0.15, -0.4]],
-       "side": [[-0.52, -0.4], [-0.57, -0.06], [-0.31, -0.06], [-0.36, -0.4]],
-       "quarter": [[-0.31, -0.4], [-0.36, -0.06], [-0.1, -0.06], [-0.15, -0.4]]
+       "front": [[-0.31, -0.4], [-0.335, -0.23], [-0.36, -0.06], [-0.23, -0.06], [-0.1, -0.06], [-0.125, -0.23], [-0.15, -0.4], [-0.23, -0.4]],
+       "side": [[-0.52, -0.4], [-0.545, -0.23], [-0.57, -0.06], [-0.44, -0.06], [-0.31, -0.06], [-0.335, -0.23], [-0.36, -0.4], [-0.44, -0.4]],
+       "quarter": [[-0.31, -0.4], [-0.335, -0.23], [-0.36, -0.06], [-0.23, -0.06], [-0.1, -0.06], [-0.125, -0.23], [-0.15, -0.4], [-0.23, -0.4]]
      }},
-    {"prim": "blob", "anchor": "elbow.R", "mat": "trousers", "weight": "detail", "layer_hint": "garment", "subdivisions": 6,
+    {"prim": "blob", "anchor": "elbow.R", "mat": "trousers", "weight": "detail", "layer_hint": "garment", "subdivisions": 12,
      "pts": {
        "front": [[-0.34, -0.075], [-0.23, -0.095], [-0.12, -0.075], [-0.23, -0.055]],
        "side": [[-0.55, -0.075], [-0.44, -0.095], [-0.33, -0.075], [-0.44, -0.055]],
