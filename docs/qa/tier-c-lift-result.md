@@ -1189,3 +1189,36 @@ still blocks syndicate, with the rung each needs:
 - Emotion: no frame tilts the head enough to read; Focused reads as blank and Happy is close to Neutral (glyph and
   pose values, rung 1).
 - Technical: an uneven casing outline at the front/side join (rung 2).
+
+## Task 21: final table (2026-11-28)
+
+**Rebuild.** `pipeline/build_all.py` from clean after `3b85326`: 0 tracebacks; 114 of 114 renders are pixel-identical
+to `renders/_t21_pre/` (the snapshot after Task 17, compared by pixel data). The one `Error` in the log is PowerShell
+wrapping a Blender deprecation warning printed to stderr.
+
+**Scores.** No fresh scorer was run. Each character's closing score from its W3 task was given to the renders that
+exist now: each character's goldens last changed within its own task, and Tasks 15–17 changed only registry files
+that no other character reads. Every other humanoid overrides `neck_frac`, `thigh_frac` and `shin_frac`, so the
+`humanoid.json` change reaches only sasha. `glasses_wire` and `trousers_wide` are auditor's alone, and the bot parts
+are steve's alone. This departs from plan Step 3 ("the independent scorer scores all nine").
+
+| Character | Sil | Turn | Emo | Tech | W2 2026-11-21 (Sil/Turn/Emo/Tech) | Closed in |
+|---|---|---|---|---|---|---|
+| sasha | 5.5 | 4.8 | 5.9 | 6.5 | 6.0 / 5.5 / 6.5 / 6.0 | Task 15, round 2 |
+| trevor | 5.2 | 4.6 | 5.7 | 6.8 | 5.5 / 5.0 / 5.5 / 6.0 | Task 12, round 3 |
+| neil | 5.5 | 5.2 | 6.5 | 7.3 | 5.5 / 5.5 / 5.5 / 6.5 | Task 13, round 3 |
+| lynx | 5.3 | 5.3 | 6.6 | 6.8 | 5.5 / 5.5 / 6.0 / 6.5 | Task 14, round 3 |
+| auditor | 5.8 | 5.7 | 6.5 | 6.5 | 6.5 / 6.0 / 6.0 / 6.5 | Task 16, round 3 |
+| syndicate | 6.0 | 5.3 | 6.25 | 7.0 | 5.0 / 4.5 / 5.5 / 5.5 | Task 9, round 3 |
+| enforcer | 5.5 | 5.0 | 6.5 | 6.0 | 5.0 / 4.5 / 2.0 / 6.0 | Task 10, round 3 |
+| cryptolocker | 5.6 | 5.9 | 6.1 | 6.4 | 6.0 / 5.0 / 2.0 / 6.0 | Task 11, round 2 |
+| steve | 6.5 | 5.7 | 6.8 | 7.0 | 7.0 / 6.5 / 3.0 / 6.5 | Task 17, round 3 |
+| **mean** | **5.7** | **5.3** | **6.3** | **6.7** | 5.8 / 5.3 / 4.7 / 6.2 | |
+
+**Verdict: no character meets the bar in any category** (7.0 for silhouette, turnaround and emotion; 8.0 for
+technical). Against W2, emotion rose 1.6 and technical 0.5. Most of the emotion gain comes from the three faceless
+and bot characters, whose emotions were blank at W2. Silhouette and turnaround did not move beyond scorer noise
+(±0.5). steve's emotion score was at the bar in rounds 1 and 2 (7.0, 7.2) and closed at 6.8. Each character's
+blockers, with their rung, are listed under its task above. The common blocker is the sleeve head sitting outboard of
+the panel's shoulder point (sasha, auditor, syndicate), which is rung 3. Whether to merge below the bar is a human
+call.
