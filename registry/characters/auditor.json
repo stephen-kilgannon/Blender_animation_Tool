@@ -177,7 +177,7 @@
   "looks": {
     "default": {
       "pieces": [
-        "dress_shirt",
+        {"type": "dress_shirt", "params": {"girth_a": 0.18}},
         "tie",
         "trousers_wide",
         "shoes_dress",
