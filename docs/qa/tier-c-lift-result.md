@@ -1127,3 +1127,23 @@ still blocks syndicate, with the rung each needs:
   that reads elderly (creases, folds, bags); a rigid box side torso, a floating tie and pear-shaped side hips wider
   than the front; small mitten or fist hands; Neutral, Focused and Angry still close; a stray cuff sliver (quarter)
   and brow strokes past the side profile.
+- **Slim trousers in profile, kept:** `trousers_wide` side hips and seat narrowed about 15% (auditor only). auditor
+  has no side reference, so the pair sheet shows his front reference beside each candidate's front and side. Blind
+  pair: **for** (medium; "a straight, slim column from hip to ankle, which matches the thin, lean figure").
+- **Round 3 score** (fresh scorer): **5.8 / 5.7 / 6.5 / 6.5**, flat within noise (round 1: 6.0 / 5.7 / 6.4 / 6.5;
+  round 2: 5.5 / 5.3 / 6.1 / 6.5). Task closes on the three-round time box (W2 -> close: 6.5 / 6.0 / 6.0 / 6.5 -> 5.8
+  / 5.7 / 6.5 / 6.5).
+
+**Auditor blockers, with their rung:**
+- Shoulders: the sleeve head sits outboard of the panel shoulder (puffs above a flat shoulder in every view and in
+  the emotion crops), the same blocker as sasha and syndicate. A sleeve that starts inside the panel's shoulder line
+  is rung 3.
+- Side torso: a stiff box with a flat back and the tie floating as a strip in front of the chest; a side-view chest
+  and back curve on the panel and a tie laid on the chest in profile are rung 2-3.
+- Glasses in profile: the lens sits in front of the face in side and hangs off the face edge in quarter; the
+  `glasses_wire` side and quarter points need anchoring to the face surface (rung 2, or rung 3 for a surface anchor).
+- Head: taller above the brows than the reference, with little jaw or chin; `head/long.json` (rung 2, auditor only).
+- Hands: small, under wide cuffs (shared `hand.json`, rung 2); a stray cuff stroke in quarter. A buckle lost as a
+  patch (read as a gap); a belt with loops is a rung 2 piece.
+- Emotion: Focused improved but still close to Neutral; the spec's averted gaze needs an eye-direction transform
+  (rung 3).
