@@ -4,6 +4,7 @@ One-sentence summaries of significant commits.
 
 ## 2026-11-27 (tier C completion)
 
+**d7c6b90** - steve's three-quarter wheel foreshortens into a narrow oval about chassis width instead of a fat ellipse wider than his body; blind pair 1/1.
 **862b40d** - steve's three-quarter CRT head is a box with the screen set into its front face instead of a screen pasted outside a round casing, and his tread, cup and rim meet their point-density floors; blind pair 1/1.
 **eb94ec8** - steve's cup holder is a tapered cup with a rim instead of an ambiguous grey nub; blind pair 1/1 high.
 **d27c744** - steve's tyre gets chevron tread across the front and tread blocks on the sidewall, replacing a smooth capsule; blind pairs 2/2.
