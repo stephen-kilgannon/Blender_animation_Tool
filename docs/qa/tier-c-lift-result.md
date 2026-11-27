@@ -1063,3 +1063,13 @@ still blocks syndicate, with the rung each needs:
   (−0.07) showed a bare ankle, but front IoU fell to 0.846 (gate 0.85) and `shoes_heeled` is a high navy bootie, not a
   pump. Both the look param and the engine change were reverted; the pump needs a low-cut `shoes_heeled` first
   (rung 2).
+- **A shorter neck, length moved to the legs, kept** (`d24eb53`): `segments` neck_frac 0.055, thigh 0.1835, shin
+  0.1935, bounds unchanged; front IoU 0.8506 -> 0.8701. Blind pair (2026-11-27): body **for** (medium; "narrower,
+  sloped shoulders and longer, slimmer legs match the reference lean frame"), emotion rows **for** (low; head lower,
+  shoulders closer to the chin, like the reference crops). Goldens: sasha's six view goldens and the skeleton test's
+  neck pin.
+- **Round 2 score** (fresh scorer, 2026-11-27): **5.5 / 4.8 / 5.9 / 6.5** (round 1: 5.2 / 4.5 / 6.4 / 7.0), mixed
+  within scorer noise. Top gaps: square shoulder-pad blocks and disconnected sleeve heads (front, quarter); floating
+  leaf lapels, no shirt collar points, hip-length hem with a crotch panel; a boxy side torso with the arm in front and
+  ruler-straight trousers; a helmet bob with a one-stroke fringe and a wide flat face (quarter features crowd the
+  edge); blunt bootie feet and untapered trousers. Stressed reads as surprised; Focused near Angry.
