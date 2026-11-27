@@ -1161,3 +1161,13 @@ still blocks syndicate, with the rung each needs:
   claw floats by the wheel strut); the quarter screen pasted outside the casing and the quarter wheel drawn side-on;
   a plain side CRT (no speaker grille, vents or bezel); plain square stickers; Focused reads as bored and no frame
   tilts the head.
+- **A box CRT in quarter, kept** (`862b40d`): the quarter-only round casing tube is gone, and the casing blob carries
+  quarter points as a box with the screen inset in its front face and the side face shaded. Blind pair (each
+  candidate's quarter beside the front and side references): **for** (medium; "the two-tone split is closer to a turn
+  from front to side"). Removing the tube left steve's `crown` girth unread: it and its two fit keys are deleted.
+  The same commit raises the tread, cup and rim to their 48-point density floors, which the tread and cup commits had
+  missed.
+- **Round 2 score** (fresh scorer): **6.3 / 5.7 / 7.2 / 6.5** (round 1: 6.7 / 5.8 / 7.0 / 7.0); emotion still at
+  the bar. Top gaps: side and quarter wheel much wider than the torso (the quarter a wide ellipse, not near edge-on);
+  side and quarter arms on the torso face with the claw detached; plain square stickers; a flat speaker dot and no
+  louvres; no arm wiring, two-finger claws, the front cup hidden behind the arm; a wobbly casing outline.
