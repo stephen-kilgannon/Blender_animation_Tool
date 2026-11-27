@@ -1147,3 +1147,17 @@ still blocks syndicate, with the rung each needs:
   patch (read as a gap); a belt with loops is a rung 2 piece.
 - Emotion: Focused improved but still close to Neutral; the spec's averted gaze needs an eye-direction transform
   (rung 3).
+
+## Tier C completion, Task 17 (W3 steve) (2026-11-27)
+
+- **A treaded tyre, kept** (`bodyparts/wheel.json`, steve only): five chevrons across the front. The first version
+  filtered them to the front view and broke the per-view filter budget (71/275 > 25%), so each chevron also carries
+  side and quarter points as a tread block on the sidewall. Blind pairs: front-only **for** (medium), final **for**
+  (medium; "its front tyre has tread, and its side wheel carries a bit more detail").
+- **The cup holder as a cup, kept** (`claw_arms.json`, steve only): the grey nub becomes a tapered cup with a dark rim
+  opening, in all three views. Blind pair: **for** (high; "reads as a cup, with a rim and a mug taper, in both views").
+- **Round 1 score** (fresh scorer): **6.7 / 5.8 / 7.0 / 7.0** (W2: 7.0 / 6.5 / 3.0 / 6.5). **Emotion meets the bar**
+  (the Task 20 screen face). Top gaps: side and quarter arms disconnected (the side arm lies across the torso, the
+  claw floats by the wheel strut); the quarter screen pasted outside the casing and the quarter wheel drawn side-on;
+  a plain side CRT (no speaker grille, vents or bezel); plain square stickers; Focused reads as bored and no frame
+  tilts the head.
