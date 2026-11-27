@@ -4,6 +4,7 @@ One-sentence summaries of significant commits.
 
 ## 2026-11-27 (tier C completion)
 
+**79d1ebd** - the auditor's shirt sleeves are slimmer, so his arms hang lean from sloped shoulders instead of reading as padded humps; blind pairs 2/2.
 **938ccd6** - the auditor's glasses draw as thin wire rims instead of heavy black frames that dominated his face; blind pair 1/1.
 **6099fc2** - the auditor's ears shrink from oversized flaps to a believable size close to the head, like his reference; blind pair 1/1.
 **beec27a** - sasha's shorter-neck fractions moved into the humanoid archetype she alone reads, clearing the dead-key and duplicate-source failures, and two sasha tests stopped pinning old joint heights; no render changed.
