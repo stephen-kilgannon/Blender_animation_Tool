@@ -20,8 +20,9 @@ HAND_SCALE = next(p["scale"] for p in json.loads(
 )["parts"] if p.get("id") == "palm")
 # the open palm was re-hung below the sleeve's cuff in Task 10b, unchanged in shape
 HANG_DV = 0.08
-# the hand scale the BEFORE fixture was recorded at
+# the hand scale and wrist height the BEFORE fixture was recorded at
 FIXTURE_HAND_SCALE = 1.5
+FIXTURE_WRIST_Z = 2.65
 
 
 def _cfg(**hands):
@@ -136,7 +137,7 @@ def test_sasha_values_reproduce_the_hand_paths_from_before_the_parameters(view):
     def moved(wp):
         a = min(wrists, key=lambda w: abs(w.x - wp[0]))
         return [a.x + (wp[0] - a.x) * k, a.y + (wp[1] - a.y) * k,
-                a.z + (wp[2] - a.z) * k - drop]
+                a.z + (wp[2] - FIXTURE_WRIST_Z) * k - drop]
 
     def same(g, w):
         return (g["role"] == w["role"] and g["closed"] == w["closed"]

@@ -188,13 +188,17 @@ def test_a_ninety_percent_covered_path_is_hidden_in_side_view():
 
 def test_sasha_office_side_keeps_the_trouser_seat_panel():
     import json
+    from pipeline.draw.anatomy import load_anatomy, resolve_anatomy
     from pipeline.draw.engine import build_paths
+    from pipeline.draw.skeleton import solve_skeleton
     with open("registry/characters/sasha.json", encoding="utf-8") as f:
         cfg = json.load(f)
+    hip_z = solve_skeleton(resolve_anatomy(load_anatomy("humanoid", "registry"),
+                                           cfg["anatomy"]))["hip.L"].pos.z
     kept = occlude(build_paths(cfg, "office", "side", "registry"), "side")
     seat = [p for p in kept
             if p.role == "suit" and p.layer_hint == "garment" and p.closed
-            and abs(min(v.z for v in p.points) - 2.39) < 0.02
+            and abs(min(v.z for v in p.points) - hip_z) < 0.02
             and max(v.z for v in p.points) > 3.5]
     assert len(seat) == 1
 

@@ -3,15 +3,15 @@
   "head_count": 6.0,
   "head_h": 1.0,
   "segments": {
-    "neck_frac": 0.068,
+    "neck_frac": 0.055,
     "torso_h_frac": 0.434,
     "torso_to_waist_frac": 0.211,
     "waist_to_hip_frac": 0.223,
     "hip_to_crotch_frac": 0.020,
     "armpit_drop_frac": 0.165,
     "shoulder_drop_frac": 0.03,
-    "thigh_frac": 0.177,
-    "shin_frac": 0.187,
+    "thigh_frac": 0.1835,
+    "shin_frac": 0.1935,
     "shoe_frac": 0.113
   },
   "widths": {

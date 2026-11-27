@@ -22,8 +22,8 @@ def test_unknown_archetype_raises_and_names_the_path():
 def test_segment_fractions_match_the_pixel_measured_geometry():
     seg = load_anatomy("humanoid", str(ROOT / "registry"))["segments"]
     assert seg["torso_h_frac"] == pytest.approx(0.434)
-    assert seg["thigh_frac"] == pytest.approx(0.177)
-    assert seg["shin_frac"] == pytest.approx(0.187)
+    assert seg["thigh_frac"] == pytest.approx(0.1835)
+    assert seg["shin_frac"] == pytest.approx(0.1935)
 
 
 def test_girths_cover_every_expected_key():
@@ -172,7 +172,7 @@ class TestArchetypeIsNotSasha:
 
     def test_the_archetype_keeps_the_segment_fractions(self):
         seg = self._archetype()["segments"]
-        assert seg["thigh_frac"] == pytest.approx(0.177)
+        assert seg["thigh_frac"] == pytest.approx(0.1835)
         assert seg["torso_h_frac"] == pytest.approx(0.434)
 
     def test_sasha_does_not_restate_the_segment_fractions(self):
