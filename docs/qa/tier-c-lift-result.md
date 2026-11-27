@@ -1073,3 +1073,29 @@ still blocks syndicate, with the rung each needs:
   leaf lapels, no shirt collar points, hip-length hem with a crotch panel; a boxy side torso with the arm in front and
   ruler-straight trousers; a helmet bob with a one-stroke fringe and a wide flat face (quarter features crowd the
   edge); blunt bootie feet and untapered trousers. Stressed reads as surprised; Focused near Angry.
+- **Round 3, a worried Stressed and a level Focused, lost:** Stressed `parted` mouth under raised inner brows (no
+  open O), Focused with level lowered brows (no slant). Blind pair (emotion rows): **against** (medium; the open-O
+  Stressed "matches the reference's open-mouth anxious frames", the new Focused "almost indistinguishable from
+  neutral"). Reverted. Round 2's scorer and this judge disagree on the open O; the reference's stressed frames do part
+  the lips.
+- **Round 3, rounded blazer sleeve heads, lost:** `head_cap: "round"` on `blazer`'s sleeve (sasha only; a steeper
+  `shoulder_slope` 0.30/0.24 left a notch at the cap and was dropped before the pair). Blind pair: body **against**
+  (medium; "puffy, pasted-on shoulder pad"), emotion rows **for** (low; "rounded, sloped shoulders… though the puffy
+  caps are a little odd"). A tie is not a majority: reverted. Same lesson as syndicate and trevor: a round cap on an
+  outboard sleeve reads as a pad.
+- **Close:** round 3 kept no change, so the round 2 score stands and the task closes on the three-round time box
+  (W2 -> close: 6.0 / 5.5 / 6.5 / 6.0 -> 5.5 / 4.8 / 5.9 / 6.5).
+
+**Sasha blockers, with their rung:**
+- Shoulders: the sleeve sits outboard of the panel's shoulder point, so a flat cap reads as a box and a round cap as
+  a pad. A sleeve that starts inside the panel's shoulder line (a sleeve `inset`, or the panel drawing over the
+  sleeve head) is rung 3.
+- Blazer front: notch lapels as blobs lost twice (Task 15 round 1); a hip-covering hem and two buttons are rung 2 on
+  `blazer`, the shirt collar points rung 2 on `shirt_v`.
+- Side view: a box torso with the arm in front and straight trousers; a side-only waist/seat curve on the panel and a
+  tapered trouser are rung 2-3.
+- Hair and face: a helmet bob with a one-stroke fringe; a side-swept fringe with inward-curving ends is a redraw of
+  `bodyparts/hair.json` (rung 2, sasha only). The wide flat face and crowded quarter features are rung 2-3
+  (`face-construction`).
+- Feet: a high bootie; a low-cut pump `shoes_heeled` (rung 2) unblocks the cropped trouser (the negative tube
+  `extend_b`, rung 3, measured at IoU 0.846 with the bootie).
