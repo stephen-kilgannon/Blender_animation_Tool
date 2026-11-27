@@ -34531,7 +34531,7 @@
  },
  {
   "role": "line",
-  "weight": "edge",
+  "weight": "detail",
   "layer_hint": "garment",
   "closed": true,
   "depth": -0.070711,
@@ -34782,7 +34782,7 @@
  },
  {
   "role": "line",
-  "weight": "edge",
+  "weight": "detail",
   "layer_hint": "garment",
   "closed": true,
   "depth": -0.070711,
