@@ -4,6 +4,7 @@ One-sentence summaries of significant commits.
 
 ## 2026-11-27 (tier C completion)
 
+**58e6884** - the auditor's Focused lowers his brows level over narrowed eyes so it no longer matches Neutral; blind pair 1/1.
 **79d1ebd** - the auditor's shirt sleeves are slimmer, so his arms hang lean from sloped shoulders instead of reading as padded humps; blind pairs 2/2.
 **938ccd6** - the auditor's glasses draw as thin wire rims instead of heavy black frames that dominated his face; blind pair 1/1.
 **6099fc2** - the auditor's ears shrink from oversized flaps to a believable size close to the head, like his reference; blind pair 1/1.
