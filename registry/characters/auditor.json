@@ -102,7 +102,7 @@
     "brows": {"thickness": 0.05, "length": 0.95, "arch": 0.0, "inner_drop": 0.02, "lift": 0.0},
     "nose": {"length": 0.24, "bridge_width": 0.08, "tip_width": 0.19, "nostril_flare": 0.45},
     "mouth": {"width": 0.698, "upper_fullness": 0.025, "lower_fullness": 0.04, "corner_turn": -0.08, "philtrum": 0.05},
-    "ears": {"height": 1.005, "width": 0.13, "protrusion": -0.087},
+    "ears": {"height": 0.75, "width": 0.13, "protrusion": -0.087},
     "detail": {"nasolabial": 1.0, "under_eye": 1.0, "forehead_lines": 1.0, "stubble": 0.0, "highlight_color": "#DCC6B2"},
     "styles": {"brow": "droop"}
   },
