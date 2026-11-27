@@ -1099,3 +1099,20 @@ still blocks syndicate, with the rung each needs:
   (`face-construction`).
 - Feet: a high bootie; a low-cut pump `shoes_heeled` (rung 2) unblocks the cropped trouser (the negative tube
   `extend_b`, rung 3, measured at IoU 0.846 with the bootie).
+
+## Tier C completion, Task 16 (W3 auditor) (2026-11-27)
+
+- **Flat sleeve heads, lost:** `dress_shirt` `head_cap: "flat"` as a look param (syndicate's fix). Blind pair: body
+  **for** (medium; "flat, sloped line closer"), emotion rows **against** (medium; "a stiff yoke"). A tie: reverted.
+  The third character (after syndicate's coat and sasha's blazer) where neither cap wins on both sheets.
+- **Lighter forehead lines, lost:** `face.detail.forehead_lines` 1.0 -> 0.5. Blind pair (emotion rows): **against**
+  (medium; the lined forehead "matches a tired, lined, middle-aged man"). Reverted.
+- **Smaller ears, kept** (`6099fc2`): `face.ears.height` 1.005 -> 0.75. Blind pair (emotion rows): **for** (medium;
+  "A's ears are noticeably oversized").
+- **Thin wire glasses, kept** (`938ccd6`): `glasses_wire` rims `edge` -> `detail` weight (auditor only). Blind pair
+  (emotion rows): **for** (medium; "thin wire frames match much better than heavy black frames").
+- **Round 1 score** (fresh scorer): **6.0 / 5.7 / 6.4 / 6.5** (W2: 6.5 / 6.0 / 6.0 / 6.5; within scorer noise). Top
+  gaps: balloon sleeve caps above the shoulder line and thick arms held off the torso (domes in the emotion crops); a
+  flat-backed side torso with the tie hanging off the chest and a bulging seat; a narrow bullet head under a helmet
+  hair cap (the quarter's near glasses rim floats outside the face); no belt or buckle, small paddle hands, a stray
+  sliver at the quarter cuff; Focused nearly Neutral.
