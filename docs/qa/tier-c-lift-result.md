@@ -1116,3 +1116,14 @@ still blocks syndicate, with the rung each needs:
   flat-backed side torso with the tie hanging off the chest and a bulging seat; a narrow bullet head under a helmet
   hair cap (the quarter's near glasses rim floats outside the face); no belt or buckle, small paddle hands, a stray
   sliver at the quarter cuff; Focused nearly Neutral.
+- **Slimmer shirt sleeves, kept** (`79d1ebd`): `dress_shirt` `girth_a` 0.25 -> 0.18 as an auditor look param. Blind
+  pair: body **for** (medium; "slimmer arms and tighter shoulder join"), emotion rows **for** (low-medium).
+- **A belt buckle, lost:** a light `welt` patch at the front of `trousers_wide`'s waistband. Blind pair (body):
+  **against** (low; "a gap and notch at the waist"). Reverted.
+- **A Focused that squints, kept:** brows lowered level (dv −0.07, no slant) over narrowed eyes (lid 0.54, squint
+  0.46), mouth pressed. Blind pair (emotion rows): **for** (low; "separates from neutral a bit more").
+- **Round 2 score** (fresh scorer): **5.5 / 5.3 / 6.1 / 6.5** (round 1: 6.0 / 5.7 / 6.4 / 6.5), flat within noise.
+  Top gaps: sleeves as separate tubes with pauldron tops and an armpit gap; a narrow capsule head with no jaw or chin
+  that reads elderly (creases, folds, bags); a rigid box side torso, a floating tie and pear-shaped side hips wider
+  than the front; small mitten or fist hands; Neutral, Focused and Angry still close; a stray cuff sliver (quarter)
+  and brow strokes past the side profile.
