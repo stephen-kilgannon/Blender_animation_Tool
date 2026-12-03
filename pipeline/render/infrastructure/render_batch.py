@@ -2,7 +2,8 @@ import argparse
 import os
 import sys
 import bpy
-from pipeline.character.domain.look_frames import look_frame
+from pipeline.character.domain.look_frames import emotion_shell_frame, look_frame, shell_frame
+from pipeline.draw.shell import shell_emotion, shell_for
 from pipeline.character.domain.registry import load_registry
 from pipeline.character.domain.sprite_framing import RENDER_RESOLUTION
 from pipeline.draw.constants import EMOTION_FRAME_MAP
@@ -119,11 +120,19 @@ def render_character(name: str, blend_path: str, cfg: dict = None) -> None:
                 scene.frame_set(look_frame(index, angle))
                 render_pass(scene, f"{name}_{angle}_cam",
                             os.path.join(out_dir, f"turnaround_{look_name}_{angle}.png"))
+            if shell_for(cfg, look_name, "back"):
+                scene.frame_set(shell_frame(index, "back"))
+                render_pass(scene, f"{name}_front_cam",
+                            os.path.join(out_dir, f"turnaround_{look_name}_back.png"))
             saved = override_all_fills_black(gp_objects)
             for angle in _ANGLES:
                 scene.frame_set(look_frame(index, angle))
                 render_pass(scene, f"{name}_{angle}_cam",
                             os.path.join(out_dir, f"silhouette_{look_name}_{angle}.png"))
+            if shell_for(cfg, look_name, "back"):
+                scene.frame_set(shell_frame(index, "back"))
+                render_pass(scene, f"{name}_front_cam",
+                            os.path.join(out_dir, f"silhouette_{look_name}_back.png"))
             restore_fills(saved)
     else:
         for angle in _ANGLES:
@@ -141,7 +150,10 @@ def render_character(name: str, blend_path: str, cfg: dict = None) -> None:
     emotion_cam = f"{name}_emotion_cam"
     if bpy.data.objects.get(emotion_cam) is None:
         emotion_cam = f"{name}_front_cam"
+    first_look = next(iter(looks), None)
     for emotion, frame_num in EMOTION_FRAME_MAP.items():
+        if first_look and cfg and shell_emotion(cfg, first_look, emotion):
+            frame_num = emotion_shell_frame(emotion)
         scene.frame_set(frame_num)
         render_pass(scene, emotion_cam,
                     os.path.join(out_dir, f"emotion_{emotion.lower()}.png"))

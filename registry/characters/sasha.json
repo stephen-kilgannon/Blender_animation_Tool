@@ -12,7 +12,8 @@
     "line": "#1A1410",
     "line.warm": "#4A3528",
     "iris": "#6E8E7A",
-    "lip": "#7A5548"
+    "lip": "#7A5548",
+    "sclera": "#E4E2DC"
   },
   "style": {
     "base_radius_frac": 0.0035,
@@ -263,6 +264,21 @@
       "intensity": 0.8
     }
   ],
+  "shells": {
+    "office": {
+      "front": "shells/sasha/office/front.json",
+      "side": "shells/sasha/office/side.json",
+      "back": "shells/sasha/office/back.json",
+      "emotions": {
+        "Neutral": "shells/sasha/office/emotions/neutral.json",
+        "Stressed": "shells/sasha/office/emotions/stressed.json",
+        "Happy": "shells/sasha/office/emotions/happy.json",
+        "Focused": "shells/sasha/office/emotions/focused.json",
+        "Angry": "shells/sasha/office/emotions/angry.json",
+        "Defeated": "shells/sasha/office/emotions/defeated.json"
+      }
+    }
+  },
   "looks": {
     "office": {
       "pieces": [

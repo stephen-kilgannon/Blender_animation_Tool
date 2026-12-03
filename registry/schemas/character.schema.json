@@ -143,6 +143,7 @@
           "line",
           "line.warm",
           "lip",
+          "sclera",
           "shirt",
           "shirt.shadow",
           "skin",
@@ -376,6 +377,33 @@
             "properties": {
               "type": {"enum": ["scanning_line", "cage", "shield", "aura", "screen_glow",
                                 "lapel_glow", "denied_stamp", "terminal_data"]}
+            }
+          }
+        }
+      }
+    },
+    "shells": {
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": {"type": "string", "pattern": "^[a-z][a-z0-9_]*$"},
+      "additionalProperties": {
+        "type": "object",
+        "minProperties": 1,
+        "additionalProperties": false,
+        "properties": {
+          "front": {"type": "string", "pattern": "^shells/[a-z0-9_./]+\\.json$"},
+          "side": {"type": "string", "pattern": "^shells/[a-z0-9_./]+\\.json$"},
+          "quarter": {"type": "string", "pattern": "^shells/[a-z0-9_./]+\\.json$"},
+          "back": {"type": "string", "pattern": "^shells/[a-z0-9_./]+\\.json$"},
+          "emotions": {
+            "type": "object",
+            "minProperties": 1,
+            "propertyNames": {
+              "enum": ["Neutral", "Angry", "Stressed", "Happy", "Focused", "Defeated"]
+            },
+            "additionalProperties": {
+              "type": "string",
+              "pattern": "^shells/[a-z0-9_./]+\\.json$"
             }
           }
         }

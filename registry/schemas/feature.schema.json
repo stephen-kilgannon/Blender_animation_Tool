@@ -35,7 +35,7 @@
                            "suit", "suit.shadow", "shirt", "shirt.shadow",
                            "trousers", "trousers.shadow",
                            "accent", "glow", "line", "line.warm",
-                           "iris", "lip"]},
+                           "iris", "lip", "sclera"]},
           "weight": {"enum": ["silhouette", "contour", "edge", "detail"]},
           "layer_hint": {"enum": ["face"]},
           "scale_from": {"oneOf": [

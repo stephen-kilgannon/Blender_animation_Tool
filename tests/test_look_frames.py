@@ -3,7 +3,11 @@ from unittest.mock import MagicMock, call, patch
 
 import pytest
 
-from pipeline.character.domain.look_frames import LOOK_FRAME_STRIDE, VIEW_FRAMES, look_frame
+from pipeline.character.domain.look_frames import (
+    EMOTION_SHELL_FRAMES, LOOK_FRAME_STRIDE, SHELL_FRAMES, VIEW_FRAMES,
+    emotion_shell_frame, look_frame, shell_frame,
+)
+from pipeline.draw.constants import EMOTION_FRAME_MAP
 
 ROOT = pathlib.Path(__file__).parent.parent
 
@@ -23,6 +27,21 @@ def test_frames_never_collide_across_looks_and_views():
 
 def test_the_stride_clears_every_view_frame():
     assert LOOK_FRAME_STRIDE > max(VIEW_FRAMES.values())
+
+
+def test_a_back_shell_gets_its_own_frame_clear_of_the_three_views():
+    assert shell_frame(0, "back") == 25
+    assert shell_frame(1, "back") == 55
+    assert set(SHELL_FRAMES.values()).isdisjoint(VIEW_FRAMES.values())
+
+
+def test_a_neutral_emotion_shell_does_not_take_the_front_frame():
+    assert emotion_shell_frame("Neutral") == 7
+    assert emotion_shell_frame("Neutral") != EMOTION_FRAME_MAP["Neutral"]
+    for emotion, frame in EMOTION_SHELL_FRAMES.items():
+        if emotion != "Neutral":
+            assert frame == EMOTION_FRAME_MAP[emotion]
+    assert set(EMOTION_SHELL_FRAMES.values()).isdisjoint(set(VIEW_FRAMES.values()) | set(SHELL_FRAMES.values()))
 
 
 def test_an_unknown_view_raises_and_names_the_valid_ones():

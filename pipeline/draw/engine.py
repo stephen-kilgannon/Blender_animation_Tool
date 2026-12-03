@@ -10,6 +10,7 @@ from pipeline.draw.hands import shape_hand_part
 from pipeline.draw.head_shape import head_targets, skull_factors, warp_views
 from pipeline.draw.primitives import JSON_KEY_ALIASES, PRIMITIVES, emit_part
 from pipeline.draw.scaling import scale_factor
+from pipeline.draw.shell import emit_shell, load_shell, shell_for
 from pipeline.draw.skeleton import solve_skeleton
 
 SIDES = ("L", "R")
@@ -202,6 +203,10 @@ def _expand_glyphs(part: dict, parts: list, cfg: dict, registry_dir: str) -> lis
 def build_paths(cfg: dict, look_name: str, view: str,
                 registry_dir: str = "registry",
                 emotion: str | None = None) -> list:
+    if emotion is None:
+        rel = shell_for(cfg, look_name, view)
+        if rel:
+            return emit_shell(load_shell(rel, registry_dir), rel)
     if emotion is not None:
         cfg = emotion_cfg(cfg, emotion)
     archetype = cfg.get("archetype", "humanoid")

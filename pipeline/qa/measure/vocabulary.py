@@ -11,6 +11,17 @@ LAYER_SEP = "@"
 CHAIN_SEP = "/"
 
 
+# A traced shell names no body part or garment file. Its colour role is the region.
+_SHELL_REGION = {
+    "hair": "hair", "hair.shadow": "hair", "hair.hi": "hair",
+    "skin": "skin", "skin.shadow": "skin", "skin.hi": "skin",
+    "iris": "eye", "lip": "mouth", "sclera": "eye", "line": "skin", "line.warm": "skin",
+    "shirt": "shirt", "shirt.shadow": "shirt",
+    "suit": "jacket", "suit.shadow": "jacket",
+    "trousers": "trousers", "trousers.shadow": "trousers",
+}
+
+
 def source_matches(pattern: str, source: str) -> bool:
     target = source if "#" in pattern else source.split("#", 1)[0]
     regex = ".*".join(re.escape(piece) for piece in pattern.split("*"))
@@ -36,6 +47,9 @@ class Vocabulary:
         return [n for n, lm in self.landmarks.items() if view in lm["views"]]
 
     def region_for(self, source: str, role: str) -> str | None:
+        if source.startswith("shells/"):
+            region = _SHELL_REGION.get(role)
+            return region if region in self.regions else None
         for region, entry in self.regions.items():
             if "roles" in entry and role not in entry["roles"]:
                 continue

@@ -5,7 +5,7 @@ from pipeline.draw.constants import ROLES
 BASE_ROLES = ("skin", "hair", "suit", "shirt", "accent", "glow", "line", "line.warm", "iris", "lip")
 DERIVED_SUFFIXES = (".shadow", ".hi")
 # a character whose trousers match its suit need not declare them
-OPTIONAL_ROLES = {"trousers": "suit"}
+OPTIONAL_ROLES = {"trousers": "suit", "sclera": "shirt"}
 
 _SHIFTS = {".shadow": "shadow_shift", ".hi": "highlight_shift"}
 

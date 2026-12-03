@@ -14,6 +14,7 @@ OUTLINE_ROLE = {
     "shirt": "line",
     "trousers": "line",
     "accent": "line",
+    "sclera": "line",
 }
 
 

@@ -3,7 +3,9 @@ import sys
 import bpy
 from pipeline.character.domain.registry import load_registry
 from pipeline.character.domain.character_schema import validate_character
-from pipeline.character.domain.look_frames import VIEW_FRAMES, look_frame
+from pipeline.character.domain.look_frames import (
+    VIEW_FRAMES, emotion_shell_frame, look_frame, shell_frame,
+)
 from pipeline.character.domain.sprite_framing import (
     emotion_floor, figure_height, frame_bounds, frame_passes, framing_specs, sprite_cameras,
 )
@@ -43,11 +45,17 @@ def _draw_engine_looks(gp_obj, cfg: dict, registry_dir: str) -> None:
     def specs_for(paths, view):
         return composite(paths, view, cfg["style"], palette, height)
 
+    from pipeline.draw.shell import emit_shell, load_shell, shell_emotion, shell_for
+
     for index, look_name in enumerate(cfg["looks"]):
         for view in VIEW_FRAMES:
             frames = adapter.frames_for(gp_obj.data, look_frame(index, view))
             for paths in frame_passes(cfg, look_name, view, registry_dir):
                 adapter.apply(frames, specs_for(paths, view), gp_obj.data)
+        if shell_for(cfg, look_name, "back"):
+            frames = adapter.frames_for(gp_obj.data, shell_frame(index, "back"))
+            paths = build_paths(cfg, look_name, "back", registry_dir)
+            adapter.apply(frames, specs_for(paths, "front"), gp_obj.data)
 
     if "emotions" not in cfg:
         return
@@ -57,6 +65,12 @@ def _draw_engine_looks(gp_obj, cfg: dict, registry_dir: str) -> None:
     # plus its face. An unkeyed layer would hold the previous frame's strokes.
     first_look = next(iter(cfg["looks"]))
     for emotion, frame in EMOTION_FRAMES.items():
+        rel = shell_emotion(cfg, first_look, emotion)
+        if rel:
+            paths = emit_shell(load_shell(rel, registry_dir), rel)
+            adapter.apply(adapter.frames_for(gp_obj.data, emotion_shell_frame(emotion)),
+                          specs_for(paths, "front"), gp_obj.data)
+            continue
         if emotion == "Neutral":
             continue
         posed = emotion_cfg(cfg, emotion)

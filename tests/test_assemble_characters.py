@@ -146,9 +146,15 @@ class TestDrawEngineRouting:
     def test_every_view_frame_carries_a_neutral_face(self):
         from pipeline.character.domain.look_frames import look_frame
         applied = self._applied()
+        from pipeline.character.domain.look_frames import emotion_shell_frame
+        from pipeline.draw.constants import EMOTIONS
+        from pipeline.draw.shell import shell_emotion
+        cfg = self._cfg()
+        first = next(iter(cfg["looks"]))
+        shells = {emotion_shell_frame(e) for e in EMOTIONS if shell_emotion(cfg, first, e)}
         face_frames = {f for f, _ in applied if self._face_specs(applied, f)}
-        assert face_frames == {look_frame(i, v) for i in range(len(self._cfg()["looks"]))
-                               for v in ("front", "side", "quarter")} | {2, 3, 4, 5, 6}
+        assert face_frames == {look_frame(i, v) for i in range(len(cfg["looks"]))
+                               for v in ("front", "side", "quarter")} | {2, 3, 4, 5, 6} | shells
 
     def test_emotion_frames_two_to_six_carry_body_and_face(self):
         applied = self._applied()
@@ -160,13 +166,19 @@ class TestDrawEngineRouting:
         from pipeline.draw.face import EMOTION_FRAMES
         cfg = self._cfg()
         applied = self._applied()
+        from pipeline.draw.shell import shell_emotion, shell_for
         expected = [(s.layer, s.points) for s in self._body_specs(applied, 1)]
         assert expected
+        first = next(iter(cfg["looks"]))
+        traced = shell_for(cfg, first, "front")
         for emotion, frame in EMOTION_FRAMES.items():
-            if "pose" in cfg["emotions"][emotion]:
-                assert [(s.layer, s.points) for s in self._body_specs(applied, frame)] != expected, emotion
+            if shell_emotion(cfg, first, emotion) and frame != 1:
+                continue
+            got = [(s.layer, s.points) for s in self._body_specs(applied, frame)]
+            if traced or "pose" not in cfg["emotions"][emotion]:
+                assert got == expected, emotion
             else:
-                assert [(s.layer, s.points) for s in self._body_specs(applied, frame)] == expected, emotion
+                assert got != expected, emotion
 
     def test_emotion_frame_faces_are_that_emotions_only(self):
         from pipeline.draw.compositor import composite
@@ -179,15 +191,18 @@ class TestDrawEngineRouting:
         palette = build_palette(cfg["palette"], cfg["style"])
         height = solve_skeleton(resolve_anatomy(load_anatomy(cfg["archetype"], "registry"),
                                                 cfg.get("anatomy", {}))).height()
+        from pipeline.draw.shell import shell_emotion
         first = next(iter(cfg["looks"]))
         applied = self._applied()
+        neutral_face = [(s.layer, s.points) for s in self._face_specs(applied, 1)]
         for emotion, frame in EMOTION_FRAMES.items():
-            if emotion == "Neutral":
+            if emotion == "Neutral" or shell_emotion(cfg, first, emotion):
                 continue
             expected = composite(build_paths(cfg, first, "front", "registry", emotion=emotion),
                                  "front", cfg["style"], palette, height)
-            assert [(s.layer, s.points) for s in self._face_specs(applied, frame)] == \
-                [(s.layer, s.points) for s in expected], emotion
+            got = [item for item in ((s.layer, s.points) for s in self._face_specs(applied, frame))
+                   if item not in neutral_face]
+            assert got == [(s.layer, s.points) for s in expected], emotion
 
     def test_emotion_frames_key_every_layer(self):
         from pipeline.character.infrastructure import assemble_characters as ac

@@ -100,7 +100,8 @@
             "line",
             "line.warm",
             "iris",
-            "lip"
+            "lip",
+            "sclera"
           ]
         },
         "weight": {
