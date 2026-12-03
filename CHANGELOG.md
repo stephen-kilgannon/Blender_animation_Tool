@@ -2,6 +2,10 @@
 
 One-sentence summaries of significant commits.
 
+## 2026-12-03 (sasha shells)
+
+**ec99b3e** - Sasha's office front, side, and back are drawn from contours traced off her reference, so those stills match the art instead of the primitive body.
+
 ## 2026-11-28 (tier C completion)
 
 **7ab935f** - Tier C's final table records each character's closing score after a clean rebuild matched the Task 17 snapshot on all 114 renders; no character meets the bar in any category.
